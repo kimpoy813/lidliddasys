@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+/* ============================================================
+   BaraAction — Municipality of Lidlidda, Ilocos Sur
+   Institutional Design Tokens
+   ============================================================ */
+
+:root {
+  /* Primary brand */
+  --brand-navy: #10184A;
+  --brand-blue: #2346A0;
+  --brand-gold: #E6B932;
+  --brand-red: #B4232D;
+  --brand-green: #28734A;
+
+  /* Neutrals */
+  --background: #F5F6F8;
+  --surface: #FFFFFF;
+  --surface-muted: #EDF1FA;
+  --border: #DDE2E9;
+
+  --text-primary: #182230;
+  --text-secondary: #526071;
+  --text-muted: #64748B;
+
+  /* Interactive */
+  --primary: #2346A0;
+  --primary-hover: #1B367D;
+  --primary-active: #14295F;
+  --primary-foreground: #FFFFFF;
+  --focus-ring: #5475C7;
+  --nav-selected: #24346A;
+  --disabled-bg: #E5E7EB;
+  --disabled-text: #64748B;
+
+  /* Semantic */
+  --success: #28734A;
+  --warning: #8A570F;
+  --danger: #B4232D;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --header-height: 64px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 74, 0.06);
+  --shadow-md: 0 2px 6px rgba(16, 24, 74, 0.08);
+
+  /* Chart palette */
+  --chart-blue: #2346A0;
+  --chart-navy: #10184A;
+  --chart-blue-muted: #7691CA;
+  --chart-gold: #D2A52C;
+  --chart-green: #28734A;
+  --chart-slate: #8995A8;
+  --chart-red: #B4232D;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-red: var(--brand-red);
+  --color-brand-green: var(--brand-green);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-focus-ring: var(--focus-ring);
+  --color-nav-selected: var(--nav-selected);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: "Public Sans", Inter, Arial, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 74, 0.06);
+  --shadow-md: 0 2px 6px rgba(16, 24, 74, 0.08);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: "Public Sans", Inter, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular numerals for data */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Focus visibility — WCAG 2.2 AA */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Selection */
+::selection {
+  background: rgba(35, 70, 160, 0.18);
+}
+
+/* Scrollbar — restrained */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #B8C0CC transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #B8C0CC;
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print */
+@media print {
+  body {
+    background: #FFFFFF;
+    color: #000000;
+    font-size: 11pt;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm 14mm;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+/* Utility: institutional section divider */
+.section-rule {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Utility: heritage gold accent rule */
+.gold-rule {
+  height: 3px;
+  width: 44px;
+  background: var(--brand-gold);
+  border-radius: 1px;
+}
+
+/* Table base */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table thead th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: #F8F9FB;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+.data-table tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #ECEFF3;
+  vertical-align: middle;
+  color: var(--text-primary);
+}
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.data-table tbody tr:hover td {
+  background: #FAFBFC;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--brand-navy);
+  color: #fff;
+  padding: 10px 16px;
+  z-index: 100;
+  font-size: 14px;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+}

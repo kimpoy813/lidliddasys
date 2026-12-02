@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Building2, Users, Phone, MapPin, Plus, CheckCircle2 } from "lucide-react";
+import { PageHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { barangays, complaints } from "@/lib/data";
+
+export const metadata: Metadata = {
+  title: "Participating Barangays — BaraAction",
+};
+
+export default function BarangaysPage() {
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Participating Barangays"
+        description="Manage barangays participating in the centralized complaint handling system."
+      >
+        <Button>
+          <Plus size={15} aria-hidden="true" />
+          Add Barangay
+        </Button>
+      </PageHeader>
+
+      <div className="bg-surface border border-border rounded-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Barangay</th>
+                <th>District</th>
+                <th>Barangay Captain</th>
+                <th>Contact</th>
+                <th className="text-right">Population</th>
+                <th className="text-right">Complaints</th>
+                <th>Status</th>
+                <th className="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {barangays.map((b) => {
+                const count = complaints.filter((c) => c.barangayId === b.id).length;
+                return (
+                  <tr key={b.id}>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <Building2 size={16} className="text-text-muted shrink-0" aria-hidden="true" />
+                        <span className="font-medium">{b.name}</span>
+                      </div>
+                    </td>
+                    <td className="text-text-secondary">{b.district}</td>
+                    <td className="text-text-secondary">{b.captain}</td>
+                    <td className="tnum text-text-secondary">{b.contact}</td>
+                    <td className="tnum text-right text-text-secondary">
+                      {b.population.toLocaleString()}
+                    </td>
+                    <td className="tnum text-right font-medium">{count}</td>
+                    <td>
+                      <span className="inline-flex items-center gap-1.5 text-[12.5px] text-brand-green">
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                        Active
+                      </span>
+                    </td>
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        className="text-[12.5px] font-medium text-brand-blue hover:underline"
+                      >
+                        Manage
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="px-5 py-3.5 border-t border-border">
+          <p className="text-[12px] text-text-muted">
+            <span className="tnum font-medium text-text-secondary">{barangays.length}</span> participating
+            barangays · Total population:{" "}
+            <span className="tnum">{barangays.reduce((s, b) => s + b.population, 0).toLocaleString()}</span>
+          </p>
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-5">
+        {barangays.slice(0, 3).map((b) => (
+          <div key={b.id} className="bg-surface border border-border rounded-lg p-5">
+            <h2 className="text-[15px] font-semibold text-text-primary">Barangay {b.name}</h2>
+            <dl className="mt-3 space-y-2.5 text-[12.5px]">
+              <div className="flex items-start gap-2">
+                <MapPin size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
+                <span className="text-text-secondary">{b.address}</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <Users size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
+                <span className="text-text-secondary">{b.captain}</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <Phone size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
+                <span className="tnum text-text-secondary">{b.contact}</span>
+              </div>
+            </dl>
+            <Link
+              href="/admin/complaints"
+              className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-blue hover:underline"
+            >
+              View complaint records
+            </Link>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

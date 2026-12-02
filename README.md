@@ -74,3 +74,52 @@ The municipal seal is stored at `public/images/lidlidda-seal.webp` and used with
 ## Notes
 
 This demonstration uses in-memory records representing the system's data model. All analytics are descriptive and derived from the recorded complaint data; no predictive or automated assessments are produced.
+
+## Database (Neon PostgreSQL)
+
+The application uses Neon PostgreSQL through the `@neondatabase/serverless`
+driver. Connection is configured with the `DATABASE_URL` environment
+variable (with `POSTGRES_URL` and `DATABASE_URL_UNPOOLED` as fallbacks).
+
+When no database is configured, the app serves the bundled reference dataset
+so the interface remains fully demonstrable. When `DATABASE_URL` is present,
+the repository layer reads live records from Neon.
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon pooled connection string |
+| `DATABASE_URL_UNPOOLED` | Optional direct connection for long operations |
+| `SETUP_TOKEN` | Token required by the setup endpoint |
+
+### Initialize the schema and seed data
+
+After deploying with `DATABASE_URL` configured, call the setup endpoint once:
+
+```
+GET /api/setup?token=YOUR_SETUP_TOKEN
+```
+
+Use `&reset=1` to drop and recreate all tables. The seed is idempotent: it
+only inserts when the tables are empty.
+
+Health check:
+
+```
+GET /api/health
+```
+
+### Schema
+
+`barangays`, `personnel`, `users`, `complaints`, `attachments`,
+`actions_taken`, `timeline_entries`, `notifications`, `audit_trail`.
+
+Complaint submissions through the resident and walk-in forms are persisted to
+Neon through `POST /api/complaints`, which also writes the initial timeline
+entry and audit record.
+
+## Deployment (Vercel)
+
+The project is imported into Vercel and connected to the GitHub repository.
+Pushes to `main` deploy to production.

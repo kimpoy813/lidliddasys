@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Users, Phone, MapPin, Plus, CheckCircle2 } from "lucide-react";
+import { Building2, Users, Phone, MapPin, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { barangays, complaints } from "@/lib/data";
+import { AddBarangayButton } from "@/components/admin/add-barangay";
 
 export const metadata: Metadata = {
-  title: "Participating Barangays — BaraAction",
+  title: "Participating Barangays | BaraAction",
 };
 
 export default function BarangaysPage() {
@@ -16,10 +16,7 @@ export default function BarangaysPage() {
         title="Participating Barangays"
         description="Manage barangays participating in the centralized complaint handling system."
       >
-        <Button>
-          <Plus size={15} aria-hidden="true" />
-          Add Barangay
-        </Button>
+        <AddBarangayButton />
       </PageHeader>
 
       <div className="bg-surface border border-border rounded-lg overflow-hidden">
@@ -62,12 +59,12 @@ export default function BarangaysPage() {
                       </span>
                     </td>
                     <td className="text-right">
-                      <button
-                        type="button"
-                        className="text-[12.5px] font-medium text-brand-blue hover:underline"
+                      <Link
+                        href={`/admin/complaints?barangay=${b.id}`}
+                        className="text-[12.5px] font-medium text-brand-blue underline underline-offset-4"
                       >
-                        Manage
-                      </button>
+                        View records
+                      </Link>
                     </td>
                   </tr>
                 );

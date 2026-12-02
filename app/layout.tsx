@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "BaraAction — Community Complaint Handling System",
+    default: "BaraAction | Community Complaint Handling System",
     template: "%s",
   },
   description:

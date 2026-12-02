@@ -2,6 +2,7 @@
 
 import { useSession } from "@/lib/session";
 import { AdminShell } from "./admin-shell";
+import { DemoNotice } from "@/components/ui/demo-notice";
 
 export function AdminFrame({ children }: { children: React.ReactNode }) {
   const session = useSession();
@@ -13,6 +14,7 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
       userName={session.name}
       userRoleLabel={isSuper ? "Super Administrator" : "Barangay Administrator"}
     >
+      <DemoNotice className="mb-5" />
       {children}
     </AdminShell>
   );

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileText, MapPin, Clock, AlertCircle } from "lucide-react";
+import { CheckCircle2, FileText, MapPin, Clock, AlertCircle } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "How to File a Complaint — BaraAction",
+  title: "How to File a Complaint | BaraAction",
 };
 
 const requirements = [
@@ -68,7 +68,6 @@ export default function HowToFilePage() {
               className="mt-5 inline-flex items-center gap-2 h-10 px-4 text-[13.5px] font-medium text-white bg-primary rounded-md hover:bg-primary-hover transition-colors"
             >
               Sign in to file
-              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </section>
 

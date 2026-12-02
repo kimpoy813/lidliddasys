@@ -18,7 +18,7 @@ import {
 } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Data Analytics — BaraAction",
+  title: "Data Analytics | BaraAction",
 };
 
 const channelData = [
@@ -52,10 +52,12 @@ export default function AnalyticsPage() {
           <option>January – March 2026</option>
           <option>2025</option>
         </Select>
-        <Button variant="secondary">
-          <Download size={15} aria-hidden="true" />
-          Export Data
-        </Button>
+        <a href="/api/export/complaints" download>
+          <Button variant="secondary">
+            <Download size={15} aria-hidden="true" />
+            Export Data
+          </Button>
+        </a>
       </PageHeader>
 
       <div className="grid xl:grid-cols-[1.5fr_1fr] gap-6">

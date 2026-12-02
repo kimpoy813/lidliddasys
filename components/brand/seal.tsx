@@ -8,7 +8,7 @@ interface SealProps {
 
 /**
  * Official Municipality of Lidlidda seal supplied by the project owner.
- * Preserved without modification — no recoloring, cropping, or replacement.
+ * Preserved without modification. No recoloring, cropping, or replacement.
  */
 export function MunicipalSeal({ size = 44, className = "", priority = false }: SealProps) {
   return (

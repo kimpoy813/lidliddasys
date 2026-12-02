@@ -8,16 +8,15 @@ import {
   MapPin,
   Calendar,
   Download,
-  RotateCcw,
-  ThumbsUp,
   FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { complaints, getBarangay } from "@/lib/data";
+import { ResolutionActions } from "@/components/resident/resolution-actions";
 
 export const metadata: Metadata = {
-  title: "Complaint Details — BaraAction",
+  title: "Complaint Details | BaraAction",
 };
 
 export function generateStaticParams() {
@@ -81,16 +80,7 @@ export default async function ResidentComplaintDetailPage({
           <p className="mt-2 text-[13px] leading-relaxed text-[#1F5C3B]">
             {complaint.resolution}
           </p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            <Button size="sm">
-              <ThumbsUp size={14} aria-hidden="true" />
-              Confirm Resolution
-            </Button>
-            <Button size="sm" variant="secondary">
-              <RotateCcw size={14} aria-hidden="true" />
-              Reopen Complaint
-            </Button>
-          </div>
+          <ResolutionActions complaintId={complaint.id} />
         </div>
       )}
 

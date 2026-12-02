@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilePlus2, ArrowRight, FileText, Clock3, CheckCircle2, Inbox } from "lucide-react";
+import { FilePlus2, FileText, Clock3, CheckCircle2, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { complaints } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "My Complaints — BaraAction",
+  title: "My Complaints | BaraAction",
 };
 
 export default function ResidentDashboardPage() {
@@ -70,7 +70,7 @@ export default function ResidentDashboardPage() {
         </div>
       </div>
 
-      {/* Complaints list — table on desktop, records on mobile */}
+      {/* Complaints list: table on desktop, records on mobile */}
       <section className="bg-surface border border-border rounded-lg overflow-hidden">
         <div className="px-5 py-4 border-b border-border flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-text-primary">
@@ -135,7 +135,6 @@ export default function ResidentDashboardPage() {
                           className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-blue hover:underline"
                         >
                           View details
-                          <ArrowRight size={13} aria-hidden="true" />
                         </Link>
                       </td>
                     </tr>
@@ -144,7 +143,7 @@ export default function ResidentDashboardPage() {
               </table>
             </div>
 
-            {/* Mobile records — no horizontal overflow */}
+            {/* Mobile records: no horizontal overflow */}
             <ul className="md:hidden divide-y divide-[#ECEFF3]">
               {myComplaints.map((c) => (
                 <li key={c.id} className="px-4 py-4">
@@ -168,7 +167,6 @@ export default function ResidentDashboardPage() {
                     className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue"
                   >
                     View details
-                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </li>
               ))}

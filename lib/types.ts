@@ -1,4 +1,4 @@
-/* BaraAction domain model — three-role architecture */
+/* BaraAction domain model: three-role architecture */
 
 export type Role = "super_admin" | "barangay_admin" | "resident";
 

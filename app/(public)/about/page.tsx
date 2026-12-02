@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Landmark, Users, ShieldCheck, FileText } from "lucide-react";
+import { Landmark, Users, ShieldCheck, FileText } from "lucide-react";
 import { MunicipalSeal } from "@/components/brand/seal";
 
 export const metadata: Metadata = {
-  title: "About BaraAction — Municipality of Lidlidda",
+  title: "About BaraAction | Municipality of Lidlidda",
 };
 
 const roles = [
   {
     icon: Landmark,
-    title: "DILG Municipal Office — Super Administrator",
+    title: "DILG Municipal Office: Super Administrator",
     description:
       "Provides municipal oversight, monitors complaint handling across participating barangays, manages participating barangays and user accounts, and generates consolidated reports.",
   },
@@ -138,7 +138,6 @@ export default function AboutPage() {
             className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
           >
             Learn how to file a complaint
-            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>

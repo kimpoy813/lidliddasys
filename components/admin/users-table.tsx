@@ -1,0 +1,300 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Search, UserPlus, ShieldCheck, Building2, UserCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/field";
+import { Dialog } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/field";
+import { barangayName } from "@/lib/data";
+import type { User } from "@/lib/types";
+
+const roleLabels = {
+  super_admin: { label: "Super Administrator", color: "#10184A", bg: "#EDF1FA" },
+  barangay_admin: { label: "Barangay Administrator", color: "#17657A", bg: "#E8F4F7" },
+  resident: { label: "Resident", color: "#526071", bg: "#EEF1F4" },
+};
+
+export function UsersTable({ initial }: { initial: User[] }) {
+  const [users, setUsers] = useState(initial);
+  const [query, setQuery] = useState("");
+  const [role, setRole] = useState("All");
+  const [editing, setEditing] = useState<User | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", role: "resident" as User["role"] });
+
+  const filtered = useMemo(() => {
+    return users.filter((u) => {
+      const matchesQuery =
+        !query ||
+        u.name.toLowerCase().includes(query.toLowerCase()) ||
+        u.email.toLowerCase().includes(query.toLowerCase());
+      const matchesRole = role === "All" || u.role === role;
+      return matchesQuery && matchesRole;
+    });
+  }, [users, query, role]);
+
+  function saveEdit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === editing.id ? { ...u, name: form.name, email: form.email, role: form.role } : u
+      )
+    );
+    setEditing(null);
+    setNotice("User updated for this session.");
+  }
+
+  function addUser(event: React.FormEvent) {
+    event.preventDefault();
+    const newUser: User = {
+      id: `usr-${Date.now().toString(36)}`,
+      name: form.name,
+      email: form.email,
+      role: form.role,
+      createdAt: new Date().toISOString().slice(0, 10),
+      active: true,
+    };
+    setUsers((prev) => [...prev, newUser]);
+    setAdding(false);
+    setForm({ name: "", email: "", role: "resident" });
+    setNotice("User added for this session.");
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-tight text-text-primary leading-tight">
+            User Management
+          </h1>
+          <p className="mt-1 text-[14px] text-text-secondary">
+            Manage authorized user accounts and role assignments across the system.
+          </p>
+        </div>
+        <Button onClick={() => setAdding(true)}>
+          <UserPlus size={15} aria-hidden="true" />
+          Add User
+        </Button>
+      </div>
+
+      {notice && (
+        <p className="text-[12.5px] text-brand-green" role="status" aria-live="polite">
+          {notice}
+        </p>
+      )}
+
+      <div className="bg-surface border border-border rounded-lg p-3.5">
+        <div className="flex flex-col md:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by name or email"
+              aria-label="Search users"
+              className="pl-9 h-9"
+            />
+          </div>
+          <Select
+            aria-label="Filter by role"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            className="h-9 text-[13px] md:w-[200px]"
+          >
+            <option value="All">All roles</option>
+            <option value="super_admin">Super Administrator</option>
+            <option value="barangay_admin">Barangay Administrator</option>
+            <option value="resident">Resident</option>
+          </Select>
+        </div>
+      </div>
+
+      <div className="bg-surface border border-border rounded-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Assigned Barangay</th>
+                <th>Contact</th>
+                <th>Date Created</th>
+                <th>Status</th>
+                <th className="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-text-muted">
+                    No users match your search. Clear the filters to see all accounts.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((user) => {
+                  const roleStyle = roleLabels[user.role];
+                  return (
+                    <tr key={user.id}>
+                      <td>
+                        <div className="flex items-center gap-2.5">
+                          <UserCircle2 size={20} className="text-text-muted shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                          <span className="font-medium">{user.name}</span>
+                        </div>
+                      </td>
+                      <td className="text-text-secondary">{user.email}</td>
+                      <td>
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-sm px-2 py-[3px] text-[11.5px] font-medium"
+                          style={{ color: roleStyle.color, backgroundColor: roleStyle.bg }}
+                        >
+                          {user.role === "super_admin" && <ShieldCheck size={12} aria-hidden="true" />}
+                          {user.role === "barangay_admin" && <Building2 size={12} aria-hidden="true" />}
+                          {roleStyle.label}
+                        </span>
+                      </td>
+                      <td className="text-text-secondary">
+                        {user.barangayId ? barangayName(user.barangayId) : "Not set"}
+                      </td>
+                      <td className="tnum text-text-secondary">{user.contact ?? "Not set"}</td>
+                      <td className="tnum text-text-secondary">{user.createdAt}</td>
+                      <td>
+                        <span className="inline-flex items-center gap-1.5 text-[12.5px] text-brand-green">
+                          <span className="h-1.5 w-1.5 rounded-full bg-brand-green" aria-hidden="true" />
+                          Active
+                        </span>
+                      </td>
+                      <td className="text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditing(user);
+                            setForm({ name: user.name, email: user.email, role: user.role });
+                          }}
+                          className="text-[12.5px] font-medium text-brand-blue underline underline-offset-4"
+                        >
+                          Edit
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="px-5 py-3.5 border-t border-border">
+          <p className="text-[12px] text-text-muted">
+            Showing <span className="tnum">{filtered.length}</span> of{" "}
+            <span className="tnum">{users.length}</span> accounts. Changes in demonstration
+            mode apply to this session only.
+          </p>
+        </div>
+      </div>
+
+      <Dialog open={adding} onClose={() => setAdding(false)} title="Add user account">
+        <form className="space-y-4" onSubmit={addUser}>
+          <div>
+            <Label htmlFor="add-name" required>
+              Full name
+            </Label>
+            <Input
+              id="add-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="add-email" required>
+              Email address
+            </Label>
+            <Input
+              id="add-email"
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="add-role" required>
+              Role
+            </Label>
+            <Select
+              id="add-role"
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value as User["role"] })}
+            >
+              <option value="resident">Resident</option>
+              <option value="barangay_admin">Barangay Administrator</option>
+              <option value="super_admin">Super Administrator</option>
+            </Select>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setAdding(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm">
+              Add User
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+
+      <Dialog open={Boolean(editing)} onClose={() => setEditing(null)} title="Edit user account">
+        <form className="space-y-4" onSubmit={saveEdit}>
+          <div>
+            <Label htmlFor="edit-name" required>
+              Full name
+            </Label>
+            <Input
+              id="edit-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="edit-email" required>
+              Email address
+            </Label>
+            <Input
+              id="edit-email"
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="edit-role" required>
+              Role
+            </Label>
+            <Select
+              id="edit-role"
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value as User["role"] })}
+            >
+              <option value="resident">Resident</option>
+              <option value="barangay_admin">Barangay Administrator</option>
+              <option value="super_admin">Super Administrator</option>
+            </Select>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm">
+              Save Changes
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
+  );
+}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, LifeBuoy, FileQuestion, BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Help and Support — BaraAction",
+  title: "Help and Support | BaraAction",
 };
 
 const topics = [

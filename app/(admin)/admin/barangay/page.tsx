@@ -7,7 +7,6 @@ import {
   UserCheck,
   Loader,
   CheckCircle2,
-  ArrowRight,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,7 +17,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { complaints, monthlyFrequency, countByCategory } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Barangay Overview — BaraAction",
+  title: "Barangay Overview | BaraAction",
 };
 
 const workspaceBarangay = "brgy-poblacion";
@@ -71,7 +70,7 @@ export default function BarangayOverviewPage() {
         <Stat label="Resolved" value={resolved.length} detail="This period" icon={CheckCircle2} accent="green" />
       </StatRow>
 
-      {/* Priority work area — actionable complaint records */}
+      {/* Priority work area: actionable complaint records */}
       <section className="bg-surface border border-border rounded-lg overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-border">
           <div>
@@ -87,7 +86,6 @@ export default function BarangayOverviewPage() {
             className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-blue hover:underline"
           >
             View all records
-            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
         {attention.length === 0 ? (

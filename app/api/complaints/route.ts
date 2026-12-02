@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { getComplaints } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const complaints = await getComplaints();
+  return NextResponse.json({
+    ok: true,
+    count: complaints.length,
+    complaints,
+  });
+}
 
 interface ComplaintPayload {
   complainantName: string;

@@ -6,7 +6,7 @@ import { Input, Select } from "@/components/ui/field";
 import { auditTrail } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Audit Trail — BaraAction",
+  title: "Audit Trail | BaraAction",
 };
 
 export default function AuditTrailPage() {
@@ -16,10 +16,12 @@ export default function AuditTrailPage() {
         title="Audit Trail"
         description="Record of significant actions performed by authorized users within the system."
       >
-        <Button variant="secondary">
-          <Download size={15} aria-hidden="true" />
-          Export Log
-        </Button>
+        <a href="/api/export/audit" download>
+          <Button variant="secondary">
+            <Download size={15} aria-hidden="true" />
+            Export Log
+          </Button>
+        </a>
       </PageHeader>
 
       <div className="bg-surface border border-border rounded-lg p-3.5">

@@ -490,7 +490,7 @@ export const notifications: NotificationItem[] = [
 export const auditTrail: AuditEntry[] = [
   { id: "aud-001", timestamp: "2026-03-11 08:02:11", actor: "Nena S. Agustin", role: "Barangay Administrator", action: "Sign in", target: "Poblacion workspace", ipAddress: "192.168.10.24", details: "Successful authentication" },
   { id: "aud-002", timestamp: "2026-03-11 07:55:40", actor: "Luisa Coloma", role: "Resident", action: "File complaint", target: "BA-2026-0008", ipAddress: "203.177.45.12", details: "Online complaint submitted under Sanitation" },
-  { id: "aud-003", timestamp: "2026-03-10 16:31:09", actor: "DILG Municipal Office", role: "Super Administrator", action: "Export report", target: "Municipal Complaint Summary — February 2026", ipAddress: "192.168.10.10", details: "PDF report generated" },
+  { id: "aud-003", timestamp: "2026-03-10 16:31:09", actor: "DILG Municipal Office", role: "Super Administrator", action: "Export report", target: "Municipal Complaint Summary: February 2026", ipAddress: "192.168.10.10", details: "PDF report generated" },
   { id: "aud-004", timestamp: "2026-03-10 14:12:55", actor: "Rosalinda M. Tagorda", role: "Barangay Administrator", action: "Update status", target: "BA-2026-0003", ipAddress: "192.168.10.31", details: "Status changed from Under Review to Assigned" },
   { id: "aud-005", timestamp: "2026-03-09 10:22:31", actor: "Engr. Danilo P. Ranchez", role: "Personnel", action: "Add action", target: "BA-2026-0001", ipAddress: "192.168.10.42", details: "Documented declogging schedule" },
   { id: "aud-006", timestamp: "2026-03-08 09:04:17", actor: "Delia R. Ramos", role: "Barangay Administrator", action: "Record walk-in complaint", target: "BA-2026-0005", ipAddress: "192.168.10.35", details: "Walk-in complaint recorded under Public Infrastructure" },
@@ -539,7 +539,7 @@ export function countByBarangay(list: Complaint[] = complaints) {
       inProgress: rows.filter((c) => ["Assigned", "In Progress"].includes(c.status)).length,
       resolved: rows.filter((c) => c.status === "Resolved").length,
       closed: rows.filter((c) => c.status === "Closed").length,
-      latest: rows.map((r) => r.updatedAt).sort().reverse()[0] ?? "—",
+      latest: rows.map((r) => r.updatedAt).sort().reverse()[0] ?? "Not set",
     };
   });
 }

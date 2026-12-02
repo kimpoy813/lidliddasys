@@ -388,8 +388,8 @@ export function ComplaintForm({
                 value={form.priority}
                 onChange={(e) => update("priority", e.target.value)}
               >
-                <option value="Normal">Normal — does not require immediate action</option>
-                <option value="Urgent">Urgent — poses a safety or health risk</option>
+                <option value="Normal">Normal: does not require immediate action</option>
+                <option value="Urgent">Urgent: poses a safety or health risk</option>
               </Select>
             </div>
 
@@ -473,15 +473,15 @@ export function ComplaintForm({
             </p>
             <dl className="divide-y divide-[#ECEFF3] border border-border rounded-lg">
               {[
-                ["Complainant", form.anonymous ? "Anonymous" : form.complainantName || "—"],
-                ["Contact", form.anonymous ? "Not provided" : form.contact || "—"],
-                ["Category", form.category || "—"],
-                ["Complaint title", form.title || "—"],
-                ["Description", form.description || "—"],
-                ["Date of incident", form.incidentDate || "—"],
-                ["Barangay", selectedBarangay?.name ?? "—"],
-                ["Location", form.location || "—"],
-                ["Landmark", form.landmark || "—"],
+                ["Complainant", form.anonymous ? "Anonymous" : form.complainantName || "Not set"],
+                ["Contact", form.anonymous ? "Not provided" : form.contact || "Not set"],
+                ["Category", form.category || "Not set"],
+                ["Complaint title", form.title || "Not set"],
+                ["Description", form.description || "Not set"],
+                ["Date of incident", form.incidentDate || "Not set"],
+                ["Barangay", selectedBarangay?.name ?? "Not set"],
+                ["Location", form.location || "Not set"],
+                ["Landmark", form.landmark || "Not set"],
                 ["Urgency", form.priority],
                 ["Attachments", files.length ? `${files.length} file(s)` : "None"],
               ].map(([label, value]) => (

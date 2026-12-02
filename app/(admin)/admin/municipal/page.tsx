@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Archive,
   Download,
-  ArrowRight,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,7 +30,7 @@ import {
 } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Municipal Overview — BaraAction",
+  title: "Municipal Overview | BaraAction",
 };
 
 const statusColors: Record<string, string> = {
@@ -129,7 +128,7 @@ export default function MunicipalOverviewPage() {
         </ChartPanel>
       </div>
 
-      {/* Barangay monitoring table — central element */}
+      {/* Barangay monitoring table: central element */}
       <section className="bg-surface border border-border rounded-lg overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-border">
           <div>
@@ -145,7 +144,6 @@ export default function MunicipalOverviewPage() {
             className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-blue hover:underline"
           >
             Manage barangays
-            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
         <div className="overflow-x-auto">

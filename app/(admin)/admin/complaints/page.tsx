@@ -95,14 +95,16 @@ export default function ComplaintManagementPage() {
               Record Walk-in Complaint
             </Button>
           </Link>
-          <Button variant="secondary">
-            <Download size={15} aria-hidden="true" />
-            Export Records
-          </Button>
+          <a href="/api/export/complaints" download>
+            <Button variant="secondary">
+              <Download size={15} aria-hidden="true" />
+              Export Records
+            </Button>
+          </a>
         </div>
       </div>
 
-      {/* Filter toolbar — compact, not card-per-filter */}
+      {/* Filter toolbar: compact, not card-per-filter */}
       <div className="bg-surface border border-border rounded-lg p-3.5">
         <div className="flex flex-col xl:flex-row gap-2.5">
           <div className="relative flex-1 min-w-[220px]">

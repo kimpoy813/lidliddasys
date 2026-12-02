@@ -126,6 +126,13 @@ APIs: complaint submit, assignment/status, and CSV exports verified
   guided complaint form.
 - Final build, lint, and TypeScript checks were rerun after the last
   changes and pass with zero warnings or errors.
+- Deployment: PR #4 merged to main at merge commit
+  6bc781ca73b9c8bff4bc8038c86421f1f967d5d8. Vercel production
+  deployment dpl_9yD3NEUTJrNkLRmGEuteGCT7CZVs reached READY with
+  readySubstate PROMOTED and aliases lidliddasys.vercel.app,
+  lidliddasys-kimdaverafael-7838s-projects.vercel.app, and the main
+  branch alias. The build completed in 75 seconds using Next.js
+  with Node 26.x on Vercel.
 
 ## Result
 

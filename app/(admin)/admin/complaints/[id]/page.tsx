@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Printer,
-  UserPlus,
-  RefreshCw,
   Paperclip,
   MapPin,
   Calendar,
@@ -17,9 +15,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { complaints, getBarangay, getPersonnel } from "@/lib/data";
+import { getComplaintById, getPersonnel as getPersonnelList } from "@/lib/repository";
+import { ComplaintActions } from "@/components/complaint/complaint-actions";
 
 export const metadata: Metadata = {
-  title: "Complaint Details — BaraAction",
+  title: "Complaint Details | BaraAction",
 };
 
 export function generateStaticParams() {
@@ -63,7 +63,10 @@ export default async function ComplaintDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const complaint = complaints.find((c) => c.id === id);
+  const [complaint, personnelList] = await Promise.all([
+    getComplaintById(id),
+    getPersonnelList(),
+  ]);
   if (!complaint) notFound();
 
   const barangay = getBarangay(complaint.barangayId);
@@ -113,15 +116,8 @@ export default async function ComplaintDetailsPage({
               </span>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2 shrink-0">
-            <Button variant="secondary" size="sm">
-              <UserPlus size={14} aria-hidden="true" />
-              Assign personnel
-            </Button>
-            <Button variant="secondary" size="sm">
-              <RefreshCw size={14} aria-hidden="true" />
-              Update status
-            </Button>
+          <div className="flex flex-wrap items-start gap-2 shrink-0">
+            <ComplaintActions complaintId={complaint.id} personnel={personnelList} />
             <Link href={`/print/complaint?id=${complaint.id}`}>
               <Button variant="secondary" size="sm">
                 <Printer size={14} aria-hidden="true" />
@@ -259,7 +255,7 @@ export default async function ComplaintDetailsPage({
           </Section>
         </div>
 
-        {/* Right content area — metadata and timeline */}
+        {/* Right content area: metadata and timeline */}
         <div className="space-y-5">
           <div className="bg-surface border border-border rounded-lg px-5 py-5">
             <h2 className="text-[14px] font-semibold text-text-primary">

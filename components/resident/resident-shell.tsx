@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle } from "lucide-react";
 import { BrandLockup } from "@/components/brand/lockup";
+import { DemoNotice } from "@/components/ui/demo-notice";
 
 const navItems = [
   { href: "/resident", label: "My Complaints" },
@@ -129,6 +130,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
       </header>
 
       <main id="resident-main" className="mx-auto max-w-[1080px] px-4 sm:px-6 py-6 sm:py-8">
+        <DemoNotice className="mb-5" />
         {children}
       </main>
 

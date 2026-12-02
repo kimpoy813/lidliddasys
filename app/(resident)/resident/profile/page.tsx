@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Checkbox } from "@/components/ui/field";
+import { SettingsSection } from "@/components/ui/settings-form";
 import { barangays } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "My Profile — BaraAction",
+  title: "My Profile | BaraAction",
 };
 
 export default function ResidentProfilePage() {
@@ -20,13 +19,12 @@ export default function ResidentProfilePage() {
         </p>
       </div>
 
-      <section className="bg-surface border border-border rounded-lg">
-        <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-[15px] font-semibold text-text-primary">
-            Personal information
-          </h2>
-        </div>
-        <div className="p-5 grid sm:grid-cols-2 gap-4">
+      <SettingsSection
+        title="Personal information"
+        saveLabel="Save Changes"
+        confirmation="Profile saved for this session."
+      >
+        <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <Label htmlFor="profile-first">First name</Label>
             <Input id="profile-first" defaultValue="Juan" />
@@ -58,21 +56,14 @@ export default function ResidentProfilePage() {
             <Input id="profile-address" defaultValue="Purok 2, Poblacion, Lidlidda" />
           </div>
         </div>
-        <div className="px-5 py-4 border-t border-border flex justify-end">
-          <Button size="sm">
-            <Save size={14} aria-hidden="true" />
-            Save Changes
-          </Button>
-        </div>
-      </section>
+      </SettingsSection>
 
-      <section className="bg-surface border border-border rounded-lg">
-        <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-[15px] font-semibold text-text-primary">
-            Notification preferences
-          </h2>
-        </div>
-        <div className="p-5 space-y-4">
+      <SettingsSection
+        title="Notification preferences"
+        saveLabel="Save Preferences"
+        confirmation="Notification preferences saved for this session."
+      >
+        <div className="space-y-4">
           <Checkbox
             id="resident-notif-status"
             defaultChecked
@@ -91,15 +82,14 @@ export default function ResidentProfilePage() {
             description="Receive maintenance and system update announcements."
           />
         </div>
-      </section>
+      </SettingsSection>
 
-      <section className="bg-surface border border-border rounded-lg">
-        <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-[15px] font-semibold text-text-primary">
-            Account security
-          </h2>
-        </div>
-        <div className="p-5 space-y-4">
+      <SettingsSection
+        title="Account security"
+        saveLabel="Update Password"
+        confirmation="Password update is disabled in demonstration mode."
+      >
+        <div className="space-y-4">
           <div>
             <Label htmlFor="profile-current-password">Current password</Label>
             <Input id="profile-current-password" type="password" autoComplete="current-password" />
@@ -114,11 +104,8 @@ export default function ResidentProfilePage() {
               <Input id="profile-confirm-password" type="password" autoComplete="new-password" />
             </div>
           </div>
-          <div className="flex justify-end">
-            <Button size="sm">Update Password</Button>
-          </div>
         </div>
-      </section>
+      </SettingsSection>
     </div>
   );
 }

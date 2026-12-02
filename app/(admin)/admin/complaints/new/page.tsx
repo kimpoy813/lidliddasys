@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ComplaintForm } from "@/components/complaint/complaint-form";
 
 export const metadata: Metadata = {
-  title: "Record Walk-in Complaint — BaraAction",
+  title: "Record Walk-in Complaint | BaraAction",
 };
 
 export default function RecordWalkInPage() {

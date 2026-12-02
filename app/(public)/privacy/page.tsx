@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Notice — BaraAction",
+  title: "Privacy Notice | BaraAction",
 };
 
 const sections = [
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           Privacy notice
         </h1>
         <p className="mt-2 text-[14.5px] text-text-secondary">
-          BaraAction — Community Complaint Handling System, Municipality of
+          BaraAction | Community Complaint Handling System, Municipality of
           Lidlidda, Ilocos Sur
         </p>
         <p className="mt-4 text-[14px] leading-relaxed text-text-secondary">

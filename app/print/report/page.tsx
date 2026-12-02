@@ -9,7 +9,7 @@ import {
 import { ReportControls } from "./report-controls";
 
 export const metadata: Metadata = {
-  title: "Municipal Complaint Summary — BaraAction",
+  title: "Municipal Complaint Summary | BaraAction",
 };
 
 export default function PrintReportPage() {

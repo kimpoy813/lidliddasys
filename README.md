@@ -1,6 +1,6 @@
 # BaraAction
 
-**Community Complaint Handling System — Municipality of Lidlidda, Ilocos Sur**
+**Community Complaint Handling System for the Municipality of Lidlidda, Ilocos Sur**
 
 BaraAction is a centralized, multi-barangay community complaint handling system for the Municipality of Lidlidda, Ilocos Sur, operating under the supervision of the DILG Municipal Office.
 
@@ -8,9 +8,9 @@ BaraAction is a centralized, multi-barangay community complaint handling system 
 
 Three-role access model:
 
-1. **DILG Municipal Office — Super Administrator** — municipal oversight, analytics, reports, barangay and user management, audit trail.
-2. **Barangay Administrator** — complaint validation, walk-in recording, personnel assignment, action documentation, status updates.
-3. **Resident** — online complaint filing, tracking, evidence upload, status monitoring, resolution feedback.
+1. **DILG Municipal Office: Super Administrator.** Municipal oversight, analytics, reports, barangay and user management, audit trail.
+2. **Barangay Administrator.** Complaint validation, walk-in recording, personnel assignment, action documentation, status updates.
+3. **Resident.** Online complaint filing, tracking, evidence upload, status monitoring, resolution feedback.
 
 ## Modules
 
@@ -31,7 +31,7 @@ Three-role access model:
 - Public Sans typography with tabular numerals for data
 - CSS custom property design tokens mapped to Tailwind CSS v4
 - WCAG 2.2 AA oriented: visible focus, semantic status labels, reduced-motion support
-- Restrained borders, 4–8px radii, no gradients, no decorative illustrations
+- Restrained borders, 4 to 8px radii, no gradients, no decorative illustrations
 
 ## Technology
 
@@ -73,7 +73,7 @@ The municipal seal is stored at `public/images/lidlidda-seal.webp` and used with
 
 ## Notes
 
-This demonstration uses in-memory records representing the system's data model. All analytics are descriptive and derived from the recorded complaint data; no predictive or automated assessments are produced.
+This demonstration uses the repository layer with a bundled reference dataset when no database is configured. All records are visibly labeled as thesis sample data. All analytics are descriptive and derived from the recorded complaint data; no predictive or automated assessments are produced.
 
 ## Database (Neon PostgreSQL)
 
@@ -123,3 +123,16 @@ entry and audit record.
 
 The project is imported into Vercel and connected to the GitHub repository.
 Pushes to `main` deploy to production.
+
+## Design direction and quality gate
+
+The interface follows `DESIGN.md`: civic documentary language for a
+Philippine municipal records office, with ENERGY 1, RHYTHM 2, and MOTION 1.
+The anti-slop rulebook (`miqdadbadjuber/anti-slop`) is used as a design filter
+rather than a visual style. The audit and Delivery Gate report are in
+`anti-slop/`:
+
+- `audit-001-2026-12-02.md` lists findings and fixes.
+- `audit-001-2026-12-02-delivery.md` records the PASS/FAIL Delivery Gate
+  evidence, including build, lint, TypeScript, route, API, and accessibility
+  checks.

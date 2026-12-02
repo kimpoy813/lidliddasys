@@ -7,7 +7,7 @@ import { Select } from "@/components/ui/field";
 import { barangays } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Reports — BaraAction",
+  title: "Reports | BaraAction",
 };
 
 const reports = [

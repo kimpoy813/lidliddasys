@@ -4,7 +4,7 @@ import { MunicipalSeal } from "@/components/brand/seal";
 import { PrintControls } from "./print-controls";
 
 export const metadata: Metadata = {
-  title: "Complaint Acknowledgment — BaraAction",
+  title: "Complaint Acknowledgment | BaraAction",
 };
 
 export default async function PrintComplaintPage({
@@ -40,7 +40,7 @@ export default async function PrintComplaintPage({
             Complaint Acknowledgment
           </h1>
           <p className="mt-1 text-[12px] text-[#526071]">
-            BaraAction — Community Complaint Handling System
+            BaraAction | Community Complaint Handling System
           </p>
         </header>
 
@@ -79,7 +79,7 @@ export default async function PrintComplaintPage({
                 ["Submission Channel", complaint.channel],
                 ["Complainant", complaint.isAnonymous ? "Anonymous" : complaint.complainantName],
                 ["Contact Number", complaint.isAnonymous ? "Not provided" : complaint.complainantContact],
-                ["Barangay", barangay?.name ?? "—"],
+                ["Barangay", barangay?.name ?? "Not set"],
                 ["Date of Incident", complaint.incidentDate],
                 ["Incident Location", complaint.incidentLocation],
                 ["Current Status", complaint.status],

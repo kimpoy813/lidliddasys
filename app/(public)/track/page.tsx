@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Search, FileSearch, ArrowRight, AlertCircle } from "lucide-react";
+import { Search, FileSearch, AlertCircle } from "lucide-react";
 import { complaints } from "@/lib/data";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { barangayName } from "@/lib/data";
@@ -137,7 +137,6 @@ export default function TrackPage() {
                   className="inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
                 >
                   Sign in to view complete details
-                  <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
             </div>

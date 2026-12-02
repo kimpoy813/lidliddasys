@@ -15,6 +15,7 @@ import {
   users as fallbackUsers,
 } from "./data";
 import { getSql, isDatabaseAvailable } from "./db";
+import { ensureDatabaseReady } from "./bootstrap";
 
 /**
  * Repository layer.
@@ -62,8 +63,13 @@ function formatDate(value: unknown): string {
   return String(value).slice(0, 10);
 }
 
+async function liveDatabase(): Promise<boolean> {
+  if (!(await isDatabaseAvailable())) return false;
+  return ensureDatabaseReady();
+}
+
 export async function getBarangays(): Promise<Barangay[]> {
-  if (!(await isDatabaseAvailable())) return fallbackBarangays;
+  if (!(await liveDatabase())) return fallbackBarangays;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM barangays ORDER BY name`) as Record<string, unknown>[];
@@ -83,7 +89,7 @@ export async function getBarangays(): Promise<Barangay[]> {
 }
 
 export async function getPersonnel(): Promise<Personnel[]> {
-  if (!(await isDatabaseAvailable())) return fallbackPersonnel;
+  if (!(await liveDatabase())) return fallbackPersonnel;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM personnel ORDER BY name`) as Record<string, unknown>[];
@@ -101,7 +107,7 @@ export async function getPersonnel(): Promise<Personnel[]> {
 }
 
 export async function getUsers(): Promise<User[]> {
-  if (!(await isDatabaseAvailable())) return fallbackUsers;
+  if (!(await liveDatabase())) return fallbackUsers;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM users ORDER BY created_at`) as Record<string, unknown>[];
@@ -122,7 +128,7 @@ export async function getUsers(): Promise<User[]> {
 }
 
 export async function getComplaints(): Promise<Complaint[]> {
-  if (!(await isDatabaseAvailable())) return fallbackComplaints;
+  if (!(await liveDatabase())) return fallbackComplaints;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM complaints ORDER BY date_filed DESC, id`) as Record<string, unknown>[];
@@ -188,7 +194,7 @@ export async function getComplaintByTracking(trackingNumber: string): Promise<Co
 }
 
 export async function getNotifications(): Promise<NotificationItem[]> {
-  if (!(await isDatabaseAvailable())) return fallbackNotifications;
+  if (!(await liveDatabase())) return fallbackNotifications;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM notifications ORDER BY date DESC`) as Record<string, unknown>[];
@@ -207,7 +213,7 @@ export async function getNotifications(): Promise<NotificationItem[]> {
 }
 
 export async function getAuditTrail(): Promise<AuditEntry[]> {
-  if (!(await isDatabaseAvailable())) return fallbackAudit;
+  if (!(await liveDatabase())) return fallbackAudit;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM audit_trail ORDER BY timestamp DESC`) as Record<string, unknown>[];

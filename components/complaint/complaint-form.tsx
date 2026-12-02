@@ -47,6 +47,9 @@ export function ComplaintForm({
 }) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [trackingNumber, setTrackingNumber] = useState("BA-2026-0013");
   const [files, setFiles] = useState<string[]>([]);
   const [form, setForm] = useState({
     complainantName: mode === "walk-in" ? "" : "Juan Dela Cruz",
@@ -65,6 +68,48 @@ export function ComplaintForm({
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function submitComplaint() {
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const response = await fetch("/api/complaints", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          complainantName: form.complainantName,
+          contact: form.contact,
+          address: form.address,
+          anonymous: form.anonymous,
+          category: form.category,
+          title: form.title,
+          description: form.description,
+          incidentDate: form.incidentDate,
+          barangayId: form.barangayId,
+          location: form.location,
+          landmark: form.landmark,
+          priority: form.priority,
+          channel: mode === "walk-in" ? "Walk-in" : "Online",
+          attachments: files,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error ?? "The complaint could not be submitted.");
+      }
+      if (data.trackingNumber) setTrackingNumber(data.trackingNumber);
+      setSubmitted(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "A network error occurred. Check your connection and try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function next() {
@@ -96,7 +141,7 @@ export function ComplaintForm({
               Tracking number
             </p>
             <p className="tnum mt-1 text-[24px] font-semibold text-brand-blue">
-              BA-2026-0013
+              {trackingNumber}
             </p>
           </div>
           <div className="mt-7 flex flex-wrap justify-center gap-2.5">
@@ -461,6 +506,13 @@ export function ComplaintForm({
           </div>
         )}
 
+        {submitError && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-md border border-[#F0C9CD] bg-[#FDEBEC] px-3.5 py-3">
+            <AlertCircle size={17} className="text-brand-red mt-0.5 shrink-0" aria-hidden="true" />
+            <p className="text-[13px] text-[#8C2229]">{submitError}</p>
+          </div>
+        )}
+
         <div className="mt-7 pt-5 border-t border-border flex items-center justify-between gap-3">
           <Button variant="secondary" onClick={back} disabled={step === 1}>
             <ArrowLeft size={15} aria-hidden="true" />
@@ -472,9 +524,13 @@ export function ComplaintForm({
               <ArrowRight size={15} aria-hidden="true" />
             </Button>
           ) : (
-            <Button onClick={() => setSubmitted(true)}>
+            <Button onClick={submitComplaint} disabled={submitting}>
               <Check size={16} aria-hidden="true" />
-              {mode === "walk-in" ? "Record Complaint" : "Submit Complaint"}
+              {submitting
+                ? "Submitting…"
+                : mode === "walk-in"
+                  ? "Record Complaint"
+                  : "Submit Complaint"}
             </Button>
           )}
         </div>

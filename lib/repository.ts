@@ -1,0 +1,227 @@
+import type {
+  AuditEntry,
+  Barangay,
+  Complaint,
+  NotificationItem,
+  Personnel,
+  User,
+} from "./types";
+import {
+  auditTrail as fallbackAudit,
+  barangays as fallbackBarangays,
+  complaints as fallbackComplaints,
+  notifications as fallbackNotifications,
+  personnel as fallbackPersonnel,
+  users as fallbackUsers,
+} from "./data";
+import { getSql, isDatabaseAvailable } from "./db";
+
+/**
+ * Repository layer.
+ *
+ * Reads from Neon PostgreSQL when configured and reachable. Falls back to the
+ * bundled reference dataset when no database is available (for example during
+ * static builds or local previews without DATABASE_URL). This keeps the app
+ * functional in every environment while production uses live Neon records.
+ */
+
+function mapComplaint(row: Record<string, unknown>): Complaint {
+  return {
+    id: row.id as string,
+    trackingNumber: row.tracking_number as string,
+    title: row.title as string,
+    category: row.category as Complaint["category"],
+    status: row.status as Complaint["status"],
+    channel: row.channel as Complaint["channel"],
+    dateFiled: formatDate(row.date_filed),
+    updatedAt: formatDate(row.updated_at),
+    barangayId: row.barangay_id as string,
+    complainantName: row.complainant_name as string,
+    complainantContact: row.complainant_contact as string,
+    complainantAddress: row.complainant_address as string,
+    description: row.description as string,
+    incidentDate: formatDate(row.incident_date),
+    incidentLocation: row.incident_location as string,
+    landmark: (row.landmark as string) ?? undefined,
+    assignedTo: (row.assigned_to as string) ?? undefined,
+    assignedPersonnelId: (row.assigned_personnel_id as string) ?? undefined,
+    priority: row.priority as Complaint["priority"],
+    resolution: (row.resolution as string) ?? undefined,
+    resolutionDate: row.resolution_date ? formatDate(row.resolution_date) : undefined,
+    rejectionReason: (row.rejection_reason as string) ?? undefined,
+    isAnonymous: Boolean(row.is_anonymous),
+    evidence: [],
+    actions: [],
+    timeline: [],
+  };
+}
+
+function formatDate(value: unknown): string {
+  if (!value) return "";
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value).slice(0, 10);
+}
+
+export async function getBarangays(): Promise<Barangay[]> {
+  if (!(await isDatabaseAvailable())) return fallbackBarangays;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`SELECT * FROM barangays ORDER BY name`) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      id: r.id as string,
+      name: r.name as string,
+      district: r.district as string,
+      captain: r.captain as string,
+      contact: r.contact as string,
+      address: r.address as string,
+      active: Boolean(r.active),
+      population: Number(r.population),
+    }));
+  } catch {
+    return fallbackBarangays;
+  }
+}
+
+export async function getPersonnel(): Promise<Personnel[]> {
+  if (!(await isDatabaseAvailable())) return fallbackPersonnel;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`SELECT * FROM personnel ORDER BY name`) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      id: r.id as string,
+      name: r.name as string,
+      role: r.role as string,
+      barangayId: r.barangay_id as string,
+      contact: r.contact as string,
+      active: Boolean(r.active),
+    }));
+  } catch {
+    return fallbackPersonnel;
+  }
+}
+
+export async function getUsers(): Promise<User[]> {
+  if (!(await isDatabaseAvailable())) return fallbackUsers;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`SELECT * FROM users ORDER BY created_at`) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      id: r.id as string,
+      name: r.name as string,
+      email: r.email as string,
+      role: r.role as User["role"],
+      barangayId: (r.barangay_id as string) ?? undefined,
+      contact: (r.contact as string) ?? undefined,
+      address: (r.address as string) ?? undefined,
+      createdAt: formatDate(r.created_at),
+      active: Boolean(r.active),
+    }));
+  } catch {
+    return fallbackUsers;
+  }
+}
+
+export async function getComplaints(): Promise<Complaint[]> {
+  if (!(await isDatabaseAvailable())) return fallbackComplaints;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`SELECT * FROM complaints ORDER BY date_filed DESC, id`) as Record<string, unknown>[];
+    const complaintList = rows.map(mapComplaint);
+
+    const [attachments, actions, timeline] = await Promise.all([
+      sql`SELECT * FROM attachments` as Promise<Record<string, unknown>[]>
+,
+      sql`SELECT * FROM actions_taken ORDER BY date` as Promise<Record<string, unknown>[]>
+,
+      sql`SELECT * FROM timeline_entries ORDER BY date` as Promise<Record<string, unknown>[]>
+,
+    ]);
+
+    for (const c of complaintList) {
+      c.evidence = attachments
+        .filter((a) => a.complaint_id === c.id)
+        .map((a) => ({
+          id: a.id as string,
+          name: a.name as string,
+          type: a.type as string,
+          size: a.size as string,
+          uploadedAt: formatDate(a.uploaded_at),
+        }));
+      c.actions = actions
+        .filter((a) => a.complaint_id === c.id)
+        .map((a) => ({
+          id: a.id as string,
+          date: formatDate(a.date),
+          description: a.description as string,
+          personnel: a.personnel as string,
+          remarks: (a.remarks as string) ?? undefined,
+        }));
+      c.timeline = timeline
+        .filter((t) => t.complaint_id === c.id)
+        .map((t) => ({
+          id: t.id as string,
+          date: t.date as string,
+          status: t.status as Complaint["status"],
+          title: t.title as string,
+          description: t.description as string,
+          actor: t.actor as string,
+          actorRole: t.actor_role as string,
+        }));
+    }
+
+    return complaintList;
+  } catch {
+    return fallbackComplaints;
+  }
+}
+
+export async function getComplaintById(id: string): Promise<Complaint | undefined> {
+  const all = await getComplaints();
+  return all.find((c) => c.id === id);
+}
+
+export async function getComplaintByTracking(trackingNumber: string): Promise<Complaint | undefined> {
+  const all = await getComplaints();
+  return all.find(
+    (c) => c.trackingNumber.toLowerCase() === trackingNumber.trim().toLowerCase()
+  );
+}
+
+export async function getNotifications(): Promise<NotificationItem[]> {
+  if (!(await isDatabaseAvailable())) return fallbackNotifications;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`SELECT * FROM notifications ORDER BY date DESC`) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      id: r.id as string,
+      title: r.title as string,
+      message: r.message as string,
+      date: r.date as string,
+      read: Boolean(r.read),
+      type: r.type as NotificationItem["type"],
+      complaintId: (r.complaint_id as string) ?? undefined,
+    }));
+  } catch {
+    return fallbackNotifications;
+  }
+}
+
+export async function getAuditTrail(): Promise<AuditEntry[]> {
+  if (!(await isDatabaseAvailable())) return fallbackAudit;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`SELECT * FROM audit_trail ORDER BY timestamp DESC`) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      id: r.id as string,
+      timestamp: r.timestamp as string,
+      actor: r.actor as string,
+      role: r.role as string,
+      action: r.action as string,
+      target: r.target as string,
+      ipAddress: r.ip_address as string,
+      details: r.details as string,
+    }));
+  } catch {
+    return fallbackAudit;
+  }
+}

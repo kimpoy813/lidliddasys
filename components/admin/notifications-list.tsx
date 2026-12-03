@@ -39,8 +39,8 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
         </Button>
       </div>
 
-      <div className="bg-surface border border-border rounded-sm overflow-hidden">
-        <ul className="divide-y divide-[#ECEFF3]">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <ul className="divide-y divide-[#F2F4F7]">
           {items.map((n) => {
             const Icon = iconMap[n.type];
             return (
@@ -53,7 +53,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <p className="text-[14.5px] font-semibold text-text-primary">
+                    <p className="text-[14px] font-semibold text-text-primary">
                       {n.title}
                       {!n.read && (
                         <span
@@ -69,7 +69,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
                     {n.complaintId && (
                       <Link
                         href={`/admin/complaints/${n.complaintId}`}
-                        className="text-[13.5px] font-medium text-brand-blue underline underline-offset-4"
+                        className="text-[13px] font-medium text-brand-blue underline underline-offset-4"
                       >
                         View complaint
                       </Link>
@@ -78,7 +78,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
                       <button
                         type="button"
                         onClick={() => markRead(n.id)}
-                        className="text-[13.5px] text-text-muted hover:text-text-secondary"
+                        className="text-[13px] text-text-muted hover:text-text-secondary"
                       >
                         Mark as read
                       </button>

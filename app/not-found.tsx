@@ -19,7 +19,7 @@ export default function NotFound() {
         <div className="mx-auto flex h-16 max-w-[900px] items-center px-5">
           <Link href="/" className="flex items-center gap-2.5">
             <MunicipalSeal size={34} />
-            <span className="font-heading text-[18px] font-bold text-brand-navy">
+            <span className="text-[15px] font-semibold text-text-primary">
               BaraAction
             </span>
           </Link>
@@ -30,10 +30,10 @@ export default function NotFound() {
         <p className="tnum text-[13px] font-bold uppercase tracking-[0.12em] text-brand-blue">
           Error 404
         </p>
-        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
+        <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.024em] text-text-primary">
           We could not find that page
         </h1>
-        <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-text-secondary">
+        <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-text-secondary">
           The link may be broken, or the page may have moved. Nothing has happened
           to your complaint records. Choose where you want to go below.
         </p>
@@ -41,7 +41,7 @@ export default function NotFound() {
         <div className="mt-8 grid gap-3 border-t-2 border-brand-navy pt-6 sm:grid-cols-2">
           <Link
             href="/track"
-            className="group flex items-start gap-3 border border-border bg-surface px-5 py-4 hover:border-brand-navy hover:bg-surface-muted"
+            className="group flex items-start gap-3 rounded-lg border border-border bg-surface shadow-xs px-5 py-4 hover:border-brand-navy hover:bg-surface-muted"
           >
             <Search
               size={20}
@@ -49,17 +49,17 @@ export default function NotFound() {
               aria-hidden="true"
             />
             <span>
-              <span className="block font-heading text-[16px] font-bold text-brand-navy">
+              <span className="block text-[14px] font-semibold text-text-primary">
                 Track a complaint
               </span>
-              <span className="mt-0.5 block text-[14.5px] text-text-secondary">
+              <span className="mt-0.5 block text-[14px] text-text-secondary">
                 Look up a complaint using its BA-YYYY-NNNN number.
               </span>
             </span>
           </Link>
           <Link
             href="/help"
-            className="group flex items-start gap-3 border border-border bg-surface px-5 py-4 hover:border-brand-navy hover:bg-surface-muted"
+            className="group flex items-start gap-3 rounded-lg border border-border bg-surface shadow-xs px-5 py-4 hover:border-brand-navy hover:bg-surface-muted"
           >
             <LifeBuoy
               size={20}
@@ -67,10 +67,10 @@ export default function NotFound() {
               aria-hidden="true"
             />
             <span>
-              <span className="block font-heading text-[16px] font-bold text-brand-navy">
+              <span className="block text-[14px] font-semibold text-text-primary">
                 Get help
               </span>
-              <span className="mt-0.5 block text-[14.5px] text-text-secondary">
+              <span className="mt-0.5 block text-[14px] text-text-secondary">
                 Find guidance or contact the Municipal Office.
               </span>
             </span>

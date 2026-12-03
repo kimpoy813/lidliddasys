@@ -20,17 +20,17 @@ export default function ForgotPasswordPage() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-muted">
             <MailCheck size={27} className="text-brand-blue" aria-hidden="true" />
           </div>
-          <h2 className="mt-5 text-[21px] font-semibold text-text-primary">
+          <h2 className="mt-5 text-[20px] font-semibold text-text-primary">
             Check your email
           </h2>
-          <p className="mt-2 text-[13.5px] text-text-secondary leading-relaxed">
+          <p className="mt-2 text-[13px] text-text-secondary leading-relaxed">
             If an account exists for the email address provided, password reset
             instructions have been sent. Follow the link in the email to set a
             new password.
           </p>
           <Link
             href="/sign-in"
-            className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline"
+            className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
           >
             <ArrowLeft size={15} aria-hidden="true" />
             Back to Sign In
@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
           <h2 className="text-[22px] font-semibold text-text-primary">
             Reset your password
           </h2>
-          <p className="mt-1 text-[13.5px] text-text-secondary">
+          <p className="mt-1 text-[13px] text-text-secondary">
             Enter your registered email address and we will send you reset
             instructions.
           </p>

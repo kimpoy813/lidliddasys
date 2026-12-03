@@ -37,7 +37,7 @@ function Section({
 }) {
   return (
     <section className="py-5 first:pt-0">
-      <h2 className="font-heading text-[18px] font-bold text-brand-navy">{title}</h2>
+      <h2 className="text-[15px] font-semibold text-text-primary">{title}</h2>
       {description && <p className="mt-0.5 text-[13px] text-text-muted">{description}</p>}
       <div className="mt-3.5">{children}</div>
     </section>
@@ -50,7 +50,7 @@ function Field({ label, value, mono }: { label: string; value: React.ReactNode; 
       <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
         {label}
       </dt>
-      <dd className={`mt-1 text-[14.5px] text-text-primary ${mono ? "tnum" : ""}`}>
+      <dd className={`mt-1 text-[14px] text-text-primary ${mono ? "tnum" : ""}`}>
         {value}
       </dd>
     </div>
@@ -76,14 +76,14 @@ export default async function ComplaintDetailsPage({
     <div className="space-y-5">
       <Link
         href="/admin/complaints"
-        className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-text-secondary hover:text-text-primary"
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
         Back to complaint records
       </Link>
 
       {/* Case header */}
-      <div className="bg-surface border border-border rounded-sm px-5 py-5">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -92,16 +92,16 @@ export default async function ComplaintDetailsPage({
               </span>
               <StatusBadge status={complaint.status} />
               {complaint.priority === "Urgent" && (
-                <span className="inline-flex items-center gap-1 rounded-sm bg-[#FDEBEC] px-2 py-[3px] text-[12.5px] font-medium text-brand-red">
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3F2] px-2 py-[3px] text-[12.5px] font-medium text-brand-red">
                   <AlertTriangle size={12} aria-hidden="true" />
                   Urgent
                 </span>
               )}
             </div>
-            <h1 className="mt-2 font-heading text-[21px] font-bold tracking-tight text-text-primary leading-snug">
+            <h1 className="mt-2 font-heading text-[20px] font-bold tracking-tight text-text-primary leading-snug">
               {complaint.title}
             </h1>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-text-secondary">
+            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-text-secondary">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar size={14} className="text-text-muted" aria-hidden="true" />
                 Filed <span className="tnum">{complaint.dateFiled}</span>
@@ -130,9 +130,9 @@ export default async function ComplaintDetailsPage({
 
       <div className="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
         {/* Left content area */}
-        <div className="bg-surface border border-border rounded-sm px-5 py-5 divide-y divide-border">
+        <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs divide-y divide-border">
           <Section title="Complaint description">
-            <p className="text-[14.5px] leading-relaxed text-text-secondary">
+            <p className="text-[14px] leading-relaxed text-text-secondary">
               {complaint.description}
             </p>
           </Section>
@@ -164,7 +164,7 @@ export default async function ComplaintDetailsPage({
                 {complaint.evidence.map((file) => (
                   <li
                     key={file.id}
-                    className="flex items-center justify-between gap-3 rounded-md border border-border bg-[#FAFBFC] px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-md border border-border bg-[#F9FAFB] px-3.5 py-2.5"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Paperclip size={15} className="text-text-muted shrink-0" aria-hidden="true" />
@@ -179,7 +179,7 @@ export default async function ComplaintDetailsPage({
                     </div>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 text-[13.5px] font-medium text-brand-blue hover:underline shrink-0"
+                      className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline shrink-0"
                     >
                       <Download size={13} aria-hidden="true" />
                       Download
@@ -201,7 +201,7 @@ export default async function ComplaintDetailsPage({
                   <li key={action.id} className="flex gap-3">
                     <div className="mt-1.5 h-2 w-2 rounded-full bg-brand-blue shrink-0" aria-hidden="true" />
                     <div>
-                      <p className="text-[14.5px] text-text-primary leading-relaxed">
+                      <p className="text-[14px] text-text-primary leading-relaxed">
                         {action.description}
                       </p>
                       <p className="mt-1 text-[13px] text-text-muted">
@@ -210,7 +210,7 @@ export default async function ComplaintDetailsPage({
                         <span className="tnum">{action.date}</span>
                       </p>
                       {action.remarks && (
-                        <p className="mt-1 text-[13.5px] text-text-secondary">
+                        <p className="mt-1 text-[13px] text-text-secondary">
                           Remarks: {action.remarks}
                         </p>
                       )}
@@ -223,26 +223,26 @@ export default async function ComplaintDetailsPage({
 
           <Section title="Resolution details">
             {complaint.resolution ? (
-              <div className="rounded-md border border-[#CDE5D7] bg-[#EAF5EE] px-4 py-3.5">
+              <div className="rounded-md border border-[#ABEFC6] bg-[#ECFDF3] px-4 py-3.5">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={17} className="text-brand-green" aria-hidden="true" />
-                  <p className="text-[14.5px] font-semibold text-brand-green">
+                  <p className="text-[14px] font-semibold text-brand-green">
                     Resolved on <span className="tnum">{complaint.resolutionDate}</span>
                   </p>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#1F5C3B]">
+                <p className="mt-2 text-[14px] leading-relaxed text-[#067647]">
                   {complaint.resolution}
                 </p>
               </div>
             ) : complaint.rejectionReason ? (
-              <div className="rounded-md border border-[#F0C9CD] bg-[#FDEBEC] px-4 py-3.5">
+              <div className="rounded-md border border-[#FECDCA] bg-[#FEF3F2] px-4 py-3.5">
                 <div className="flex items-center gap-2">
                   <AlertTriangle size={17} className="text-brand-red" aria-hidden="true" />
-                  <p className="text-[14.5px] font-semibold text-brand-red">
+                  <p className="text-[14px] font-semibold text-brand-red">
                     Complaint rejected
                   </p>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#8C2229]">
+                <p className="mt-2 text-[14px] leading-relaxed text-[#912018]">
                   {complaint.rejectionReason}
                 </p>
               </div>
@@ -258,7 +258,7 @@ export default async function ComplaintDetailsPage({
         {/* Right content area: metadata and timeline */}
         <div className="space-y-5">
           <div className="border-t-4 border-brand-navy bg-surface px-5 py-5 xl:sticky xl:top-4">
-            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
+            <h2 className="text-[15px] font-semibold text-text-primary">
               Case information
             </h2>
             <dl className="mt-4 space-y-4">
@@ -305,8 +305,8 @@ export default async function ComplaintDetailsPage({
             </dl>
           </div>
 
-          <div className="bg-surface border border-border rounded-sm px-5 py-5">
-            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+            <h2 className="text-[15px] font-semibold text-text-primary">
               Important dates
             </h2>
             <dl className="mt-4 space-y-3.5">
@@ -318,8 +318,8 @@ export default async function ComplaintDetailsPage({
             </dl>
           </div>
 
-          <div className="bg-surface border border-border rounded-sm px-5 py-5">
-            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+            <h2 className="text-[15px] font-semibold text-text-primary">
               Complaint timeline
             </h2>
             <ol className="mt-4 space-y-0">
@@ -335,21 +335,21 @@ export default async function ComplaintDetailsPage({
                     className={`relative mt-1.5 h-[11px] w-[11px] rounded-full border-2 shrink-0 ${
                       i === complaint.timeline.length - 1
                         ? "border-brand-blue bg-brand-blue"
-                        : "border-[#B8C0CC] bg-surface"
+                        : "border-[#D0D5DD] bg-surface"
                     }`}
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-[13.5px] font-semibold text-text-primary leading-snug">
+                    <p className="text-[13px] font-semibold text-text-primary leading-snug">
                       {entry.title}
                     </p>
                     <p className="mt-0.5 text-[13px] text-text-secondary leading-relaxed">
                       {entry.description}
                     </p>
-                    <p className="mt-1 tnum text-[12px] text-text-muted">
+                    <p className="mt-1 tnum text-[12.5px] text-text-muted">
                       {entry.date}
                     </p>
-                    <p className="text-[12px] text-text-muted">
+                    <p className="text-[12.5px] text-text-muted">
                       {entry.actor} · {entry.actorRole}
                     </p>
                   </div>
@@ -358,16 +358,16 @@ export default async function ComplaintDetailsPage({
             </ol>
           </div>
 
-          <div className="bg-surface border border-border rounded-sm px-5 py-5">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
             <h2 className="text-[14px] font-semibold text-text-primary">
               Administrative metadata
             </h2>
-            <dl className="mt-4 space-y-3 text-[13.5px]">
-              <div className="flex justify-between gap-3 border-b border-[#ECEFF3] pb-2">
+            <dl className="mt-4 space-y-3 text-[13px]">
+              <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
                 <dt className="text-text-muted">Record ID</dt>
                 <dd className="tnum text-text-secondary">{complaint.id}</dd>
               </div>
-              <div className="flex justify-between gap-3 border-b border-[#ECEFF3] pb-2">
+              <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
                 <dt className="text-text-muted">Encoding</dt>
                 <dd className="text-text-secondary">
                   {complaint.channel === "Walk-in" ? "Barangay encoded" : "Resident submitted"}

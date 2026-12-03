@@ -8,7 +8,7 @@ import { Info } from "lucide-react";
 export function DemoNotice({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex items-start gap-2 rounded-md border border-[#E4D3A4] bg-[#FFF9E9] px-3 py-2 text-[12px] text-[#6B5316] ${className}`}
+      className={`flex items-start gap-2 rounded-md border border-[#FEDF89] bg-[#FFFAEB] px-3 py-2 text-[12.5px] text-[#B54708] ${className}`}
       role="note"
     >
       <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />

@@ -225,7 +225,7 @@ export function ComplaintForm({
       <div className="mx-auto max-w-2xl">
         <div className="border-t-4 border-brand-green bg-surface px-6 py-10">
           <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#EAF5EE]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#ECFDF3]">
               <FileCheck2 size={26} className="text-brand-green" aria-hidden="true" />
             </span>
             <div>
@@ -287,7 +287,7 @@ export function ComplaintForm({
     <div className="mx-auto max-w-3xl space-y-6">
       <Link
         href={backHref}
-        className="inline-flex items-center gap-1.5 text-[14.5px] font-medium text-text-secondary hover:text-brand-navy"
+        className="inline-flex items-center gap-1.5 text-[14px] font-medium text-text-secondary hover:text-brand-navy"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         {backLabel}
@@ -328,7 +328,7 @@ export function ComplaintForm({
                           ? "bg-brand-green text-white"
                           : isCurrent
                             ? "bg-brand-navy text-white"
-                            : "bg-[#E7EBF0] text-text-secondary"
+                            : "bg-[#F2F4F7] text-text-secondary"
                       }`}
                       aria-hidden="true"
                     >
@@ -336,14 +336,14 @@ export function ComplaintForm({
                     </span>
                     <span className="min-w-0">
                       <span
-                        className={`block text-[15.5px] font-semibold ${
+                        className={`block text-[15px] font-semibold ${
                           isCurrent ? "text-brand-navy" : "text-text-primary"
                         }`}
                       >
                         {s.title}
                       </span>
                       {isCurrent && (
-                        <span className="block text-[13.5px] text-text-secondary">
+                        <span className="block text-[13px] text-text-secondary">
                           You are on this step
                         </span>
                       )}
@@ -371,10 +371,10 @@ export function ComplaintForm({
         noValidate
         className="border-t-2 border-brand-navy bg-surface p-5 sm:p-6"
       >
-        <h2 className="font-heading text-[22px] font-bold text-brand-navy">
+        <h2 className="text-[18px] font-semibold text-text-primary">
           {steps[step - 1].title}
         </h2>
-        <p className="mt-1 text-[14.5px] text-text-secondary">
+        <p className="mt-1 text-[14px] text-text-secondary">
           Step {step} of {steps.length}
         </p>
         <hr className="mt-4 border-border" />
@@ -609,7 +609,7 @@ export function ComplaintForm({
                       className={`flex cursor-pointer items-start gap-3 border-2 px-4 py-3 transition-colors ${
                         form.priority === option.value
                           ? "border-brand-navy bg-surface-muted"
-                          : "border-border hover:border-[#9AA6B5]"
+                          : "border-border hover:border-[#98A2B3]"
                       }`}
                     >
                       <input
@@ -619,10 +619,10 @@ export function ComplaintForm({
                         value={option.value}
                         checked={form.priority === option.value}
                         onChange={(e) => update("priority", e.target.value)}
-                        className="mt-0.5 h-5 w-5 accent-[#2346A0]"
+                        className="mt-0.5 h-5 w-5 accent-[#2551B8]"
                       />
                       <span>
-                        <span className="block text-[15.5px] font-semibold text-text-primary">
+                        <span className="block text-[15px] font-semibold text-text-primary">
                           {option.label}
                         </span>
                         <span className="block text-[14px] text-text-secondary">
@@ -634,13 +634,13 @@ export function ComplaintForm({
                 </div>
               </fieldset>
 
-              <div className="flex items-start gap-2.5 border-l-4 border-[#C99A2E] bg-[#FFF8E5] px-4 py-3">
+              <div className="flex items-start gap-2.5 border-l-4 border-[#C99A2E] bg-[#FFFAEB] px-4 py-3">
                 <AlertCircle
                   size={18}
-                  className="mt-0.5 shrink-0 text-[#6B430C]"
+                  className="mt-0.5 shrink-0 text-[#93370D]"
                   aria-hidden="true"
                 />
-                <p className="text-[14.5px] leading-relaxed text-[#5C3A09]">
+                <p className="text-[14px] leading-relaxed text-[#93370D]">
                   For emergencies or immediate threats to life and property,
                   contact your barangay office or emergency services directly.
                   BaraAction is not an emergency response system.
@@ -653,16 +653,16 @@ export function ComplaintForm({
             <>
               <div>
                 <Label optional>Supporting evidence</Label>
-                <p className="mb-3 text-[14.5px] leading-relaxed text-text-secondary">
+                <p className="mb-3 text-[14px] leading-relaxed text-text-secondary">
                   Photographs or documents that support the complaint. JPG, PNG,
                   or PDF, up to 5 MB each.
                 </p>
                 <label
                   htmlFor="evidence"
-                  className="flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-border bg-[#FAFBFC] px-6 py-10 transition-colors hover:border-brand-blue hover:bg-surface-muted/50 focus-within:border-brand-navy focus-within:bg-surface-muted"
+                  className="flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-border bg-[#F9FAFB] px-6 py-10 transition-colors hover:border-brand-blue hover:bg-surface-muted/50 focus-within:border-brand-navy focus-within:bg-surface-muted"
                 >
                   <UploadCloud size={28} className="text-brand-navy" aria-hidden="true" />
-                  <span className="text-[15.5px] font-semibold text-text-primary">
+                  <span className="text-[15px] font-semibold text-text-primary">
                     Select files to upload
                   </span>
                   <span className="text-[14px] text-text-secondary">
@@ -709,7 +709,7 @@ export function ComplaintForm({
                   className="mt-0.5 shrink-0 text-brand-blue"
                   aria-hidden="true"
                 />
-                <p className="text-[14.5px] leading-relaxed text-text-secondary">
+                <p className="text-[14px] leading-relaxed text-text-secondary">
                   Evidence is optional, but it helps the barangay assess the
                   complaint faster. Do not upload documents unrelated to the
                   concern.
@@ -721,8 +721,8 @@ export function ComplaintForm({
           {step === 4 && (
             <>
               {outstanding.length > 0 && (
-                <div className="border-l-4 border-[#C99A2E] bg-[#FFF8E5] px-4 py-3">
-                  <p className="text-[15px] font-semibold text-[#5C3A09]">
+                <div className="border-l-4 border-[#C99A2E] bg-[#FFFAEB] px-4 py-3">
+                  <p className="text-[15px] font-semibold text-[#93370D]">
                     {outstanding.length} item{outstanding.length === 1 ? "" : "s"} still{" "}
                     {outstanding.length === 1 ? "needs" : "need"} attention before you
                     can submit.
@@ -816,17 +816,17 @@ export function ComplaintForm({
           )}
 
           {submitError && (
-            <div className="flex items-start gap-2.5 border-l-4 border-brand-red bg-[#FDEBEC] px-4 py-3" role="alert">
+            <div className="flex items-start gap-2.5 border-l-4 border-brand-red bg-[#FEF3F2] px-4 py-3" role="alert">
               <AlertCircle
                 size={18}
                 className="mt-0.5 shrink-0 text-brand-red"
                 aria-hidden="true"
               />
               <div>
-                <p className="text-[15px] font-semibold text-[#7C1D24]">
+                <p className="text-[15px] font-semibold text-[#912018]">
                   The complaint was not submitted
                 </p>
-                <p className="mt-0.5 text-[14.5px] text-[#7C1D24]">
+                <p className="mt-0.5 text-[14px] text-[#912018]">
                   {submitError} Your answers are still here. Try again.
                 </p>
               </div>

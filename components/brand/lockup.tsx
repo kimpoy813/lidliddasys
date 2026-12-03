@@ -34,7 +34,7 @@ export function BrandLockup({
         {showSubtitle && (
           <div
             className={`${
-              size === "lg" ? "text-[12px]" : "text-[11px]"
+              size === "lg" ? "text-[12.5px]" : "text-[11px]"
             } ${isLight ? "text-white/70" : "text-text-secondary"}`}
           >
             Community Complaint Handling System

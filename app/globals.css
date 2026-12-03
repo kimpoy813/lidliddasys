@@ -2,80 +2,121 @@
 
 /* ============================================================
    BaraAction — Municipality of Lidlidda, Ilocos Sur
-   Institutional Design Tokens
+
+   Visual direction: a modern operations product. Dense, quiet,
+   high-contrast surfaces; one accent colour; depth used to
+   separate layers rather than to decorate. Colour only ever
+   appears to mean something.
    ============================================================ */
 
 :root {
-  /* Primary brand */
-  --brand-navy: #10184A;
-  --brand-blue: #2346A0;
-  --brand-gold: #E6B932;
-  --brand-red: #B4232D;
-  --brand-green: #28734A;
+  /* Neutral ramp — cool, not warm, so data stays legible */
+  --gray-25: #FCFCFD;
+  --gray-50: #F9FAFB;
+  --gray-100: #F2F4F7;
+  --gray-200: #E4E7EC;
+  --gray-300: #D0D5DD;
+  --gray-400: #98A2B3;
+  --gray-500: #667085;
+  --gray-600: #475467;
+  --gray-700: #344054;
+  --gray-800: #1D2939;
+  --gray-900: #101828;
+  --gray-950: #0C111D;
 
-  /* Neutrals */
-  --background: #F5F6F8;
+  /* Identity — a single ink accent, deeper and cooler than before */
+  --accent-50: #EEF4FF;
+  --accent-100: #DCE7FE;
+  --accent-200: #C3D6FD;
+  --accent-500: #3B6FE0;
+  --accent-600: #2551B8;
+  --accent-700: #1C3E90;
+  --accent-800: #162F6E;
+  --accent-900: #10224F;
+
+  /* Semantics — matched saturation so no one status shouts */
+  --success-50: #ECFDF3;
+  --success-200: #ABEFC6;
+  --success-600: #067647;
+  --success-700: #085D3A;
+  --warning-50: #FFFAEB;
+  --warning-200: #FEDF89;
+  --warning-600: #B54708;
+  --warning-700: #93370D;
+  --danger-50: #FEF3F2;
+  --danger-200: #FECDCA;
+  --danger-600: #B42318;
+  --danger-700: #912018;
+
+  /* Surfaces */
+  --background: var(--gray-50);
   --surface: #FFFFFF;
-  --surface-muted: #EDF1FA;
-  --border: #DDE2E9;
+  --surface-raised: #FFFFFF;
+  --surface-muted: var(--gray-100);
+  --surface-sunken: var(--gray-100);
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
 
-  --text-primary: #182230;
-  --text-secondary: #526071;
-  --text-muted: #64748B;
+  /* Text — four steps, each with a job */
+  --text-primary: var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-muted: var(--gray-500);
+  --text-faint: var(--gray-400);
 
   /* Interactive */
-  --primary: #2346A0;
-  --primary-hover: #1B367D;
-  --primary-active: #14295F;
+  --primary: var(--accent-600);
+  --primary-hover: var(--accent-700);
+  --primary-active: var(--accent-800);
   --primary-foreground: #FFFFFF;
-  --focus-ring: #5475C7;
-  --nav-selected: #24346A;
-  --disabled-bg: #E5E7EB;
-  --disabled-text: #64748B;
+  --focus-ring: var(--accent-500);
+  --nav-selected: var(--accent-50);
+  --disabled-bg: var(--gray-100);
+  --disabled-text: var(--gray-400);
 
-  /* Semantic */
-  --success: #28734A;
-  --warning: #8A570F;
-  --danger: #B4232D;
+  /* Semantic aliases */
+  --success: var(--success-600);
+  --warning: var(--warning-600);
+  --danger: var(--danger-600);
 
-  /* Radius — squared civic geometry (Swiss direction) */
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  /* Radius — one scale, tuned to 6/8px. Modern, not pill-shaped. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Elevation — four levels, all very low contrast */
+  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-sm:
+    0 1px 3px 0 rgb(16 24 40 / 0.10), 0 1px 2px -1px rgb(16 24 40 / 0.06);
+  --shadow-md:
+    0 4px 8px -2px rgb(16 24 40 / 0.10), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-lg:
+    0 12px 16px -4px rgb(16 24 40 / 0.08), 0 4px 6px -2px rgb(16 24 40 / 0.03);
+  --shadow-xl:
+    0 20px 24px -4px rgb(16 24 40 / 0.08), 0 8px 8px -4px rgb(16 24 40 / 0.03);
 
   /* Layout */
-  --sidebar-width: 248px;
+  --sidebar-width: 260px;
   --header-height: 64px;
-
-  /* Shadow */
-  --shadow-sm: 0 1px 2px rgba(16, 24, 74, 0.06);
-  --shadow-md: 0 2px 6px rgba(16, 24, 74, 0.08);
-
-  /* Chart palette */
-  --chart-blue: #2346A0;
-  --chart-navy: #10184A;
-  --chart-blue-muted: #7691CA;
-  --chart-gold: #D2A52C;
-  --chart-green: #28734A;
-  --chart-slate: #8995A8;
-  --chart-red: #B4232D;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
 
-  --color-brand-navy: var(--brand-navy);
-  --color-brand-blue: var(--brand-blue);
-  --color-brand-gold: var(--brand-gold);
-  --color-brand-red: var(--brand-red);
-  --color-brand-green: var(--brand-green);
+  --color-brand-navy: var(--gray-900);
+  --color-brand-blue: var(--accent-600);
+  --color-brand-gold: var(--warning-600);
+  --color-brand-red: var(--danger-600);
+  --color-brand-green: var(--success-600);
 
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
 
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
@@ -88,84 +129,141 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
 
-  --font-sans: "Public Sans", Inter, Arial, sans-serif;
-  --font-heading: "Atkinson Hyperlegible", "Public Sans", Arial, sans-serif;
+  --color-accent-50: var(--accent-50);
+  --color-accent-100: var(--accent-100);
+  --color-accent-200: var(--accent-200);
+  --color-accent-500: var(--accent-500);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
 
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  --color-success-50: var(--success-50);
+  --color-success-200: var(--success-200);
+  --color-warning-50: var(--warning-50);
+  --color-danger-50: var(--danger-50);
 
-  --shadow-sm: 0 1px 2px rgba(16, 24, 74, 0.06);
-  --shadow-md: 0 2px 6px rgba(16, 24, 74, 0.08);
+  --font-sans:
+    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-heading:
+    "Inter Tight Variable", "Inter Tight", "Inter Variable", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--text-primary);
-  font-family: "Public Sans", Inter, Arial, sans-serif;
-  font-size: 16px;
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
+  font-size: 15px;
   line-height: 1.6;
+  font-feature-settings: "cv11", "ss01";
+  font-variation-settings: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Display typography — Atkinson Hyperlegible headings (UI UX Pro Max:
-   Accessibility First pairing). Body copy remains Public Sans. */
-h1, h2, h3,
+/* Display type. Tight, confident, slightly negative tracking.
+   This is the single biggest departure from document-style headings. */
+h1,
+h2,
+h3,
 .font-heading {
   font-family: var(--font-heading);
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.021em;
   text-wrap: balance;
 }
 
-/* Tabular numerals for data */
-.tnum {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
+h1 {
+  letter-spacing: -0.028em;
 }
 
-/* Focus visibility — 3px ring, WCAG 2.2 AA and UI UX Pro Max
-   "Accessible & Ethical" requirement */
-:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-radius: 2px;
+/* Numerals: tabular in tables only, proportional everywhere else. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
 }
-/* Minimum interactive target — 44px where the control is icon-only or
-   standalone. Text links inside prose are exempt by WCAG target size
-   (inline exception). */
+
+/* Long-form copy */
+.prose-civic {
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+.prose-civic > * + * {
+  margin-top: 1em;
+}
+.prose-civic strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.prose-civic a {
+  color: var(--accent-600);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent-200);
+}
+.prose-civic a:hover {
+  text-decoration-color: var(--accent-600);
+}
+
+/* Focus — a ring, offset, never a glow */
+:focus-visible {
+  outline: 2px solid var(--accent-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .tap-target {
   min-height: 44px;
   min-width: 44px;
 }
 
-/* Selection */
 ::selection {
-  background: rgba(35, 70, 160, 0.18);
+  background: var(--accent-100);
+  color: var(--accent-900);
 }
 
-/* Scrollbar — restrained */
+/* Scrollbar — thin and unobtrusive */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #B8C0CC transparent;
+  scrollbar-color: var(--gray-300) transparent;
 }
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #B8C0CC;
-  border-radius: 4px;
+  background: var(--gray-300);
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-400);
+  border: 3px solid transparent;
+  background-clip: content-box;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -200,64 +298,104 @@ h1, h2, h3,
   display: none;
 }
 
-/* Swiss hairline: stronger horizontal rules on primary structure */
-.rule-strong {
-  border: 0;
-  border-top: 2px solid var(--brand-navy);
-}
-
-/* Eyebrow label — uppercase section marker */
-.eyebrow {
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-/* Utility: institutional section divider */
-.section-rule {
+/* Structural helpers */
+.rule {
   border: 0;
   border-top: 1px solid var(--border);
 }
-
-/* Utility: heritage gold accent rule */
-.gold-rule {
-  height: 4px;
-  width: 48px;
-  background: var(--brand-gold);
-  border-radius: 0;
+.rule-strong {
+  border: 0;
+  border-top: 1px solid var(--border-strong);
 }
 
-/* Table base */
+/* Section label: small, uppercase, quietly tracked. No chip, no bar. */
+.section-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.gold-rule {
+  height: 2px;
+  width: 24px;
+  background: var(--accent-500);
+  border-radius: 999px;
+}
+
+/* Data tables — the core surface of an operations product */
 .data-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
 }
 .data-table thead th {
   text-align: left;
-  font-weight: 700;
-  font-size: 12.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  background: var(--surface-muted);
-  border-bottom: 2px solid var(--brand-navy);
-  padding: 10px 14px;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
   white-space: nowrap;
+  vertical-align: middle;
 }
 .data-table tbody td {
-  padding: 12px 14px;
-  border-bottom: 1px solid #ECEFF3;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--gray-100);
   vertical-align: middle;
   color: var(--text-primary);
 }
 .data-table tbody tr:last-child td {
   border-bottom: 0;
 }
+.data-table tbody tr {
+  transition: background-color 120ms ease;
+}
 .data-table tbody tr:hover td {
-  background: #FAFBFC;
+  background: var(--gray-50);
+}
+
+/* Type scale — twelve steps, each with a fixed job.
+   10.5/11 caption · 12.5 meta · 13 body-sm · 14 body · 15 body-lg
+   16 lead · 18 h4 · 20 h3 · 24 h2 · 30 display-sm · 40 display · 52 display-lg */
+.type-caption { font-size: 11px; line-height: 1.45; letter-spacing: 0.02em; }
+.type-meta { font-size: 12.5px; line-height: 1.5; }
+
+/* Definition list for record metadata */
+.meta-list {
+  font-size: 13.5px;
+}
+.meta-list > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 32%) 1fr;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.meta-list > div:last-child {
+  border-bottom: 0;
+}
+.meta-list dt {
+  color: var(--text-muted);
+}
+.meta-list dd {
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 /* Skip link */
@@ -265,17 +403,19 @@ h1, h2, h3,
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--brand-navy);
+  background: var(--gray-900);
   color: #fff;
   padding: 10px 16px;
+  border-radius: 0 0 8px 0;
   z-index: 100;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
 }
 .skip-link:focus {
-  left: 8px;
-  top: 8px;
+  left: 0;
+  top: 0;
 }
-/* Anti-slop R-39: explicit interaction affordances */
+
 a[href],
 button:not(:disabled),
 summary,

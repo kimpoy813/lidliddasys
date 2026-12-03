@@ -56,7 +56,7 @@ export default function ReportsPage() {
         description="Generate printable administrative reports from the complaint records you are authorized to view."
       />
 
-      <div className="bg-surface border border-border rounded-sm p-4">
+      <div className="rounded-lg border border-border bg-surface shadow-xs p-4">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-end">
           <div className="flex-1">
             <label htmlFor="report-type" className="mb-1.5 block text-[14px] font-semibold text-text-primary">
@@ -101,17 +101,17 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-border">
-          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <div className="px-4 py-3 border-b border-border">
+          <h2 className="text-[15px] font-semibold text-text-primary">
             Available reports
           </h2>
         </div>
-        <ul className="divide-y divide-[#ECEFF3]">
+        <ul className="divide-y divide-[#F2F4F7]">
           {reports.map((report) => (
             <li
               key={report.title}
-              className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 px-5 py-4"
+              className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 px-4 py-3"
             >
               <FileBarChart size={20} className="text-brand-blue shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <div className="min-w-0 flex-1">
@@ -119,11 +119,11 @@ export default function ReportsPage() {
                   <h3 className="text-[14px] font-semibold text-text-primary">
                     {report.title}
                   </h3>
-                  <span className="rounded-sm bg-[#EEF1F4] px-1.5 py-0.5 text-[12px] font-medium text-text-secondary">
+                  <span className="rounded-md bg-[#F2F4F7] px-1.5 py-0.5 text-[12.5px] font-medium text-text-secondary">
                     {report.type}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[13.5px] text-text-secondary">
+                <p className="mt-0.5 text-[13px] text-text-secondary">
                   {report.description}
                 </p>
               </div>

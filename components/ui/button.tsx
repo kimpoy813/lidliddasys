@@ -1,7 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "destructive" | "ghost" | "outline-danger";
-type Size = "sm" | "md" | "lg";
+type Variant = "primary" | "secondary" | "destructive" | "ghost" | "outline-danger" | "link";
+type Size = "xs" | "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -9,23 +9,28 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
+const base =
+  "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap select-none transition-all duration-100 disabled:cursor-not-allowed disabled:bg-[var(--gray-100)] disabled:text-[var(--gray-400)] disabled:border-[var(--gray-200)] disabled:shadow-none";
+
 const variants: Record<Variant, string> = {
   primary:
-    "bg-primary text-white border border-primary hover:bg-primary-hover active:bg-primary-active disabled:bg-disabled-bg disabled:text-disabled-text disabled:border-disabled-bg",
+    "bg-primary text-white border border-primary shadow-xs hover:bg-primary-hover hover:shadow-sm active:bg-primary-active active:shadow-none",
   secondary:
-    "bg-surface text-text-primary border-2 border-border hover:bg-[#F3F4F6] hover:border-[#9AA6B5] active:bg-[#ECEFF3] disabled:bg-disabled-bg disabled:text-disabled-text",
+    "bg-surface text-text-primary border border-border-strong shadow-xs hover:bg-[var(--gray-50)] active:bg-[var(--gray-100)]",
   destructive:
-    "bg-brand-red text-white border border-brand-red hover:bg-[#9C1E27] active:bg-[#861A22] disabled:bg-disabled-bg disabled:text-disabled-text disabled:border-disabled-bg",
+    "bg-brand-red text-white border border-brand-red shadow-xs hover:bg-[var(--danger-700)] active:bg-[#7A1A14]",
   "outline-danger":
-    "bg-surface text-brand-red border border-brand-red/40 hover:bg-[#FDEBEC] hover:border-brand-red active:bg-[#FBD7DA]",
+    "bg-surface text-brand-red border border-[var(--danger-200)] shadow-xs hover:bg-danger-50 hover:border-brand-red",
   ghost:
-    "bg-transparent text-text-secondary border border-transparent hover:bg-[#ECEFF3] hover:text-text-primary active:bg-[#E3E7EC]",
+    "bg-transparent text-text-secondary border border-transparent hover:bg-[var(--gray-100)] hover:text-text-primary active:bg-[var(--gray-200)]",
+  link: "bg-transparent text-brand-blue border border-transparent underline underline-offset-4 decoration-1 hover:decoration-2 px-0 h-auto",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-[14px] gap-1.5",
-  md: "h-11 px-4 text-[15px] gap-2",
-  lg: "h-12 px-5 text-[16px] gap-2",
+  xs: "h-7 px-2.5 text-[12.5px]",
+  sm: "h-8 px-3 text-[13px]",
+  md: "h-9 px-3.5 text-[13px]",
+  lg: "h-10 px-4 text-[14px]",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -35,9 +40,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <button
       ref={ref}
-      className={`inline-flex items-center justify-center font-semibold rounded-sm transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed select-none ${variants[variant]} ${
-        sizes[size]
-      } ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`${base} ${variants[variant]} ${sizes[size]} ${
+        fullWidth ? "w-full" : ""
+      } ${className}`}
       {...props}
     >
       {children}

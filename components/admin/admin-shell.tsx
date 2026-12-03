@@ -120,7 +120,7 @@ export function AdminShell({
           <MunicipalSeal size={40} />
           {!collapsed && (
             <div className="leading-tight min-w-0">
-              <div className="text-[16px] font-bold">BaraAction</div>
+              <div className="font-heading text-[18px] font-bold">BaraAction</div>
               <div className="text-[10.5px] text-white/55 truncate">
                 Community Complaint Handling System
               </div>
@@ -157,7 +157,7 @@ export function AdminShell({
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       title={collapsed ? item.label : undefined}
-                      className={`relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors duration-150 ${
+                      className={`relative flex min-h-10 items-center gap-2.5 rounded-sm px-2.5 py-2 text-[14px] transition-colors duration-150 ${
                         active
                           ? "bg-nav-selected text-white font-medium"
                           : "text-white/70 hover:bg-white/[0.06] hover:text-white"
@@ -165,7 +165,7 @@ export function AdminShell({
                     >
                       {active && (
                         <span
-                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-brand-gold"
+                          className="absolute bottom-1.5 left-0 top-1.5 w-[3px] bg-brand-gold"
                           aria-hidden="true"
                         />
                       )}
@@ -185,13 +185,13 @@ export function AdminShell({
         <button
           type="button"
           onClick={() => setUserMenuOpen((v) => !v)}
-          className={`w-full flex items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-white/[0.06] transition-colors ${collapsed ? "justify-center" : ""}`}
+          className={`w-full flex items-center gap-2.5 rounded-sm px-2 py-2 text-left hover:bg-white/[0.06] transition-colors ${collapsed ? "justify-center" : ""}`}
         >
           <UserCircle2 size={26} className="text-white/70 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block text-[12.5px] font-medium truncate">{userName}</span>
+                <span className="block text-[13.5px] font-medium truncate">{userName}</span>
                 <span className="block text-[11px] text-white/45 truncate">{userRoleLabel}</span>
               </span>
               <ChevronDown size={15} className="text-white/45 shrink-0" aria-hidden="true" />
@@ -199,14 +199,14 @@ export function AdminShell({
           )}
         </button>
         {userMenuOpen && !collapsed && (
-          <div className="mt-1.5 rounded-md border border-white/10 bg-[#16205C] py-1">
-            <Link href="/admin/settings" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-white/75 hover:bg-white/[0.06]">
+          <div className="mt-1.5 rounded-sm border border-white/10 bg-[#16205C] py-1">
+            <Link href="/admin/settings" className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-white/75 hover:bg-white/[0.06]">
               <Settings size={14} aria-hidden="true" /> Account settings
             </Link>
-            <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-white/75 hover:bg-white/[0.06]">
+            <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-white/75 hover:bg-white/[0.06]">
               <HelpCircle size={14} aria-hidden="true" /> Help and support
             </Link>
-            <Link href="/sign-in" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-white/75 hover:bg-white/[0.06] border-t border-white/10 mt-1 pt-2">
+            <Link href="/sign-in" className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-white/75 hover:bg-white/[0.06] border-t border-white/10 mt-1 pt-2">
               <LogOut size={14} aria-hidden="true" /> Sign out
             </Link>
           </div>
@@ -246,7 +246,7 @@ export function AdminShell({
           <header className="sticky top-0 z-30 h-16 bg-surface border-b border-border flex items-center gap-3 px-4 sm:px-6">
             <button
               type="button"
-              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary"
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
             >
@@ -254,14 +254,14 @@ export function AdminShell({
             </button>
             <button
               type="button"
-              className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[#F0F2F5] hover:text-text-secondary"
+              className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-sm text-text-muted hover:bg-[#F0F2F5] hover:text-text-secondary"
               onClick={() => setCollapsed((v) => !v)}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               <ChevronsLeft size={17} className={`transition-transform ${collapsed ? "rotate-180" : ""}`} />
             </button>
 
-            <nav className="hidden md:flex items-center gap-1.5 text-[12.5px] text-text-muted min-w-0" aria-label="Breadcrumb">
+            <nav className="hidden md:flex items-center gap-1.5 text-[13.5px] text-text-muted min-w-0" aria-label="Breadcrumb">
               <span className="truncate">{workspace}</span>
               <ChevronRight size={13} className="shrink-0" aria-hidden="true" />
               <span className="text-text-secondary font-medium truncate">
@@ -276,12 +276,12 @@ export function AdminShell({
                   type="search"
                   placeholder="Search tracking number or title"
                   aria-label="Search complaints"
-                  className="h-9 w-[240px] xl:w-[280px] rounded-md border border-border bg-[#F8F9FB] pl-9 pr-3 text-[13px] placeholder:text-text-muted focus:bg-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus-ring/30"
+                  className="h-9 w-[240px] xl:w-[280px] rounded-sm border border-border bg-[#F8F9FB] pl-9 pr-3 text-[13px] placeholder:text-text-muted focus:bg-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus-ring/30"
                 />
               </div>
               <Link
                 href="/admin/notifications"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F8F9FB]"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary hover:bg-[#F8F9FB]"
                 aria-label="Notifications"
               >
                 <Bell size={17} aria-hidden="true" />
@@ -290,7 +290,7 @@ export function AdminShell({
               <div className="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-border">
                 <UserCircle2 size={26} className="text-text-muted" strokeWidth={1.5} aria-hidden="true" />
                 <div className="leading-tight">
-                  <p className="text-[12.5px] font-medium text-text-primary max-w-[140px] truncate">
+                  <p className="text-[13.5px] font-medium text-text-primary max-w-[140px] truncate">
                     {userName}
                   </p>
                   <p className="text-[11px] text-text-muted">{userRoleLabel}</p>

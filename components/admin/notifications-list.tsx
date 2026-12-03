@@ -28,7 +28,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
   return (
     <>
       <div className="flex items-center justify-between gap-4">
-        <p className="text-[13px] text-text-secondary">
+        <p className="text-[14px] text-text-secondary">
           {unread > 0
             ? `${unread} unread notification${unread === 1 ? "" : "s"}`
             : "All notifications have been read"}
@@ -39,7 +39,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
         </Button>
       </div>
 
-      <div className="bg-surface border border-border rounded-lg overflow-hidden">
+      <div className="bg-surface border border-border rounded-sm overflow-hidden">
         <ul className="divide-y divide-[#ECEFF3]">
           {items.map((n) => {
             const Icon = iconMap[n.type];
@@ -53,7 +53,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <p className="text-[13.5px] font-semibold text-text-primary">
+                    <p className="text-[14.5px] font-semibold text-text-primary">
                       {n.title}
                       {!n.read && (
                         <span
@@ -62,14 +62,14 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
                         />
                       )}
                     </p>
-                    <span className="tnum text-[11.5px] text-text-muted">{n.date}</span>
+                    <span className="tnum text-[12.5px] text-text-muted">{n.date}</span>
                   </div>
-                  <p className="mt-0.5 text-[13px] text-text-secondary">{n.message}</p>
+                  <p className="mt-0.5 text-[14px] text-text-secondary">{n.message}</p>
                   <div className="mt-1.5 flex items-center gap-3">
                     {n.complaintId && (
                       <Link
                         href={`/admin/complaints/${n.complaintId}`}
-                        className="text-[12.5px] font-medium text-brand-blue underline underline-offset-4"
+                        className="text-[13.5px] font-medium text-brand-blue underline underline-offset-4"
                       >
                         View complaint
                       </Link>
@@ -78,7 +78,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
                       <button
                         type="button"
                         onClick={() => markRead(n.id)}
-                        className="text-[12.5px] text-text-muted hover:text-text-secondary"
+                        className="text-[13.5px] text-text-muted hover:text-text-secondary"
                       >
                         Mark as read
                       </button>

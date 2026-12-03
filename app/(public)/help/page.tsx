@@ -52,26 +52,34 @@ const statusDefinitions = [
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-10">
+    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
       <div className="max-w-3xl">
-        <h1 className="text-[28px] font-semibold tracking-tight text-text-primary">
+        <p className="eyebrow">Support</p>
+        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
           Help and support
         </h1>
-        <p className="mt-2 text-[14.5px] text-text-secondary">
+        <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
           Find guidance on using BaraAction or contact your barangay office for
           direct assistance.
         </p>
       </div>
 
-      <div className="mt-8 grid md:grid-cols-3 gap-5">
-        {topics.map((topic) => (
-          <div key={topic.title} className="bg-surface border border-border rounded-lg p-5">
-            <topic.icon size={21} className="text-brand-blue" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="mt-3 text-[15px] font-semibold text-text-primary">{topic.title}</h2>
+      <div className="mt-8 grid border-t-2 border-brand-navy md:grid-cols-3 md:gap-0">
+        {topics.map((topic, i) => (
+          <div
+            key={topic.title}
+            className={`border-b border-border py-6 md:px-6 ${
+              i === 0 ? "md:pl-0" : "md:border-l md:border-l-border"
+            } ${i === topics.length - 1 ? "md:pr-0" : ""}`}
+          >
+            <topic.icon size={24} className="text-brand-navy" strokeWidth={1.75} aria-hidden="true" />
+            <h2 className="mt-3 font-heading text-[20px] font-bold text-brand-navy">
+              {topic.title}
+            </h2>
             <ul className="mt-3 space-y-2">
               {topic.items.map((item) => (
-                <li key={item} className="text-[13px] text-text-secondary flex gap-2">
-                  <span className="text-brand-gold mt-1.5 h-1 w-1 rounded-full bg-brand-gold shrink-0" aria-hidden="true" />
+                <li key={item} className="flex gap-2.5 text-[15px] leading-relaxed text-text-secondary">
+                  <span className="mt-2.5 h-1 w-1 shrink-0 bg-brand-gold" aria-hidden="true" />
                   {item}
                 </li>
               ))}
@@ -82,10 +90,10 @@ export default function HelpPage() {
 
       <div className="mt-10 grid lg:grid-cols-[1.2fr_1fr] gap-8">
         <section>
-          <h2 className="text-[19px] font-semibold tracking-tight text-text-primary">
+          <h2 className="font-heading text-[26px] font-bold tracking-tight text-brand-navy">
             Complaint status definitions
           </h2>
-          <div className="mt-4 border border-border rounded-lg bg-surface overflow-hidden">
+          <div className="mt-4 overflow-hidden border-2 border-brand-navy bg-surface">
             <table className="data-table">
               <thead>
                 <tr>
@@ -105,15 +113,15 @@ export default function HelpPage() {
           </div>
         </section>
 
-        <section className="bg-surface border border-border rounded-lg p-6 h-fit">
-          <h2 className="text-[17px] font-semibold text-text-primary">
+        <section className="h-fit border-t-4 border-brand-gold bg-surface-muted p-6">
+          <h2 className="font-heading text-[22px] font-bold text-brand-navy">
             Contact the Municipal Office
           </h2>
-          <p className="mt-1.5 text-[13px] text-text-secondary">
+          <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
             For concerns that cannot be resolved at the barangay level, contact
             the DILG Municipal Office.
           </p>
-          <ul className="mt-5 space-y-3.5 text-[13px]">
+          <ul className="mt-5 space-y-4 text-[15px]">
             <li className="flex items-start gap-2.5">
               <MapPin size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
               <span className="text-text-secondary">
@@ -122,11 +130,15 @@ export default function HelpPage() {
             </li>
             <li className="flex items-start gap-2.5">
               <Phone size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-              <span className="text-text-secondary">(077) 633-0100</span>
+              <a href="tel:+63776330100" className="tnum text-text-secondary underline underline-offset-4 hover:text-brand-navy">
+                (077) 633-0100
+              </a>
             </li>
             <li className="flex items-start gap-2.5">
               <Mail size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-              <span className="text-text-secondary">complaints@lidlidda.gov.ph</span>
+              <a href="mailto:complaints@lidlidda.gov.ph" className="break-all text-text-secondary underline underline-offset-4 hover:text-brand-navy">
+                complaints@lidlidda.gov.ph
+              </a>
             </li>
             <li className="flex items-start gap-2.5">
               <Clock size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
@@ -137,7 +149,7 @@ export default function HelpPage() {
           </ul>
           <Link
             href="/track"
-            className="mt-6 inline-flex items-center justify-center h-10 px-4 text-[13.5px] font-medium text-white bg-primary rounded-md hover:bg-primary-hover transition-colors w-full"
+            className="mt-6 inline-flex h-11 w-full items-center justify-center bg-primary px-4 text-[15px] font-semibold text-white transition-colors hover:bg-primary-hover"
           >
             Track a complaint
           </Link>

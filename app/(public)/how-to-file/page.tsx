@@ -29,26 +29,27 @@ const categories = [
 
 export default function HowToFilePage() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-10">
+    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
       <div className="max-w-3xl">
-        <h1 className="text-[28px] font-semibold tracking-tight text-text-primary">
+        <p className="eyebrow">Procedure</p>
+        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
           How to file a complaint
         </h1>
-        <p className="mt-2 text-[14.5px] text-text-secondary leading-relaxed">
+        <p className="mt-3 text-[16px] text-text-secondary leading-relaxed">
           Complaints may be filed online through the resident portal or in person
           at your barangay hall. Both channels create a single complaint record
           with a unique tracking number.
         </p>
       </div>
 
-      <div className="mt-8 grid lg:grid-cols-[1.2fr_1fr] gap-8">
-        <div className="space-y-8">
-          <section className="bg-surface border border-border rounded-lg p-6">
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
+        <div className="space-y-10">
+          <section className="border-t-2 border-brand-navy bg-surface p-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-surface-muted text-brand-blue font-semibold text-[14px]">
+              <span className="flex h-9 w-9 items-center justify-center bg-brand-navy font-heading text-[17px] font-bold text-white">
                 1
               </span>
-              <h2 className="text-[18px] font-semibold text-text-primary">File online</h2>
+              <h2 className="font-heading text-[24px] font-bold text-brand-navy">File online</h2>
             </div>
             <ol className="mt-4 space-y-3">
               {[
@@ -57,45 +58,45 @@ export default function HowToFilePage() {
                 "Review your information and submit the complaint.",
                 "Save the tracking number displayed after submission.",
               ].map((step, i) => (
-                <li key={i} className="flex gap-3 text-[13.5px] text-text-secondary">
-                  <CheckCircle2 size={17} className="text-brand-green mt-0.5 shrink-0" aria-hidden="true" />
+                <li key={i} className="flex gap-3 text-[16px] leading-relaxed text-text-secondary">
+                  <CheckCircle2 size={19} className="text-brand-green mt-0.5 shrink-0" aria-hidden="true" />
                   <span>{step}</span>
                 </li>
               ))}
             </ol>
             <Link
               href="/sign-in"
-              className="mt-5 inline-flex items-center gap-2 h-10 px-4 text-[13.5px] font-medium text-white bg-primary rounded-md hover:bg-primary-hover transition-colors"
+              className="mt-5 inline-flex h-11 items-center gap-2 bg-primary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-primary-hover"
             >
               Sign in to file
             </Link>
           </section>
 
-          <section id="walk-in" className="bg-surface border border-border rounded-lg p-6 scroll-mt-24">
+          <section id="walk-in" className="scroll-mt-24 border-t-2 border-brand-navy bg-surface p-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-surface-muted text-brand-blue font-semibold text-[14px]">
+              <span className="flex h-9 w-9 items-center justify-center bg-brand-navy font-heading text-[17px] font-bold text-white">
                 2
               </span>
-              <h2 className="text-[18px] font-semibold text-text-primary">
+              <h2 className="font-heading text-[24px] font-bold text-brand-navy">
                 File at your barangay hall
               </h2>
             </div>
-            <p className="mt-3 text-[13.5px] text-text-secondary">
+            <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
               Visit the barangay hall where the incident occurred during office
               hours. A Barangay Administrator will record your complaint and
               provide a printed acknowledgment with your tracking number.
             </p>
             <ul className="mt-4 space-y-2.5">
               {requirements.map((req) => (
-                <li key={req} className="flex gap-2.5 text-[13.5px] text-text-secondary">
-                  <FileText size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
+                <li key={req} className="flex gap-2.5 text-[16px] leading-relaxed text-text-secondary">
+                  <FileText size={18} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
                   {req}
                 </li>
               ))}
             </ul>
             <div className="mt-5 flex items-start gap-2.5 rounded-md bg-[#FFF3D6] border border-[#F0DFB0] px-3.5 py-3">
               <AlertCircle size={17} className="text-[#8A570F] mt-0.5 shrink-0" aria-hidden="true" />
-              <p className="text-[12.5px] text-[#8A570F] leading-relaxed">
+              <p className="text-[15px] text-[#6B430C] leading-relaxed">
                 For emergencies or immediate threats to public safety, contact
                 your barangay office or the appropriate emergency service
                 directly. BaraAction is not an emergency response system.
@@ -103,15 +104,15 @@ export default function HowToFilePage() {
             </div>
           </section>
 
-          <section>
-            <h2 className="text-[18px] font-semibold text-text-primary">
+          <section id="categories" className="scroll-mt-24">
+            <h2 className="font-heading text-[26px] font-bold text-brand-navy">
               Complaint categories
             </h2>
-            <p className="mt-1.5 text-[13px] text-text-secondary">
+            <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
               Choose the category closest to your concern. The barangay may
               recategorize the complaint during review.
             </p>
-            <div className="mt-4 border border-border rounded-lg bg-surface overflow-hidden">
+            <div className="mt-4 overflow-hidden border-2 border-brand-navy bg-surface">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -132,9 +133,9 @@ export default function HowToFilePage() {
           </section>
         </div>
 
-        <aside className="space-y-5">
-          <div className="bg-surface-muted border border-[#D7E0F1] rounded-lg p-5">
-            <h2 className="text-[16px] font-semibold text-text-primary">
+        <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+          <div id="after-filing" className="scroll-mt-24 border-t-4 border-brand-gold bg-surface-muted p-6">
+            <h2 className="font-heading text-[21px] font-bold text-brand-navy">
               What happens after filing
             </h2>
             <ol className="mt-4 space-y-4">
@@ -149,23 +150,23 @@ export default function HowToFilePage() {
                     0{i + 1}
                   </span>
                   <div>
-                    <h3 className="text-[13.5px] font-semibold text-text-primary">{title}</h3>
-                    <p className="mt-0.5 text-[12.5px] text-text-secondary">{desc}</p>
+                    <h3 className="font-heading text-[16px] font-bold text-brand-navy">{title}</h3>
+                    <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">{desc}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
 
-          <div className="bg-surface border border-border rounded-lg p-5">
-            <h2 className="text-[15px] font-semibold text-text-primary">
+          <div className="border border-border bg-surface p-6">
+            <h2 className="font-heading text-[19px] font-bold text-brand-navy">
               Office hours
             </h2>
-            <div className="mt-3 flex items-start gap-2.5 text-[13px] text-text-secondary">
+            <div className="mt-3 flex items-start gap-2.5 text-[15px] leading-relaxed text-text-secondary">
               <Clock size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
               <span>Monday to Friday, 8:00 AM – 5:00 PM, except public holidays.</span>
             </div>
-            <div className="mt-3 flex items-start gap-2.5 text-[13px] text-text-secondary">
+            <div className="mt-3 flex items-start gap-2.5 text-[15px] leading-relaxed text-text-secondary">
               <MapPin size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
               <span>Your respective barangay hall, Municipality of Lidlidda.</span>
             </div>

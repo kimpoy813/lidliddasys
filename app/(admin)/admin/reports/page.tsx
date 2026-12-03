@@ -56,10 +56,10 @@ export default function ReportsPage() {
         description="Generate printable administrative reports from authorized complaint records."
       />
 
-      <div className="bg-surface border border-border rounded-lg p-4">
+      <div className="bg-surface border border-border rounded-sm p-4">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-end">
           <div className="flex-1">
-            <label htmlFor="report-type" className="block text-[12.5px] font-medium text-text-primary mb-1.5">
+            <label htmlFor="report-type" className="block text-[13.5px] font-medium text-text-primary mb-1.5">
               Report type
             </label>
             <Select id="report-type">
@@ -71,7 +71,7 @@ export default function ReportsPage() {
             </Select>
           </div>
           <div className="flex-1">
-            <label htmlFor="report-period" className="block text-[12.5px] font-medium text-text-primary mb-1.5">
+            <label htmlFor="report-period" className="block text-[13.5px] font-medium text-text-primary mb-1.5">
               Reporting period
             </label>
             <Select id="report-period">
@@ -82,7 +82,7 @@ export default function ReportsPage() {
             </Select>
           </div>
           <div className="flex-1">
-            <label htmlFor="report-barangay" className="block text-[12.5px] font-medium text-text-primary mb-1.5">
+            <label htmlFor="report-barangay" className="block text-[13.5px] font-medium text-text-primary mb-1.5">
               Barangay
             </label>
             <Select id="report-barangay">
@@ -101,9 +101,9 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-lg overflow-hidden">
+      <div className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-[15px] font-semibold text-text-primary">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
             Available reports
           </h2>
         </div>
@@ -119,16 +119,16 @@ export default function ReportsPage() {
                   <h3 className="text-[14px] font-semibold text-text-primary">
                     {report.title}
                   </h3>
-                  <span className="rounded-sm bg-[#EEF1F4] px-1.5 py-0.5 text-[11px] font-medium text-text-secondary">
+                  <span className="rounded-sm bg-[#EEF1F4] px-1.5 py-0.5 text-[12px] font-medium text-text-secondary">
                     {report.type}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[12.5px] text-text-secondary">
+                <p className="mt-0.5 text-[13.5px] text-text-secondary">
                   {report.description}
                 </p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <span className="tnum inline-flex items-center gap-1.5 text-[12px] text-text-muted">
+                <span className="tnum inline-flex items-center gap-1.5 text-[13px] text-text-muted">
                   <Calendar size={13} aria-hidden="true" />
                   {report.period}
                 </span>
@@ -144,7 +144,7 @@ export default function ReportsPage() {
         </ul>
       </div>
 
-      <p className="text-[11.5px] text-text-muted">
+      <p className="text-[12.5px] text-text-muted">
         Generated reports include the municipal seal, reporting period, and
         generation date. Reports are formatted for A4 printing.
       </p>

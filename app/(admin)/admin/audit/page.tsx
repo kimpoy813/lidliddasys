@@ -24,7 +24,7 @@ export default function AuditTrailPage() {
         </a>
       </PageHeader>
 
-      <div className="bg-surface border border-border rounded-lg p-3.5">
+      <div className="bg-surface border border-border rounded-sm p-3.5">
         <div className="flex flex-col md:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
@@ -35,14 +35,14 @@ export default function AuditTrailPage() {
               className="pl-9 h-9"
             />
           </div>
-          <Select aria-label="Filter by role" className="h-9 text-[13px] md:w-[190px]">
+          <Select aria-label="Filter by role" className="h-9 text-[14px] md:w-[190px]">
             <option>All roles</option>
             <option>Super Administrator</option>
             <option>Barangay Administrator</option>
             <option>Resident</option>
             <option>Personnel</option>
           </Select>
-          <Select aria-label="Filter by action" className="h-9 text-[13px] md:w-[180px]">
+          <Select aria-label="Filter by action" className="h-9 text-[14px] md:w-[180px]">
             <option>All actions</option>
             <option>Sign in</option>
             <option>File complaint</option>
@@ -53,7 +53,7 @@ export default function AuditTrailPage() {
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-lg overflow-hidden">
+      <div className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -91,7 +91,7 @@ export default function AuditTrailPage() {
           </table>
         </div>
         <div className="px-5 py-3.5 border-t border-border">
-          <p className="text-[12px] text-text-muted">
+          <p className="text-[13px] text-text-muted">
             Showing <span className="tnum">{auditTrail.length}</span> most recent entries.
             Audit records are retained in accordance with records management
             policies.

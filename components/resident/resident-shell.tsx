@@ -24,7 +24,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
       <a href="#resident-main" className="skip-link">
         Skip to main content
       </a>
-      <div className="h-[3px] bg-brand-gold" aria-hidden="true" />
+      <div className="h-1 bg-brand-gold" aria-hidden="true" />
       <header className="bg-surface border-b border-border">
         <div className="mx-auto max-w-[1080px] px-4 sm:px-6">
           <div className="flex h-[68px] items-center justify-between gap-4">
@@ -37,7 +37,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3 py-2 text-[13px] rounded-md transition-colors ${
+                  className={`px-3 py-2 text-[14px] rounded-sm transition-colors ${
                     pathname === item.href
                       ? "text-brand-blue font-semibold bg-surface-muted"
                       : "text-text-secondary hover:text-text-primary hover:bg-[#F5F6F8]"
@@ -51,7 +51,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F8F9FB]"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary hover:bg-[#F8F9FB]"
                 aria-label="Notifications"
               >
                 <Bell size={17} aria-hidden="true" />
@@ -61,7 +61,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setUserOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 hover:bg-[#F8F9FB]"
+                  className="flex items-center gap-2 rounded-sm border border-border px-2.5 py-1.5 hover:bg-[#F8F9FB]"
                   aria-expanded={userOpen}
                 >
                   <UserCircle2 size={23} className="text-text-muted" strokeWidth={1.5} aria-hidden="true" />
@@ -73,7 +73,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 {userOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setUserOpen(false)} aria-hidden="true" />
-                    <div className="absolute right-0 z-20 mt-1.5 w-52 rounded-md border border-border bg-surface py-1 shadow-md">
+                    <div className="absolute right-0 z-20 mt-1.5 w-52 rounded-sm border border-border bg-surface py-1 shadow-md">
                       <div className="px-3 py-2 border-b border-border">
                         <p className="text-[12.5px] font-medium text-text-primary">Juan Dela Cruz</p>
                         <p className="text-[11.5px] text-text-muted">Resident · Poblacion</p>
@@ -93,7 +93,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
               </div>
               <button
                 type="button"
-                className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary"
+                className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary"
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -110,7 +110,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`block px-3 py-2.5 rounded-md text-[14px] ${
+                className={`block px-3 py-2.5 rounded-sm text-[14px] ${
                   pathname === item.href
                     ? "bg-surface-muted text-brand-blue font-semibold"
                     : "text-text-secondary hover:bg-[#F5F6F8]"

@@ -37,23 +37,23 @@ export default async function ResidentComplaintDetailPage({
     <div className="max-w-3xl mx-auto space-y-5">
       <Link
         href="/resident"
-        className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-secondary hover:text-text-primary"
+        className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
         Back to My Complaints
       </Link>
 
-      <div className="bg-surface border border-border rounded-lg px-5 py-5">
+      <div className="bg-surface border border-border rounded-sm px-5 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="tnum text-[13px] font-semibold text-brand-blue">
+          <span className="tnum text-[14px] font-semibold text-brand-blue">
             {complaint.trackingNumber}
           </span>
           <StatusBadge status={complaint.status} />
         </div>
-        <h1 className="mt-2.5 text-[20px] font-semibold tracking-tight text-text-primary leading-snug">
+        <h1 className="mt-2.5 font-heading text-[20px] font-bold tracking-tight text-text-primary leading-snug">
           {complaint.title}
         </h1>
-        <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-text-secondary">
+        <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13.5px] text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
             <Calendar size={14} className="text-text-muted" aria-hidden="true" />
             Filed <span className="tnum">{complaint.dateFiled}</span>
@@ -70,55 +70,55 @@ export default async function ResidentComplaintDetailPage({
       </div>
 
       {complaint.status === "Resolved" && (
-        <div className="rounded-lg border border-[#CDE5D7] bg-[#EAF5EE] px-5 py-4">
+        <div className="rounded-sm border border-[#CDE5D7] bg-[#EAF5EE] px-5 py-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={18} className="text-brand-green" aria-hidden="true" />
             <h2 className="text-[14.5px] font-semibold text-brand-green">
               This complaint has been resolved
             </h2>
           </div>
-          <p className="mt-2 text-[13px] leading-relaxed text-[#1F5C3B]">
+          <p className="mt-2 text-[14px] leading-relaxed text-[#1F5C3B]">
             {complaint.resolution}
           </p>
           <ResolutionActions complaintId={complaint.id} />
         </div>
       )}
 
-      <div className="bg-surface border border-border rounded-lg px-5 py-5">
-        <h2 className="text-[15px] font-semibold text-text-primary">
+      <div className="bg-surface border border-border rounded-sm px-5 py-5">
+        <h2 className="font-heading text-[18px] font-bold text-brand-navy">
           Complaint details
         </h2>
-        <p className="mt-2.5 text-[13.5px] leading-relaxed text-text-secondary">
+        <p className="mt-2.5 text-[14.5px] leading-relaxed text-text-secondary">
           {complaint.description}
         </p>
         <dl className="mt-5 grid sm:grid-cols-2 gap-4 pt-4 border-t border-border">
           <div>
-            <dt className="text-[11.5px] font-medium uppercase tracking-wide text-text-muted">
+            <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
               Date of incident
             </dt>
-            <dd className="tnum mt-1 text-[13px] text-text-primary">
+            <dd className="tnum mt-1 text-[14px] text-text-primary">
               {complaint.incidentDate}
             </dd>
           </div>
           <div>
-            <dt className="text-[11.5px] font-medium uppercase tracking-wide text-text-muted">
+            <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
               Location
             </dt>
-            <dd className="mt-1 text-[13px] text-text-primary">
+            <dd className="mt-1 text-[14px] text-text-primary">
               {complaint.incidentLocation}
             </dd>
           </div>
           <div>
-            <dt className="text-[11.5px] font-medium uppercase tracking-wide text-text-muted">
+            <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
               Submission channel
             </dt>
-            <dd className="mt-1 text-[13px] text-text-primary">{complaint.channel}</dd>
+            <dd className="mt-1 text-[14px] text-text-primary">{complaint.channel}</dd>
           </div>
           <div>
-            <dt className="text-[11.5px] font-medium uppercase tracking-wide text-text-muted">
+            <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
               Last updated
             </dt>
-            <dd className="tnum mt-1 text-[13px] text-text-primary">
+            <dd className="tnum mt-1 text-[14px] text-text-primary">
               {complaint.updatedAt}
             </dd>
           </div>
@@ -126,8 +126,8 @@ export default async function ResidentComplaintDetailPage({
       </div>
 
       {complaint.evidence.length > 0 && (
-        <div className="bg-surface border border-border rounded-lg px-5 py-5">
-          <h2 className="text-[15px] font-semibold text-text-primary">
+        <div className="bg-surface border border-border rounded-sm px-5 py-5">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
             Supporting evidence
           </h2>
           <ul className="mt-3.5 space-y-2">
@@ -138,11 +138,11 @@ export default async function ResidentComplaintDetailPage({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Paperclip size={15} className="text-text-muted shrink-0" aria-hidden="true" />
-                  <span className="text-[13px] text-text-primary truncate">
+                  <span className="text-[14px] text-text-primary truncate">
                     {file.name}
                   </span>
                 </div>
-                <span className="tnum text-[11.5px] text-text-muted shrink-0">
+                <span className="tnum text-[12.5px] text-text-muted shrink-0">
                   {file.size}
                 </span>
               </li>
@@ -151,11 +151,11 @@ export default async function ResidentComplaintDetailPage({
         </div>
       )}
 
-      <div className="bg-surface border border-border rounded-lg px-5 py-5">
-        <h2 className="text-[15px] font-semibold text-text-primary">
+      <div className="bg-surface border border-border rounded-sm px-5 py-5">
+        <h2 className="font-heading text-[18px] font-bold text-brand-navy">
           Complaint timeline
         </h2>
-        <p className="mt-0.5 text-[12.5px] text-text-muted">
+        <p className="mt-0.5 text-[13.5px] text-text-muted">
           Status changes and actions taken on your complaint
         </p>
         <ol className="mt-5">
@@ -177,15 +177,15 @@ export default async function ResidentComplaintDetailPage({
               />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[13.5px] font-semibold text-text-primary">
+                  <p className="text-[14.5px] font-semibold text-text-primary">
                     {entry.title}
                   </p>
                   <StatusBadge status={entry.status} />
                 </div>
-                <p className="mt-1 text-[12.5px] text-text-secondary leading-relaxed">
+                <p className="mt-1 text-[13.5px] text-text-secondary leading-relaxed">
                   {entry.description}
                 </p>
-                <p className="mt-1 tnum text-[11.5px] text-text-muted">
+                <p className="mt-1 tnum text-[12.5px] text-text-muted">
                   {entry.date}
                 </p>
               </div>

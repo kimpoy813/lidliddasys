@@ -38,10 +38,10 @@
   --warning: #8A570F;
   --danger: #B4232D;
 
-  /* Radius */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Radius — squared civic geometry (Swiss direction) */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
 
   /* Layout */
   --sidebar-width: 248px;
@@ -89,10 +89,11 @@
   --color-danger: var(--danger);
 
   --font-sans: "Public Sans", Inter, Arial, sans-serif;
+  --font-heading: "Atkinson Hyperlegible", "Public Sans", Arial, sans-serif;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
 
   --shadow-sm: 0 1px 2px rgba(16, 24, 74, 0.06);
   --shadow-md: 0 2px 6px rgba(16, 24, 74, 0.08);
@@ -106,10 +107,19 @@ body {
   background: var(--background);
   color: var(--text-primary);
   font-family: "Public Sans", Inter, Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Display typography — Atkinson Hyperlegible headings (UI UX Pro Max:
+   Accessibility First pairing). Body copy remains Public Sans. */
+h1, h2, h3,
+.font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 /* Tabular numerals for data */
@@ -118,11 +128,19 @@ body {
   font-feature-settings: "tnum";
 }
 
-/* Focus visibility — WCAG 2.2 AA */
+/* Focus visibility — 3px ring, WCAG 2.2 AA and UI UX Pro Max
+   "Accessible & Ethical" requirement */
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 2px;
+}
+/* Minimum interactive target — 44px where the control is icon-only or
+   standalone. Text links inside prose are exempt by WCAG target size
+   (inline exception). */
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
 }
 
 /* Selection */
@@ -182,6 +200,21 @@ body {
   display: none;
 }
 
+/* Swiss hairline: stronger horizontal rules on primary structure */
+.rule-strong {
+  border: 0;
+  border-top: 2px solid var(--brand-navy);
+}
+
+/* Eyebrow label — uppercase section marker */
+.eyebrow {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
 /* Utility: institutional section divider */
 .section-rule {
   border: 0;
@@ -190,31 +223,32 @@ body {
 
 /* Utility: heritage gold accent rule */
 .gold-rule {
-  height: 3px;
-  width: 44px;
+  height: 4px;
+  width: 48px;
   background: var(--brand-gold);
-  border-radius: 1px;
+  border-radius: 0;
 }
 
 /* Table base */
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 .data-table thead th {
   text-align: left;
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text-secondary);
-  background: #F8F9FB;
-  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+  border-bottom: 2px solid var(--brand-navy);
   padding: 10px 14px;
   white-space: nowrap;
 }
 .data-table tbody td {
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-bottom: 1px solid #ECEFF3;
   vertical-align: middle;
   color: var(--text-primary);

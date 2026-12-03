@@ -71,19 +71,19 @@ export default function BarangayOverviewPage() {
       </StatRow>
 
       {/* Priority work area: actionable complaint records */}
-      <section className="bg-surface border border-border rounded-lg overflow-hidden">
+      <section className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-border">
           <div>
-            <h2 className="text-[15px] font-semibold text-text-primary">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
               Complaints requiring attention
             </h2>
-            <p className="mt-0.5 text-[12px] text-text-muted">
+            <p className="mt-0.5 text-[13px] text-text-muted">
               Newly submitted, unassigned, and complaints awaiting updates
             </p>
           </div>
           <Link
             href="/admin/complaints"
-            className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-blue hover:underline"
+            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-brand-blue hover:underline"
           >
             View all records
           </Link>
@@ -94,7 +94,7 @@ export default function BarangayOverviewPage() {
             <p className="mt-3 text-[14px] font-medium text-text-primary">
               No complaints require attention
             </p>
-            <p className="mt-1 text-[12.5px] text-text-muted">
+            <p className="mt-1 text-[13.5px] text-text-muted">
               All complaints in your barangay have been reviewed and assigned.
             </p>
           </div>
@@ -132,7 +132,7 @@ export default function BarangayOverviewPage() {
                     <td className="text-right">
                       <Link
                         href={`/admin/complaints/${c.id}`}
-                        className="text-[12.5px] font-medium text-brand-blue hover:underline"
+                        className="text-[13.5px] font-medium text-brand-blue hover:underline"
                       >
                         Open record
                       </Link>
@@ -147,9 +147,9 @@ export default function BarangayOverviewPage() {
 
       <div className="grid xl:grid-cols-[1.4fr_1fr] gap-6">
         {/* Recent activity */}
-        <section className="bg-surface border border-border rounded-lg">
+        <section className="bg-surface border border-border rounded-sm">
           <div className="px-5 py-4 border-b border-border">
-            <h2 className="text-[15px] font-semibold text-text-primary">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
               Recent complaint activity
             </h2>
           </div>
@@ -165,17 +165,17 @@ export default function BarangayOverviewPage() {
                   <div className="mt-1 h-2 w-2 rounded-full bg-brand-blue shrink-0" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <p className="text-[13px] font-medium text-text-primary">
+                      <p className="text-[14px] font-medium text-text-primary">
                         {entry.title}
                       </p>
-                      <span className="tnum text-[11.5px] text-text-muted">
+                      <span className="tnum text-[12.5px] text-text-muted">
                         {entry.date}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[12.5px] text-text-secondary">
+                    <p className="mt-0.5 text-[13.5px] text-text-secondary">
                       {entry.description}
                     </p>
-                    <p className="mt-1 text-[11.5px] text-text-muted">
+                    <p className="mt-1 text-[12.5px] text-text-muted">
                       <Link href={`/admin/complaints/${entry.complaintId}`} className="tnum text-brand-blue hover:underline">
                         {entry.trackingNumber}
                       </Link>{" "}
@@ -188,9 +188,9 @@ export default function BarangayOverviewPage() {
         </section>
 
         {/* Recent assignments */}
-        <section className="bg-surface border border-border rounded-lg">
+        <section className="bg-surface border border-border rounded-sm">
           <div className="px-5 py-4 border-b border-border">
-            <h2 className="text-[15px] font-semibold text-text-primary">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
               Recent assignments
             </h2>
           </div>
@@ -203,17 +203,17 @@ export default function BarangayOverviewPage() {
                   <div className="flex items-center justify-between gap-3">
                     <Link
                       href={`/admin/complaints/${c.id}`}
-                      className="tnum text-[12.5px] font-medium text-brand-blue hover:underline"
+                      className="tnum text-[13.5px] font-medium text-brand-blue hover:underline"
                     >
                       {c.trackingNumber}
                     </Link>
                     <StatusBadge status={c.status} />
                   </div>
-                  <p className="mt-1 text-[13px] text-text-primary truncate">{c.title}</p>
-                  <p className="mt-1 text-[12px] text-text-secondary">
+                  <p className="mt-1 text-[14px] text-text-primary truncate">{c.title}</p>
+                  <p className="mt-1 text-[13px] text-text-secondary">
                     Assigned to <span className="font-medium">{c.assignedTo}</span>
                   </p>
-                  <p className="mt-0.5 tnum text-[11.5px] text-text-muted">
+                  <p className="mt-0.5 tnum text-[12.5px] text-text-muted">
                     Updated {c.updatedAt}
                   </p>
                 </li>

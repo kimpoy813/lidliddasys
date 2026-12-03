@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import Link from "next/link";
 import {
   Building2,
@@ -32,16 +33,7 @@ export const metadata: Metadata = {
   title: "Municipal Overview | BaraAction",
 };
 
-const statusColors: Record<string, string> = {
-  Submitted: "#2551B8",
-  "Under Review": "#5925A8",
-  Assigned: "#0E5C72",
-  "In Progress": "#B54708",
-  Resolved: "#067647",
-  Closed: "#98A2B3",
-  Rejected: "#B42318",
-  Reopened: "#9A4A07",
-};
+const statusColors = STATUS_CHART_COLORS;
 
 export const dynamic = "force-dynamic";
 

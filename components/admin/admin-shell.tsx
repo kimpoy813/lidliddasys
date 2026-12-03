@@ -112,9 +112,9 @@ export function AdminShell({
   const nav = role === "super_admin" ? superAdminNav : barangayNav;
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-surface">
+    <div className="flex h-full flex-col bg-tint-50">
       {/* Seal + identity */}
-      <div className="flex h-16 shrink-0 items-center border-b border-border px-4">
+      <div className="flex h-16 shrink-0 items-center border-b border-border-tint px-4">
         <Link
           href={role === "super_admin" ? "/admin/municipal" : "/admin/barangay"}
           className="flex items-center gap-2.5"
@@ -134,7 +134,7 @@ export function AdminShell({
       </div>
 
       {!collapsed && (
-        <div className="mx-2.5 mt-2.5 rounded-md border border-border bg-[var(--gray-50)] px-2.5 py-2">
+        <div className="mx-2.5 mt-2.5 rounded-md border border-border-tint bg-surface px-2.5 py-2">
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
             Workspace
           </p>
@@ -149,7 +149,7 @@ export function AdminShell({
         {nav.map((group) => (
           <div key={group.label}>
             {!collapsed && (
-              <p className="mb-1 px-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-text-faint">
+              <p className="mb-1 px-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                 {group.label}
               </p>
             )}
@@ -164,8 +164,8 @@ export function AdminShell({
                       title={collapsed ? item.label : undefined}
                       className={`flex min-h-8 items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] transition-colors duration-100 ${
                         active
-                          ? "bg-accent-50 font-semibold text-accent-700"
-                          : "font-medium text-text-secondary hover:bg-[var(--gray-100)] hover:text-text-primary"
+                          ? "bg-surface font-semibold text-accent-700 shadow-xs ring-1 ring-border-tint"
+                          : "font-medium text-text-secondary hover:bg-tint-100 hover:text-text-primary"
                       } ${collapsed ? "justify-center" : ""}`}
                     >
                       <item.icon
@@ -185,11 +185,11 @@ export function AdminShell({
       </nav>
 
       {/* Account controls */}
-      <div className="border-t border-border p-2.5">
+      <div className="border-t border-border-tint p-2.5">
         <button
           type="button"
           onClick={() => setUserMenuOpen((v) => !v)}
-          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-[var(--gray-100)] ${collapsed ? "justify-center" : ""}`}
+          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-tint-100 ${collapsed ? "justify-center" : ""}`}
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-100 text-[11px] font-semibold text-accent-700">
             {userName.slice(0, 2).toUpperCase()}
@@ -233,7 +233,7 @@ export function AdminShell({
 
       {/* Desktop sidebar */}
       <aside
-        className="fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-surface transition-[width] duration-150 lg:flex"
+        className="fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border-tint bg-tint-50 transition-[width] duration-150 lg:flex"
         style={{ width: collapsed ? 72 : "var(--sidebar-width)" }}
       >
         {sidebar}
@@ -247,7 +247,7 @@ export function AdminShell({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="absolute inset-y-0 left-0 w-[260px] border-r border-border bg-surface shadow-xl">
+          <aside className="absolute inset-y-0 left-0 w-[260px] border-r border-border-tint bg-tint-50 shadow-xl">
             {sidebar}
           </aside>
         </div>
@@ -255,7 +255,7 @@ export function AdminShell({
 
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]"}`}>
           {/* Top bar */}
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/85 px-4 backdrop-blur-md sm:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface/90 px-4 backdrop-blur-md sm:px-6">
             <button
               type="button"
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"

@@ -18,11 +18,11 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen bg-surface lg:grid-cols-2">
-      {/* Statement panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-[var(--gray-50)] px-12 py-12 lg:flex">
+      {/* Statement panel — the 30% field, carrying the illustration weight */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-border-tint bg-tint-50 px-12 py-12 lg:flex">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_20%_0%,var(--accent-50)_0%,transparent_70%)]"
+          className="pointer-events-none absolute -bottom-28 -left-20 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,var(--tint-200)_0%,transparent_70%)]"
         />
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-2.5">
@@ -37,7 +37,8 @@ export function AuthShell({
             </span>
           </Link>
 
-          <h1 className="mt-16 max-w-[20ch] text-[36px] font-semibold leading-[1.08] tracking-[-0.028em] text-text-primary">
+          <span className="mt-16 block h-[3px] w-8 rounded-full bg-accent-600" aria-hidden="true" />
+          <h1 className="mt-5 max-w-[20ch] text-[36px] font-semibold leading-[1.08] tracking-[-0.028em] text-text-primary">
             {title}
           </h1>
           {subtitle && (
@@ -66,20 +67,20 @@ export function AuthShell({
             },
           ].map(({ icon: Icon, heading, desc }) => (
             <li key={heading} className="flex gap-3">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-surface shadow-xs">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-tint bg-surface shadow-xs">
                 <Icon size={14} className="text-accent-600" strokeWidth={1.9} aria-hidden="true" />
               </span>
               <div>
                 <p className="text-[13px] font-semibold leading-5 text-text-primary">
                   {heading}
                 </p>
-                <p className="mt-0.5 text-[12.5px] leading-5 text-text-muted">{desc}</p>
+                <p className="on-tint-muted mt-0.5 text-[12.5px] leading-5">{desc}</p>
               </div>
             </li>
           ))}
         </ul>
 
-        <p className="relative text-[11px] text-text-faint">
+        <p className="relative text-[11px] text-text-muted">
           Supervised by the DILG Municipal Office
         </p>
       </div>

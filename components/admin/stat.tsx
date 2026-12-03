@@ -18,7 +18,7 @@ export function StatRow({
       : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-6";
   return (
     <div
-      className={`grid overflow-hidden rounded-lg border border-border bg-surface shadow-xs ${cols}`}
+      className={`grid overflow-hidden rounded-lg border border-border-tint bg-tint-50 ${cols}`}
     >
       {children}
     </div>
@@ -47,9 +47,9 @@ export function Stat({
   }[accent];
 
   return (
-    <div className="border-b border-r border-border px-4 py-3.5 last:border-r-0 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r xl:border-b-0 xl:[&:nth-child(2n)]:border-r">
+    <div className="border-b border-r border-border-tint px-4 py-3.5 last:border-r-0 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r xl:border-b-0 xl:[&:nth-child(2n)]:border-r">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-medium leading-tight text-text-muted">{label}</p>
+        <p className="text-[11px] font-medium leading-tight text-text-secondary">{label}</p>
         {Icon && (
           <Icon
             size={14}
@@ -62,7 +62,7 @@ export function Stat({
       <p className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
         {value}
       </p>
-      {detail && <p className="mt-1.5 truncate text-[11px] text-text-faint">{detail}</p>}
+      {detail && <p className="on-tint-muted mt-1.5 truncate text-[11px]">{detail}</p>}
     </div>
   );
 }

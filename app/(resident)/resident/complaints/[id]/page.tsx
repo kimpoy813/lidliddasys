@@ -80,69 +80,59 @@ export default async function ResidentComplaintDetailPage({
             Last updated <span className="tnum">{complaint.updatedAt}</span>
           </span>
         </div>
-        <ol className="grid gap-4 px-5 py-5 sm:grid-cols-4">
+        <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-4">
           {[
             "Submitted",
             "Under review",
             "Assigned",
             "In progress",
           ].map((label, index) => {
-            const reached = ["Resolved", "Closed"].includes(complaint.status)
-              ? true
-              : index <=
-                Math.max(
-                  0,
-                  ["Submitted", "Under Review", "Assigned", "In Progress"].indexOf(
-                    complaint.status
-                  )
-                );
-            const current =
-              complaint.status !== "Resolved" &&
-              complaint.status !== "Closed" &&
-              index ===
-                Math.max(
-                  0,
-                  ["Submitted", "Under Review", "Assigned", "In Progress"].indexOf(
-                    complaint.status
-                  )
-                );
+            const stageOrder = ["Submitted", "Under Review", "Assigned", "In Progress"];
+            const settled = ["Resolved", "Closed"].includes(complaint.status);
+            const stageIndex = settled
+              ? stageOrder.length
+              : Math.max(0, stageOrder.indexOf(complaint.status));
+            const reached = settled || index <= stageIndex;
+            const current = !settled && index === stageIndex;
             return (
-              <li key={label} className="flex items-start gap-2 sm:block">
+              <li key={label} className="flex items-start gap-2.5 sm:block">
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center ${
-                    reached
-                      ? current
-                        ? "bg-brand-navy text-white"
-                        : "bg-brand-green text-white"
-                      : "border border-border bg-surface text-text-muted"
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
+                    current
+                      ? "bg-primary text-white ring-4 ring-tint-200"
+                      : reached
+                        ? "bg-tint-200 text-accent-700"
+                        : "border border-border bg-surface text-text-faint"
                   }`}
                   aria-hidden="true"
                 >
-                  {reached && !current ? <CheckCircle2 size={16} /> : <span className="tnum text-[13px] font-bold">{index + 1}</span>}
+                  {reached && !current ? <CheckCircle2 size={15} /> : index + 1}
                 </span>
                 <span
-                  className={`mt-0.5 block text-[14px] leading-snug sm:mt-2 ${
+                  className={`mt-0.5 block text-[13.5px] leading-snug sm:mt-2 ${
                     current
-                      ? "font-semibold text-brand-navy"
+                      ? "font-semibold text-accent-700"
                       : reached
                         ? "text-text-secondary"
                         : "text-text-muted"
                   }`}
                 >
                   {label}
-                  {current && <span className="ml-1.5 font-normal text-text-secondary">(current)</span>}
+                  {current && (
+                    <span className="ml-1.5 font-normal text-text-muted">(current)</span>
+                  )}
                 </span>
               </li>
             );
           })}
         </ol>
-        <div className="border-t border-border bg-surface-muted px-5 py-4">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+        <div className="border-t border-border-tint bg-tint-50 px-5 py-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-accent-700">
             {complaint.status === "Resolved"
               ? "Action needed from you"
               : "What happens next"}
           </p>
-          <p className="mt-1 text-[15px] leading-relaxed text-text-primary">
+          <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
             {complaint.status === "Resolved"
               ? "Confirm whether the concern was fixed. If it is still there, reopen the complaint and the barangay will review it again."
               : complaint.status === "Closed"

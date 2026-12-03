@@ -17,7 +17,7 @@ const services: ServiceItem[] = [
   {
     title: "File a complaint online",
     description:
-      "Sign in to the resident portal and submit a complaint with supporting details and evidence.",
+      "Sign in, submit the details, attach evidence.",
     href: "/sign-in",
     action: "Sign in to file",
     keywords: "submit report online resident portal complaint evidence",
@@ -26,7 +26,7 @@ const services: ServiceItem[] = [
   {
     title: "Track an existing complaint",
     description:
-      "Enter your BA-YYYY-NNNN tracking number to view the status and the actions taken so far.",
+      "Enter your BA-YYYY-NNNN number to see its status.",
     href: "/track",
     action: "Open the tracker",
     keywords: "track status reference number follow up progress BA",
@@ -35,7 +35,7 @@ const services: ServiceItem[] = [
   {
     title: "File at your barangay hall",
     description:
-      "Walk-in complaints are accepted during office hours. Bring a valid ID and the details of the incident.",
+      "Accepted at the hall during office hours. Bring an ID.",
     href: "/how-to-file#walk-in",
     action: "Read walk-in procedure",
     keywords: "walk in barangay hall in person assistance counter",
@@ -44,7 +44,7 @@ const services: ServiceItem[] = [
   {
     title: "Complaint categories",
     description:
-      "See the ten categories used by the municipality, from drainage and lighting to public safety.",
+      "The ten categories the municipality uses.",
     href: "/how-to-file#categories",
     action: "View categories",
     keywords: "category type drainage waste lighting water safety noise sanitation",
@@ -53,7 +53,7 @@ const services: ServiceItem[] = [
   {
     title: "What happens after filing",
     description:
-      "Follow the four stages: validation, assignment, action, and resolution, and know what to expect.",
+      "The four stages, and what each one means.",
     href: "/how-to-file#after-filing",
     action: "See the process",
     keywords: "process timeline validation assignment resolution next steps",
@@ -62,7 +62,7 @@ const services: ServiceItem[] = [
   {
     title: "Help and support",
     description:
-      "Find answers on accounts, tracking numbers, confidentiality, and contacting your barangay office.",
+      "Accounts, tracking numbers, confidentiality, and who to call.",
     href: "/help",
     action: "Get help",
     keywords: "help FAQ support contact problem account password lost number",
@@ -111,7 +111,7 @@ export function ServiceDirectory() {
         <p id={hintId} className="mt-1.5 text-[12.5px] text-text-muted" aria-live="polite">
           {query.trim()
             ? `${results.length} of ${services.length} services match "${query.trim()}"`
-            : "Search by service or by concern, such as drainage, lighting, or tracking."}
+            : "Search by service or concern: drainage, lighting, tracking."}
         </p>
       </form>
 
@@ -144,7 +144,7 @@ export function ServiceDirectory() {
             <li key={service.title}>
               <Link
                 href={service.href}
-                className="group flex h-full flex-col rounded-lg border border-border bg-surface p-4 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
+                className="group flex h-full flex-col rounded-lg border border-border bg-surface p-4 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-tint-300 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-[14px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">
@@ -159,7 +159,7 @@ export function ServiceDirectory() {
                 <p className="mt-1.5 flex-1 text-[12.5px] leading-relaxed text-text-muted">
                   {service.description}
                 </p>
-                <span className="mt-3 inline-flex w-fit items-center rounded-md border border-border bg-[var(--gray-50)] px-1.5 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.04em] text-text-muted">
+                <span className="mt-3 inline-flex w-fit items-center rounded-md bg-tint-100 px-1.5 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.04em] text-accent-700">
                   {service.group}
                 </span>
               </Link>

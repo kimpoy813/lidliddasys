@@ -28,7 +28,7 @@ export default async function AuditTrailPage() {
         </a>
       </PageHeader>
 
-      <div className="rounded-lg border border-border bg-surface shadow-xs p-3.5">
+      <div className="rounded-lg border border-border-tint bg-tint-50 p-3.5">
         <div className="flex flex-col md:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />

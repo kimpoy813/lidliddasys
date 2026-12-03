@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
 import { PageIntro, PageBody, Panel, ArrowLink } from "@/components/ui/page";
+import { RouteIllustration } from "@/components/graphics/illustrations";
 
 const statusMeaning: Record<string, string> = {
   Submitted: "Received and waiting for review by the barangay.",
@@ -144,13 +145,12 @@ export function TrackClientView({
                   </p>
                 ) : (
                   <p id="tracking-hint" className="mt-2 text-[12.5px] text-text-muted">
-                    It is on your submission receipt and any acknowledgment
-                    printout.
+                    On your receipt and any acknowledgment printout.
                   </p>
                 )}
 
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-faint">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                     Try a sample
                   </span>
                   {samples.map((s) => (
@@ -161,7 +161,7 @@ export function TrackClientView({
                         setTracking(s.trackingNumber);
                         setError("");
                       }}
-                      className="tnum inline-flex items-center rounded-md border border-border bg-surface px-2 py-1 text-[12.5px] font-medium text-brand-blue shadow-xs transition-colors hover:border-border-strong hover:bg-[var(--gray-50)]"
+                      className="tnum inline-flex items-center rounded-md border border-border-tint bg-tint-50 px-2 py-1 text-[12.5px] font-medium text-brand-blue transition-colors hover:border-tint-300 hover:bg-tint-100"
                     >
                       {s.trackingNumber}
                     </button>
@@ -235,7 +235,7 @@ export function TrackClientView({
                 </div>
 
                 {/* Stage tracker */}
-                <div className="border-b border-border px-5 py-5">
+                <div className="border-b border-border-tint px-5 py-5">
                   <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                     Where it stands
                   </h3>
@@ -321,7 +321,7 @@ export function TrackClientView({
                 </dl>
 
                 {latest && (
-                  <div className="border-t border-border bg-[var(--gray-50)] px-5 py-4">
+                  <div className="border-t border-border-tint bg-tint-50 px-5 py-4">
                     <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                       Latest update
                     </h3>
@@ -337,7 +337,7 @@ export function TrackClientView({
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-tint px-5 py-3">
                   <ArrowLink href="/sign-in">
                     Sign in to view the full history
                   </ArrowLink>
@@ -348,7 +348,7 @@ export function TrackClientView({
                       setSearched(false);
                       setTracking("");
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] text-text-secondary transition-colors hover:bg-[var(--gray-100)] hover:text-text-primary"
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] text-text-secondary transition-colors hover:bg-tint-100 hover:text-text-primary"
                   >
                     <RotateCcw size={13} aria-hidden="true" />
                     Track another
@@ -360,14 +360,15 @@ export function TrackClientView({
 
           {/* Aside */}
           <div className="space-y-4 lg:sticky lg:top-24">
-            <Panel>
-              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent-50">
+            <Panel tint="soft">
+              <RouteIllustration className="mb-3 w-full max-w-[210px]" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-surface">
                 <FileSearch size={15} className="text-accent-700" aria-hidden="true" />
               </span>
               <h2 className="mt-3 text-[15px] font-semibold text-text-primary">
                 Where to find your number
               </h2>
-              <ul className="mt-3 space-y-2.5 text-[13px] leading-relaxed text-text-secondary">
+              <ul className="on-tint-secondary mt-3 space-y-2.5 text-[13px] leading-relaxed">
                 {[
                   "On the confirmation screen after filing online.",
                   "On the printed acknowledgment for walk-in complaints.",
@@ -375,7 +376,7 @@ export function TrackClientView({
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
                     <span
-                      className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--gray-300)]"
+                      className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--tint-400)]"
                       aria-hidden="true"
                     />
                     {item}
@@ -395,14 +396,14 @@ export function TrackClientView({
               </p>
               <a
                 href="tel:+63776330100"
-                className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-[var(--gray-50)]"
+                className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-50"
               >
                 <Phone size={14} aria-hidden="true" />
                 <span className="tnum">(077) 633-0100</span>
               </a>
               <Link
                 href="/help"
-                className="mt-3 flex items-center gap-1 border-t border-border pt-3 text-[12.5px] font-medium text-brand-blue hover:underline"
+                className="mt-3 flex items-center gap-1 border-t border-border-tint pt-3 text-[12.5px] font-medium text-brand-blue hover:underline"
               >
                 More help topics
                 <ArrowRight size={13} aria-hidden="true" />

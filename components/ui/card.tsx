@@ -102,21 +102,24 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0">
-        {eyebrow && <p className="section-mark mb-1.5">{eyebrow}</p>}
-        <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
-          {title}
-        </h1>
-        {description && (
-          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-text-muted">
-            {description}
-          </p>
+    <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          {eyebrow && <p className="section-mark mb-1.5">{eyebrow}</p>}
+          <span className="accent-rule block" aria-hidden="true" />
+          <h1 className="mt-3 text-[23px] font-semibold leading-[1.18] tracking-[-0.022em] text-text-primary">
+            {title}
+          </h1>
+          {description && (
+            <p className="on-tint-secondary mt-1.5 max-w-2xl text-[13px] leading-relaxed text-text-secondary">
+              {description}
+            </p>
+          )}
+        </div>
+        {children && (
+          <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
         )}
       </div>
-      {children && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
-      )}
     </div>
   );
 }

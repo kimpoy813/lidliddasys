@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilePlus2, ArrowRight, AlertCircle, Inbox } from "lucide-react";
+import { FilePlus2, ArrowRight, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyTrayIllustration } from "@/components/graphics/illustrations";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { barangayLabel, residentComplaints } from "@/lib/dataset";
@@ -96,25 +97,25 @@ export default async function ResidentDashboardPage() {
       )}
 
       {/* Metrics */}
-      <dl className="grid grid-cols-2 overflow-hidden rounded-lg border border-border bg-surface shadow-xs sm:grid-cols-4">
-        <div className="border-b border-r border-border px-4 py-3.5 sm:border-b-0">
-          <dt className="text-[11px] font-medium leading-tight text-text-muted">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-lg border border-border-tint bg-tint-50 sm:grid-cols-4">
+        <div className="border-b border-r border-border-tint px-4 py-3.5 sm:border-b-0">
+          <dt className="text-[11px] font-medium leading-tight text-text-secondary">
             Total filed
           </dt>
           <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {myComplaints.length}
           </dd>
         </div>
-        <div className="border-b border-border px-4 py-3.5 sm:border-b-0 sm:border-r">
-          <dt className="text-[11px] font-medium leading-tight text-text-muted">
+        <div className="border-b border-border-tint px-4 py-3.5 sm:border-b-0 sm:border-r">
+          <dt className="text-[11px] font-medium leading-tight text-text-secondary">
             Still open
           </dt>
           <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {open.length}
           </dd>
         </div>
-        <div className="border-r border-border px-4 py-3.5">
-          <dt className="text-[11px] font-medium leading-tight text-text-muted">
+        <div className="border-r border-border-tint px-4 py-3.5">
+          <dt className="text-[11px] font-medium leading-tight text-text-secondary">
             In progress
           </dt>
           <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
@@ -122,7 +123,7 @@ export default async function ResidentDashboardPage() {
           </dd>
         </div>
         <div className="px-4 py-3.5">
-          <dt className="text-[11px] font-medium leading-tight text-text-muted">
+          <dt className="text-[11px] font-medium leading-tight text-text-secondary">
             Resolved
           </dt>
           <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
@@ -132,7 +133,7 @@ export default async function ResidentDashboardPage() {
       </dl>
 
       <section aria-labelledby="resident-records">
-        <div className="flex items-end justify-between gap-4 border-b-2 border-brand-navy pb-2">
+        <div className="flex items-end justify-between gap-4 border-b border-border-tint pb-2">
           <h2
             id="resident-records"
             className="text-[18px] font-semibold text-text-primary"
@@ -145,16 +146,13 @@ export default async function ResidentDashboardPage() {
         </div>
 
         {myComplaints.length === 0 ? (
-          <div className="rounded-lg border border-border bg-surface px-6 py-16 text-center shadow-xs">
-            <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--gray-100)]">
-              <Inbox size={18} className="text-text-faint" aria-hidden="true" />
-            </span>
+          <div className="rounded-lg border border-border-tint bg-tint-50 px-6 py-14 text-center">
+            <EmptyTrayIllustration className="mx-auto w-full max-w-[170px]" />
             <p className="mt-3 text-[15px] font-semibold text-text-primary">
               No complaints filed yet
             </p>
-            <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-text-muted">
-              When you file a complaint it will appear here with its status and
-              full history.
+            <p className="on-tint-muted mx-auto mt-1 max-w-sm text-[13px] leading-relaxed">
+              A filed complaint appears here with its status and full history.
             </p>
             <Link href="/resident/file" className="mt-5 inline-block">
               <Button>File your first complaint</Button>

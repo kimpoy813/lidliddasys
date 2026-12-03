@@ -90,20 +90,20 @@ export default async function BarangaysPage() {
 
       <div className="grid md:grid-cols-3 gap-5">
         {barangays.slice(0, 3).map((b) => (
-          <div key={b.id} className="rounded-lg border border-border bg-surface shadow-xs p-5">
+          <div key={b.id} className="rounded-lg border border-border-tint bg-tint-50 p-5">
             <h2 className="text-[15px] font-semibold text-text-primary">Barangay {b.name}</h2>
             <dl className="mt-3 space-y-2.5 text-[13px]">
               <div className="flex items-start gap-2">
                 <MapPin size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="text-text-secondary">{b.address}</span>
+                <span className="on-tint-secondary text-text-secondary">{b.address}</span>
               </div>
               <div className="flex items-start gap-2">
                 <Users size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="text-text-secondary">{b.captain}</span>
+                <span className="on-tint-secondary text-text-secondary">{b.captain}</span>
               </div>
               <div className="flex items-start gap-2">
                 <Phone size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="tnum text-text-secondary">{b.contact}</span>
+                <span className="on-tint-secondary tnum text-text-secondary">{b.contact}</span>
               </div>
             </dl>
             <Link

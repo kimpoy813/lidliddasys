@@ -29,7 +29,7 @@ const reports = [
     title: "Complaint Category Analysis",
     description:
       "Descriptive breakdown of complaints by category, channel, and resolution status.",
-    period: "January – March 2026",
+    period: "January to March 2026",
     type: "Analytical",
   },
   {
@@ -43,7 +43,7 @@ const reports = [
     title: "Audit Trail Report",
     description:
       "Log of significant system actions performed by authorized users.",
-    period: "March 1–15, 2026",
+    period: "1 to 15 March 2026",
     type: "Compliance",
   },
 ];
@@ -53,13 +53,13 @@ export default function ReportsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Reports"
-        description="Generate printable administrative reports from authorized complaint records."
+        description="Generate printable administrative reports from the complaint records you are authorized to view."
       />
 
       <div className="bg-surface border border-border rounded-sm p-4">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-end">
           <div className="flex-1">
-            <label htmlFor="report-type" className="block text-[13.5px] font-medium text-text-primary mb-1.5">
+            <label htmlFor="report-type" className="mb-1.5 block text-[14px] font-semibold text-text-primary">
               Report type
             </label>
             <Select id="report-type">
@@ -71,18 +71,18 @@ export default function ReportsPage() {
             </Select>
           </div>
           <div className="flex-1">
-            <label htmlFor="report-period" className="block text-[13.5px] font-medium text-text-primary mb-1.5">
+            <label htmlFor="report-period" className="mb-1.5 block text-[14px] font-semibold text-text-primary">
               Reporting period
             </label>
             <Select id="report-period">
               <option>March 2026</option>
               <option>February 2026</option>
-              <option>January – March 2026</option>
-              <option>October 2025 – March 2026</option>
+              <option>January to March 2026</option>
+              <option>October 2025 to March 2026</option>
             </Select>
           </div>
           <div className="flex-1">
-            <label htmlFor="report-barangay" className="block text-[13.5px] font-medium text-text-primary mb-1.5">
+            <label htmlFor="report-barangay" className="mb-1.5 block text-[14px] font-semibold text-text-primary">
               Barangay
             </label>
             <Select id="report-barangay">
@@ -93,9 +93,9 @@ export default function ReportsPage() {
             </Select>
           </div>
           <Link href="/print/report">
-            <Button>
-              <Printer size={15} aria-hidden="true" />
-              Generate Report
+            <Button size="lg">
+              <Printer size={16} aria-hidden="true" />
+              Generate report
             </Button>
           </Link>
         </div>

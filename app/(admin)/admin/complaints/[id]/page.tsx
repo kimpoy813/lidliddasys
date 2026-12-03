@@ -257,8 +257,8 @@ export default async function ComplaintDetailsPage({
 
         {/* Right content area: metadata and timeline */}
         <div className="space-y-5">
-          <div className="bg-surface border border-border rounded-sm px-5 py-5">
-            <h2 className="text-[14px] font-semibold text-text-primary">
+          <div className="border-t-4 border-brand-navy bg-surface px-5 py-5 xl:sticky xl:top-4">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
               Case information
             </h2>
             <dl className="mt-4 space-y-4">
@@ -280,13 +280,33 @@ export default async function ComplaintDetailsPage({
               />
               <Field label="Category" value={complaint.category} />
               <Field label="Submission channel" value={complaint.channel} />
-              <Field label="Priority" value={complaint.priority} />
+              <Field
+                label="Priority"
+                value={
+                  complaint.priority === "Urgent" ? (
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-brand-red">
+                      <AlertTriangle size={14} aria-hidden="true" />
+                      Urgent
+                    </span>
+                  ) : (
+                    "Normal"
+                  )
+                }
+              />
+              <Field
+                label="Case stage"
+                value={
+                  ["Resolved", "Closed", "Rejected"].includes(complaint.status)
+                    ? "Closed"
+                    : "Open"
+                }
+              />
               <Field label="Barangay" value={barangay?.name} />
             </dl>
           </div>
 
           <div className="bg-surface border border-border rounded-sm px-5 py-5">
-            <h2 className="text-[14px] font-semibold text-text-primary">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
               Important dates
             </h2>
             <dl className="mt-4 space-y-3.5">
@@ -299,7 +319,7 @@ export default async function ComplaintDetailsPage({
           </div>
 
           <div className="bg-surface border border-border rounded-sm px-5 py-5">
-            <h2 className="text-[14px] font-semibold text-text-primary">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
               Complaint timeline
             </h2>
             <ol className="mt-4 space-y-0">

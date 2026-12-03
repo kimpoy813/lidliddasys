@@ -6,20 +6,22 @@ import {
   Search,
   Download,
   FilePlus2,
-  MoreHorizontal,
   ChevronLeft,
   ChevronRight,
   Eye,
-  UserPlus,
-  RefreshCw,
-  Printer,
   X,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  Printer,
+  CheckSquare,
+  Square,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { complaints, barangays } from "@/lib/data";
-import type { ComplaintStatus } from "@/lib/types";
+import type { Complaint, ComplaintStatus } from "@/lib/types";
 
 const statuses: ComplaintStatus[] = [
   "Submitted",
@@ -32,6 +34,9 @@ const statuses: ComplaintStatus[] = [
   "Reopened",
 ];
 
+type SortKey = "trackingNumber" | "title" | "category" | "barangay" | "dateFiled" | "status";
+type SortDirection = "asc" | "desc";
+
 const PAGE_SIZE = 8;
 
 export default function ComplaintManagementPage() {
@@ -41,7 +46,11 @@ export default function ComplaintManagementPage() {
   const [channel, setChannel] = useState("All");
   const [barangay, setBarangay] = useState("All");
   const [page, setPage] = useState(1);
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [sort, setSort] = useState<{ key: SortKey; direction: SortDirection }>({
+    key: "dateFiled",
+    direction: "desc",
+  });
 
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(complaints.map((c) => c.category)))],
@@ -49,23 +58,74 @@ export default function ComplaintManagementPage() {
   );
 
   const filtered = useMemo(() => {
-    return complaints.filter((c) => {
+    const q = query.trim().toLowerCase();
+    const rows = complaints.filter((c) => {
       const matchesQuery =
-        !query ||
-        c.title.toLowerCase().includes(query.toLowerCase()) ||
-        c.trackingNumber.toLowerCase().includes(query.toLowerCase());
-      const matchesCategory = category === "All" || c.category === category;
-      const matchesStatus = status === "All" || c.status === status;
-      const matchesChannel = channel === "All" || c.channel === channel;
-      const matchesBarangay = barangay === "All" || c.barangayId === barangay;
-      return matchesQuery && matchesCategory && matchesStatus && matchesChannel && matchesBarangay;
+        !q ||
+        c.title.toLowerCase().includes(q) ||
+        c.trackingNumber.toLowerCase().includes(q) ||
+        c.complainantName.toLowerCase().includes(q) ||
+        (c.assignedTo ?? "").toLowerCase().includes(q);
+      return (
+        matchesQuery &&
+        (category === "All" || c.category === category) &&
+        (status === "All" || c.status === status) &&
+        (channel === "All" || c.channel === channel) &&
+        (barangay === "All" || c.barangayId === barangay)
+      );
     });
-  }, [query, category, status, channel, barangay]);
+
+    const value = (c: Complaint): string => {
+      switch (sort.key) {
+        case "barangay":
+          return barangays.find((b) => b.id === c.barangayId)?.name ?? "";
+        case "status":
+          return c.status;
+        default:
+          return String(c[sort.key] ?? "");
+      }
+    };
+
+    return rows.sort((a, b) => {
+      const cmp = value(a).localeCompare(value(b), undefined, { numeric: true });
+      return sort.direction === "asc" ? cmp : -cmp;
+    });
+  }, [query, category, status, channel, barangay, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageRows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const hasFilters = query || category !== "All" || status !== "All" || channel !== "All" || barangay !== "All";
+  const hasFilters =
+    query || category !== "All" || status !== "All" || channel !== "All" || barangay !== "All";
+
+  const pageIds = pageRows.map((c) => c.id);
+  const allOnPageSelected = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
+
+  function toggleSort(key: SortKey) {
+    setSort((prev) =>
+      prev.key === key
+        ? { key, direction: prev.direction === "asc" ? "desc" : "asc" }
+        : { key, direction: "asc" }
+    );
+  }
+
+  function toggleRow(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function togglePage() {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allOnPageSelected) pageIds.forEach((id) => next.delete(id));
+      else pageIds.forEach((id) => next.add(id));
+      return next;
+    });
+  }
 
   function resetFilters() {
     setQuery("");
@@ -76,39 +136,74 @@ export default function ComplaintManagementPage() {
     setPage(1);
   }
 
+  function SortHeader({
+    column,
+    children,
+    className = "",
+  }: {
+    column: SortKey;
+    children: React.ReactNode;
+    className?: string;
+  }) {
+    const active = sort.key === column;
+    const Icon = !active ? ArrowUpDown : sort.direction === "asc" ? ArrowUp : ArrowDown;
+    return (
+      <th
+        className={className}
+        aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
+      >
+        <button
+          type="button"
+          onClick={() => toggleSort(column)}
+          className={`inline-flex items-center gap-1.5 uppercase tracking-[0.04em] hover:text-brand-navy ${
+            active ? "text-brand-navy" : ""
+          }`}
+        >
+          {children}
+          <Icon size={12} aria-hidden="true" />
+        </button>
+      </th>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-heading text-[26px] font-bold tracking-tight text-text-primary leading-tight">
-            Complaint Management
+          <p className="eyebrow">Complaint records</p>
+          <h1 className="mt-1.5 font-heading text-[28px] font-bold leading-tight tracking-tight text-brand-navy">
+            Complaint management
           </h1>
-          <p className="mt-1 text-[14px] text-text-secondary max-w-2xl">
+          <p className="mt-1 max-w-2xl text-[15px] text-text-secondary">
             Review, assign, and monitor complaint records from all submission
             channels.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
+        <div className="flex shrink-0 flex-wrap gap-2">
           <Link href="/admin/complaints/new">
             <Button variant="secondary">
-              <FilePlus2 size={15} aria-hidden="true" />
-              Record Walk-in Complaint
+              <FilePlus2 size={16} aria-hidden="true" />
+              Record walk-in
             </Button>
           </Link>
           <a href="/api/export/complaints" download>
             <Button variant="secondary">
-              <Download size={15} aria-hidden="true" />
-              Export Records
+              <Download size={16} aria-hidden="true" />
+              Export CSV
             </Button>
           </a>
         </div>
       </div>
 
-      {/* Filter toolbar: compact, not card-per-filter */}
-      <div className="bg-surface border border-border rounded-sm p-3.5">
-        <div className="flex flex-col xl:flex-row gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+      {/* Filters */}
+      <div className="border border-border bg-surface p-4">
+        <div className="flex flex-col gap-3 xl:flex-row">
+          <div className="relative min-w-[220px] flex-1">
+            <Search
+              size={17}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+              aria-hidden="true"
+            />
             <Input
               type="search"
               value={query}
@@ -116,17 +211,20 @@ export default function ComplaintManagementPage() {
                 setQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search by title or tracking number"
+              placeholder="Search title, tracking number, complainant, or personnel"
               aria-label="Search complaints"
-              className="pl-9 h-9"
+              className="h-11 pl-10"
             />
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 xl:flex">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:flex">
             <Select
               aria-label="Filter by category"
               value={category}
-              onChange={(e) => { setCategory(e.target.value); setPage(1); }}
-              className="h-9 text-[14px] xl:w-[170px]"
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setPage(1);
+              }}
+              className="h-11 text-[14.5px] xl:w-[170px]"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
@@ -137,19 +235,27 @@ export default function ComplaintManagementPage() {
             <Select
               aria-label="Filter by status"
               value={status}
-              onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-              className="h-9 text-[14px] xl:w-[150px]"
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
+              className="h-11 text-[14.5px] xl:w-[150px]"
             >
               <option value="All">All statuses</option>
               {statuses.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </Select>
             <Select
               aria-label="Filter by channel"
               value={channel}
-              onChange={(e) => { setChannel(e.target.value); setPage(1); }}
-              className="h-9 text-[14px] xl:w-[140px]"
+              onChange={(e) => {
+                setChannel(e.target.value);
+                setPage(1);
+              }}
+              className="h-11 text-[14.5px] xl:w-[140px]"
             >
               <option value="All">All channels</option>
               <option value="Online">Online</option>
@@ -158,165 +264,201 @@ export default function ComplaintManagementPage() {
             <Select
               aria-label="Filter by barangay"
               value={barangay}
-              onChange={(e) => { setBarangay(e.target.value); setPage(1); }}
-              className="h-9 text-[14px] xl:w-[160px]"
+              onChange={(e) => {
+                setBarangay(e.target.value);
+                setPage(1);
+              }}
+              className="h-11 text-[14.5px] xl:w-[160px]"
             >
               <option value="All">All barangays</option>
               {barangays.map((b) => (
-                <option key={b.id} value={b.id}>{b.name}</option>
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
               ))}
             </Select>
           </div>
         </div>
-        {hasFilters && (
-          <div className="mt-2.5 flex items-center gap-2 text-[13px] text-text-muted">
-            <span>
-              Showing <span className="tnum font-medium text-text-secondary">{filtered.length}</span> of{" "}
-              <span className="tnum">{complaints.length}</span> records
-            </span>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <p className="text-[13.5px] text-text-secondary" role="status" aria-live="polite">
+            <span className="tnum font-semibold text-text-primary">{filtered.length}</span> of{" "}
+            <span className="tnum">{complaints.length}</span> records
+            {hasFilters ? " match the current filters" : ""}
+          </p>
+          {hasFilters && (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 text-brand-blue hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-blue hover:underline"
             >
-              <X size={12} aria-hidden="true" />
+              <X size={13} aria-hidden="true" />
               Clear filters
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      {/* Data table */}
-      <div className="bg-surface border border-border rounded-sm overflow-hidden">
+      {/* Bulk action bar appears only when rows are selected */}
+      {selected.size > 0 && (
+        <div
+          className="flex flex-wrap items-center gap-3 border-l-4 border-brand-navy bg-surface-muted px-4 py-3"
+          role="region"
+          aria-label="Bulk actions"
+        >
+          <p className="text-[14.5px] font-semibold text-brand-navy">
+            <span className="tnum">{selected.size}</span> record
+            {selected.size === 1 ? "" : "s"} selected
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <a href="/api/export/complaints" download>
+              <Button size="sm" variant="secondary">
+                <Download size={14} aria-hidden="true" />
+                Export selected
+              </Button>
+            </a>
+            <Button size="sm" variant="secondary" onClick={() => window.print()}>
+              <Printer size={14} aria-hidden="true" />
+              Print list
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+              Clear selection
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Table */}
+      <div className="overflow-hidden border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="data-table">
-            <thead className="sticky top-0">
+            <thead>
               <tr>
-                <th>Tracking Number</th>
-                <th>Complaint Title</th>
-                <th>Category</th>
+                <th className="w-12">
+                  <button
+                    type="button"
+                    onClick={togglePage}
+                    className="inline-flex items-center gap-2"
+                    aria-label={
+                      allOnPageSelected
+                        ? "Deselect all rows on this page"
+                        : "Select all rows on this page"
+                    }
+                  >
+                    {allOnPageSelected ? (
+                      <CheckSquare size={17} className="text-brand-navy" aria-hidden="true" />
+                    ) : (
+                      <Square size={17} className="text-text-muted" aria-hidden="true" />
+                    )}
+                  </button>
+                </th>
+                <SortHeader column="trackingNumber">Tracking no.</SortHeader>
+                <SortHeader column="title">Complaint</SortHeader>
+                <SortHeader column="category">Category</SortHeader>
                 <th>Channel</th>
-                <th>Barangay</th>
-                <th>Date Filed</th>
-                <th>Assigned Personnel</th>
-                <th>Status</th>
-                <th className="text-right">Actions</th>
+                <SortHeader column="barangay">Barangay</SortHeader>
+                <SortHeader column="dateFiled">Filed</SortHeader>
+                <th>Assigned to</th>
+                <SortHeader column="status">Status</SortHeader>
+                <th className="text-right">View</th>
               </tr>
             </thead>
             <tbody>
               {pageRows.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-14 text-center">
-                    <Search size={24} className="mx-auto text-text-muted" aria-hidden="true" />
-                    <p className="mt-3 text-[14px] font-medium text-text-primary">
+                  <td colSpan={10} className="py-14 text-center">
+                    <Search size={26} className="mx-auto text-text-muted" aria-hidden="true" />
+                    <p className="mt-3 text-[15.5px] font-semibold text-text-primary">
                       No complaint records found
                     </p>
-                    <p className="mt-1 text-[13.5px] text-text-muted">
-                      Adjust your search or filters to find the records you need.
+                    <p className="mt-1 text-[14.5px] text-text-secondary">
+                      Try a different search term, or clear the filters.
                     </p>
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="mt-3 text-[13.5px] font-medium text-brand-blue hover:underline"
+                      className="mt-3 text-[14.5px] font-semibold text-brand-blue underline underline-offset-4"
                     >
                       Clear all filters
                     </button>
                   </td>
                 </tr>
               ) : (
-                pageRows.map((c) => (
-                  <tr key={c.id}>
-                    <td className="tnum font-medium text-brand-blue whitespace-nowrap">
-                      <Link href={`/admin/complaints/${c.id}`} className="hover:underline">
-                        {c.trackingNumber}
-                      </Link>
-                    </td>
-                    <td className="max-w-[240px]">
-                      <span className="block truncate" title={c.title}>{c.title}</span>
-                    </td>
-                    <td className="text-text-secondary whitespace-nowrap">{c.category}</td>
-                    <td className="text-text-secondary">{c.channel}</td>
-                    <td className="text-text-secondary">
-                      {barangays.find((b) => b.id === c.barangayId)?.name}
-                    </td>
-                    <td className="tnum text-text-secondary whitespace-nowrap">{c.dateFiled}</td>
-                    <td className="text-text-secondary">
-                      {c.assignedTo ?? <span className="text-text-muted">Unassigned</span>}
-                    </td>
-                    <td>
-                      <StatusBadge status={c.status} />
-                    </td>
-                    <td className="text-right">
-                      <div className="relative inline-block">
-                        <button
-                          type="button"
-                          onClick={() => setOpenMenu(openMenu === c.id ? null : c.id)}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-muted hover:bg-[#F0F2F5] hover:text-text-secondary"
-                          aria-label={`Actions for ${c.trackingNumber}`}
-                          aria-expanded={openMenu === c.id}
+                pageRows.map((c) => {
+                  const isSelected = selected.has(c.id);
+                  return (
+                    <tr key={c.id} className={isSelected ? "bg-surface-muted" : undefined}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleRow(c.id)}
+                          className="h-4.5 w-4.5 cursor-pointer accent-[#2346A0]"
+                          aria-label={`Select ${c.trackingNumber}`}
+                        />
+                      </td>
+                      <td className="whitespace-nowrap font-semibold text-brand-blue">
+                        <Link href={`/admin/complaints/${c.id}`} className="hover:underline">
+                          {c.trackingNumber}
+                        </Link>
+                      </td>
+                      <td className="max-w-[280px]">
+                        <Link
+                          href={`/admin/complaints/${c.id}`}
+                          className="block truncate font-medium text-text-primary hover:underline"
+                          title={c.title}
                         >
-                          <MoreHorizontal size={17} />
-                        </button>
-                        {openMenu === c.id && (
-                          <>
-                            <div
-                              className="fixed inset-0 z-10"
-                              onClick={() => setOpenMenu(null)}
-                              aria-hidden="true"
-                            />
-                            <div className="absolute right-0 z-20 mt-1 w-48 rounded-md border border-border bg-surface py-1 shadow-md text-left">
-                              <Link
-                                href={`/admin/complaints/${c.id}`}
-                                className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-text-secondary hover:bg-[#F5F6F8]"
-                              >
-                                <Eye size={14} aria-hidden="true" /> View details
-                              </Link>
-                              <Link
-                                href={`/admin/complaints/${c.id}`}
-                                className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-text-secondary hover:bg-[#F5F6F8]"
-                              >
-                                <UserPlus size={14} aria-hidden="true" /> Assign personnel
-                              </Link>
-                              <Link
-                                href={`/admin/complaints/${c.id}`}
-                                className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-text-secondary hover:bg-[#F5F6F8]"
-                              >
-                                <RefreshCw size={14} aria-hidden="true" /> Update status
-                              </Link>
-                              <Link
-                                href={`/print/complaint?id=${c.id}`}
-                                className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-text-secondary hover:bg-[#F5F6F8] border-t border-border mt-1 pt-2"
-                              >
-                                <Printer size={14} aria-hidden="true" /> Print record
-                              </Link>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                          {c.title}
+                        </Link>
+                        <span className="text-[13px] text-text-muted">
+                          {c.complainantName}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap text-text-secondary">{c.category}</td>
+                      <td className="text-text-secondary">{c.channel}</td>
+                      <td className="text-text-secondary">
+                        {barangays.find((b) => b.id === c.barangayId)?.name}
+                      </td>
+                      <td className="tnum whitespace-nowrap text-text-secondary">
+                        {c.dateFiled}
+                      </td>
+                      <td className="text-text-secondary">
+                        {c.assignedTo ?? <span className="text-text-muted">Unassigned</span>}
+                      </td>
+                      <td>
+                        <StatusBadge status={c.status} />
+                      </td>
+                      <td className="text-right">
+                        <Link
+                          href={`/admin/complaints/${c.id}`}
+                          className="inline-flex h-9 w-9 items-center justify-center text-text-secondary hover:bg-surface-muted hover:text-brand-navy"
+                          aria-label={`View ${c.trackingNumber}`}
+                        >
+                          <Eye size={17} aria-hidden="true" />
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
 
-        {/* Pagination */}
         {filtered.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-border">
-            <p className="text-[13px] text-text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3.5">
+            <p className="text-[13.5px] text-text-secondary">
               Showing{" "}
-              <span className="tnum font-medium text-text-secondary">
+              <span className="tnum font-semibold text-text-primary">
                 {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)}
               </span>{" "}
-              of <span className="tnum">{filtered.length}</span> records
+              of <span className="tnum">{filtered.length}</span>
             </p>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F8F9FB] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex h-9 w-9 items-center justify-center border border-border text-text-secondary hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Previous page"
               >
                 <ChevronLeft size={16} />
@@ -326,10 +468,10 @@ export default function ComplaintManagementPage() {
                   key={p}
                   type="button"
                   onClick={() => setPage(p)}
-                  className={`tnum inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[13.5px] ${
+                  className={`tnum inline-flex h-9 min-w-9 items-center justify-center px-2 text-[14px] ${
                     p === currentPage
-                      ? "bg-primary text-white font-medium"
-                      : "border border-border text-text-secondary hover:bg-[#F8F9FB]"
+                      ? "bg-brand-navy font-semibold text-white"
+                      : "border border-border text-text-secondary hover:bg-surface-muted"
                   }`}
                   aria-current={p === currentPage ? "page" : undefined}
                 >
@@ -340,7 +482,7 @@ export default function ComplaintManagementPage() {
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F8F9FB] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex h-9 w-9 items-center justify-center border border-border text-text-secondary hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Next page"
               >
                 <ChevronRight size={16} />

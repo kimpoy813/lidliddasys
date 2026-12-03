@@ -17,9 +17,9 @@ export function ChartPanel({
     <section className={`bg-surface border border-border rounded-sm ${className}`}>
       <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3 border-b border-border">
         <div>
-          <h2 className="text-[14.5px] font-semibold text-text-primary">{title}</h2>
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">{title}</h2>
           {description && (
-            <p className="mt-0.5 text-[13px] text-text-muted">{description}</p>
+            <p className="mt-0.5 text-[14px] text-text-secondary">{description}</p>
           )}
         </div>
         {action && <div className="shrink-0">{action}</div>}
@@ -45,8 +45,8 @@ export const tooltipStyle = {
   contentStyle: {
     backgroundColor: "#FFFFFF",
     border: "1px solid #DDE2E9",
-    borderRadius: "6px",
-    fontSize: "12px",
+    borderRadius: "2px",
+    fontSize: "13px",
     padding: "8px 12px",
     boxShadow: "0 2px 6px rgba(16,24,74,0.08)",
   },
@@ -69,7 +69,7 @@ export function ChartLegend({
   return (
     <ul className="space-y-2">
       {items.map((item) => (
-        <li key={item.label} className="flex items-center justify-between gap-3 text-[13.5px]">
+        <li key={item.label} className="flex items-center justify-between gap-3 text-[14.5px]">
           <span className="flex items-center gap-2 text-text-secondary">
             <span
               className="h-2.5 w-2.5 rounded-[2px] shrink-0"

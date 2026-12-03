@@ -44,8 +44,8 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Data Analytics"
-        description="Descriptive analytics generated from authorized complaint records. Reporting period: October 2025 – March 2026."
+        title="Data analytics"
+        description="Descriptive figures from the complaint records you are authorized to view. Reporting period: October 2025 to March 2026."
       >
         <Select aria-label="Reporting period" className="h-9 w-[180px] text-[14px]">
           <option>October 2025 – March 2026</option>
@@ -72,7 +72,7 @@ export default function AnalyticsPage() {
             <ChartLegend items={channelData} />
           </div>
           <div className="mt-4 pt-4 border-t border-border">
-            <div className="flex h-3 rounded-sm overflow-hidden">
+            <div className="flex h-4 overflow-hidden border border-border">
               {channelData.map((c) => (
                 <div
                   key={c.label}
@@ -83,9 +83,9 @@ export default function AnalyticsPage() {
                 />
               ))}
             </div>
-            <p className="mt-2.5 text-[12.5px] text-text-muted">
-              Total of <span className="tnum">{complaints.length}</span> complaints in the
-              current records.
+            <p className="mt-2.5 text-[13.5px] text-text-secondary">
+              Total of <span className="tnum font-semibold">{complaints.length}</span>{" "}
+              complaints in the current records.
             </p>
           </div>
         </ChartPanel>
@@ -136,9 +136,9 @@ export default function AnalyticsPage() {
         </ChartPanel>
       </div>
 
-      <p className="text-[12.5px] text-text-muted">
-        Analytics presented are strictly descriptive and based on recorded
-        complaint data. No predictive or automated assessments are generated.
+      <p className="border-t border-border pt-4 text-[13.5px] text-text-secondary">
+        These figures are descriptive and come only from recorded complaint data.
+        The system does not generate predictive or automated assessments.
       </p>
     </div>
   );

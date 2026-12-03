@@ -22,12 +22,11 @@ import {
 } from "@/components/charts/monthly-chart";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
-  barangays,
-  complaints,
   countByCategory,
   countByBarangay,
   monthlyFrequency,
-} from "@/lib/data";
+} from "@/lib/dataset";
+import { getBarangays, getComplaints } from "@/lib/repository";
 
 export const metadata: Metadata = {
   title: "Municipal Overview | BaraAction",
@@ -44,7 +43,13 @@ const statusColors: Record<string, string> = {
   Reopened: "#9A4A07",
 };
 
-export default function MunicipalOverviewPage() {
+export const dynamic = "force-dynamic";
+
+export default async function MunicipalOverviewPage() {
+  const [complaints, barangays] = await Promise.all([
+    getComplaints(),
+    getBarangays(),
+  ]);
   const total = complaints.length;
   const pending = complaints.filter((c) =>
     ["Submitted", "Under Review", "Reopened"].includes(c.status)
@@ -54,8 +59,8 @@ export default function MunicipalOverviewPage() {
   ).length;
   const resolved = complaints.filter((c) => c.status === "Resolved").length;
   const closed = complaints.filter((c) => c.status === "Closed").length;
-  const barangayRows = countByBarangay();
-  const categoryData = countByCategory();
+  const barangayRows = countByBarangay(complaints, barangays);
+  const categoryData = countByCategory(complaints);
   const statusData = Object.entries(statusColors).map(([status, color]) => ({
     status,
     color,
@@ -102,7 +107,7 @@ export default function MunicipalOverviewPage() {
           title="Monthly complaint frequency"
           description="Complaints received by submission channel"
         >
-          <MonthlyFrequencyChart data={monthlyFrequency} />
+          <MonthlyFrequencyChart data={monthlyFrequency(complaints)} />
         </ChartPanel>
 
         <ChartPanel

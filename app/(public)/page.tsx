@@ -3,7 +3,7 @@ import { ArrowRight, MapPin, Phone, Mail } from "lucide-react";
 import { DemoNotice } from "@/components/ui/demo-notice";
 import { ServiceDirectory } from "@/components/public/service-directory";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { complaints } from "@/lib/data";
+import { getBarangays, getComplaints } from "@/lib/repository";
 
 const process = [
   {
@@ -51,8 +51,14 @@ const faqs = [
   },
 ];
 
-export default function HomePage() {
-  const activeBarangays = 12;
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [complaints, barangays] = await Promise.all([
+    getComplaints(),
+    getBarangays(),
+  ]);
+  const activeBarangays = barangays.filter((b) => b.active).length;
   const filedRecords = complaints.length;
 
   return (

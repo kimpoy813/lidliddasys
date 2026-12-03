@@ -2,12 +2,24 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/card";
 import { Input, Label, Select, Checkbox } from "@/components/ui/field";
 import { SettingsSection } from "@/components/ui/settings-form";
+import { getUsers } from "@/lib/repository";
 
 export const metadata: Metadata = {
   title: "Settings | BaraAction",
 };
 
-export default function SettingsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SettingsPage() {
+  const users = await getUsers();
+  const account =
+    users.find((u) => u.role === "super_admin") ??
+    users[0] ?? {
+      id: "",
+      name: "DILG Municipal Office",
+      email: "admin@lidlidda.gov.ph",
+    };
+
   return (
     <div className="space-y-6 max-w-3xl">
       <PageHeader
@@ -15,19 +27,35 @@ export default function SettingsPage() {
         description="Manage your account information, security, and notification preferences."
       />
 
-      <SettingsSection title="Profile information" saveLabel="Save Changes" confirmation="Profile saved for this session.">
+      <SettingsSection
+        title="Profile information"
+        saveLabel="Save Changes"
+        confirmation="Profile details updated."
+        onSave={async (data) => {
+          "use server";
+          const id = String(data.get("id") ?? "");
+          const name = String(data.get("name") ?? "").trim();
+          const email = String(data.get("email") ?? "").trim();
+          if (!id || !name || !email) return;
+          const { getSql, isDatabaseConfigured } = await import("@/lib/db");
+          if (!isDatabaseConfigured()) return;
+          const sql = getSql()!;
+          await sql`UPDATE users SET name = ${name}, email = ${email} WHERE id = ${id}`;
+        }}
+      >
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="settings-name">Full name</Label>
-              <Input id="settings-name" defaultValue="DILG Municipal Office" />
+              <Input id="settings-name" name="name" defaultValue={account.name} />
             </div>
             <div>
               <Label htmlFor="settings-email">Email address</Label>
-              <Input id="settings-email" type="email" defaultValue="admin@lidlidda.gov.ph" />
+              <Input id="settings-email" name="email" type="email" defaultValue={account.email} />
+              <input type="hidden" name="id" value={account.id} />
             </div>
             <div>
               <Label htmlFor="settings-contact">Contact number</Label>
-              <Input id="settings-contact" defaultValue="(077) 633-0100" className="tnum" />
+              <Input id="settings-contact" defaultValue="(077) 633-0100" className="tnum" readOnly />
             </div>
             <div>
               <Label htmlFor="settings-role">Role</Label>
@@ -36,7 +64,7 @@ export default function SettingsPage() {
           </div>
       </SettingsSection>
 
-      <SettingsSection title="Change password" saveLabel="Update Password" confirmation="Password update is disabled in demonstration mode.">
+      <SettingsSection title="Change password" saveLabel="Update Password" confirmation="Password change is not available in this demonstration build.">
           <div className="space-y-4">
             <div>
               <Label htmlFor="current-password">Current password</Label>
@@ -55,7 +83,7 @@ export default function SettingsPage() {
           </div>
       </SettingsSection>
 
-      <SettingsSection title="Notification preferences" saveLabel="Save Preferences" confirmation="Notification preferences saved for this session.">
+      <SettingsSection title="Notification preferences" saveLabel="Save Preferences" confirmation="Notification preferences saved.">
           <div className="space-y-4">
             <Checkbox
               id="notif-status"

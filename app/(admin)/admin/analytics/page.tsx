@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { Download } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/field";
 import { ChartPanel, ChartLegend } from "@/components/charts/chart-card";
 import {
   MonthlyFrequencyChart,
@@ -10,54 +7,65 @@ import {
   BarangayBarChart,
   StatusDonut,
 } from "@/components/charts/monthly-chart";
+import { AnalyticsPeriodSelect } from "@/components/admin/analytics-period";
 import {
-  complaints,
   countByCategory,
   countByBarangay,
   monthlyFrequency,
-} from "@/lib/data";
+} from "@/lib/dataset";
+import { getBarangays, getComplaints } from "@/lib/repository";
+import type { Complaint } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Data Analytics | BaraAction",
 };
 
-const channelData = [
-  { label: "Online", value: complaints.filter((c) => c.channel === "Online").length, color: "#2551B8" },
-  { label: "Walk-in", value: complaints.filter((c) => c.channel === "Walk-in").length, color: "#B54708" },
-];
+const statusColors: Record<string, string> = {
+  Submitted: "#2551B8",
+  "Under Review": "#5925A8",
+  Assigned: "#0E5C72",
+  "In Progress": "#B54708",
+  Resolved: "#067647",
+  Closed: "#98A2B3",
+  Rejected: "#B42318",
+  Reopened: "#9A4A07",
+};
 
-const statusData = [
-  { status: "Submitted", count: complaints.filter((c) => c.status === "Submitted").length, color: "#2551B8" },
-  { status: "Under Review", count: complaints.filter((c) => c.status === "Under Review").length, color: "#5925A8" },
-  { status: "Assigned", count: complaints.filter((c) => c.status === "Assigned").length, color: "#0E5C72" },
-  { status: "In Progress", count: complaints.filter((c) => c.status === "In Progress").length, color: "#B54708" },
-  { status: "Resolved", count: complaints.filter((c) => c.status === "Resolved").length, color: "#067647" },
-  { status: "Closed", count: complaints.filter((c) => c.status === "Closed").length, color: "#98A2B3" },
-  { status: "Rejected", count: complaints.filter((c) => c.status === "Rejected").length, color: "#B42318" },
-  { status: "Reopened", count: complaints.filter((c) => c.status === "Reopened").length, color: "#9A4A07" },
-];
+function buildChannelData(complaints: Complaint[]) {
+  return [
+    { label: "Online", value: complaints.filter((c) => c.channel === "Online").length, color: "#2551B8" },
+    { label: "Walk-in", value: complaints.filter((c) => c.channel === "Walk-in").length, color: "#B54708" },
+  ];
+}
 
-export default function AnalyticsPage() {
-  const barangayRows = countByBarangay();
-  const categoryData = countByCategory();
+function buildStatusData(complaints: Complaint[]) {
+  return Object.entries(statusColors).map(([status, color]) => ({
+    status,
+    count: complaints.filter((c) => c.status === status).length,
+    color,
+  }));
+}
+
+export const dynamic = "force-dynamic";
+
+export default async function AnalyticsPage() {
+  const [complaints, barangays] = await Promise.all([
+    getComplaints(),
+    getBarangays(),
+  ]);
+  const channelData = buildChannelData(complaints);
+  const statusData = buildStatusData(complaints);
+  const barangayRows = countByBarangay(complaints, barangays);
+  const categoryData = countByCategory(complaints);
+  const frequency = monthlyFrequency(complaints);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Data analytics"
-        description="Descriptive figures from the complaint records you are authorized to view. Reporting period: October 2025 to March 2026."
+        description="Descriptive figures from the complaint records you are authorized to view, covering every period on record."
       >
-        <Select aria-label="Reporting period" className="h-9 w-[180px] text-[14px]">
-          <option>October 2025 – March 2026</option>
-          <option>January – March 2026</option>
-          <option>2025</option>
-        </Select>
-        <a href="/api/export/complaints" download>
-          <Button variant="secondary">
-            <Download size={15} aria-hidden="true" />
-            Export Data
-          </Button>
-        </a>
+        <AnalyticsPeriodSelect complaints={complaints} />
       </PageHeader>
 
       <div className="grid xl:grid-cols-[1.5fr_1fr] gap-6">
@@ -65,7 +73,7 @@ export default function AnalyticsPage() {
           title="Monthly complaint frequency"
           description="Complaints received per month by submission channel"
         >
-          <MonthlyFrequencyChart data={monthlyFrequency} />
+          <MonthlyFrequencyChart data={frequency} />
         </ChartPanel>
         <ChartPanel title="Submission channel" description="Online versus walk-in complaints">
           <div className="flex items-center justify-center py-4">

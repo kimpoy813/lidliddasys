@@ -17,12 +17,26 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
   const [items, setItems] = useState(initial);
   const unread = items.filter((n) => !n.read).length;
 
+  async function persist(payload: { ids?: string[]; all?: boolean }) {
+    try {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      /* the optimistic update below keeps the UI responsive offline */
+    }
+  }
+
   function markAllRead() {
     setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+    void persist({ all: true });
   }
 
   function markRead(id: string) {
     setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    void persist({ ids: [id] });
   }
 
   return (

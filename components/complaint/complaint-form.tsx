@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
-import { barangays } from "@/lib/data";
+import type { Barangay } from "@/lib/types";
 
 const steps = [
   { number: 1, title: "Complaint information", short: "Information" },
@@ -57,10 +57,13 @@ type FormState = {
 const today = new Date().toISOString().slice(0, 10);
 
 export function ComplaintForm({
+  barangays,
   mode = "resident",
   backHref = "/resident",
   backLabel = "Back to My Complaints",
 }: {
+  /** Participating barangays, loaded live by the page that renders the form. */
+  barangays: Barangay[];
   mode?: "resident" | "walk-in";
   backHref?: string;
   backLabel?: string;
@@ -69,7 +72,8 @@ export function ComplaintForm({
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [trackingNumber, setTrackingNumber] = useState("BA-2026-0013");
+  const [trackingNumber, setTrackingNumber] = useState("");
+  const [savedId, setSavedId] = useState("");
   const [files, setFiles] = useState<string[]>([]);
   const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState<SummaryError[]>([]);
@@ -207,6 +211,9 @@ export function ComplaintForm({
         throw new Error(data.error ?? "The complaint could not be submitted.");
       }
       if (data.trackingNumber) setTrackingNumber(data.trackingNumber);
+      // Remember the record we just created so "View complaint status" and
+      // "Print acknowledgment" open THIS complaint instead of a fixed sample.
+      if (data.id) setSavedId(data.id);
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
@@ -254,10 +261,18 @@ export function ComplaintForm({
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2.5">
-            <Link href={mode === "walk-in" ? "/admin/complaints/cmp-001" : "/resident/complaints/cmp-001"}>
+            <Link
+              href={
+                !savedId
+                  ? "/track"
+                  : mode === "walk-in"
+                    ? `/admin/complaints/${savedId}`
+                    : `/resident/complaints/${savedId}`
+              }
+            >
               <Button size="lg">View complaint status</Button>
             </Link>
-            <Link href="/print/complaint?id=cmp-001">
+            <Link href={savedId ? `/print/complaint?id=${savedId}` : "/track"}>
               <Button variant="secondary" size="lg">
                 <Printer size={16} aria-hidden="true" />
                 Print acknowledgment

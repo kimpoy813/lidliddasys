@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/card";
-import { notifications } from "@/lib/data";
+import { getNotifications } from "@/lib/repository";
 import { NotificationsList } from "@/components/admin/notifications-list";
 
 export const metadata: Metadata = {
   title: "Notifications | BaraAction",
 };
 
-export default function NotificationsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function NotificationsPage() {
+  const notifications = await getNotifications();
+
   return (
     <div className="space-y-5 max-w-4xl">
       <PageHeader

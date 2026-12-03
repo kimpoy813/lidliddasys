@@ -14,7 +14,8 @@ import { Stat, StatRow } from "@/components/admin/stat";
 import { ChartPanel } from "@/components/charts/chart-card";
 import { MonthlyFrequencyChart, CategoryBarChart, StatusDonut } from "@/components/charts/monthly-chart";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { complaints, monthlyFrequency, countByCategory } from "@/lib/data";
+import { monthlyFrequency, countByCategory } from "@/lib/dataset";
+import { getComplaints } from "@/lib/repository";
 
 export const metadata: Metadata = {
   title: "Barangay Overview | BaraAction",
@@ -32,7 +33,10 @@ const statusColors: Record<string, string> = {
   Reopened: "#9A4A07",
 };
 
-export default function BarangayOverviewPage() {
+export const dynamic = "force-dynamic";
+
+export default async function BarangayOverviewPage() {
+  const complaints = await getComplaints();
   const local = complaints.filter((c) => c.barangayId === workspaceBarangay);
   const newComplaints = local.filter((c) => c.status === "Submitted");
   const underReview = local.filter((c) => c.status === "Under Review");
@@ -224,7 +228,7 @@ export default function BarangayOverviewPage() {
 
       <div className="grid xl:grid-cols-2 gap-6">
         <ChartPanel title="Monthly complaint frequency" description="Complaints received in Barangay Poblacion">
-          <MonthlyFrequencyChart data={monthlyFrequency} />
+          <MonthlyFrequencyChart data={monthlyFrequency(local)} />
         </ChartPanel>
         <ChartPanel title="Complaint status distribution" description="Current records in this barangay">
           <StatusDonut data={statusData.filter((s) => s.count > 0)} />

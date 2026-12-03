@@ -21,6 +21,22 @@ const defaultSession: Session = {
 
 const SessionContext = createContext<Session>(defaultSession);
 
+/**
+ * The resident pages are server components, so they cannot read localStorage.
+ * Sign-in also writes a lightweight cookie the server can read to scope the
+ * dashboard to the account that is actually signed in.
+ */
+export function rememberResident(name: string, email: string) {
+  if (typeof document === "undefined") return;
+  const value = encodeURIComponent(JSON.stringify({ name, email }));
+  document.cookie = `baraaction_resident=${value}; path=/; max-age=2592000; samesite=lax`;
+}
+
+export function forgetResident() {
+  if (typeof document === "undefined") return;
+  document.cookie = "baraaction_resident=; path=/; max-age=0; samesite=lax";
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>(defaultSession);
 
@@ -40,7 +56,10 @@ export function useSession() {
   return useContext(SessionContext);
 }
 
-export function setSessionForRole(role: SessionRole) {
+export function setSessionForRole(
+  role: SessionRole,
+  identity?: { name?: string; email?: string }
+) {
   const sessions: Record<SessionRole, Session> = {
     super_admin: {
       role: "super_admin",
@@ -63,5 +82,10 @@ export function setSessionForRole(role: SessionRole) {
       workspace: "Resident Portal",
     },
   };
-  localStorage.setItem("baraaction-session", JSON.stringify(sessions[role]));
+  const next = sessions[role];
+  if (identity?.name) next.name = identity.name;
+  if (identity?.email) next.email = identity.email;
+  localStorage.setItem("baraaction-session", JSON.stringify(next));
+  if (role === "resident") rememberResident(next.name, next.email);
+  else forgetResident();
 }

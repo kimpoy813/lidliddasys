@@ -1,20 +1,48 @@
 import type { Metadata } from "next";
 import { MunicipalSeal } from "@/components/brand/seal";
+import { countByCategory, countByBarangay } from "@/lib/dataset";
 import {
-  barangays,
-  complaints,
-  countByCategory,
-  countByBarangay,
-} from "@/lib/data";
+  getAuditTrail,
+  getBarangays,
+  getComplaints,
+  getPersonnel,
+} from "@/lib/repository";
 import { ReportControls } from "./report-controls";
 
 export const metadata: Metadata = {
   title: "Municipal Complaint Summary | BaraAction",
 };
 
-export default function PrintReportPage() {
-  const barangayRows = countByBarangay();
-  const categoryData = countByCategory();
+export const dynamic = "force-dynamic";
+
+const reportTitles: Record<string, string> = {
+  "municipal-summary": "Municipal Complaint Summary",
+  "barangay-report": "Barangay Complaint Report",
+  "category-analysis": "Complaint Category Analysis",
+  "personnel-assignment": "Personnel Assignment Report",
+  "audit-trail": "Audit Trail Report",
+};
+
+export default async function PrintReportPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ report?: string; barangayId?: string }>;
+}) {
+  const { report = "municipal-summary", barangayId } = await searchParams;
+  const [allComplaints, barangays, personnel, audit] = await Promise.all([
+    getComplaints(),
+    getBarangays(),
+    getPersonnel(),
+    getAuditTrail(),
+  ]);
+
+  const scopedBarangay = barangays.find((b) => b.id === barangayId);
+  const complaints = scopedBarangay
+    ? allComplaints.filter((c) => c.barangayId === scopedBarangay.id)
+    : allComplaints;
+
+  const barangayRows = countByBarangay(complaints, barangays);
+  const categoryData = countByCategory(complaints);
   const total = complaints.length;
   const resolved = complaints.filter((c) => c.status === "Resolved").length;
   const closed = complaints.filter((c) => c.status === "Closed").length;
@@ -47,10 +75,11 @@ export default function PrintReportPage() {
           <div className="mt-5 flex items-end justify-between gap-4">
             <div>
               <h1 className="text-[18px] font-bold text-brand-navy uppercase tracking-wide">
-                Municipal Complaint Summary
+                {reportTitles[report] ?? "Municipal Complaint Summary"}
               </h1>
               <p className="mt-1 text-[12.5px] text-[#526071]">
                 Reporting period: January – March 2026
+                {scopedBarangay ? ` · ${scopedBarangay.name}` : ""}
               </p>
             </div>
             <div className="text-right text-[11px] text-[#64748B]">
@@ -141,13 +170,73 @@ export default function PrintReportPage() {
                   <td className="border border-[#E4E7EC] px-2.5 py-1.5 text-[#182230]">{row.category}</td>
                   <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">{row.count}</td>
                   <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">
-                    {((row.count / total) * 100).toFixed(1)}%
+                    {total > 0 ? ((row.count / total) * 100).toFixed(1) : "0.0"}%
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </section>
+
+        {report === "personnel-assignment" && (
+          <section className="mt-7">
+            <h2 className="text-[13px] font-bold uppercase tracking-wide text-brand-navy">
+              IV. Personnel Assignments
+            </h2>
+            <table className="mt-2.5 w-full border-collapse text-[11px]">
+              <thead>
+                <tr className="bg-[#EEF4FF] text-brand-navy">
+                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Personnel</th>
+                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Role</th>
+                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Barangay</th>
+                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">Assigned complaints</th>
+                </tr>
+              </thead>
+              <tbody>
+                {personnel.map((person, i) => (
+                  <tr key={person.id} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
+                    <td className="border border-[#E4E7EC] px-2.5 py-1.5 text-[#182230]">{person.name}</td>
+                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">{person.role}</td>
+                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">
+                      {barangays.find((b) => b.id === person.barangayId)?.name ?? "Municipal"}
+                    </td>
+                    <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">
+                      {complaints.filter((c) => c.assignedTo === person.id).length}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
+        {report === "audit-trail" && (
+          <section className="mt-7">
+            <h2 className="text-[13px] font-bold uppercase tracking-wide text-brand-navy">
+              IV. Audit Trail Extract
+            </h2>
+            <table className="mt-2.5 w-full border-collapse text-[11px]">
+              <thead>
+                <tr className="bg-[#EEF4FF] text-brand-navy">
+                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Timestamp</th>
+                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Actor</th>
+                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Action</th>
+                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Target</th>
+                </tr>
+              </thead>
+              <tbody>
+                {audit.slice(0, 10).map((entry, i) => (
+                  <tr key={entry.id} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
+                    <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5">{entry.timestamp}</td>
+                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">{entry.actor}</td>
+                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">{entry.action}</td>
+                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">{entry.target}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
 
         <section className="mt-9 grid grid-cols-2 gap-10 text-[11px]">
           <div>

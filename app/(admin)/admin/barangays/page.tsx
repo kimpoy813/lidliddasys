@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Users, Phone, MapPin, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
-import { barangays, complaints } from "@/lib/data";
+import { getBarangays, getComplaints } from "@/lib/repository";
 import { AddBarangayButton } from "@/components/admin/add-barangay";
 
 export const metadata: Metadata = {
   title: "Participating Barangays | BaraAction",
 };
 
-export default function BarangaysPage() {
+export const dynamic = "force-dynamic";
+
+export default async function BarangaysPage() {
+  const [barangays, complaints] = await Promise.all([
+    getBarangays(),
+    getComplaints(),
+  ]);
+
   return (
     <div className="space-y-5">
       <PageHeader

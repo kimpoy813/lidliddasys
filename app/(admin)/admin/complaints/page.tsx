@@ -171,7 +171,7 @@ export default function ComplaintManagementPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="eyebrow">Complaint records</p>
-          <h1 className="mt-1.5 font-heading text-[28px] font-bold leading-tight tracking-tight text-brand-navy">
+          <h1 className="mt-1.5 font-heading text-[28px] font-semibold leading-tight tracking-tight text-brand-navy">
             Complaint management
           </h1>
           <p className="mt-1 max-w-2xl text-[15px] text-text-secondary">
@@ -224,7 +224,7 @@ export default function ComplaintManagementPage() {
                 setCategory(e.target.value);
                 setPage(1);
               }}
-              className="h-11 text-[14.5px] xl:w-[170px]"
+              className="h-11 text-[14px] xl:w-[170px]"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
@@ -239,7 +239,7 @@ export default function ComplaintManagementPage() {
                 setStatus(e.target.value);
                 setPage(1);
               }}
-              className="h-11 text-[14.5px] xl:w-[150px]"
+              className="h-11 text-[14px] xl:w-[150px]"
             >
               <option value="All">All statuses</option>
               {statuses.map((s) => (
@@ -255,7 +255,7 @@ export default function ComplaintManagementPage() {
                 setChannel(e.target.value);
                 setPage(1);
               }}
-              className="h-11 text-[14.5px] xl:w-[140px]"
+              className="h-11 text-[14px] xl:w-[140px]"
             >
               <option value="All">All channels</option>
               <option value="Online">Online</option>
@@ -268,7 +268,7 @@ export default function ComplaintManagementPage() {
                 setBarangay(e.target.value);
                 setPage(1);
               }}
-              className="h-11 text-[14.5px] xl:w-[160px]"
+              className="h-11 text-[14px] xl:w-[160px]"
             >
               <option value="All">All barangays</option>
               {barangays.map((b) => (
@@ -280,7 +280,7 @@ export default function ComplaintManagementPage() {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-          <p className="text-[13.5px] text-text-secondary" role="status" aria-live="polite">
+          <p className="text-[13px] text-text-secondary" role="status" aria-live="polite">
             <span className="tnum font-semibold text-text-primary">{filtered.length}</span> of{" "}
             <span className="tnum">{complaints.length}</span> records
             {hasFilters ? " match the current filters" : ""}
@@ -289,7 +289,7 @@ export default function ComplaintManagementPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-blue hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-blue hover:underline"
             >
               <X size={13} aria-hidden="true" />
               Clear filters
@@ -305,7 +305,7 @@ export default function ComplaintManagementPage() {
           role="region"
           aria-label="Bulk actions"
         >
-          <p className="text-[14.5px] font-semibold text-brand-navy">
+          <p className="text-[14px] font-semibold text-brand-navy">
             <span className="tnum">{selected.size}</span> record
             {selected.size === 1 ? "" : "s"} selected
           </p>
@@ -367,16 +367,16 @@ export default function ComplaintManagementPage() {
                 <tr>
                   <td colSpan={10} className="py-14 text-center">
                     <Search size={26} className="mx-auto text-text-muted" aria-hidden="true" />
-                    <p className="mt-3 text-[15.5px] font-semibold text-text-primary">
+                    <p className="mt-3 text-[15px] font-semibold text-text-primary">
                       No complaint records found
                     </p>
-                    <p className="mt-1 text-[14.5px] text-text-secondary">
+                    <p className="mt-1 text-[14px] text-text-secondary">
                       Try a different search term, or clear the filters.
                     </p>
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="mt-3 text-[14.5px] font-semibold text-brand-blue underline underline-offset-4"
+                      className="mt-3 text-[14px] font-semibold text-brand-blue underline underline-offset-4"
                     >
                       Clear all filters
                     </button>
@@ -392,7 +392,7 @@ export default function ComplaintManagementPage() {
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleRow(c.id)}
-                          className="h-4.5 w-4.5 cursor-pointer accent-[#2346A0]"
+                          className="h-4.5 w-4.5 cursor-pointer accent-[#1F3566]"
                           aria-label={`Select ${c.trackingNumber}`}
                         />
                       </td>
@@ -446,7 +446,7 @@ export default function ComplaintManagementPage() {
 
         {filtered.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3.5">
-            <p className="text-[13.5px] text-text-secondary">
+            <p className="text-[13px] text-text-secondary">
               Showing{" "}
               <span className="tnum font-semibold text-text-primary">
                 {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)}

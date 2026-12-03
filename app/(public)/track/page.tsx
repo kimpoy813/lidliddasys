@@ -87,13 +87,12 @@ export default function TrackPage() {
     : "";
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
+    <div className="mx-auto max-w-[1180px] px-5 py-10 sm:px-8 lg:py-12">
       <div className="max-w-2xl">
-        <p className="eyebrow">Monitoring</p>
-        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
+        <h1 className="mt-3 max-w-[24ch] text-[32px] font-semibold leading-[1.1] tracking-[-0.018em] text-brand-navy">
           Track a complaint
         </h1>
-        <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
+        <p className="mt-2.5 text-[15px] leading-relaxed text-text-secondary">
           Enter the tracking number you received after filing. The format is
           BA-YYYY-NNNN, for example BA-2026-0001.
         </p>
@@ -101,7 +100,11 @@ export default function TrackPage() {
 
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
         <div>
-          <form onSubmit={handleSearch} className="border-t-2 border-brand-navy bg-surface p-6" noValidate>
+          <form
+            onSubmit={handleSearch}
+            className="border border-border bg-surface p-5 sm:p-6"
+            noValidate
+          >
             <Label htmlFor="tracking" required>
               Tracking number
             </Label>
@@ -129,19 +132,21 @@ export default function TrackPage() {
               <p
                 id="tracking-error"
                 role="alert"
-                className="mt-2 flex items-center gap-1.5 text-[14.5px] font-medium text-brand-red"
+                className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-brand-red"
               >
                 <AlertCircle size={15} aria-hidden="true" />
                 {error}
               </p>
             ) : (
-              <p id="tracking-hint" className="mt-2 text-[14px] text-text-secondary">
+              <p id="tracking-hint" className="mt-2 text-[12.5px] text-text-secondary">
                 It is on your submission receipt and any acknowledgment printout.
               </p>
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-              <span className="text-[13.5px] text-text-muted">Demonstration:</span>
+              <span className="text-[12.5px] uppercase tracking-[0.06em] text-text-muted">
+                Demonstration:
+              </span>
               {samples.map((s) => (
                 <button
                   key={s.id}
@@ -150,7 +155,7 @@ export default function TrackPage() {
                     setTracking(s.trackingNumber);
                     setError("");
                   }}
-                  className="tnum inline-flex min-h-9 items-center border border-border px-2.5 text-[13.5px] font-semibold text-brand-blue hover:border-brand-navy hover:bg-surface-muted"
+                  className="tnum inline-flex min-h-9 items-center border border-border px-2.5 text-[13px] font-semibold text-brand-blue hover:border-brand-navy hover:bg-surface-muted"
                 >
                   {s.trackingNumber}
                 </button>
@@ -159,8 +164,8 @@ export default function TrackPage() {
           </form>
 
           {searched && !result && (
-            <div className="mt-5 border-l-4 border-brand-red bg-[#FDEBEC] px-5 py-4" role="status">
-              <h2 className="font-heading text-[19px] font-bold text-[#7C1D24]">
+            <div className="mt-5 border-l-[3px] border-brand-red bg-danger-surface px-4 py-3.5" role="status">
+              <h2 className="font-heading text-[18px] font-semibold text-[#7C1D24]">
                 No complaint found
               </h2>
               <p className="mt-1 text-[15px] leading-relaxed text-[#7C1D24]">
@@ -168,7 +173,7 @@ export default function TrackPage() {
                 <strong className="tnum break-all">{tracking.trim() || "—"}</strong>. Check
                 for typos, or use the number on your acknowledgment printout.
               </p>
-              <ul className="mt-3 space-y-1.5 text-[14.5px] text-[#7C1D24]">
+              <ul className="mt-3 space-y-1.5 text-[14px] text-[#7C1D24]">
                 <li>Tracking numbers look like BA-2026-0001.</li>
                 <li>Walk-in complaints are searchable after the barangay records them.</li>
                 <li>
@@ -192,10 +197,10 @@ export default function TrackPage() {
                   <p className="tnum text-[14px] font-bold text-brand-blue">
                     {result.trackingNumber}
                   </p>
-                  <h2 className="mt-1 font-heading text-[22px] font-bold leading-snug text-brand-navy">
+                  <h2 className="mt-1 font-heading text-[20px] font-semibold leading-snug text-brand-navy">
                     {result.title}
                   </h2>
-                  <p className="mt-1 text-[14.5px] text-text-secondary">
+                  <p className="mt-1 text-[14px] text-text-secondary">
                     {barangayName(result.barangayId)} · Filed{" "}
                     <span className="tnum">{result.dateFiled}</span>
                   </p>
@@ -236,7 +241,7 @@ export default function TrackPage() {
                             )}
                           </span>
                           <span
-                            className={`mt-0.5 block text-[13.5px] leading-snug sm:mt-2 ${
+                            className={`mt-0.5 block text-[13px] leading-snug sm:mt-2 ${
                               current
                                 ? "font-semibold text-brand-navy"
                                 : done
@@ -300,7 +305,7 @@ export default function TrackPage() {
                   <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">
                     {latest.description}
                   </p>
-                  <p className="tnum mt-1.5 text-[13.5px] text-text-muted">{latest.date}</p>
+                  <p className="tnum mt-1.5 text-[13px] text-text-muted">{latest.date}</p>
                 </div>
               )}
 
@@ -331,7 +336,7 @@ export default function TrackPage() {
 
         <aside className="border-t-4 border-brand-gold bg-surface-muted p-6">
           <FileSearch size={24} className="text-brand-navy" aria-hidden="true" />
-          <h2 className="mt-3 font-heading text-[21px] font-bold text-brand-navy">
+          <h2 className="mt-3 font-heading text-[20px] font-semibold text-brand-navy">
             Where to find your tracking number
           </h2>
           <ul className="mt-3 space-y-3 text-[15px] leading-relaxed text-text-secondary">
@@ -340,7 +345,7 @@ export default function TrackPage() {
             <li>In any notification sent to your registered contact details.</li>
           </ul>
           <hr className="my-5 border-border" />
-          <h3 className="font-heading text-[16px] font-bold text-brand-navy">
+          <h3 className="font-heading text-[16px] font-semibold text-brand-navy">
             Lost your number?
           </h3>
           <p className="mt-1.5 text-[15px] leading-relaxed text-text-secondary">

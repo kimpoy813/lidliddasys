@@ -52,10 +52,10 @@ const statusDefinitions = [
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
+    <div className="mx-auto max-w-[1180px] px-5 py-10 sm:px-8 lg:py-12">
       <div className="max-w-3xl">
         <p className="eyebrow">Support</p>
-        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
+        <h1 className="mt-3 max-w-[24ch] text-[32px] font-semibold leading-[1.1] tracking-[-0.018em] text-brand-navy">
           Help and support
         </h1>
         <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
@@ -73,7 +73,7 @@ export default function HelpPage() {
             } ${i === topics.length - 1 ? "md:pr-0" : ""}`}
           >
             <topic.icon size={24} className="text-brand-navy" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-[20px] font-bold text-brand-navy">
+            <h2 className="mt-3 font-heading text-[20px] font-semibold text-brand-navy">
               {topic.title}
             </h2>
             <ul className="mt-3 space-y-2">
@@ -90,7 +90,7 @@ export default function HelpPage() {
 
       <div className="mt-10 grid lg:grid-cols-[1.2fr_1fr] gap-8">
         <section>
-          <h2 className="font-heading text-[26px] font-bold tracking-tight text-brand-navy">
+          <h2 className="font-heading text-[26px] font-semibold tracking-tight text-brand-navy">
             Complaint status definitions
           </h2>
           <div className="mt-4 overflow-hidden border-2 border-brand-navy bg-surface">
@@ -114,7 +114,7 @@ export default function HelpPage() {
         </section>
 
         <section className="h-fit border-t-4 border-brand-gold bg-surface-muted p-6">
-          <h2 className="font-heading text-[22px] font-bold text-brand-navy">
+          <h2 className="font-heading text-[20px] font-semibold text-brand-navy">
             Contact the Municipal Office
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">

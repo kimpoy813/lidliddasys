@@ -19,7 +19,7 @@ export default function NotFound() {
         <div className="mx-auto flex h-16 max-w-[900px] items-center px-5">
           <Link href="/" className="flex items-center gap-2.5">
             <MunicipalSeal size={34} />
-            <span className="font-heading text-[18px] font-bold text-brand-navy">
+            <span className="font-heading text-[18px] font-semibold text-brand-navy">
               BaraAction
             </span>
           </Link>
@@ -30,10 +30,10 @@ export default function NotFound() {
         <p className="tnum text-[13px] font-bold uppercase tracking-[0.12em] text-brand-blue">
           Error 404
         </p>
-        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
+        <h1 className="mt-3 max-w-[24ch] text-[32px] font-semibold leading-[1.1] tracking-[-0.018em] text-brand-navy">
           We could not find that page
         </h1>
-        <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-text-secondary">
+        <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-text-secondary">
           The link may be broken, or the page may have moved. Nothing has happened
           to your complaint records. Choose where you want to go below.
         </p>
@@ -49,10 +49,10 @@ export default function NotFound() {
               aria-hidden="true"
             />
             <span>
-              <span className="block font-heading text-[16px] font-bold text-brand-navy">
+              <span className="block font-heading text-[16px] font-semibold text-brand-navy">
                 Track a complaint
               </span>
-              <span className="mt-0.5 block text-[14.5px] text-text-secondary">
+              <span className="mt-0.5 block text-[14px] text-text-secondary">
                 Look up a complaint using its BA-YYYY-NNNN number.
               </span>
             </span>
@@ -67,10 +67,10 @@ export default function NotFound() {
               aria-hidden="true"
             />
             <span>
-              <span className="block font-heading text-[16px] font-bold text-brand-navy">
+              <span className="block font-heading text-[16px] font-semibold text-brand-navy">
                 Get help
               </span>
-              <span className="mt-0.5 block text-[14.5px] text-text-secondary">
+              <span className="mt-0.5 block text-[14px] text-text-secondary">
                 Find guidance or contact the Municipal Office.
               </span>
             </span>

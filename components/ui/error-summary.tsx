@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AlertCircle } from "lucide-react";
 
 export interface SummaryError {
   field: string;
@@ -37,35 +36,26 @@ export function ErrorSummary({
       tabIndex={-1}
       role="alert"
       aria-labelledby="error-summary-title"
-      className="border-l-4 border-brand-red bg-[#FDEBEC] px-5 py-4"
+      className="border border-[#DDBFBD] border-l-[3px] border-l-brand-red bg-danger-surface px-4 py-3.5"
     >
-      <div className="flex items-start gap-2.5">
-        <AlertCircle
-          size={20}
-          className="mt-0.5 shrink-0 text-brand-red"
-          aria-hidden="true"
-        />
-        <div>
-          <h2
-            id="error-summary-title"
-            className="font-heading text-[19px] font-bold text-[#7C1D24]"
-          >
-            {title}
-          </h2>
-          <ul className="mt-2 space-y-1">
-            {errors.map((error) => (
-              <li key={error.field}>
-                <a
-                  href={error.href}
-                  className="text-[15px] font-medium text-[#7C1D24] underline decoration-1 underline-offset-4 hover:decoration-2"
-                >
-                  {error.message}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <h2
+        id="error-summary-title"
+        className="text-[15px] font-semibold text-[#7C1D24]"
+      >
+        {title}
+      </h2>
+      <ul className="mt-1.5 space-y-0.5">
+        {errors.map((error) => (
+          <li key={error.field}>
+            <a
+              href={error.href}
+              className="text-[13px] text-[#7C1D24] underline decoration-1 underline-offset-2 hover:decoration-2"
+            >
+              {error.message}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

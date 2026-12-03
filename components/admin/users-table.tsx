@@ -10,9 +10,9 @@ import { barangayName } from "@/lib/data";
 import type { User } from "@/lib/types";
 
 const roleLabels = {
-  super_admin: { label: "Super Administrator", color: "#10184A", bg: "#EDF1FA" },
-  barangay_admin: { label: "Barangay Administrator", color: "#17657A", bg: "#E8F4F7" },
-  resident: { label: "Resident", color: "#526071", bg: "#EEF1F4" },
+  super_admin: { label: "Super Administrator", color: "#14213D", bg: "#EDF0F6" },
+  barangay_admin: { label: "Barangay Administrator", color: "#1D5A68", bg: "#EAF1F3" },
+  resident: { label: "Resident", color: "#5C5C55", bg: "#F1F0EB" },
 };
 
 export function UsersTable({ initial }: { initial: User[] }) {
@@ -67,7 +67,7 @@ export function UsersTable({ initial }: { initial: User[] }) {
     <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-heading text-[26px] font-bold tracking-tight text-text-primary leading-tight">
+          <h1 className="font-heading text-[26px] font-semibold tracking-tight text-text-primary leading-tight">
             User Management
           </h1>
           <p className="mt-1 text-[14px] text-text-secondary">
@@ -81,12 +81,12 @@ export function UsersTable({ initial }: { initial: User[] }) {
       </div>
 
       {notice && (
-        <p className="text-[13.5px] text-brand-green" role="status" aria-live="polite">
+        <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
           {notice}
         </p>
       )}
 
-      <div className="bg-surface border border-border rounded-sm p-3.5">
+      <div className="bg-surface border border-border  p-3.5">
         <div className="flex flex-col md:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
@@ -113,7 +113,7 @@ export function UsersTable({ initial }: { initial: User[] }) {
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-sm overflow-hidden">
+      <div className="bg-surface border border-border  overflow-hidden">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -149,7 +149,7 @@ export function UsersTable({ initial }: { initial: User[] }) {
                       <td className="text-text-secondary">{user.email}</td>
                       <td>
                         <span
-                          className="inline-flex items-center gap-1.5 rounded-sm px-2 py-[3px] text-[12.5px] font-medium"
+                          className="inline-flex items-center gap-1.5  px-2 py-[3px] text-[12.5px] font-medium"
                           style={{ color: roleStyle.color, backgroundColor: roleStyle.bg }}
                         >
                           {user.role === "super_admin" && <ShieldCheck size={12} aria-hidden="true" />}
@@ -163,7 +163,7 @@ export function UsersTable({ initial }: { initial: User[] }) {
                       <td className="tnum text-text-secondary">{user.contact ?? "Not set"}</td>
                       <td className="tnum text-text-secondary">{user.createdAt}</td>
                       <td>
-                        <span className="inline-flex items-center gap-1.5 text-[13.5px] text-brand-green">
+                        <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-green">
                           <span className="h-1.5 w-1.5 rounded-full bg-brand-green" aria-hidden="true" />
                           Active
                         </span>
@@ -175,7 +175,7 @@ export function UsersTable({ initial }: { initial: User[] }) {
                             setEditing(user);
                             setForm({ name: user.name, email: user.email, role: user.role });
                           }}
-                          className="text-[13.5px] font-medium text-brand-blue underline underline-offset-4"
+                          className="text-[13px] font-medium text-brand-blue underline underline-offset-4"
                         >
                           Edit
                         </button>

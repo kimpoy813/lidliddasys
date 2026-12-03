@@ -2,7 +2,6 @@
 
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
 
 export interface ServiceItem {
   title: string;
@@ -87,33 +86,24 @@ export function ServiceDirectory() {
 
   return (
     <div>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="max-w-xl">
-        <label
-          htmlFor={inputId}
-          className="block font-heading text-[15px] font-bold text-brand-navy"
-        >
+      <form role="search" onSubmit={(e) => e.preventDefault()}>
+        <label htmlFor={inputId} className="sr-only">
           Search services
         </label>
-        <div className="relative mt-2">
-          <Search
-            size={18}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
-            aria-hidden="true"
-          />
-          <input
-            id={inputId}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-describedby={hintId}
-            placeholder="Try: track, drainage, walk-in"
-            autoComplete="off"
-            className="h-12 w-full border-2 border-border bg-surface pl-11 pr-4 text-[16px] text-text-primary placeholder:text-text-muted focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-focus-ring/40"
-          />
-        </div>
-        <p id={hintId} className="mt-2 text-[14px] text-text-secondary">
-          Search by service or by concern, such as drainage, lighting, or
-          tracking.
+        <input
+          id={inputId}
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-describedby={hintId}
+          placeholder="Search services: drainage, tracking, walk-in"
+          autoComplete="off"
+          className="h-11 w-full border border-border-strong bg-surface px-3 text-[15px] text-text-primary placeholder:text-text-muted focus:border-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy"
+        />
+        <p id={hintId} className="mt-2 text-[13px] text-text-muted">
+          {query.trim()
+            ? `${results.length} of ${services.length} services match “${query.trim()}”.`
+            : "Search by service or by concern, such as drainage, lighting, or tracking."}
         </p>
       </form>
 
@@ -122,53 +112,51 @@ export function ServiceDirectory() {
       </p>
 
       {results.length === 0 ? (
-        <div className="mt-8 border-l-4 border-brand-gold bg-surface px-5 py-5">
-          <p className="font-heading text-[17px] font-bold text-brand-navy">
+        <div className="mt-6 border-l-2 border-brand-gold bg-accent-weak px-5 py-4">
+          <p className="text-[15px] font-semibold text-brand-navy">
             No service matches “{query}”.
           </p>
-          <p className="mt-1 text-[15px] text-text-secondary">
-            Try a broader term, or read the list of complaint categories and the
-            help page.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+          <p className="mt-1 text-[14px] text-text-secondary">
+            Try a broader term, or read the{" "}
             <Link
               href="/how-to-file#categories"
-              className="text-[15px] font-semibold text-brand-blue underline underline-offset-4"
+              className="font-medium text-brand-blue underline decoration-1 underline-offset-2"
             >
-              Complaint categories
-            </Link>
+              complaint categories
+            </Link>{" "}
+            and the{" "}
             <Link
               href="/help"
-              className="text-[15px] font-semibold text-brand-blue underline underline-offset-4"
+              className="font-medium text-brand-blue underline decoration-1 underline-offset-2"
             >
-              Help and support
+              help page
             </Link>
-          </div>
+            .
+          </p>
         </div>
       ) : (
-        <ul className="mt-8 grid gap-x-10 gap-y-0 border-t-2 border-brand-navy sm:grid-cols-2">
+        <ul className="mt-6 border-t border-border">
           {results.map((service) => (
             <li key={service.title} className="border-b border-border">
               <Link
                 href={service.href}
-                className="group flex h-full flex-col py-5 transition-colors hover:bg-surface-muted/60"
+                className="group grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[1fr_auto] sm:items-baseline"
               >
-                <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-text-muted">
-                  {service.group}
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="text-[15px] font-semibold text-brand-navy underline decoration-1 decoration-transparent underline-offset-4 group-hover:decoration-brand-gold">
+                      {service.title}
+                    </span>
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-text-muted">
+                      {service.group}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-text-secondary">
+                    {service.description}
+                  </span>
                 </span>
-                <span className="mt-1.5 font-heading text-[19px] font-bold leading-snug text-brand-navy group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
-                  {service.title}
-                </span>
-                <span className="mt-1.5 text-[15px] leading-relaxed text-text-secondary">
-                  {service.description}
-                </span>
-                <span className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue">
+                <span className="hidden text-[13px] font-medium text-brand-blue group-hover:underline group-hover:decoration-1 group-hover:underline-offset-2 sm:block">
                   {service.action}
-                  <ArrowRight
-                    size={15}
-                    className="transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
                 </span>
               </Link>
             </li>

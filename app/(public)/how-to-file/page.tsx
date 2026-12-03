@@ -29,10 +29,10 @@ const categories = [
 
 export default function HowToFilePage() {
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
+    <div className="mx-auto max-w-[1180px] px-5 py-10 sm:px-8 lg:py-12">
       <div className="max-w-3xl">
         <p className="eyebrow">Procedure</p>
-        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
+        <h1 className="mt-3 max-w-[24ch] text-[32px] font-semibold leading-[1.1] tracking-[-0.018em] text-brand-navy">
           How to file a complaint
         </h1>
         <p className="mt-3 text-[16px] text-text-secondary leading-relaxed">
@@ -46,10 +46,10 @@ export default function HowToFilePage() {
         <div className="space-y-10">
           <section className="border-t-2 border-brand-navy bg-surface p-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center bg-brand-navy font-heading text-[17px] font-bold text-white">
+              <span className="flex h-9 w-9 items-center justify-center bg-brand-navy font-heading text-[17px] font-semibold text-white">
                 1
               </span>
-              <h2 className="font-heading text-[24px] font-bold text-brand-navy">File online</h2>
+              <h2 className="font-heading text-[22px] font-semibold text-brand-navy">File online</h2>
             </div>
             <ol className="mt-4 space-y-3">
               {[
@@ -74,10 +74,10 @@ export default function HowToFilePage() {
 
           <section id="walk-in" className="scroll-mt-24 border-t-2 border-brand-navy bg-surface p-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center bg-brand-navy font-heading text-[17px] font-bold text-white">
+              <span className="flex h-9 w-9 items-center justify-center bg-brand-navy font-heading text-[17px] font-semibold text-white">
                 2
               </span>
-              <h2 className="font-heading text-[24px] font-bold text-brand-navy">
+              <h2 className="font-heading text-[22px] font-semibold text-brand-navy">
                 File at your barangay hall
               </h2>
             </div>
@@ -94,8 +94,8 @@ export default function HowToFilePage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex items-start gap-2.5 rounded-md bg-[#FFF3D6] border border-[#F0DFB0] px-3.5 py-3">
-              <AlertCircle size={17} className="text-[#8A570F] mt-0.5 shrink-0" aria-hidden="true" />
+            <div className="mt-5 flex items-start gap-2.5  bg-[#F7F1E1] border border-[#F0DFB0] px-3.5 py-3">
+              <AlertCircle size={17} className="text-[#7A5312] mt-0.5 shrink-0" aria-hidden="true" />
               <p className="text-[15px] text-[#6B430C] leading-relaxed">
                 For emergencies or immediate threats to public safety, contact
                 your barangay office or the appropriate emergency service
@@ -105,7 +105,7 @@ export default function HowToFilePage() {
           </section>
 
           <section id="categories" className="scroll-mt-24">
-            <h2 className="font-heading text-[26px] font-bold text-brand-navy">
+            <h2 className="font-heading text-[26px] font-semibold text-brand-navy">
               Complaint categories
             </h2>
             <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
@@ -135,7 +135,7 @@ export default function HowToFilePage() {
 
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
           <div id="after-filing" className="scroll-mt-24 border-t-4 border-brand-gold bg-surface-muted p-6">
-            <h2 className="font-heading text-[21px] font-bold text-brand-navy">
+            <h2 className="font-heading text-[20px] font-semibold text-brand-navy">
               What happens after filing
             </h2>
             <ol className="mt-4 space-y-4">
@@ -146,11 +146,11 @@ export default function HowToFilePage() {
                 ["Resolution", "The complaint is marked resolved and the complainant is notified."],
               ].map(([title, desc], i) => (
                 <li key={title} className="flex gap-3">
-                  <span className="tnum text-[12px] font-semibold text-brand-blue pt-0.5">
+                  <span className="tnum text-[12.5px] font-semibold text-brand-blue pt-0.5">
                     0{i + 1}
                   </span>
                   <div>
-                    <h3 className="font-heading text-[16px] font-bold text-brand-navy">{title}</h3>
+                    <h3 className="font-heading text-[16px] font-semibold text-brand-navy">{title}</h3>
                     <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">{desc}</p>
                   </div>
                 </li>
@@ -159,7 +159,7 @@ export default function HowToFilePage() {
           </div>
 
           <div className="border border-border bg-surface p-6">
-            <h2 className="font-heading text-[19px] font-bold text-brand-navy">
+            <h2 className="font-heading text-[18px] font-semibold text-brand-navy">
               Office hours
             </h2>
             <div className="mt-3 flex items-start gap-2.5 text-[15px] leading-relaxed text-text-secondary">

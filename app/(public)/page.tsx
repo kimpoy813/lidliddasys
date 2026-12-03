@@ -114,10 +114,17 @@ export default async function HomePage() {
                   { value: `${resolvedShare}%`, label: "resolved", sub: "or closed" },
                 ].map((stat, i) => (
                   <div key={stat.label} className={i > 0 ? "border-l border-border-tint pl-8" : ""}>
-                    <dd className="figure text-[26px] text-text-primary">{stat.value}</dd>
-                    <dt className="mt-1 text-[12px] leading-tight text-text-muted">
-                      {stat.label} <span className="on-tint-muted">{stat.sub}</span>
+                    <dt className="text-[11px] font-medium uppercase tracking-[0.055em] text-text-muted">
+                      {stat.label}
                     </dt>
+                    <dd>
+                      <span className="figure mt-1.5 block text-[26px] text-text-primary">
+                        {stat.value}
+                      </span>
+                      <span className="mt-1 block text-[11.5px] leading-tight text-text-muted">
+                        {stat.sub}
+                      </span>
+                    </dd>
                   </div>
                 ))}
               </dl>

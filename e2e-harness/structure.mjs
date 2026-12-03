@@ -1,0 +1,59 @@
+/**
+ * Structure and accessibility audit for the rendered pages.
+ *
+ * Checks the things a build cannot: one h1 per page, labels on every graphic,
+ * named buttons, and definition lists in dt-before-dd order.
+ *
+ *   node e2e-harness/structure.mjs [baseUrl]
+ */
+import { JSDOM } from "jsdom";
+
+const base = process.argv[2] || "http://localhost:3000";
+const pages = [
+  "/",
+  "/how-to-file",
+  "/help",
+  "/about",
+  "/privacy",
+  "/track",
+  "/sign-in",
+  "/register",
+  "/admin/municipal",
+  "/admin/analytics",
+  "/resident",
+];
+
+let issues = 0;
+for (const p of pages) {
+  const res = await fetch(base + p);
+  const d = new JSDOM(await res.text()).window.document;
+  const bad = [];
+
+  const h1 = d.querySelectorAll("h1");
+  if (h1.length !== 1) bad.push(`h1 x${h1.length}`);
+
+  const unlabelledImgs = [...d.querySelectorAll("img")].filter((i) => !i.hasAttribute("alt"));
+  if (unlabelledImgs.length) bad.push(`img without alt x${unlabelledImgs.length}`);
+
+  const namelessButtons = [...d.querySelectorAll("button")].filter(
+    (b) => !b.textContent.trim() && !b.getAttribute("aria-label")
+  );
+  if (namelessButtons.length) bad.push(`button without name x${namelessButtons.length}`);
+
+  const unlabelledSvgs = [...d.querySelectorAll('svg[role="img"]')].filter(
+    (s) => !s.getAttribute("aria-label")
+  );
+  if (unlabelledSvgs.length) bad.push(`graphic without label x${unlabelledSvgs.length}`);
+
+  const invertedDls = [...d.querySelectorAll("dl")].filter((dl) => {
+    const kids = [...dl.children].filter((k) => ["DT", "DD"].includes(k.tagName));
+    return kids.length > 1 && kids[0].tagName === "DD";
+  });
+  if (invertedDls.length) bad.push(`dl out of order x${invertedDls.length}`);
+
+  issues += bad.length;
+  console.log(`${bad.length ? "FAIL" : "PASS"}  ${res.status} ${p.padEnd(20)} ${bad.join(", ")}`);
+}
+
+console.log(issues ? `\n${issues} issue group(s)` : "\nAll pages structurally clean.");
+process.exit(issues ? 1 : 0);

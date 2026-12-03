@@ -40,7 +40,7 @@ export function ReportsPicker({
 
   return (
     <>
-      <div className="rounded-lg border border-border bg-surface shadow-xs p-4">
+      <div className="rounded-lg border border-border-tint bg-tint-50 p-4">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-end">
           <div className="flex-1">
             <label

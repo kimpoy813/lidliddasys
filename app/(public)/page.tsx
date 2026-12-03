@@ -62,13 +62,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
           <div className="grid gap-10 py-12 lg:grid-cols-[1fr_380px] lg:gap-16 lg:py-16">
             <div>
-              <p className="eyebrow">
-                Municipality of Lidlidda
-                <span className="mx-2 text-border" aria-hidden="true">
-                  /
-                </span>
-                Ilocos Sur
-              </p>
+              <p className="eyebrow">Municipality of Lidlidda, Ilocos Sur</p>
               <h1 className="mt-4 max-w-[16ch] font-heading text-[38px] font-bold leading-[1.06] tracking-tight text-brand-navy sm:text-[48px] lg:text-[56px]">
                 Report a community concern. Follow it through.
               </h1>

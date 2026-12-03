@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, FileText, MapPin, Clock, AlertCircle } from "lucide-react";
+import { Check, AlertCircle, Clock, MapPin, ArrowRight } from "lucide-react";
+import { PageIntro, PageBody, Panel, SectionHead } from "@/components/ui/page";
 
 export const metadata: Metadata = {
   title: "How to File a Complaint | BaraAction",
@@ -14,7 +15,14 @@ const requirements = [
   "Supporting evidence such as photographs, if available",
 ];
 
-const categories = [
+const onlineSteps = [
+  "Sign in to your resident account, or create one if you are a first-time user.",
+  "Select File a Complaint and complete the four-step form.",
+  "Review your information and submit the complaint.",
+  "Save the tracking number displayed after submission.",
+];
+
+const categories: [string, string][] = [
   ["Road and Drainage", "Damaged roads, clogged canals, flooding"],
   ["Waste Management", "Uncollected garbage, illegal dumping"],
   ["Street Lighting", "Non-functional or damaged streetlights"],
@@ -27,152 +35,236 @@ const categories = [
   ["Other", "Concerns not covered by the categories above"],
 ];
 
+const afterFiling = [
+  ["Validation", "The Barangay Administrator reviews the complaint details."],
+  ["Assignment", "The complaint is assigned to appropriate personnel."],
+  ["Action", "Actions taken are documented in the complaint record."],
+  ["Resolution", "The complaint is marked resolved and the complainant is notified."],
+];
+
+/** Numbered step row used inside the filing panels. */
+function StepList({ steps }: { steps: string[] }) {
+  return (
+    <ol className="mt-4 space-y-2.5">
+      {steps.map((step, i) => (
+        <li key={step} className="flex gap-3">
+          <span
+            className="tnum mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-50 text-[11px] font-semibold text-accent-700"
+            aria-hidden="true"
+          >
+            {i + 1}
+          </span>
+          <span className="text-[13.5px] leading-relaxed text-text-secondary">
+            {step}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default function HowToFilePage() {
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
-      <div className="max-w-3xl">
-        <p className="section-mark">Procedure</p>
-        <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.024em] text-text-primary">
-          How to file a complaint
-        </h1>
-        <p className="mt-3 text-[16px] text-text-secondary leading-relaxed">
-          Complaints may be filed online through the resident portal or in person
-          at your barangay hall. Both channels create a single complaint record
-          with a unique tracking number.
-        </p>
-      </div>
+    <>
+      <PageIntro
+        eyebrow="Procedure"
+        title="How to file a complaint"
+        description="Complaints may be filed online through the resident portal or in person at your barangay hall. Both channels create a single complaint record with a unique tracking number."
+        aside={
+          <Link
+            href="/sign-in"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
+          >
+            File a complaint
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        }
+      />
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
-        <div className="space-y-10">
-          <section className="border-t-2 border-brand-navy bg-surface p-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center bg-brand-navy font-heading text-[16px] font-bold text-white">
-                1
-              </span>
-              <h2 className="text-[20px] font-semibold text-text-primary">File online</h2>
-            </div>
-            <ol className="mt-4 space-y-3">
-              {[
-                "Sign in to your resident account, or create one if you are a first-time user.",
-                "Select File a Complaint and complete the four-step form.",
-                "Review your information and submit the complaint.",
-                "Save the tracking number displayed after submission.",
-              ].map((step, i) => (
-                <li key={i} className="flex gap-3 text-[16px] leading-relaxed text-text-secondary">
-                  <CheckCircle2 size={19} className="text-brand-green mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-            <Link
-              href="/sign-in"
-              className="mt-5 inline-flex h-11 items-center gap-2 bg-primary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-primary-hover"
-            >
-              Sign in to file
-            </Link>
-          </section>
+      <PageBody>
+        <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+          <div className="space-y-5">
+            {/* Online */}
+            <Panel>
+              <div className="flex items-start gap-3">
+                <span className="tnum flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50 text-[13px] font-semibold text-accent-700">
+                  1
+                </span>
+                <div>
+                  <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-text-primary">
+                    File online
+                  </h2>
+                  <p className="mt-1 text-[13px] leading-relaxed text-text-muted">
+                    Takes about five minutes. You will need the details of the
+                    incident.
+                  </p>
+                </div>
+              </div>
+              <StepList steps={onlineSteps} />
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+                <Link
+                  href="/sign-in"
+                  className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-[13px] font-medium text-white shadow-xs transition-colors hover:bg-primary-hover"
+                >
+                  Sign in to file
+                </Link>
+                <Link
+                  href="/register"
+                  className="text-[13px] font-medium text-brand-blue hover:underline"
+                >
+                  Create an account
+                </Link>
+              </div>
+            </Panel>
 
-          <section id="walk-in" className="scroll-mt-24 border-t-2 border-brand-navy bg-surface p-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center bg-brand-navy font-heading text-[16px] font-bold text-white">
-                2
-              </span>
-              <h2 className="text-[20px] font-semibold text-text-primary">
-                File at your barangay hall
-              </h2>
-            </div>
-            <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
-              Visit the barangay hall where the incident occurred during office
-              hours. A Barangay Administrator will record your complaint and
-              provide a printed acknowledgment with your tracking number.
-            </p>
-            <ul className="mt-4 space-y-2.5">
-              {requirements.map((req) => (
-                <li key={req} className="flex gap-2.5 text-[16px] leading-relaxed text-text-secondary">
-                  <FileText size={18} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-                  {req}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5 flex items-start gap-2.5 rounded-md bg-[#FFFAEB] border border-[#FEDF89] px-3.5 py-3">
-              <AlertCircle size={17} className="text-[#B54708] mt-0.5 shrink-0" aria-hidden="true" />
-              <p className="text-[15px] text-[#93370D] leading-relaxed">
-                For emergencies or immediate threats to public safety, contact
-                your barangay office or the appropriate emergency service
-                directly. BaraAction is not an emergency response system.
-              </p>
-            </div>
-          </section>
-
-          <section id="categories" className="scroll-mt-24">
-            <h2 className="text-[22px] font-semibold text-text-primary">
-              Complaint categories
-            </h2>
-            <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
-              Choose the category closest to your concern. The barangay may
-              recategorize the complaint during review.
-            </p>
-            <div className="mt-4 overflow-hidden border-2 border-brand-navy bg-surface">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th>Examples</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {categories.map(([name, examples]) => (
-                    <tr key={name}>
-                      <td className="font-medium whitespace-nowrap">{name}</td>
-                      <td className="text-text-secondary">{examples}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-
-        <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-          <div id="after-filing" className="scroll-mt-24 border-t-4 border-brand-gold bg-surface-muted p-6">
-            <h2 className="font-heading text-[20px] font-bold text-brand-navy">
-              What happens after filing
-            </h2>
-            <ol className="mt-4 space-y-4">
-              {[
-                ["Validation", "The Barangay Administrator reviews the complaint details."],
-                ["Assignment", "The complaint is assigned to appropriate personnel."],
-                ["Action", "Actions taken are documented in the complaint record."],
-                ["Resolution", "The complaint is marked resolved and the complainant is notified."],
-              ].map(([title, desc], i) => (
-                <li key={title} className="flex gap-3">
-                  <span className="tnum text-[12.5px] font-semibold text-brand-blue pt-0.5">
-                    0{i + 1}
+            {/* Walk-in */}
+            <Panel className="scroll-mt-24" >
+              <div id="walk-in" className="scroll-mt-24">
+                <div className="flex items-start gap-3">
+                  <span className="tnum flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50 text-[13px] font-semibold text-accent-700">
+                    2
                   </span>
                   <div>
-                    <h3 className="text-[14px] font-semibold text-text-primary">{title}</h3>
-                    <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">{desc}</p>
+                    <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-text-primary">
+                      File at your barangay hall
+                    </h2>
+                    <p className="mt-1 text-[13px] leading-relaxed text-text-muted">
+                      A Barangay Administrator will record the complaint for you.
+                    </p>
                   </div>
-                </li>
-              ))}
-            </ol>
+                </div>
+                <p className="mt-3 text-[13.5px] leading-relaxed text-text-secondary">
+                  Visit the barangay hall where the incident occurred during
+                  office hours. A Barangay Administrator will record your
+                  complaint and provide a printed acknowledgment with your
+                  tracking number.
+                </p>
+
+                <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                  What to bring
+                </h3>
+                <ul className="mt-2.5 space-y-2">
+                  {requirements.map((req) => (
+                    <li key={req} className="flex gap-2.5">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--success-50)]">
+                        <Check
+                          size={10}
+                          strokeWidth={3}
+                          className="text-[var(--success-700)]"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="text-[13px] leading-relaxed text-text-secondary">
+                        {req}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-5 flex items-start gap-2.5 rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
+                  <AlertCircle
+                    size={15}
+                    className="mt-0.5 shrink-0 text-[var(--warning-600)]"
+                    aria-hidden="true"
+                  />
+                  <p className="text-[12.5px] leading-relaxed text-[var(--warning-700)]">
+                    For emergencies or immediate threats to public safety,
+                    contact your barangay office or the appropriate emergency
+                    service directly. BaraAction is not an emergency response
+                    system.
+                  </p>
+                </div>
+              </div>
+            </Panel>
+
+            {/* Categories */}
+            <div id="categories" className="scroll-mt-24 pt-2">
+              <SectionHead
+                title="Complaint categories"
+                description="Choose the category closest to your concern. The barangay may recategorize the complaint during review."
+              />
+              <div className="mt-4 overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th className="w-[38%]">Category</th>
+                      <th>Examples</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {categories.map(([name, examples]) => (
+                      <tr key={name}>
+                        <td className="font-medium">{name}</td>
+                        <td className="text-text-secondary">{examples}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
-          <div className="border border-border bg-surface p-6">
-            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
-              Office hours
-            </h2>
-            <div className="mt-3 flex items-start gap-2.5 text-[15px] leading-relaxed text-text-secondary">
-              <Clock size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-              <span>Monday to Friday, 8:00 AM – 5:00 PM, except public holidays.</span>
+          {/* Aside */}
+          <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+            <div id="after-filing" className="scroll-mt-24">
+              <Panel>
+                <h2 className="text-[15px] font-semibold text-text-primary">
+                  What happens after filing
+                </h2>
+                <ol className="mt-4 space-y-4">
+                  {afterFiling.map(([title, desc], i) => (
+                    <li key={title} className="relative flex gap-3">
+                      <div className="flex flex-col items-center">
+                        <span className="tnum flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-[var(--gray-50)] text-[11px] font-semibold text-text-secondary">
+                          {i + 1}
+                        </span>
+                        {i < afterFiling.length - 1 && (
+                          <span
+                            className="mt-1 w-px flex-1 bg-border"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
+                      <div className="pb-1">
+                        <h3 className="text-[13px] font-semibold text-text-primary">
+                          {title}
+                        </h3>
+                        <p className="mt-0.5 text-[12.5px] leading-relaxed text-text-muted">
+                          {desc}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
             </div>
-            <div className="mt-3 flex items-start gap-2.5 text-[15px] leading-relaxed text-text-secondary">
-              <MapPin size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-              <span>Your respective barangay hall, Municipality of Lidlidda.</span>
-            </div>
+
+            <Panel>
+              <h2 className="text-[15px] font-semibold text-text-primary">
+                Office hours
+              </h2>
+              <div className="mt-3 space-y-2.5">
+                <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-text-secondary">
+                  <Clock
+                    size={15}
+                    className="mt-0.5 shrink-0 text-text-faint"
+                    aria-hidden="true"
+                  />
+                  Monday to Friday, 8:00 AM to 5:00 PM, except public holidays.
+                </p>
+                <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-text-secondary">
+                  <MapPin
+                    size={15}
+                    className="mt-0.5 shrink-0 text-text-faint"
+                    aria-hidden="true"
+                  />
+                  Your respective barangay hall, Municipality of Lidlidda.
+                </p>
+              </div>
+            </Panel>
           </div>
-        </aside>
-      </div>
-    </div>
+        </div>
+      </PageBody>
+    </>
   );
 }

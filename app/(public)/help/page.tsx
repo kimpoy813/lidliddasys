@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, LifeBuoy, FileQuestion, BookOpen } from "lucide-react";
+import { PageIntro, PageBody, Panel, SectionHead } from "@/components/ui/page";
 
 export const metadata: Metadata = {
   title: "Help and Support | BaraAction",
@@ -52,109 +53,143 @@ const statusDefinitions = [
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
-      <div className="max-w-3xl">
-        <p className="section-mark">Support</p>
-        <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.024em] text-text-primary">
-          Help and support
-        </h1>
-        <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
-          Find guidance on using BaraAction or contact your barangay office for
-          direct assistance.
-        </p>
-      </div>
+    <>
+      <PageIntro
+        eyebrow="Support"
+        title="Help and support"
+        description="Find guidance on using BaraAction, or contact your barangay office for direct assistance."
+      />
 
-      <div className="mt-8 grid border-t-2 border-brand-navy md:grid-cols-3 md:gap-0">
-        {topics.map((topic, i) => (
-          <div
-            key={topic.title}
-            className={`border-b border-border py-6 md:px-6 ${
-              i === 0 ? "md:pl-0" : "md:border-l md:border-l-border"
-            } ${i === topics.length - 1 ? "md:pr-0" : ""}`}
-          >
-            <topic.icon size={24} className="text-brand-navy" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="mt-3 text-[16px] font-semibold text-text-primary">
-              {topic.title}
-            </h2>
-            <ul className="mt-3 space-y-2">
-              {topic.items.map((item) => (
-                <li key={item} className="flex gap-2.5 text-[15px] leading-relaxed text-text-secondary">
-                  <span className="mt-2.5 h-1 w-1 shrink-0 bg-brand-gold" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-10 grid lg:grid-cols-[1.2fr_1fr] gap-8">
-        <section>
-          <h2 className="font-heading text-[24px] font-bold tracking-tight text-brand-navy">
-            Complaint status definitions
-          </h2>
-          <div className="mt-4 overflow-hidden border-2 border-brand-navy bg-surface">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Status</th>
-                  <th>Meaning</th>
-                </tr>
-              </thead>
-              <tbody>
-                {statusDefinitions.map(([status, meaning]) => (
-                  <tr key={status}>
-                    <td className="font-medium whitespace-nowrap">{status}</td>
-                    <td className="text-text-secondary">{meaning}</td>
-                  </tr>
+      <PageBody>
+        <div className="grid gap-4 md:grid-cols-3">
+          {topics.map((topic) => (
+            <Panel key={topic.title}>
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent-50">
+                <topic.icon
+                  size={16}
+                  className="text-accent-700"
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                />
+              </span>
+              <h2 className="mt-3 text-[15px] font-semibold text-text-primary">
+                {topic.title}
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {topic.items.map((item) => (
+                  <li key={item} className="flex gap-2.5">
+                    <span
+                      className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[var(--gray-300)]"
+                      aria-hidden="true"
+                    />
+                    <span className="text-[13px] leading-relaxed text-text-secondary">
+                      {item}
+                    </span>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+              </ul>
+            </Panel>
+          ))}
+        </div>
 
-        <section className="h-fit border-t-4 border-brand-gold bg-surface-muted p-6">
-          <h2 className="text-[18px] font-semibold text-text-primary">
-            Contact the Municipal Office
-          </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
-            For concerns that cannot be resolved at the barangay level, contact
-            the DILG Municipal Office.
-          </p>
-          <ul className="mt-5 space-y-4 text-[15px]">
-            <li className="flex items-start gap-2.5">
-              <MapPin size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-              <span className="text-text-secondary">
-                DILG Municipal Office, Municipal Hall, Poblacion, Lidlidda, Ilocos Sur
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Phone size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-              <a href="tel:+63776330100" className="tnum text-text-secondary underline underline-offset-4 hover:text-brand-navy">
-                (077) 633-0100
-              </a>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Mail size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-              <a href="mailto:complaints@lidlidda.gov.ph" className="break-all text-text-secondary underline underline-offset-4 hover:text-brand-navy">
-                complaints@lidlidda.gov.ph
-              </a>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Clock size={16} className="text-brand-blue mt-0.5 shrink-0" aria-hidden="true" />
-              <span className="text-text-secondary">
-                Monday to Friday, 8:00 AM – 5:00 PM
-              </span>
-            </li>
-          </ul>
-          <Link
-            href="/track"
-            className="mt-6 inline-flex h-11 w-full items-center justify-center bg-primary px-4 text-[15px] font-semibold text-white transition-colors hover:bg-primary-hover"
-          >
-            Track a complaint
-          </Link>
-        </section>
-      </div>
-    </div>
+        <div className="mt-12 grid gap-8 lg:grid-cols-[1.25fr_1fr]">
+          <section>
+            <SectionHead
+              eyebrow="Reference"
+              title="Complaint status definitions"
+              description="What each status means, in plain language."
+            />
+            <div className="mt-4 overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th className="w-[32%]">Status</th>
+                    <th>Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {statusDefinitions.map(([status, meaning]) => (
+                    <tr key={status}>
+                      <td className="font-medium">{status}</td>
+                      <td className="text-text-secondary">{meaning}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="lg:sticky lg:top-24 lg:self-start">
+            <Panel>
+              <h2 className="text-[15px] font-semibold text-text-primary">
+                Contact the Municipal Office
+              </h2>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+                For concerns that cannot be resolved at the barangay level,
+                contact the DILG Municipal Office.
+              </p>
+              <ul className="mt-4 space-y-3 text-[13px]">
+                {[
+                  {
+                    icon: MapPin,
+                    content: (
+                      <span className="text-text-secondary">
+                        DILG Municipal Office, Municipal Hall, Poblacion,
+                        Lidlidda, Ilocos Sur
+                      </span>
+                    ),
+                  },
+                  {
+                    icon: Phone,
+                    content: (
+                      <a
+                        href="tel:+63776330100"
+                        className="tnum text-text-secondary hover:text-text-primary hover:underline"
+                      >
+                        (077) 633-0100
+                      </a>
+                    ),
+                  },
+                  {
+                    icon: Mail,
+                    content: (
+                      <a
+                        href="mailto:complaints@lidlidda.gov.ph"
+                        className="break-all text-text-secondary hover:text-text-primary hover:underline"
+                      >
+                        complaints@lidlidda.gov.ph
+                      </a>
+                    ),
+                  },
+                  {
+                    icon: Clock,
+                    content: (
+                      <span className="text-text-secondary">
+                        Monday to Friday, 8:00 AM to 5:00 PM
+                      </span>
+                    ),
+                  },
+                ].map(({ icon: Icon, content }, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <Icon
+                      size={15}
+                      className="mt-0.5 shrink-0 text-text-faint"
+                      aria-hidden="true"
+                    />
+                    {content}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/track"
+                className="mt-5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border-strong bg-surface text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-[var(--gray-50)]"
+              >
+                Track a complaint
+              </Link>
+            </Panel>
+          </section>
+        </div>
+      </PageBody>
+    </>
   );
 }

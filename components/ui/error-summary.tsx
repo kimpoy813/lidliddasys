@@ -37,7 +37,7 @@ export function ErrorSummary({
       tabIndex={-1}
       role="alert"
       aria-labelledby="error-summary-title"
-      className="border-l-4 border-brand-red bg-[#FEF3F2] px-5 py-4"
+      className="rounded-md border border-[var(--danger-200)] bg-danger-50 px-3.5 py-3"
     >
       <div className="flex items-start gap-2.5">
         <AlertCircle

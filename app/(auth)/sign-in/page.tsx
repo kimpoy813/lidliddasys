@@ -137,7 +137,7 @@ export default function SignInPage() {
         </Link>
       </p>
 
-      <div className="mt-8 border-t-4 border-brand-gold bg-surface-muted p-4">
+      <div className="mt-8 rounded-lg border border-[var(--warning-200)] bg-warning-50 p-3.5">
         <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
           Demonstration accounts
         </h3>

@@ -223,7 +223,7 @@ export function ComplaintForm({
   if (submitted) {
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="border-t-4 border-brand-green bg-surface px-6 py-10">
+        <div className="rounded-xl border border-[var(--success-200)] bg-surface px-6 py-10 shadow-sm">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#ECFDF3]">
               <FileCheck2 size={26} className="text-brand-green" aria-hidden="true" />
@@ -232,7 +232,7 @@ export function ComplaintForm({
               <h1 className="font-heading text-[28px] font-bold leading-tight text-brand-navy">
                 {mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted"}
               </h1>
-              <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
+              <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
                 {mode === "walk-in"
                   ? "The complaint is now in the record. Issue the printed acknowledgment with the tracking number to the complainant."
                   : "Your complaint is now in the record. Keep the tracking number below to follow its progress."}
@@ -240,7 +240,7 @@ export function ComplaintForm({
             </div>
           </div>
 
-          <div className="mt-7 border border-border bg-surface-muted px-6 py-5">
+          <div className="mt-7 rounded-md border border-border bg-[var(--gray-50)] px-5 py-4">
             <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-text-secondary">
               Tracking number
             </p>
@@ -298,7 +298,7 @@ export function ComplaintForm({
         <h1 className="mt-2 font-heading text-[32px] font-bold tracking-tight text-brand-navy">
           {mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint"}
         </h1>
-        <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
+        <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
           {mode === "walk-in"
             ? "Encode the details given by the resident. An acknowledgment with a tracking number is generated after submission."
             : "Provide accurate details so your barangay can review and act on the concern. You can move back and forth between steps before submitting."}
@@ -306,7 +306,7 @@ export function ComplaintForm({
       </div>
 
       {/* Task list: GOV.UK pattern. Shows position, completion and what is left. */}
-      <nav aria-label="Filing progress" className="border-2 border-brand-navy bg-surface">
+      <nav aria-label="Filing progress" className="rounded-lg border border-border bg-surface shadow-sm">
         <ol>
           {steps.map((s) => {
             const isCurrent = step === s.number;
@@ -317,18 +317,18 @@ export function ComplaintForm({
                   type="button"
                   onClick={() => goTo(s.number)}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-muted ${
-                    isCurrent ? "bg-surface-muted" : ""
+                  className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--gray-50)] ${
+                    isCurrent ? "bg-[var(--gray-50)]" : ""
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <span
-                      className={`tnum flex h-7 w-7 shrink-0 items-center justify-center text-[14px] font-bold ${
+                      className={`tnum flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
                         isDone
-                          ? "bg-brand-green text-white"
+                          ? "bg-[var(--success-600)] text-white"
                           : isCurrent
-                            ? "bg-brand-navy text-white"
-                            : "bg-[#F2F4F7] text-text-secondary"
+                            ? "bg-accent-600 text-white"
+                            : "border border-border bg-surface text-text-faint"
                       }`}
                       aria-hidden="true"
                     >
@@ -349,13 +349,18 @@ export function ComplaintForm({
                       )}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[13px] font-semibold uppercase tracking-wide">
+                  <span className="shrink-0 text-[12px] font-medium">
                     {isDone ? (
-                      <span className="text-brand-green">Completed</span>
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[var(--success-200)] bg-success-50 px-1.5 py-0.5 text-[var(--success-700)]">
+                        <Check size={11} strokeWidth={3} aria-hidden="true" />
+                        Completed
+                      </span>
                     ) : isCurrent ? (
-                      <span className="text-brand-blue">In progress</span>
+                      <span className="rounded-md border border-[var(--accent-200)] bg-accent-50 px-1.5 py-0.5 text-accent-700">
+                        In progress
+                      </span>
                     ) : (
-                      <span className="text-text-muted">Not started</span>
+                      <span className="text-text-faint">Not started</span>
                     )}
                   </span>
                 </button>
@@ -369,7 +374,7 @@ export function ComplaintForm({
         ref={formRef}
         onSubmit={(e) => e.preventDefault()}
         noValidate
-        className="border-t-2 border-brand-navy bg-surface p-5 sm:p-6"
+        className="rounded-lg border border-border bg-surface p-5 shadow-xs sm:p-6"
       >
         <h2 className="text-[18px] font-semibold text-text-primary">
           {steps[step - 1].title}
@@ -634,7 +639,7 @@ export function ComplaintForm({
                 </div>
               </fieldset>
 
-              <div className="flex items-start gap-2.5 border-l-4 border-[#C99A2E] bg-[#FFFAEB] px-4 py-3">
+              <div className="flex items-start gap-2.5 rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
                 <AlertCircle
                   size={18}
                   className="mt-0.5 shrink-0 text-[#93370D]"
@@ -659,7 +664,7 @@ export function ComplaintForm({
                 </p>
                 <label
                   htmlFor="evidence"
-                  className="flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-border bg-[#F9FAFB] px-6 py-10 transition-colors hover:border-brand-blue hover:bg-surface-muted/50 focus-within:border-brand-navy focus-within:bg-surface-muted"
+                  className="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-border-strong bg-[var(--gray-50)] px-6 py-10 transition-colors hover:border-accent-500 hover:bg-accent-50/50 focus-within:border-accent-500 focus-within:bg-accent-50"
                 >
                   <UploadCloud size={28} className="text-brand-navy" aria-hidden="true" />
                   <span className="text-[15px] font-semibold text-text-primary">
@@ -703,7 +708,7 @@ export function ComplaintForm({
                 </ul>
               )}
 
-              <div className="flex items-start gap-2.5 bg-surface-muted px-4 py-3">
+              <div className="flex items-start gap-2.5 rounded-md border border-border bg-[var(--gray-50)] px-3 py-2.5">
                 <Info
                   size={18}
                   className="mt-0.5 shrink-0 text-brand-blue"
@@ -721,7 +726,7 @@ export function ComplaintForm({
           {step === 4 && (
             <>
               {outstanding.length > 0 && (
-                <div className="border-l-4 border-[#C99A2E] bg-[#FFFAEB] px-4 py-3">
+                <div className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
                   <p className="text-[15px] font-semibold text-[#93370D]">
                     {outstanding.length} item{outstanding.length === 1 ? "" : "s"} still{" "}
                     {outstanding.length === 1 ? "needs" : "need"} attention before you
@@ -816,7 +821,7 @@ export function ComplaintForm({
           )}
 
           {submitError && (
-            <div className="flex items-start gap-2.5 border-l-4 border-brand-red bg-[#FEF3F2] px-4 py-3" role="alert">
+            <div className="flex items-start gap-2.5 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5" role="alert">
               <AlertCircle
                 size={18}
                 className="mt-0.5 shrink-0 text-brand-red"

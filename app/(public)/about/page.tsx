@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Landmark, Users, ShieldCheck, FileText } from "lucide-react";
 import { MunicipalSeal } from "@/components/brand/seal";
+import {
+  PageIntro,
+  PageBody,
+  Panel,
+  SectionHead,
+  ArrowLink,
+} from "@/components/ui/page";
 
 export const metadata: Metadata = {
   title: "About BaraAction | Municipality of Lidlidda",
@@ -30,123 +36,130 @@ const roles = [
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
-      <div className="max-w-3xl">
-        <div className="flex items-center gap-4">
-          <MunicipalSeal size={64} />
-          <div>
-            <p className="section-mark">The system</p>
-            <h1 className="mt-1 text-[32px] font-semibold leading-[1.12] tracking-[-0.024em] text-text-primary">
-              About BaraAction
-            </h1>
+    <>
+      <PageIntro
+        eyebrow="The system"
+        title="About BaraAction"
+        description="Community Complaint Handling System of the Municipality of Lidlidda, Ilocos Sur."
+        aside={<MunicipalSeal size={72} />}
+      />
+
+      <PageBody>
+        <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
+          <div className="prose-civic max-w-[68ch]">
+            <p>
+              BaraAction is the community complaint handling system of the
+              Municipality of Lidlidda, Ilocos Sur. It provides a centralized
+              platform for recording, assigning, monitoring, and resolving
+              complaints from residents of participating barangays.
+            </p>
+            <p>
+              The system maintains a single record for complaints received online
+              and through walk-in assistance at the barangay hall. Each complaint
+              is assigned a unique tracking number, and all actions taken are
+              documented in an auditable timeline. Residents may monitor the
+              status of their complaints and are notified of significant updates.
+            </p>
+            <p>
+              BaraAction operates under the supervision of the DILG Municipal
+              Office, which provides municipal-level oversight while preserving
+              barangay-specific access control over local complaint records.
+            </p>
           </div>
+
+          <Panel className="h-fit">
+            <h2 className="text-[15px] font-semibold text-text-primary">
+              Institutional information
+            </h2>
+            <dl className="mt-4 space-y-2.5 text-[13px]">
+              {[
+                ["System", "BaraAction"],
+                ["Municipality", "Lidlidda, Ilocos Sur"],
+                ["Supervising office", "DILG Municipal Office"],
+                ["System version", "1.0.0"],
+              ].map(([label, value], i, arr) => (
+                <div
+                  key={label}
+                  className={`flex items-baseline justify-between gap-4 ${
+                    i < arr.length - 1 ? "border-b border-border pb-2.5" : ""
+                  }`}
+                >
+                  <dt className="text-text-muted">{label}</dt>
+                  <dd className="text-right font-medium text-text-primary">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <ArrowLink href="/how-to-file" className="mt-4 border-t border-border pt-3">
+              Learn how to file a complaint
+            </ArrowLink>
+          </Panel>
         </div>
-        <p className="mt-4 text-[16px] font-medium text-text-secondary">
-          Community Complaint Handling System · Municipality of Lidlidda,
-          Ilocos Sur
-        </p>
 
-        <div className="mt-6 space-y-4 border-t-2 border-brand-navy pt-6 text-[16px] leading-relaxed text-text-secondary">
-          <p>
-            BaraAction is the community complaint handling system of the
-            Municipality of Lidlidda, Ilocos Sur. It provides a centralized
-            platform for recording, assigning, monitoring, and resolving
-            complaints from residents of participating barangays.
-          </p>
-          <p>
-            The system maintains a single record for complaints received online
-            and through walk-in assistance at the barangay hall. Each complaint is
-            assigned a unique tracking number, and all actions taken are
-            documented in an auditable timeline. Residents may monitor the status
-            of their complaints and are notified of significant updates.
-          </p>
-          <p>
-            BaraAction operates under the supervision of the DILG Municipal
-            Office, which provides municipal-level oversight while preserving
-            barangay-specific access control over local complaint records.
-          </p>
-        </div>
-      </div>
+        <section id="roles" className="mt-14 scroll-mt-24">
+          <SectionHead
+            eyebrow="Access control"
+            title="Roles and responsibilities"
+            description="Each role has a defined scope of access and action within the complaint record."
+          />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {roles.map((role) => (
+              <Panel key={role.title}>
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent-50">
+                  <role.icon
+                    size={16}
+                    className="text-accent-700"
+                    strokeWidth={1.9}
+                    aria-hidden="true"
+                  />
+                </span>
+                <h3 className="mt-3 text-[15px] font-semibold text-text-primary">
+                  {role.title}
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+                  {role.description}
+                </p>
+              </Panel>
+            ))}
+          </div>
+        </section>
 
-      <section id="roles" className="mt-14 scroll-mt-24">
-        <h2 className="text-[24px] font-semibold tracking-tight text-brand-navy">
-          System roles and responsibilities
-        </h2>
-        <div className="mt-6 grid border-t-2 border-brand-navy md:grid-cols-3">
-          {roles.map((role, i) => (
-            <div
-              key={role.title}
-              className={`border-b border-border py-6 md:px-6 ${
-                i === 0 ? "md:pl-0" : "md:border-l md:border-l-border"
-              } ${i === roles.length - 1 ? "md:pr-0" : ""}`}
-            >
-              <role.icon size={24} className="text-brand-navy" strokeWidth={1.75} aria-hidden="true" />
-              <h3 className="mt-3 font-heading text-[18px] font-bold leading-snug text-brand-navy">
-                {role.title}
-              </h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
-                {role.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <hr className="my-12 border-border" />
-
-      <div className="grid lg:grid-cols-2 gap-10">
-        <div>
-          <h2 className="font-heading text-[24px] font-bold tracking-tight text-brand-navy">
-            Design principles
-          </h2>
-          <ul className="mt-4 space-y-4">
+        <section className="mt-14">
+          <SectionHead
+            eyebrow="Principles"
+            title="Design principles"
+            description="The rules the system is built to follow."
+          />
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {[
               ["Accountability", "Every complaint and action is recorded in a traceable timeline."],
               ["Accessibility", "Online and walk-in channels serve residents with varying levels of digital access."],
               ["Transparency", "Complainants can monitor status and view actions taken on their complaints."],
               ["Data protection", "Personal information is handled in accordance with the Data Privacy Act of 2012."],
             ].map(([title, desc]) => (
-              <li key={title} className="flex gap-3">
-                <ShieldCheck size={18} className="text-brand-green mt-0.5 shrink-0" aria-hidden="true" />
+              <div
+                key={title}
+                className="flex gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs"
+              >
+                <ShieldCheck
+                  size={16}
+                  className="mt-0.5 shrink-0 text-[var(--success-600)]"
+                  aria-hidden="true"
+                />
                 <div>
-                  <h3 className="text-[15px] font-semibold text-text-primary">{title}</h3>
-                  <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">{desc}</p>
+                  <h3 className="text-[13.5px] font-semibold text-text-primary">
+                    {title}
+                  </h3>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-text-muted">
+                    {desc}
+                  </p>
                 </div>
-              </li>
+              </div>
             ))}
-          </ul>
-        </div>
-
-        <div className="h-fit border-t-4 border-brand-gold bg-surface-muted p-6">
-          <h2 className="font-heading text-[20px] font-bold text-brand-navy">
-            Institutional information
-          </h2>
-          <dl className="mt-4 space-y-3 text-[15px]">
-            <div className="flex justify-between gap-4 border-b border-border pb-2.5">
-              <dt className="text-text-muted">System</dt>
-              <dd className="text-text-primary font-medium text-right">BaraAction</dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-border pb-2.5">
-              <dt className="text-text-muted">Municipality</dt>
-              <dd className="text-text-primary font-medium text-right">Lidlidda, Ilocos Sur</dd>
-            </div>
-            <div className="flex justify-between gap-4 border-b border-border pb-2.5">
-              <dt className="text-text-muted">Supervising office</dt>
-              <dd className="text-text-primary font-medium text-right">DILG Municipal Office</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-text-muted">System version</dt>
-              <dd className="text-text-primary font-medium text-right tnum">1.0.0</dd>
-            </div>
-          </dl>
-          <Link
-            href="/how-to-file"
-            className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue underline decoration-2 underline-offset-4 hover:text-primary-hover"
-          >
-            Learn how to file a complaint
-          </Link>
-        </div>
-      </div>
-    </div>
+          </div>
+        </section>
+      </PageBody>
+    </>
   );
 }

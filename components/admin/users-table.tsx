@@ -243,8 +243,8 @@ export function UsersTable({
         <div className="px-5 py-3.5 border-t border-border">
           <p className="text-[13px] text-text-muted">
             Showing <span className="tnum">{filtered.length}</span> of{" "}
-            <span className="tnum">{users.length}</span> accounts. Changes in demonstration
-            mode apply to this session only.
+            <span className="tnum">{users.length}</span> accounts. New and edited
+            accounts are saved to the database.
           </p>
         </div>
       </div>

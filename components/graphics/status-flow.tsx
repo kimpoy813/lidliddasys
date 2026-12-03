@@ -55,7 +55,7 @@ export function StatusFlow({
           viewBox="0 0 720 250"
           role="img"
           aria-label="Complaint status flow: submitted, under review, assigned, in progress, resolved and closed, with a reopening path back to review or a rejection that ends the record."
-          className="h-auto w-full min-w-[560px]"
+          className="h-auto w-full min-w-[420px]"
         >
           {/* Main rail */}
           <line x1="52" y1="72" x2="668" y2="72" stroke={tint.line} strokeWidth="3" strokeLinecap="round" />

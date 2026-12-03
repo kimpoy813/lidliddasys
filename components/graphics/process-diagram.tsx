@@ -38,7 +38,7 @@ export function ProcessDiagram({ compact = false }: { compact?: boolean }) {
           viewBox="0 0 720 132"
           role="img"
           aria-label="Four stages: submit, validate, act, confirm. Online and walk-in complaints enter the same record."
-          className={`h-auto w-full ${compact ? "min-w-0" : "min-w-[520px]"}`}
+          className="h-auto w-full min-w-[380px]"
         >
           <line x1="40" y1="30" x2="680" y2="30" stroke="#C9D8EE" strokeWidth="3" strokeLinecap="round" />
           {steps.map((step, i) => {

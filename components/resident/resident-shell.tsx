@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle } from "lucide-react";
+import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, HelpCircle } from "lucide-react";
 import { BrandLockup } from "@/components/brand/lockup";
 import { DemoNotice } from "@/components/ui/demo-notice";
 
@@ -24,67 +24,76 @@ export function ResidentShell({ children }: { children: ReactNode }) {
       <a href="#resident-main" className="skip-link">
         Skip to main content
       </a>
-      <div className="h-1 bg-brand-gold" aria-hidden="true" />
-      <header className="bg-surface border-b border-border">
-        <div className="mx-auto max-w-[1080px] px-4 sm:px-6">
-          <div className="flex h-[68px] items-center justify-between gap-4">
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
+          <div className="flex h-[64px] items-center justify-between gap-4">
             <Link href="/resident" aria-label="BaraAction resident home">
               <BrandLockup size="sm" showMunicipality />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-1" aria-label="Resident navigation">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`px-3 py-2 text-[14px] rounded-sm transition-colors ${
-                    pathname === item.href
-                      ? "text-brand-blue font-semibold bg-surface-muted"
-                      : "text-text-secondary hover:text-text-primary hover:bg-[#F5F6F8]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
+            <nav
+              className="hidden h-full items-stretch md:flex"
+              aria-label="Resident navigation"
+            >
+              {navItems.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`-mb-px flex items-center border-b-2 px-4 text-[13px] transition-colors ${
+                      active
+                        ? "border-brand-navy font-semibold text-brand-navy"
+                        : "border-transparent text-text-secondary hover:text-brand-navy"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="relative inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary hover:bg-[#F8F9FB]"
+                className="relative inline-flex h-9 w-9 items-center justify-center border border-border text-text-secondary hover:bg-surface-muted"
                 aria-label="Notifications"
               >
-                <Bell size={17} aria-hidden="true" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-brand-red" aria-hidden="true" />
+                <Bell size={16} aria-hidden="true" />
+                <span
+                  className="absolute right-1.5 top-1.5 h-1.5 w-1.5 bg-brand-red"
+                  aria-hidden="true"
+                />
               </button>
               <div className="relative hidden sm:block">
                 <button
                   type="button"
                   onClick={() => setUserOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-sm border border-border px-2.5 py-1.5 hover:bg-[#F8F9FB]"
+                  className="flex items-center gap-2 border border-border px-2.5 py-1.5 hover:bg-surface-muted"
                   aria-expanded={userOpen}
                 >
-                  <UserCircle2 size={23} className="text-text-muted" strokeWidth={1.5} aria-hidden="true" />
+                  <UserCircle2 size={21} className="text-text-muted" strokeWidth={1.5} aria-hidden="true" />
                   <span className="text-[12.5px] font-medium text-text-primary">
                     Juan Dela Cruz
                   </span>
-                  <ChevronDown size={14} className="text-text-muted" aria-hidden="true" />
+                  <ChevronDown size={13} className="text-text-muted" aria-hidden="true" />
                 </button>
                 {userOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setUserOpen(false)} aria-hidden="true" />
-                    <div className="absolute right-0 z-20 mt-1.5 w-52 rounded-sm border border-border bg-surface py-1 shadow-md">
+                    <div className="absolute right-0 z-20 mt-1 w-52 border border-border bg-surface py-1">
                       <div className="px-3 py-2 border-b border-border">
                         <p className="text-[12.5px] font-medium text-text-primary">Juan Dela Cruz</p>
-                        <p className="text-[11.5px] text-text-muted">Resident · Poblacion</p>
+                        <p className="text-[11px] text-text-muted">Resident · Poblacion</p>
                       </div>
-                      <Link href="/resident/profile" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[#F5F6F8]">
+                      <Link href="/resident/profile" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-surface-muted">
                         <UserCircle2 size={14} aria-hidden="true" /> My profile
                       </Link>
-                      <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[#F5F6F8]">
+                      <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-surface-muted">
                         <HelpCircle size={14} aria-hidden="true" /> Help and support
                       </Link>
-                      <Link href="/sign-in" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[#F5F6F8] border-t border-border mt-1 pt-2">
+                      <Link href="/sign-in" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-surface-muted border-t border-border mt-1 pt-2">
                         <LogOut size={14} aria-hidden="true" /> Sign out
                       </Link>
                     </div>
@@ -93,7 +102,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
               </div>
               <button
                 type="button"
-                className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary"
+                className="inline-flex h-10 w-10 items-center justify-center border border-border text-text-secondary md:hidden"
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -104,16 +113,16 @@ export function ResidentShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {menuOpen && (
-          <nav className="md:hidden border-t border-border bg-surface px-4 py-3 space-y-1" aria-label="Mobile resident navigation">
+          <nav className="space-y-0.5 border-t border-border bg-surface px-4 py-2 md:hidden" aria-label="Mobile resident navigation">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`block px-3 py-2.5 rounded-sm text-[14px] ${
+                className={`block px-2 py-2.5 text-[14px] ${
                   pathname === item.href
-                    ? "bg-surface-muted text-brand-blue font-semibold"
-                    : "text-text-secondary hover:bg-[#F5F6F8]"
+                    ? "font-semibold text-brand-navy"
+                    : "text-text-secondary"
                 }`}
               >
                 {item.label}
@@ -129,17 +138,22 @@ export function ResidentShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main id="resident-main" className="mx-auto max-w-[1080px] px-4 sm:px-6 py-6 sm:py-8">
-        <DemoNotice className="mb-5" />
+      <main id="resident-main" className="mx-auto max-w-[1080px] px-5 py-6 sm:px-8 sm:py-8">
+        <DemoNotice className="mb-6" />
         {children}
       </main>
 
-      <footer className="border-t border-border bg-surface mt-8">
-        <div className="mx-auto max-w-[1080px] px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[12px] text-text-muted">
+      <footer className="mt-10 border-t border-border bg-surface">
+        <div className="mx-auto flex max-w-[1080px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>BaraAction · Municipality of Lidlidda, Ilocos Sur</p>
-          <p className="flex items-center gap-1.5">
-            <FileText size={13} aria-hidden="true" />
-            For assistance, call (077) 633-0100
+          <p>
+            For assistance, call{" "}
+            <a
+              href="tel:+63776330100"
+              className="tnum underline decoration-1 underline-offset-2 hover:text-brand-navy"
+            >
+              (077) 633-0100
+            </a>
           </p>
         </div>
       </footer>

@@ -11,10 +11,10 @@ export default function ResidentProfilePage() {
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <div>
-        <h1 className="font-heading text-[24px] font-bold tracking-tight text-text-primary">
+        <h1 className="font-heading text-[22px] font-semibold tracking-tight text-text-primary">
           My Profile
         </h1>
-        <p className="mt-1 text-[14.5px] text-text-secondary">
+        <p className="mt-1 text-[14px] text-text-secondary">
           Manage your personal information and account preferences.
         </p>
       </div>

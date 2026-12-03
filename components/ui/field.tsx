@@ -6,7 +6,7 @@ import type {
 } from "react";
 
 const baseInput =
-  "w-full rounded-sm border-2 border-border bg-surface px-3 text-[16px] text-text-primary placeholder:text-text-muted transition-colors duration-150 hover:border-[#9AA6B5] focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-focus-ring/40 focus:ring-offset-1 disabled:bg-disabled-bg disabled:text-disabled-text";
+  "w-full border border-border-strong bg-surface px-3 text-[16px] text-text-primary placeholder:text-text-muted transition-colors duration-100 hover:border-[#8F8D83] focus:border-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy disabled:bg-disabled-bg disabled:text-disabled-text";
 
 export function Label({
   children,
@@ -24,31 +24,33 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      className={`block text-[15px] font-semibold text-text-primary mb-1.5 ${className}`}
+      className={`mb-1.5 block text-[13px] font-semibold text-text-primary ${className}`}
     >
       {children}
-      {required && <span className="text-brand-red ml-0.5">*</span>}
+      {required && (
+        <span className="ml-1 text-[11px] font-normal text-text-muted">(required)</span>
+      )}
       {optional && (
-        <span className="ml-1.5 font-normal text-text-muted text-[12px]">(optional)</span>
+        <span className="ml-1.5 font-normal text-text-muted text-[12.5px]">(optional)</span>
       )}
     </label>
   );
 }
 
 export function FieldHint({ children }: { children: ReactNode }) {
-  return <p className="mt-1.5 text-[14px] text-text-secondary">{children}</p>;
+  return <p className="mt-1.5 text-[12.5px] leading-relaxed text-text-secondary">{children}</p>;
 }
 
 export function FieldError({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-1.5 text-[14px] font-medium text-brand-red flex items-center gap-1" role="alert">
+    <p className="mt-1.5 flex items-center gap-1 text-[12.5px] font-medium text-brand-red" role="alert">
       {children}
     </p>
   );
 }
 
 export function Input({ className = "", ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={`${baseInput} h-11 ${className}`} {...props} />;
+  return <input className={`${baseInput} h-10 ${className}`} {...props} />;
 }
 
 export function Textarea({
@@ -66,7 +68,7 @@ export function Select({
   return (
     <div className="relative">
       <select
-        className={`${baseInput} h-11 appearance-none pr-10 cursor-pointer ${className}`}
+        className={`${baseInput} h-10 cursor-pointer appearance-none pr-10 ${className}`}
         {...props}
       >
         {children}
@@ -98,13 +100,13 @@ export function Checkbox({
       <input
         id={id}
         type="checkbox"
-        className="mt-0.5 h-5 w-5 rounded-sm border-border text-primary accent-[#2346A0] cursor-pointer"
+        className="mt-0.5 h-[18px] w-[18px] cursor-pointer border-border-strong accent-[#14213D]"
         {...props}
       />
       <span>
-        <span className="block text-[15px] text-text-primary">{label}</span>
+        <span className="block text-[14px] leading-relaxed text-text-primary">{label}</span>
         {description && (
-          <span className="block text-[14px] text-text-secondary mt-0.5">{description}</span>
+          <span className="mt-0.5 block text-[12.5px] text-text-secondary">{description}</span>
         )}
       </span>
     </label>

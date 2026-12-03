@@ -20,10 +20,10 @@ export default function GlobalError({
     <div className="min-h-screen bg-background flex items-center justify-center px-5">
       <div className="max-w-md text-center">
         <MunicipalSeal size={52} className="mx-auto" />
-        <h1 className="mt-5 text-[22px] font-semibold text-text-primary">
+        <h1 className="mt-5 text-[20px] font-semibold text-text-primary">
           Something went wrong
         </h1>
-        <p className="mt-2 text-[13.5px] text-text-secondary leading-relaxed">
+        <p className="mt-2 text-[13px] text-text-secondary leading-relaxed">
           The page could not be loaded. This may be a temporary connection
           problem. Try again, or return to the homepage.
         </p>

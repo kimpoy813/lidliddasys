@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Checkbox } from "@/components/ui/field";
@@ -46,24 +46,25 @@ export default function SignInPage() {
       subtitle="Access your complaints, assignments, or municipal oversight workspace using your registered account."
     >
       <div className="mb-7 lg:hidden">
-        <h2 className="font-heading text-[26px] font-bold text-brand-navy">Sign in</h2>
-        <p className="mt-1 text-[15px] text-text-secondary">
-          Access your BaraAction account.
-        </p>
+        <h2 className="font-heading text-[22px] font-semibold text-brand-navy">
+          Sign in
+        </h2>
       </div>
 
-      <h2 className="hidden font-heading text-[28px] font-bold text-brand-navy lg:block">
-        Welcome back
+      <h2 className="hidden text-[20px] font-semibold text-brand-navy lg:block">
+        Account details
       </h2>
-      <p className="mt-1 hidden text-[15px] text-text-secondary lg:block">
-        Enter your credentials to access your workspace.
+      <p className="mt-1 hidden text-[13px] text-text-secondary lg:block">
+        Use the credentials issued to you by the municipal office.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+      <form onSubmit={handleSubmit} className="mt-7 space-y-5 lg:mt-6" noValidate>
         {error && (
-          <div className="flex items-start gap-2.5 border-l-4 border-brand-red bg-[#FDEBEC] px-3.5 py-3" role="alert">
-            <AlertCircle size={17} className="text-brand-red mt-0.5 shrink-0" aria-hidden="true" />
-            <p className="text-[15px] text-[#7C1D24]">{error}</p>
+          <div
+            className="border-l-2 border-brand-red bg-danger-surface px-3.5 py-2.5"
+            role="alert"
+          >
+            <p className="text-[13px] text-[#7C1D24]">{error}</p>
           </div>
         )}
 
@@ -89,7 +90,7 @@ export default function SignInPage() {
             </Label>
             <Link
               href="/forgot-password"
-              className="text-[14px] font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover"
+              className="text-[13px] font-medium text-brand-blue underline decoration-1 underline-offset-2 hover:decoration-2"
             >
               Forgot password?
             </Link>
@@ -119,37 +120,40 @@ export default function SignInPage() {
         <Checkbox id="remember" label="Keep me signed in on this device" />
 
         <Button type="submit" fullWidth size="lg" disabled={loading}>
-          {loading ? "Signing in…" : "Sign In"}
+          {loading ? "Signing in…" : "Sign in"}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[15px] text-text-secondary">
-        New resident user?{" "}
-        <Link href="/register" className="font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover">
-          Create an account
+      <p className="mt-6 text-[13px] text-text-secondary">
+        No account yet?{" "}
+        <Link
+          href="/register"
+          className="font-medium text-brand-blue underline decoration-1 underline-offset-2 hover:decoration-2"
+        >
+          Register as a resident
         </Link>
       </p>
 
-      <div className="mt-8 border-t-4 border-brand-gold bg-surface-muted p-4">
-        <h3 className="font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-text-secondary">
+      <div className="mt-8 border-t border-border pt-4">
+        <h3 className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-text-muted">
           Demonstration accounts
         </h3>
-        <ul className="mt-2.5 space-y-1.5 text-[14px] text-text-secondary">
+        <ul className="mt-2.5 space-y-1.5 text-[13px] text-text-secondary">
           <li className="flex justify-between gap-3">
             <span>Super Administrator</span>
-            <span className="tnum text-text-muted">admin@lidlidda.gov.ph</span>
+            <span className="text-text-muted">admin@lidlidda.gov.ph</span>
           </li>
           <li className="flex justify-between gap-3">
             <span>Barangay Administrator</span>
-            <span className="tnum text-text-muted">poblacion@lidlidda.gov.ph</span>
+            <span className="text-text-muted">poblacion@lidlidda.gov.ph</span>
           </li>
           <li className="flex justify-between gap-3">
             <span>Resident</span>
-            <span className="tnum text-text-muted">juan.delacruz@example.com</span>
+            <span className="text-text-muted">juan.delacruz@example.com</span>
           </li>
         </ul>
-        <p className="mt-2.5 text-[13px] text-text-muted">
-          Any password is accepted for demonstration purposes.
+        <p className="mt-3 text-[12.5px] leading-relaxed text-text-muted">
+          Any password is accepted. Accounts exist only for this demonstration.
         </p>
       </div>
     </AuthShell>

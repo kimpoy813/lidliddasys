@@ -2,12 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   FilePlus2,
-  FileText,
-  Clock3,
-  CheckCircle2,
-  Inbox,
   ArrowRight,
-  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -38,11 +33,10 @@ export default function ResidentDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="eyebrow">Resident portal</p>
-          <h1 className="mt-1.5 font-heading text-[30px] font-bold leading-tight tracking-tight text-brand-navy">
+          <h1 className="text-[26px] font-semibold leading-[1.15] tracking-tight text-brand-navy">
             My complaints
           </h1>
-          <p className="mt-1 max-w-2xl text-[15.5px] text-text-secondary">
+          <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-secondary">
             Follow the progress of each complaint and see what the barangay has
             done so far.
           </p>
@@ -57,20 +51,15 @@ export default function ResidentDashboardPage() {
 
       {/* Action prompt: only shown when the resident actually has to do something */}
       {needsYou.length > 0 && (
-        <section className="border-l-4 border-brand-gold bg-[#FFF8E5] px-5 py-4">
-          <div className="flex items-start gap-3">
-            <AlertCircle
-              size={20}
-              className="mt-0.5 shrink-0 text-[#6B430C]"
-              aria-hidden="true"
-            />
+        <section className="border-y border-border border-l-[3px] border-l-brand-gold bg-warning-surface px-4 py-3.5">
+          <div>
             <div>
-              <h2 className="font-heading text-[17px] font-bold text-[#5C3A09]">
+              <h2 className="text-[15px] font-semibold text-[#5C3A09]">
                 {needsYou.length === 1
                   ? "One complaint needs your confirmation"
                   : `${needsYou.length} complaints need your confirmation`}
               </h2>
-              <p className="mt-1 text-[15px] leading-relaxed text-[#5C3A09]">
+              <p className="mt-1 text-[13px] leading-relaxed text-[#5C3A09]">
                 The barangay marked{" "}
                 {needsYou.length === 1 ? "a complaint" : "these complaints"} as
                 resolved. Confirm the fix, or reopen it if the problem is still
@@ -94,41 +83,37 @@ export default function ResidentDashboardPage() {
         </section>
       )}
 
-      {/* Counts double as filters in the list below */}
-      <dl className="grid grid-cols-2 divide-border border border-border bg-surface sm:grid-cols-4 sm:divide-x">
-        <div className="border-b border-border px-5 py-4 sm:border-b-0">
-          <dt className="flex items-center gap-2 text-[13.5px] font-medium text-text-secondary">
-            <Inbox size={15} className="text-brand-blue" aria-hidden="true" />
+      {/* Counts as a ruled ledger, matching the staff workspace */}
+      <dl className="grid grid-cols-2 border-t-2 border-brand-navy bg-surface sm:grid-cols-4">
+        <div className="border-b border-border px-4 py-4 sm:border-b-0 sm:border-r">
+          <dt className="text-[11px] font-semibold uppercase leading-[1.4] tracking-[0.07em] text-text-secondary">
             Total filed
           </dt>
-          <dd className="tnum mt-1.5 font-heading text-[30px] font-bold leading-none text-brand-navy">
+          <dd className="tnum mt-1.5 font-heading text-[26px] font-semibold leading-none text-brand-navy">
             {myComplaints.length}
           </dd>
         </div>
-        <div className="border-b border-border px-5 py-4 sm:border-b-0">
-          <dt className="flex items-center gap-2 text-[13.5px] font-medium text-text-secondary">
-            <FileText size={15} className="text-brand-navy" aria-hidden="true" />
+        <div className="border-b border-border px-4 py-4 sm:border-b-0 sm:border-r">
+          <dt className="text-[11px] font-semibold uppercase leading-[1.4] tracking-[0.07em] text-text-secondary">
             Still open
           </dt>
-          <dd className="tnum mt-1.5 font-heading text-[30px] font-bold leading-none text-brand-navy">
+          <dd className="tnum mt-1.5 font-heading text-[26px] font-semibold leading-none text-brand-navy">
             {open.length}
           </dd>
         </div>
-        <div className="px-5 py-4">
-          <dt className="flex items-center gap-2 text-[13.5px] font-medium text-text-secondary">
-            <Clock3 size={15} className="text-[#8A570F]" aria-hidden="true" />
+        <div className="border-b border-border px-4 py-4 sm:border-b-0 sm:border-r">
+          <dt className="text-[11px] font-semibold uppercase leading-[1.4] tracking-[0.07em] text-text-secondary">
             In progress
           </dt>
-          <dd className="tnum mt-1.5 font-heading text-[30px] font-bold leading-none text-brand-navy">
+          <dd className="tnum mt-1.5 font-heading text-[26px] font-semibold leading-none text-brand-navy">
             {inProgress}
           </dd>
         </div>
-        <div className="px-5 py-4">
-          <dt className="flex items-center gap-2 text-[13.5px] font-medium text-text-secondary">
-            <CheckCircle2 size={15} className="text-brand-green" aria-hidden="true" />
+        <div className="border-b border-border px-4 py-4 sm:border-b-0">
+          <dt className="text-[11px] font-semibold uppercase leading-[1.4] tracking-[0.07em] text-text-secondary">
             Resolved
           </dt>
-          <dd className="tnum mt-1.5 font-heading text-[30px] font-bold leading-none text-brand-navy">
+          <dd className="tnum mt-1.5 font-heading text-[26px] font-semibold leading-none text-brand-navy">
             {resolved}
           </dd>
         </div>
@@ -138,22 +123,21 @@ export default function ResidentDashboardPage() {
         <div className="flex items-end justify-between gap-4 border-b-2 border-brand-navy pb-2">
           <h2
             id="resident-records"
-            className="font-heading text-[22px] font-bold text-brand-navy"
+            className="text-[17px] font-semibold text-brand-navy"
           >
             Complaint records
           </h2>
-          <span className="tnum text-[13.5px] text-text-secondary">
+          <span className="tnum text-[13px] text-text-secondary">
             {myComplaints.length} record{myComplaints.length === 1 ? "" : "s"}
           </span>
         </div>
 
         {myComplaints.length === 0 ? (
           <div className="border border-t-0 border-border bg-surface px-6 py-16 text-center">
-            <FileText size={30} className="mx-auto text-text-muted" aria-hidden="true" />
-            <p className="mt-3 font-heading text-[18px] font-bold text-brand-navy">
+            <p className="text-[17px] font-semibold text-brand-navy">
               No complaints filed yet
             </p>
-            <p className="mx-auto mt-1 max-w-sm text-[15px] leading-relaxed text-text-secondary">
+            <p className="mx-auto mt-1 max-w-sm text-[14px] leading-relaxed text-text-secondary">
               When you file a complaint it will appear here with its status and
               full history.
             </p>
@@ -218,7 +202,7 @@ export default function ResidentDashboardPage() {
                         <td className="text-right">
                           <Link
                             href={`/resident/complaints/${c.id}`}
-                            className="inline-flex items-center gap-1 text-[14.5px] font-semibold text-brand-blue hover:underline"
+                            className="inline-flex items-center gap-1 text-[14px] font-semibold text-brand-blue hover:underline"
                           >
                             Details
                             <ArrowRight size={14} aria-hidden="true" />
@@ -243,13 +227,13 @@ export default function ResidentDashboardPage() {
                       </span>
                       <StatusBadge status={c.status} />
                     </div>
-                    <h3 className="mt-1.5 font-heading text-[16px] font-bold leading-snug text-brand-navy">
+                    <h3 className="mt-1.5 font-heading text-[16px] font-semibold leading-snug text-brand-navy">
                       {c.title}
                     </h3>
-                    <p className="tnum mt-1 text-[13.5px] text-text-secondary">
+                    <p className="tnum mt-1 text-[13px] text-text-secondary">
                       {barangayName(c.barangayId)} · Filed {c.dateFiled}
                     </p>
-                    <p className="mt-2 text-[14.5px] text-text-secondary">
+                    <p className="mt-2 text-[14px] text-text-secondary">
                       {latest?.title ?? "No updates yet"}
                     </p>
                     <Link
@@ -268,7 +252,7 @@ export default function ResidentDashboardPage() {
       </section>
 
       <section className="border border-border bg-surface px-5 py-4">
-        <h2 className="font-heading text-[17px] font-bold text-brand-navy">
+        <h2 className="font-heading text-[17px] font-semibold text-brand-navy">
           Need assistance?
         </h2>
         <p className="mt-1 text-[15px] leading-relaxed text-text-secondary">

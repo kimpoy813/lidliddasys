@@ -30,11 +30,10 @@ export default function ResidentDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="eyebrow">Resident portal</p>
-          <h1 className="mt-1.5 font-heading text-[30px] font-bold leading-tight tracking-tight text-brand-navy">
+          <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
             My complaints
           </h1>
-          <p className="mt-1 max-w-2xl text-[15px] text-text-secondary">
+          <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-text-muted">
             Follow the progress of each complaint and see what the barangay has
             done so far.
           </p>
@@ -154,7 +153,7 @@ export default function ResidentDashboardPage() {
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-hidden rounded-lg border border-border bg-surface shadow-xs md:block">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -222,7 +221,7 @@ export default function ResidentDashboardPage() {
             </div>
 
             {/* Mobile cards */}
-            <ul className="divide-y divide-border border border-t-0 border-border bg-surface md:hidden">
+            <ul className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs md:hidden">
               {myComplaints.map((c) => {
                 const latest = c.timeline[c.timeline.length - 1];
                 return (
@@ -233,7 +232,7 @@ export default function ResidentDashboardPage() {
                       </span>
                       <StatusBadge status={c.status} />
                     </div>
-                    <h3 className="mt-1.5 font-heading text-[16px] font-bold leading-snug text-brand-navy">
+                    <h3 className="mt-1.5 text-[14px] font-semibold leading-snug text-text-primary">
                       {c.title}
                     </h3>
                     <p className="tnum mt-1 text-[13px] text-text-secondary">
@@ -244,7 +243,7 @@ export default function ResidentDashboardPage() {
                     </p>
                     <Link
                       href={`/resident/complaints/${c.id}`}
-                      className="mt-3 inline-flex min-h-9 items-center gap-1 text-[15px] font-semibold text-brand-blue"
+                      className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
                     >
                       View details
                       <ArrowRight size={14} aria-hidden="true" />
@@ -257,7 +256,7 @@ export default function ResidentDashboardPage() {
         )}
       </section>
 
-      <section className="border border-border bg-surface px-4 py-3.5">
+      <section className="rounded-lg border border-border bg-surface px-4 py-3.5 shadow-xs">
         <h2 className="text-[15px] font-semibold text-text-primary">
           Need assistance?
         </h2>

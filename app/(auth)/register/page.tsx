@@ -21,18 +21,18 @@ export default function RegisterPage() {
         subtitle="Create an account to file complaints and monitor their progress."
       >
         <div className="text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#ECFDF3]">
-            <CheckCircle2 size={28} className="text-brand-green" aria-hidden="true" />
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--success-50)] ring-1 ring-[var(--success-200)]">
+            <CheckCircle2 size={20} className="text-[var(--success-600)]" aria-hidden="true" />
           </div>
-          <h2 className="mt-5 text-[20px] font-semibold text-text-primary">
+          <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             Account created
           </h2>
-          <p className="mt-2 text-[13px] text-text-secondary leading-relaxed">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
             Your resident account has been created. You may now sign in to file
             and track complaints.
           </p>
           <Button className="mt-6" fullWidth size="lg" onClick={() => router.push("/sign-in")}>
-            Proceed to Sign In
+            Continue to sign in
           </Button>
         </div>
       </AuthShell>
@@ -44,8 +44,10 @@ export default function RegisterPage() {
       title="Resident registration"
       subtitle="Create an account to file complaints online, upload supporting evidence, and receive status updates from your barangay."
     >
-      <h2 className="text-[22px] font-semibold text-text-primary">Create an account</h2>
-      <p className="mt-1 text-[13px] text-text-secondary">
+      <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
+        Create an account
+      </h2>
+      <p className="mt-1 text-[13px] text-text-muted">
         For residents of participating barangays in Lidlidda.
       </p>
 

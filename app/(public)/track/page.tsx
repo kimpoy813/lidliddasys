@@ -4,18 +4,18 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search,
-  FileSearch,
   AlertCircle,
-  CheckCircle2,
-  Circle,
+  Check,
   ArrowRight,
   RotateCcw,
   Phone,
+  FileSearch,
 } from "lucide-react";
 import { complaints, barangayName } from "@/lib/data";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
+import { PageIntro, PageBody, Panel, ArrowLink } from "@/components/ui/page";
 import type { Complaint } from "@/lib/types";
 
 const statusMeaning: Record<string, string> = {
@@ -59,9 +59,8 @@ export default function TrackPage() {
     setError("");
     const normalised = value.toUpperCase().replace(/\s+/g, "");
     const found =
-      complaints.find(
-        (c) => c.trackingNumber.toUpperCase() === normalised
-      ) ?? null;
+      complaints.find((c) => c.trackingNumber.toUpperCase() === normalised) ??
+      null;
     setResult(found);
     setSearched(true);
   }
@@ -78,285 +77,327 @@ export default function TrackPage() {
           : result.status === "In Progress"
             ? "Work continues. A resolution will be recorded when done."
             : result.status === "Resolved"
-              ? "Confirm the resolution if the concern is fixed, or reopen it if not."
-              : result.status === "Reopened"
-                ? "The barangay will review your reopen request."
-                : result.status === "Closed"
-                  ? "No further action is needed. Contact the barangay to file again."
-                  : "Contact the barangay office for the reason and next options."
+              ? "Confirm the resolution, or reopen the complaint if the problem remains."
+              : result.status === "Closed"
+                ? "No further action is needed. Contact the barangay to file again."
+                : "Contact the barangay office for the reason and next options."
     : "";
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
-      <div className="max-w-2xl">
-        <p className="section-mark">Monitoring</p>
-        <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.024em] text-text-primary">
-          Track a complaint
-        </h1>
-        <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
-          Enter the tracking number you received after filing. The format is
-          BA-YYYY-NNNN, for example BA-2026-0001.
-        </p>
-      </div>
+    <>
+      <PageIntro
+        eyebrow="Monitoring"
+        title="Track a complaint"
+        description="Enter the tracking number you received after filing. The format is BA-YYYY-NNNN, for example BA-2026-0001."
+      />
 
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
-        <div>
-          <form onSubmit={handleSearch} className="rounded-lg border border-border bg-surface p-4 shadow-xs sm:p-5" noValidate>
-            <Label htmlFor="tracking" required>
-              Tracking number
-            </Label>
-            <div className="flex flex-col gap-2.5 sm:flex-row">
-              <Input
-                id="tracking"
-                value={tracking}
-                onChange={(e) => {
-                  setTracking(e.target.value);
-                  if (error) setError("");
-                }}
-                placeholder="BA-2026-0001"
-                className="tnum uppercase"
-                autoComplete="off"
-                autoCapitalize="characters"
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? "tracking-error" : "tracking-hint"}
-              />
-              <Button type="submit" size="lg" className="shrink-0 sm:w-auto">
-                <Search size={17} aria-hidden="true" />
-                Track
-              </Button>
-            </div>
-            {error ? (
-              <p
-                id="tracking-error"
-                role="alert"
-                className="mt-2 flex items-center gap-1.5 text-[14px] font-medium text-brand-red"
-              >
-                <AlertCircle size={15} aria-hidden="true" />
-                {error}
-              </p>
-            ) : (
-              <p id="tracking-hint" className="mt-2 text-[14px] text-text-secondary">
-                It is on your submission receipt and any acknowledgment printout.
-              </p>
-            )}
-
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-              <span className="text-[13px] text-text-muted">Demonstration:</span>
-              {samples.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setTracking(s.trackingNumber);
-                    setError("");
-                  }}
-                  className="tnum inline-flex min-h-9 items-center border border-border px-2.5 text-[13px] font-semibold text-brand-blue hover:border-brand-navy hover:bg-surface-muted"
-                >
-                  {s.trackingNumber}
-                </button>
-              ))}
-            </div>
-          </form>
-
-          {searched && !result && (
-            <div className="mt-4 rounded-lg border border-[var(--danger-200)] bg-danger-50 px-4 py-3" role="status">
-              <h2 className="font-heading text-[18px] font-bold text-[#912018]">
-                No complaint found
-              </h2>
-              <p className="mt-1 text-[15px] leading-relaxed text-[#912018]">
-                We could not find a complaint with tracking number{" "}
-                <strong className="tnum break-all">{tracking.trim() || "—"}</strong>. Check
-                for typos, or use the number on your acknowledgment printout.
-              </p>
-              <ul className="mt-3 space-y-1.5 text-[14px] text-[#912018]">
-                <li>Tracking numbers look like BA-2026-0001.</li>
-                <li>Walk-in complaints are searchable after the barangay records them.</li>
-                <li>
-                  Still stuck? Call{" "}
-                  <a
-                    href="tel:+63776330100"
-                    className="tnum font-semibold underline underline-offset-4"
-                  >
-                    (077) 633-0100
-                  </a>{" "}
-                  or visit your barangay hall.
-                </li>
-              </ul>
-            </div>
-          )}
-
-          {result && (
-            <div className="mt-6 overflow-hidden border-2 border-brand-navy bg-surface">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-6 py-5">
-                <div>
-                  <p className="tnum text-[14px] font-bold text-brand-blue">
-                    {result.trackingNumber}
-                  </p>
-                  <h2 className="mt-1 font-heading text-[22px] font-bold leading-snug text-brand-navy">
-                    {result.title}
-                  </h2>
-                  <p className="mt-1 text-[14px] text-text-secondary">
-                    {barangayName(result.barangayId)} · Filed{" "}
-                    <span className="tnum">{result.dateFiled}</span>
-                  </p>
+      <PageBody>
+        <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
+          <div>
+            <Panel>
+              <form onSubmit={handleSearch} noValidate>
+                <Label htmlFor="tracking" required>
+                  Tracking number
+                </Label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    id="tracking"
+                    value={tracking}
+                    onChange={(e) => {
+                      setTracking(e.target.value);
+                      if (error) setError("");
+                    }}
+                    placeholder="BA-2026-0001"
+                    className="tnum uppercase"
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? "tracking-error" : "tracking-hint"}
+                  />
+                  <Button type="submit" size="md" className="shrink-0">
+                    <Search size={15} aria-hidden="true" />
+                    Track
+                  </Button>
                 </div>
-                <StatusBadge status={result.status} />
-              </div>
 
-              {/* Plain-language stage tracker */}
-              <div className="border-b border-border px-6 py-5">
-                <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
-                  Where it stands
-                </h3>
-                <p className="mt-1.5 text-[16px] font-medium text-text-primary">
-                  {statusMeaning[result.status]}
-                </p>
-
-                {stage >= 0 && (
-                  <ol className="mt-5 grid gap-3 sm:grid-cols-4">
-                    {journey.map((label, i) => {
-                      const done = stage > i;
-                      const current = stage === i;
-                      return (
-                        <li key={label} className="flex items-start gap-2 sm:block">
-                          <span
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center ${
-                              done
-                                ? "bg-brand-green text-white"
-                                : current
-                                  ? "bg-brand-navy text-white"
-                                  : "border border-border bg-surface text-text-muted"
-                            }`}
-                            aria-hidden="true"
-                          >
-                            {done ? (
-                              <CheckCircle2 size={16} />
-                            ) : (
-                              <Circle size={14} />
-                            )}
-                          </span>
-                          <span
-                            className={`mt-0.5 block text-[13px] leading-snug sm:mt-2 ${
-                              current
-                                ? "font-semibold text-brand-navy"
-                                : done
-                                  ? "text-text-secondary"
-                                  : "text-text-muted"
-                            }`}
-                          >
-                            {label}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ol>
+                {error ? (
+                  <p
+                    id="tracking-error"
+                    role="alert"
+                    className="mt-2 flex items-center gap-1.5 text-[12.5px] font-medium text-brand-red"
+                  >
+                    <AlertCircle size={14} aria-hidden="true" />
+                    {error}
+                  </p>
+                ) : (
+                  <p id="tracking-hint" className="mt-2 text-[12.5px] text-text-muted">
+                    It is on your submission receipt and any acknowledgment
+                    printout.
+                  </p>
                 )}
 
-                <div className="mt-5 border-l-4 border-brand-gold bg-surface-muted px-4 py-3">
-                  <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
-                    What happens next
-                  </p>
-                  <p className="mt-1 text-[15px] leading-relaxed text-text-primary">
-                    {nextStep}
-                  </p>
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-faint">
+                    Try a sample
+                  </span>
+                  {samples.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => {
+                        setTracking(s.trackingNumber);
+                        setError("");
+                      }}
+                      className="tnum inline-flex items-center rounded-md border border-border bg-surface px-2 py-1 text-[12.5px] font-medium text-brand-blue shadow-xs transition-colors hover:border-border-strong hover:bg-[var(--gray-50)]"
+                    >
+                      {s.trackingNumber}
+                    </button>
+                  ))}
+                </div>
+              </form>
+            </Panel>
+
+            {searched && !result && (
+              <div
+                className="mt-4 rounded-lg border border-[var(--danger-200)] bg-danger-50 p-4"
+                role="status"
+              >
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle
+                    size={16}
+                    className="mt-0.5 shrink-0 text-brand-red"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h2 className="text-[14px] font-semibold text-[var(--danger-700)]">
+                      No complaint found
+                    </h2>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--danger-700)]">
+                      We could not find a complaint with tracking number{" "}
+                      <strong className="tnum break-all">
+                        {tracking.trim() || "—"}
+                      </strong>
+                      . Check for typos, or use the number on your acknowledgment
+                      printout.
+                    </p>
+                    <ul className="mt-2.5 space-y-1 text-[12.5px] leading-relaxed text-[var(--danger-700)]">
+                      <li>Tracking numbers look like BA-2026-0001.</li>
+                      <li>
+                        Walk-in complaints are searchable after the barangay
+                        records them.
+                      </li>
+                      <li>
+                        Still stuck? Call{" "}
+                        <a
+                          href="tel:+63776330100"
+                          className="tnum font-semibold underline underline-offset-2"
+                        >
+                          (077) 633-0100
+                        </a>{" "}
+                        or visit your barangay hall.
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </div>
+            )}
 
-              <dl className="grid gap-x-6 gap-y-4 px-6 py-5 text-[15px] sm:grid-cols-2">
-                <div>
-                  <dt className="text-text-secondary">Category</dt>
-                  <dd className="mt-0.5 font-medium text-text-primary">
-                    {result.category}
-                  </dd>
+            {result && (
+              <div className="mt-5 overflow-hidden rounded-lg border border-border bg-surface shadow-md">
+                {/* Record header */}
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
+                  <div className="min-w-0">
+                    <p className="tnum text-[12.5px] font-semibold text-brand-blue">
+                      {result.trackingNumber}
+                    </p>
+                    <h2 className="mt-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-text-primary">
+                      {result.title}
+                    </h2>
+                    <p className="mt-1 text-[12.5px] text-text-muted">
+                      {barangayName(result.barangayId)} · Filed{" "}
+                      <span className="tnum">{result.dateFiled}</span>
+                    </p>
+                  </div>
+                  <StatusBadge status={result.status} />
                 </div>
-                <div>
-                  <dt className="text-text-secondary">Channel</dt>
-                  <dd className="mt-0.5 font-medium text-text-primary">
-                    {result.channel}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-text-secondary">Date filed</dt>
-                  <dd className="tnum mt-0.5 font-medium text-text-primary">
-                    {result.dateFiled}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-text-secondary">Last updated</dt>
-                  <dd className="tnum mt-0.5 font-medium text-text-primary">
-                    {result.updatedAt}
-                  </dd>
-                </div>
-              </dl>
 
-              {latest && (
-                <div className="border-t border-border bg-surface-muted px-6 py-5">
-                  <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
-                    Latest update
+                {/* Stage tracker */}
+                <div className="border-b border-border px-5 py-5">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                    Where it stands
                   </h3>
-                  <p className="mt-1.5 text-[16px] font-medium text-text-primary">
-                    {latest.title}
+                  <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-text-primary">
+                    {statusMeaning[result.status]}
                   </p>
-                  <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">
-                    {latest.description}
-                  </p>
-                  <p className="tnum mt-1.5 text-[13px] text-text-muted">{latest.date}</p>
+
+                  {stage >= 0 && (
+                    <ol className="mt-5 grid gap-x-2 gap-y-4 sm:grid-cols-4">
+                      {journey.map((label, i) => {
+                        const done = stage > i;
+                        const current = stage === i;
+                        return (
+                          <li key={label} className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                                  done
+                                    ? "bg-[var(--success-600)] text-white"
+                                    : current
+                                      ? "bg-accent-600 text-white"
+                                      : "border border-border-strong bg-surface text-text-faint"
+                                }`}
+                                aria-hidden="true"
+                              >
+                                {done ? <Check size={12} strokeWidth={3} /> : i + 1}
+                              </span>
+                              <span
+                                className={`h-0.5 flex-1 rounded-full ${
+                                  done ? "bg-[var(--success-600)]" : "bg-[var(--gray-200)]"
+                                } ${i === journey.length - 1 ? "hidden" : ""}`}
+                                aria-hidden="true"
+                              />
+                            </div>
+                            <span
+                              className={`text-[12.5px] leading-snug ${
+                                current
+                                  ? "font-semibold text-text-primary"
+                                  : done
+                                    ? "text-text-secondary"
+                                    : "text-text-faint"
+                              }`}
+                            >
+                              {label}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+
+                  <div className="mt-5 rounded-md border border-border bg-[var(--gray-50)] px-3.5 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                      What happens next
+                    </p>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-text-primary">
+                      {nextStep}
+                    </p>
+                  </div>
                 </div>
-              )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
-                <Link
-                  href="/sign-in"
-                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue underline decoration-2 underline-offset-4 hover:text-primary-hover"
-                >
-                  Sign in to view the full history
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setResult(null);
-                    setSearched(false);
-                    setTracking("");
-                  }}
-                  className="inline-flex items-center gap-1.5 text-[14px] text-text-secondary hover:text-brand-navy"
-                >
-                  <RotateCcw size={14} aria-hidden="true" />
-                  Track another
-                </button>
+                {/* Facts */}
+                <dl className="grid gap-x-6 gap-y-3 px-5 py-4 text-[13px] sm:grid-cols-2">
+                  {[
+                    ["Category", result.category],
+                    ["Channel", result.channel],
+                    ["Date filed", result.dateFiled],
+                    ["Last updated", result.updatedAt],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex items-baseline justify-between gap-3">
+                      <dt className="text-text-muted">{label}</dt>
+                      <dd
+                        className={`text-right font-medium text-text-primary ${
+                          label.includes("Date") || label.includes("updated")
+                            ? "tnum"
+                            : ""
+                        }`}
+                      >
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+                {latest && (
+                  <div className="border-t border-border bg-[var(--gray-50)] px-5 py-4">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                      Latest update
+                    </h3>
+                    <p className="mt-1.5 text-[13.5px] font-medium text-text-primary">
+                      {latest.title}
+                    </p>
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-text-secondary">
+                      {latest.description}
+                    </p>
+                    <p className="tnum mt-1.5 text-[12px] text-text-faint">
+                      {latest.date}
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
+                  <ArrowLink href="/sign-in">
+                    Sign in to view the full history
+                  </ArrowLink>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResult(null);
+                      setSearched(false);
+                      setTracking("");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] text-text-secondary transition-colors hover:bg-[var(--gray-100)] hover:text-text-primary"
+                  >
+                    <RotateCcw size={13} aria-hidden="true" />
+                    Track another
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        <aside className="border-t-4 border-brand-gold bg-surface-muted p-6">
-          <FileSearch size={24} className="text-brand-navy" aria-hidden="true" />
-          <h2 className="mt-3 font-heading text-[20px] font-bold text-brand-navy">
-            Where to find your tracking number
-          </h2>
-          <ul className="mt-3 space-y-3 text-[15px] leading-relaxed text-text-secondary">
-            <li>On the confirmation screen after filing online.</li>
-            <li>On the printed acknowledgment for walk-in complaints.</li>
-            <li>In any notification sent to your registered contact details.</li>
-          </ul>
-          <hr className="my-5 border-border" />
-          <h3 className="text-[14px] font-semibold text-text-primary">
-            Lost your number?
-          </h3>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-text-secondary">
-            Contact your barangay office with the approximate date and details of
-            the complaint. Staff can locate the record without the tracking
-            number.
-          </p>
-          <a
-            href="tel:+63776330100"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 border-2 border-brand-navy px-4 text-[15px] font-semibold text-brand-navy hover:bg-surface"
-          >
-            <Phone size={16} aria-hidden="true" />
-            <span className="tnum">(077) 633-0100</span>
-          </a>
-        </aside>
-      </div>
-    </div>
+          {/* Aside */}
+          <div className="space-y-4 lg:sticky lg:top-24">
+            <Panel>
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent-50">
+                <FileSearch size={15} className="text-accent-700" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 text-[15px] font-semibold text-text-primary">
+                Where to find your number
+              </h2>
+              <ul className="mt-3 space-y-2.5 text-[13px] leading-relaxed text-text-secondary">
+                {[
+                  "On the confirmation screen after filing online.",
+                  "On the printed acknowledgment for walk-in complaints.",
+                  "In any notification sent to your registered contact details.",
+                ].map((item) => (
+                  <li key={item} className="flex gap-2">
+                    <span
+                      className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--gray-300)]"
+                      aria-hidden="true"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+
+            <Panel>
+              <h2 className="text-[15px] font-semibold text-text-primary">
+                Lost your number?
+              </h2>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+                Contact your barangay office with the approximate date and
+                details of the complaint. Staff can locate the record without the
+                tracking number.
+              </p>
+              <a
+                href="tel:+63776330100"
+                className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-[var(--gray-50)]"
+              >
+                <Phone size={14} aria-hidden="true" />
+                <span className="tnum">(077) 633-0100</span>
+              </a>
+              <Link
+                href="/help"
+                className="mt-3 flex items-center gap-1 border-t border-border pt-3 text-[12.5px] font-medium text-brand-blue hover:underline"
+              >
+                More help topics
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            </Panel>
+          </div>
+        </div>
+      </PageBody>
+    </>
   );
 }

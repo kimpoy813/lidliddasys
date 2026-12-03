@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageIntro, PageBody } from "@/components/ui/page";
 
 export const metadata: Metadata = {
   title: "Privacy Notice | BaraAction",
@@ -37,44 +38,67 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
-      <div className="grid gap-10 lg:grid-cols-[260px_1fr] lg:gap-16">
-      <div>
-        <p className="section-mark">Legal</p>
-        <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.024em] text-text-primary">
-          Privacy notice
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-text-secondary">
-          BaraAction | Community Complaint Handling System, Municipality of
-          Lidlidda, Ilocos Sur
-        </p>
-        <hr className="my-6 border-border" />
-        <p className="text-[15px] leading-relaxed text-text-secondary">
-          Issued in accordance with the Data Privacy Act of 2012 and its
-          implementing rules and regulations.
-        </p>
-        <p className="mt-4 text-[14px] text-text-muted">Last updated: March 2026</p>
-      </div>
-      <div className="max-w-3xl">
-        <p className="border-l-4 border-brand-gold pl-4 text-[16px] leading-relaxed text-text-primary">
-          This notice explains how personal information is collected, used, and
-          protected when you use BaraAction.
-        </p>
+    <>
+      <PageIntro
+        eyebrow="Legal"
+        title="Privacy notice"
+        description="How personal information is collected, used, and protected when you use BaraAction."
+        aside={
+          <p className="text-[12px] text-text-muted">Last updated March 2026</p>
+        }
+      />
 
-        <div className="mt-8 divide-y divide-border border-t-2 border-brand-navy">
-          {sections.map((section) => (
-            <section key={section.title} className="py-6">
-              <h2 className="font-heading text-[18px] font-bold text-brand-navy">
-                {section.title}
-              </h2>
-              <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
-                {section.body}
+      <PageBody>
+        <div className="grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-14">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              On this page
+            </p>
+            <ul className="mt-3 space-y-2 border-l border-border pl-3">
+              {sections.map((section) => (
+                <li key={section.title}>
+                  <a
+                    href={`#${section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    className="text-[12.5px] leading-snug text-text-secondary transition-colors hover:text-brand-blue"
+                  >
+                    {section.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 border-t border-border pt-4 text-[12px] leading-relaxed text-text-muted">
+              Issued in accordance with the Data Privacy Act of 2012 and its
+              implementing rules and regulations.
+            </p>
+          </aside>
+
+          <div className="max-w-[70ch]">
+            <div className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
+              <p className="text-[13.5px] leading-relaxed text-text-primary">
+                This notice explains how personal information is collected, used,
+                and protected when you use BaraAction.
               </p>
-            </section>
-          ))}
+            </div>
+
+            <div className="mt-8 divide-y divide-border border-t border-border">
+              {sections.map((section) => (
+                <section
+                  key={section.title}
+                  id={section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+                  className="scroll-mt-24 py-5"
+                >
+                  <h2 className="text-[15px] font-semibold text-text-primary">
+                    {section.title}
+                  </h2>
+                  <p className="mt-1.5 text-[13.5px] leading-[1.72] text-text-secondary">
+                    {section.body}
+                  </p>
+                </section>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-      </div>
-    </div>
+      </PageBody>
+    </>
   );
 }

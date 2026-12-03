@@ -257,7 +257,7 @@ export default async function ComplaintDetailsPage({
 
         {/* Right content area: metadata and timeline */}
         <div className="space-y-5">
-          <div className="border-t-4 border-brand-navy bg-surface px-5 py-5 xl:sticky xl:top-4">
+          <div className="xl:sticky xl:top-4 overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
             <h2 className="text-[15px] font-semibold text-text-primary">
               Case information
             </h2>

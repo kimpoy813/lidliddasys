@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   MapPin,
   Calendar,
-  Download,
+  Printer,
   FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -68,6 +68,96 @@ export default async function ResidentComplaintDetailPage({
           </span>
         </div>
       </div>
+
+      {/* Plain-language progress: what stage it is at and what happens next */}
+      <section className="border border-border bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
+            Progress
+          </h2>
+          <span className="text-[14px] text-text-secondary">
+            Last updated <span className="tnum">{complaint.updatedAt}</span>
+          </span>
+        </div>
+        <ol className="grid gap-4 px-5 py-5 sm:grid-cols-4">
+          {[
+            "Submitted",
+            "Under review",
+            "Assigned",
+            "In progress",
+          ].map((label, index) => {
+            const reached = ["Resolved", "Closed"].includes(complaint.status)
+              ? true
+              : index <=
+                Math.max(
+                  0,
+                  ["Submitted", "Under Review", "Assigned", "In Progress"].indexOf(
+                    complaint.status
+                  )
+                );
+            const current =
+              complaint.status !== "Resolved" &&
+              complaint.status !== "Closed" &&
+              index ===
+                Math.max(
+                  0,
+                  ["Submitted", "Under Review", "Assigned", "In Progress"].indexOf(
+                    complaint.status
+                  )
+                );
+            return (
+              <li key={label} className="flex items-start gap-2 sm:block">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center ${
+                    reached
+                      ? current
+                        ? "bg-brand-navy text-white"
+                        : "bg-brand-green text-white"
+                      : "border border-border bg-surface text-text-muted"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {reached && !current ? <CheckCircle2 size={16} /> : <span className="tnum text-[13px] font-bold">{index + 1}</span>}
+                </span>
+                <span
+                  className={`mt-0.5 block text-[14px] leading-snug sm:mt-2 ${
+                    current
+                      ? "font-semibold text-brand-navy"
+                      : reached
+                        ? "text-text-secondary"
+                        : "text-text-muted"
+                  }`}
+                >
+                  {label}
+                  {current && <span className="ml-1.5 font-normal text-text-secondary">(current)</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="border-t border-border bg-surface-muted px-5 py-4">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+            {complaint.status === "Resolved"
+              ? "Action needed from you"
+              : "What happens next"}
+          </p>
+          <p className="mt-1 text-[15.5px] leading-relaxed text-text-primary">
+            {complaint.status === "Resolved"
+              ? "Confirm whether the concern was fixed. If it is still there, reopen the complaint and the barangay will review it again."
+              : complaint.status === "Closed"
+                ? "This complaint is closed. If the concern returns, file a new complaint or contact your barangay office."
+                : complaint.status === "Rejected"
+                  ? "The complaint was not accepted. The reason is shown on this page. Contact the barangay office if you need clarification."
+                  : complaint.status === "Submitted"
+                    ? "The barangay will review the details, usually within a few working days."
+                    : complaint.status === "Under Review"
+                      ? "Personnel will be assigned once the details are validated."
+                      : complaint.status === "Assigned"
+                        ? "The assigned personnel will start work and record each action taken."
+                        : "Work is underway. A resolution will be recorded once the concern is addressed."}
+          </p>
+        </div>
+      </section>
 
       {complaint.status === "Resolved" && (
         <div className="rounded-sm border border-[#CDE5D7] bg-[#EAF5EE] px-5 py-4">
@@ -194,13 +284,25 @@ export default async function ResidentComplaintDetailPage({
         </ol>
       </div>
 
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
         <Link href={`/print/complaint?id=${complaint.id}`}>
           <Button variant="secondary">
-            <Download size={15} aria-hidden="true" />
-            Download Acknowledgment
+            <Printer size={16} aria-hidden="true" />
+            Print acknowledgment
           </Button>
         </Link>
+        <Link href="/resident">
+          <Button variant="ghost">Back to my complaints</Button>
+        </Link>
+        <p className="ml-auto text-[14px] text-text-secondary">
+          Need help?{" "}
+          <a
+            href="tel:+63776330100"
+            className="tnum font-semibold text-brand-blue underline underline-offset-4"
+          >
+            (077) 633-0100
+          </a>
+        </p>
       </div>
     </div>
   );

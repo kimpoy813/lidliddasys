@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,16 +11,19 @@ import {
   FileCheck2,
   AlertCircle,
   Printer,
+  Pencil,
+  Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
+import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
 import { barangays } from "@/lib/data";
 
 const steps = [
-  { number: 1, title: "Complaint Information", short: "Information" },
-  { number: 2, title: "Incident Details", short: "Incident" },
-  { number: 3, title: "Supporting Evidence", short: "Evidence" },
-  { number: 4, title: "Review and Submit", short: "Review" },
+  { number: 1, title: "Complaint information", short: "Information" },
+  { number: 2, title: "Incident details", short: "Incident" },
+  { number: 3, title: "Supporting evidence", short: "Evidence" },
+  { number: 4, title: "Review and submit", short: "Review" },
 ];
 
 const categories = [
@@ -35,6 +38,23 @@ const categories = [
   "Animal Control",
   "Other",
 ];
+
+type FormState = {
+  complainantName: string;
+  contact: string;
+  address: string;
+  anonymous: boolean;
+  category: string;
+  title: string;
+  description: string;
+  incidentDate: string;
+  barangayId: string;
+  location: string;
+  landmark: string;
+  priority: string;
+};
+
+const today = new Date().toISOString().slice(0, 10);
 
 export function ComplaintForm({
   mode = "resident",
@@ -51,7 +71,10 @@ export function ComplaintForm({
   const [submitError, setSubmitError] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("BA-2026-0013");
   const [files, setFiles] = useState<string[]>([]);
-  const [form, setForm] = useState({
+  const [confirmed, setConfirmed] = useState(false);
+  const [errors, setErrors] = useState<SummaryError[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [form, setForm] = useState<FormState>({
     complainantName: mode === "walk-in" ? "" : "Juan Dela Cruz",
     contact: mode === "walk-in" ? "" : "0917-555-2001",
     address: mode === "walk-in" ? "" : "Purok 2, Poblacion, Lidlidda",
@@ -66,11 +89,96 @@ export function ComplaintForm({
     priority: "Normal",
   });
 
-  function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+    if (errors.length) {
+      setErrors((prev) => prev.filter((e) => e.field !== key));
+    }
   }
 
+  /** Validation per step. Returns the summary errors for that step. */
+  function validateStep(target: number): SummaryError[] {
+    const found: SummaryError[] = [];
+    const push = (field: string, message: string) =>
+      found.push({ field, message, href: `#${field}` });
+
+    if (target === 1) {
+      if (!form.anonymous) {
+        if (!form.complainantName.trim())
+          push("complainantName", "Enter the complainant's full name");
+        if (!form.contact.trim())
+          push("contact", "Enter a contact number");
+        if (!form.address.trim()) push("address", "Enter the home address");
+      }
+      if (!form.category) push("category", "Select a complaint category");
+      if (!form.title.trim()) push("title", "Enter a complaint title");
+      if (form.title.trim().length > 0 && form.title.trim().length < 8)
+        push("title", "Make the complaint title more descriptive");
+      if (!form.description.trim())
+        push("description", "Describe the complaint");
+      if (form.description.trim().length > 0 && form.description.trim().length < 20)
+        push("description", "Add at least 20 characters so the concern is clear");
+    }
+
+    if (target === 2) {
+      if (!form.incidentDate) push("incidentDate", "Enter the date of the incident");
+      if (form.incidentDate && form.incidentDate > today)
+        push("incidentDate", "The date of the incident cannot be in the future");
+      if (!form.barangayId) push("barangayId", "Select the barangay where it happened");
+      if (!form.location.trim())
+        push("location", "Enter where the incident happened");
+    }
+
+    if (target === 4) {
+      if (!confirmed)
+        push("confirm", "Confirm that the information provided is correct");
+    }
+
+    return found;
+  }
+
+  function goTo(target: number) {
+    setStep(target);
+    setErrors([]);
+    setSubmitError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function next() {
+    const found = validateStep(step);
+    if (found.length === 0) {
+      goTo(Math.min(4, step + 1));
+      return;
+    }
+    setErrors(found);
+    // The summary autofocuses itself; scroll it into view where supported.
+    requestAnimationFrame(() => {
+      const heading = formRef.current?.querySelector<HTMLElement>("#error-summary-title");
+      if (heading && typeof heading.scrollIntoView === "function") {
+        heading.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
+  }
+
+  function back() {
+    if (step === 1) return;
+    goTo(step - 1);
+  }
+
+  /** Which steps are actually complete, for the task list. */
+  const completed = useMemo(() => {
+    return {
+      1: validateStep(1).length === 0,
+      2: validateStep(2).length === 0,
+      3: true,
+    } as Record<number, boolean>;
+  }, [form]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function submitComplaint() {
+    const found = validateStep(4);
+    setErrors(found);
+    if (found.length > 0) return;
+
     setSubmitting(true);
     setSubmitError("");
     try {
@@ -112,46 +220,52 @@ export function ComplaintForm({
     }
   }
 
-  function next() {
-    setStep((s) => Math.min(4, s + 1));
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  function back() {
-    setStep((s) => Math.max(1, s - 1));
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   if (submitted) {
     return (
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-surface border border-border rounded-sm px-6 py-10 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF5EE]">
-            <FileCheck2 size={28} className="text-brand-green" aria-hidden="true" />
+      <div className="mx-auto max-w-2xl">
+        <div className="border-t-4 border-brand-green bg-surface px-6 py-10">
+          <div className="flex items-start gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#EAF5EE]">
+              <FileCheck2 size={26} className="text-brand-green" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 className="font-heading text-[28px] font-bold leading-tight text-brand-navy">
+                {mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted"}
+              </h1>
+              <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
+                {mode === "walk-in"
+                  ? "The complaint is now in the record. Issue the printed acknowledgment with the tracking number to the complainant."
+                  : "Your complaint is now in the record. Keep the tracking number below to follow its progress."}
+              </p>
+            </div>
           </div>
-          <h1 className="mt-5 font-heading text-[22px] font-bold text-text-primary">
-            {mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted successfully"}
-          </h1>
-          <p className="mt-2 text-[14.5px] text-text-secondary leading-relaxed">
-            {mode === "walk-in"
-              ? "The complaint has been recorded. Issue the printed acknowledgment with the tracking number to the complainant."
-              : "Your complaint has been recorded. Keep your tracking number for monitoring and follow-up."}
-          </p>
-          <div className="mt-6 inline-block rounded-md border border-[#D7E0F1] bg-surface-muted px-6 py-4">
-            <p className="text-[12.5px] font-medium uppercase tracking-wider text-text-muted">
+
+          <div className="mt-7 border border-border bg-surface-muted px-6 py-5">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-text-secondary">
               Tracking number
             </p>
-            <p className="tnum mt-1 text-[24px] font-semibold text-brand-blue">
+            <p className="tnum mt-1 font-heading text-[32px] font-bold leading-none text-brand-navy">
               {trackingNumber}
             </p>
+            <p className="mt-2 text-[14px] text-text-secondary">
+              Write this down. You will need it to track the complaint or follow
+              up with your barangay office.
+            </p>
           </div>
-          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+
+          <div className="mt-6 flex flex-wrap gap-2.5">
             <Link href={mode === "walk-in" ? "/admin/complaints/cmp-001" : "/resident/complaints/cmp-001"}>
-              <Button>View Complaint Status</Button>
+              <Button size="lg">View complaint status</Button>
             </Link>
             <Link href="/print/complaint?id=cmp-001">
-              <Button variant="secondary">
-                <Printer size={15} aria-hidden="true" />
-                Print Acknowledgment
+              <Button variant="secondary" size="lg">
+                <Printer size={16} aria-hidden="true" />
+                Print acknowledgment
+              </Button>
+            </Link>
+            <Link href="/track">
+              <Button variant="secondary" size="lg">
+                Track later
               </Button>
             </Link>
           </div>
@@ -161,380 +275,593 @@ export function ComplaintForm({
   }
 
   const selectedBarangay = barangays.find((b) => b.id === form.barangayId);
+  const lastStep = step === steps.length;
+
+  // Fields that still need attention, shown on the review step
+  const outstanding = [
+    ...validateStep(1).map((e) => ({ ...e, step: 1 })),
+    ...validateStep(2).map((e) => ({ ...e, step: 2 })),
+  ];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
+    <div className="mx-auto max-w-3xl space-y-6">
       <Link
         href={backHref}
-        className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-text-secondary hover:text-text-primary"
+        className="inline-flex items-center gap-1.5 text-[14.5px] font-medium text-text-secondary hover:text-brand-navy"
       >
-        <ArrowLeft size={15} aria-hidden="true" />
+        <ArrowLeft size={16} aria-hidden="true" />
         {backLabel}
       </Link>
 
       <div>
-        <h1 className="font-heading text-[24px] font-bold tracking-tight text-text-primary">
-          {mode === "walk-in" ? "Record Walk-in Complaint" : "File a Complaint"}
+        <p className="eyebrow">{mode === "walk-in" ? "Walk-in intake" : "Resident portal"}</p>
+        <h1 className="mt-2 font-heading text-[32px] font-bold tracking-tight text-brand-navy">
+          {mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint"}
         </h1>
-        <p className="mt-1 text-[14.5px] text-text-secondary">
+        <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
           {mode === "walk-in"
-            ? "Encode the complaint details provided by the resident. An acknowledgment will be generated after submission."
-            : "Provide accurate information so your complaint can be reviewed and acted upon promptly."}
+            ? "Encode the details given by the resident. An acknowledgment with a tracking number is generated after submission."
+            : "Provide accurate details so your barangay can review and act on the concern. You can move back and forth between steps before submitting."}
         </p>
       </div>
 
-      <nav aria-label="Complaint filing progress" className="bg-surface border border-border rounded-sm px-4 py-3.5">
-        <ol className="flex items-center">
-          {steps.map((s, i) => (
-            <li key={s.number} className="flex items-center flex-1 last:flex-none">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-semibold shrink-0 ${
-                    step > s.number
-                      ? "bg-brand-green text-white"
-                      : step === s.number
-                        ? "bg-primary text-white"
-                        : "bg-[#EEF1F5] text-text-muted"
-                  }`}
-                  aria-current={step === s.number ? "step" : undefined}
-                >
-                  {step > s.number ? <Check size={14} /> : s.number}
-                </span>
-                <span
-                  className={`hidden sm:block text-[13.5px] ${
-                    step === s.number ? "font-semibold text-text-primary" : "text-text-muted"
+      {/* Task list: GOV.UK pattern. Shows position, completion and what is left. */}
+      <nav aria-label="Filing progress" className="border-2 border-brand-navy bg-surface">
+        <ol>
+          {steps.map((s) => {
+            const isCurrent = step === s.number;
+            const isDone = s.number < 4 && completed[s.number] && s.number < step;
+            return (
+              <li key={s.number} className="border-b border-border last:border-b-0">
+                <button
+                  type="button"
+                  onClick={() => goTo(s.number)}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-muted ${
+                    isCurrent ? "bg-surface-muted" : ""
                   }`}
                 >
-                  {s.short}
-                </span>
-              </div>
-              {i < steps.length - 1 && (
-                <span
-                  className={`mx-3 h-px flex-1 ${step > s.number ? "bg-brand-green" : "bg-border"}`}
-                  aria-hidden="true"
-                />
-              )}
-            </li>
-          ))}
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={`tnum flex h-7 w-7 shrink-0 items-center justify-center text-[14px] font-bold ${
+                        isDone
+                          ? "bg-brand-green text-white"
+                          : isCurrent
+                            ? "bg-brand-navy text-white"
+                            : "bg-[#E7EBF0] text-text-secondary"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isDone ? <Check size={15} /> : s.number}
+                    </span>
+                    <span className="min-w-0">
+                      <span
+                        className={`block text-[15.5px] font-semibold ${
+                          isCurrent ? "text-brand-navy" : "text-text-primary"
+                        }`}
+                      >
+                        {s.title}
+                      </span>
+                      {isCurrent && (
+                        <span className="block text-[13.5px] text-text-secondary">
+                          You are on this step
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[13px] font-semibold uppercase tracking-wide">
+                    {isDone ? (
+                      <span className="text-brand-green">Completed</span>
+                    ) : isCurrent ? (
+                      <span className="text-brand-blue">In progress</span>
+                    ) : (
+                      <span className="text-text-muted">Not started</span>
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ol>
       </nav>
 
-      <div className="bg-surface border border-border rounded-sm p-5 sm:p-6">
-        <h2 className="font-heading text-[17px] font-bold text-text-primary">
+      <form
+        ref={formRef}
+        onSubmit={(e) => e.preventDefault()}
+        noValidate
+        className="border-t-2 border-brand-navy bg-surface p-5 sm:p-6"
+      >
+        <h2 className="font-heading text-[22px] font-bold text-brand-navy">
           {steps[step - 1].title}
         </h2>
-        <hr className="section-rule mt-3" />
+        <p className="mt-1 text-[14.5px] text-text-secondary">
+          Step {step} of {steps.length}
+        </p>
+        <hr className="mt-4 border-border" />
 
-        {step === 1 && (
-          <div className="mt-5 space-y-5">
-            {mode === "resident" && (
-              <Checkbox
-                id="anonymous"
-                checked={form.anonymous}
-                onChange={(e) => update("anonymous", e.target.checked)}
-                label="File this complaint anonymously"
-                description="Your name and contact details will not be shown to barangay personnel."
-              />
-            )}
+        <div className="mt-5 space-y-5">
+          <ErrorSummary errors={errors} />
 
-            {!form.anonymous && (
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="complainantName" required>
-                    {mode === "walk-in" ? "Complainant full name" : "Full name"}
-                  </Label>
-                  <Input
-                    id="complainantName"
-                    value={form.complainantName}
-                    onChange={(e) => update("complainantName", e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="contact" required={mode === "walk-in"}>
-                    Contact number
-                  </Label>
-                  <Input
-                    id="contact"
-                    value={form.contact}
-                    onChange={(e) => update("contact", e.target.value)}
-                    className="tnum"
-                    placeholder="09XX-XXX-XXXX"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <Label htmlFor="address" required>
-                    Home address
-                  </Label>
-                  <Input
-                    id="address"
-                    value={form.address}
-                    onChange={(e) => update("address", e.target.value)}
-                    placeholder="Purok / Street / Sitio"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <Label htmlFor="category" required>
-                Complaint category
-              </Label>
-              <Select
-                id="category"
-                value={form.category}
-                onChange={(e) => update("category", e.target.value)}
-              >
-                <option value="">Select a category</option>
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </Select>
-              <FieldHint>Choose the category closest to the concern.</FieldHint>
-            </div>
-
-            <div>
-              <Label htmlFor="title" required>
-                Complaint title
-              </Label>
-              <Input
-                id="title"
-                value={form.title}
-                onChange={(e) => update("title", e.target.value)}
-                placeholder="Brief summary of the complaint"
-                maxLength={120}
-              />
-              <FieldHint>
-                <span className="tnum">{form.title.length}</span>/120 characters
-              </FieldHint>
-            </div>
-
-            <div>
-              <Label htmlFor="description" required>
-                Describe the complaint
-              </Label>
-              <Textarea
-                id="description"
-                value={form.description}
-                onChange={(e) => update("description", e.target.value)}
-                placeholder="Explain what happened, when it started, and how it affects the household or community."
-              />
-            </div>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="mt-5 space-y-5">
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="incidentDate" required>
-                  Date of incident
-                </Label>
-                <Input
-                  id="incidentDate"
-                  type="date"
-                  value={form.incidentDate}
-                  onChange={(e) => update("incidentDate", e.target.value)}
-                  className="tnum"
+          {step === 1 && (
+            <>
+              {mode === "resident" && (
+                <Checkbox
+                  id="anonymous"
+                  checked={form.anonymous}
+                  onChange={(e) => update("anonymous", e.target.checked)}
+                  label="File this complaint anonymously"
+                  description="Your name, contact number, and address will be hidden from barangay personnel. Status updates will not reach you."
                 />
-              </div>
+              )}
+
+              {!form.anonymous && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="complainantName" required>
+                      {mode === "walk-in" ? "Complainant full name" : "Full name"}
+                    </Label>
+                    <Input
+                      id="complainantName"
+                      value={form.complainantName}
+                      onChange={(e) => update("complainantName", e.target.value)}
+                      aria-invalid={errors.some((e) => e.field === "complainantName")}
+                      aria-describedby="complainantName-hint"
+                      autoComplete="name"
+                    />
+                    <FieldHint>
+                      <span id="complainantName-hint">As written on a valid ID.</span>
+                    </FieldHint>
+                  </div>
+                  <div>
+                    <Label htmlFor="contact" required>
+                      Contact number
+                    </Label>
+                    <Input
+                      id="contact"
+                      type="tel"
+                      inputMode="tel"
+                      value={form.contact}
+                      onChange={(e) => update("contact", e.target.value)}
+                      aria-invalid={errors.some((e) => e.field === "contact")}
+                      aria-describedby="contact-hint"
+                      className="tnum"
+                      placeholder="09XX XXX XXXX"
+                      autoComplete="tel"
+                    />
+                    <FieldHint>
+                      <span id="contact-hint">Used only for complaint updates.</span>
+                    </FieldHint>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <Label htmlFor="address" required>
+                      Home address
+                    </Label>
+                    <Input
+                      id="address"
+                      value={form.address}
+                      onChange={(e) => update("address", e.target.value)}
+                      aria-invalid={errors.some((e) => e.field === "address")}
+                      placeholder="Purok, street, or sitio"
+                      autoComplete="street-address"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div>
-                <Label htmlFor="barangayId" required>
-                  Barangay where it happened
+                <Label htmlFor="category" required>
+                  Complaint category
                 </Label>
                 <Select
-                  id="barangayId"
-                  value={form.barangayId}
-                  onChange={(e) => update("barangayId", e.target.value)}
+                  id="category"
+                  value={form.category}
+                  onChange={(e) => update("category", e.target.value)}
+                  aria-invalid={errors.some((e) => e.field === "category")}
                 >
-                  {barangays.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
+                  <option value="">Select a category</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
                     </option>
                   ))}
                 </Select>
+                <FieldHint>
+                  Choose the closest match. The barangay may recategorize it
+                  during review.
+                </FieldHint>
               </div>
-            </div>
 
-            <div>
-              <Label htmlFor="location" required>
-                Where did the incident happen?
-              </Label>
-              <Input
-                id="location"
-                value={form.location}
-                onChange={(e) => update("location", e.target.value)}
-                placeholder="Street, purok, or specific place"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="landmark" optional>
-                Nearest landmark
-              </Label>
-              <Input
-                id="landmark"
-                value={form.landmark}
-                onChange={(e) => update("landmark", e.target.value)}
-                placeholder="For example: in front of the public market"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="priority">Urgency</Label>
-              <Select
-                id="priority"
-                value={form.priority}
-                onChange={(e) => update("priority", e.target.value)}
-              >
-                <option value="Normal">Normal: does not require immediate action</option>
-                <option value="Urgent">Urgent: poses a safety or health risk</option>
-              </Select>
-            </div>
-
-            <div className="flex items-start gap-2.5 rounded-md border border-[#F0DFB0] bg-[#FFF3D6] px-3.5 py-3">
-              <AlertCircle size={17} className="text-[#8A570F] mt-0.5 shrink-0" aria-hidden="true" />
-              <p className="text-[13.5px] text-[#8A570F] leading-relaxed">
-                For emergencies or immediate threats to life and property, contact
-                the barangay office or emergency services directly.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="mt-5 space-y-5">
-            <div>
-              <Label optional>Upload supporting evidence</Label>
-              <p className="text-[13.5px] text-text-muted mb-3">
-                Photographs or documents that support the complaint. Accepted
-                formats: JPG, PNG, PDF. Maximum 5 MB per file.
-              </p>
-              <label
-                htmlFor="evidence"
-                className="flex flex-col items-center justify-center gap-2 rounded-sm border-2 border-dashed border-border bg-[#FAFBFC] px-6 py-10 cursor-pointer hover:border-brand-blue/50 hover:bg-surface-muted/40 transition-colors"
-              >
-                <UploadCloud size={26} className="text-text-muted" aria-hidden="true" />
-                <span className="text-[14.5px] font-medium text-text-primary">
-                  Select files to upload
-                </span>
-                <span className="text-[13px] text-text-muted">
-                  or drag and drop files here
-                </span>
-                <input
-                  id="evidence"
-                  type="file"
-                  multiple
-                  accept=".jpg,.jpeg,.png,.pdf"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const names = Array.from(e.target.files ?? []).map((f) => f.name);
-                    setFiles((prev) => [...prev, ...names]);
-                  }}
+              <div>
+                <Label htmlFor="title" required>
+                  Complaint title
+                </Label>
+                <Input
+                  id="title"
+                  value={form.title}
+                  onChange={(e) => update("title", e.target.value)}
+                  aria-invalid={errors.some((e) => e.field === "title")}
+                  aria-describedby="title-hint"
+                  placeholder="One line that summarises the concern"
+                  maxLength={120}
                 />
-              </label>
-            </div>
+                <FieldHint>
+                  <span id="title-hint">
+                    <span className="tnum">{form.title.length}</span>/120 characters.
+                    For example: Clogged drainage along the national road.
+                  </span>
+                </FieldHint>
+              </div>
 
-            {files.length > 0 && (
-              <ul className="space-y-2">
-                {files.map((name, i) => (
-                  <li
-                    key={`${name}-${i}`}
-                    className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3.5 py-2.5"
+              <div>
+                <Label htmlFor="description" required>
+                  Describe the complaint
+                </Label>
+                <Textarea
+                  id="description"
+                  value={form.description}
+                  onChange={(e) => update("description", e.target.value)}
+                  aria-invalid={errors.some((e) => e.field === "description")}
+                  aria-describedby="description-hint"
+                  placeholder="What happened, when it started, and how it affects the household or community."
+                />
+                <FieldHint>
+                  <span id="description-hint">
+                    Include what you have already reported to the barangay, if
+                    anything. <span className="tnum">{form.description.length}</span>{" "}
+                    characters.
+                  </span>
+                </FieldHint>
+              </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="incidentDate" required>
+                    Date of incident
+                  </Label>
+                  <Input
+                    id="incidentDate"
+                    type="date"
+                    max={today}
+                    value={form.incidentDate}
+                    onChange={(e) => update("incidentDate", e.target.value)}
+                    aria-invalid={errors.some((e) => e.field === "incidentDate")}
+                    aria-describedby="incidentDate-hint"
+                    className="tnum"
+                  />
+                  <FieldHint>
+                    <span id="incidentDate-hint">The date cannot be in the future.</span>
+                  </FieldHint>
+                </div>
+                <div>
+                  <Label htmlFor="barangayId" required>
+                    Barangay where it happened
+                  </Label>
+                  <Select
+                    id="barangayId"
+                    value={form.barangayId}
+                    onChange={(e) => update("barangayId", e.target.value)}
+                    aria-invalid={errors.some((e) => e.field === "barangayId")}
                   >
-                    <span className="text-[14px] text-text-primary truncate">{name}</span>
+                    {barangays.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="location" required>
+                  Where did the incident happen?
+                </Label>
+                <Input
+                  id="location"
+                  value={form.location}
+                  onChange={(e) => update("location", e.target.value)}
+                  aria-invalid={errors.some((e) => e.field === "location")}
+                  aria-describedby="location-hint"
+                  placeholder="Street, purok, or specific place"
+                />
+                <FieldHint>
+                  <span id="location-hint">
+                    Be specific enough for personnel to find the place.
+                  </span>
+                </FieldHint>
+              </div>
+
+              <div>
+                <Label htmlFor="landmark" optional>
+                  Nearest landmark
+                </Label>
+                <Input
+                  id="landmark"
+                  value={form.landmark}
+                  onChange={(e) => update("landmark", e.target.value)}
+                  placeholder="For example: in front of the public market"
+                />
+              </div>
+
+              <fieldset>
+                <legend className="mb-2 block text-[15px] font-semibold text-text-primary">
+                  Urgency
+                </legend>
+                <div className="space-y-2.5">
+                  {[
+                    {
+                      value: "Normal",
+                      label: "Normal",
+                      hint: "The concern does not require immediate action.",
+                    },
+                    {
+                      value: "Urgent",
+                      label: "Urgent",
+                      hint: "There is a risk to safety or health.",
+                    },
+                  ].map((option) => (
+                    <label
+                      key={option.value}
+                      htmlFor={`priority-${option.value}`}
+                      className={`flex cursor-pointer items-start gap-3 border-2 px-4 py-3 transition-colors ${
+                        form.priority === option.value
+                          ? "border-brand-navy bg-surface-muted"
+                          : "border-border hover:border-[#9AA6B5]"
+                      }`}
+                    >
+                      <input
+                        id={`priority-${option.value}`}
+                        type="radio"
+                        name="priority"
+                        value={option.value}
+                        checked={form.priority === option.value}
+                        onChange={(e) => update("priority", e.target.value)}
+                        className="mt-0.5 h-5 w-5 accent-[#2346A0]"
+                      />
+                      <span>
+                        <span className="block text-[15.5px] font-semibold text-text-primary">
+                          {option.label}
+                        </span>
+                        <span className="block text-[14px] text-text-secondary">
+                          {option.hint}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="flex items-start gap-2.5 border-l-4 border-[#C99A2E] bg-[#FFF8E5] px-4 py-3">
+                <AlertCircle
+                  size={18}
+                  className="mt-0.5 shrink-0 text-[#6B430C]"
+                  aria-hidden="true"
+                />
+                <p className="text-[14.5px] leading-relaxed text-[#5C3A09]">
+                  For emergencies or immediate threats to life and property,
+                  contact your barangay office or emergency services directly.
+                  BaraAction is not an emergency response system.
+                </p>
+              </div>
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <div>
+                <Label optional>Supporting evidence</Label>
+                <p className="mb-3 text-[14.5px] leading-relaxed text-text-secondary">
+                  Photographs or documents that support the complaint. JPG, PNG,
+                  or PDF, up to 5 MB each.
+                </p>
+                <label
+                  htmlFor="evidence"
+                  className="flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed border-border bg-[#FAFBFC] px-6 py-10 transition-colors hover:border-brand-blue hover:bg-surface-muted/50 focus-within:border-brand-navy focus-within:bg-surface-muted"
+                >
+                  <UploadCloud size={28} className="text-brand-navy" aria-hidden="true" />
+                  <span className="text-[15.5px] font-semibold text-text-primary">
+                    Select files to upload
+                  </span>
+                  <span className="text-[14px] text-text-secondary">
+                    or drag and drop them here
+                  </span>
+                  <input
+                    id="evidence"
+                    type="file"
+                    multiple
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const names = Array.from(e.target.files ?? []).map((f) => f.name);
+                      setFiles((prev) => [...prev, ...names]);
+                    }}
+                  />
+                </label>
+              </div>
+
+              {files.length > 0 && (
+                <ul className="space-y-2">
+                  {files.map((name, i) => (
+                    <li
+                      key={`${name}-${i}`}
+                      className="flex items-center justify-between gap-3 border border-border bg-surface px-4 py-3"
+                    >
+                      <span className="truncate text-[15px] text-text-primary">{name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-text-secondary hover:text-brand-red"
+                        aria-label={`Remove ${name}`}
+                      >
+                        <X size={17} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="flex items-start gap-2.5 bg-surface-muted px-4 py-3">
+                <Info
+                  size={18}
+                  className="mt-0.5 shrink-0 text-brand-blue"
+                  aria-hidden="true"
+                />
+                <p className="text-[14.5px] leading-relaxed text-text-secondary">
+                  Evidence is optional, but it helps the barangay assess the
+                  complaint faster. Do not upload documents unrelated to the
+                  concern.
+                </p>
+              </div>
+            </>
+          )}
+
+          {step === 4 && (
+            <>
+              {outstanding.length > 0 && (
+                <div className="border-l-4 border-[#C99A2E] bg-[#FFF8E5] px-4 py-3">
+                  <p className="text-[15px] font-semibold text-[#5C3A09]">
+                    {outstanding.length} item{outstanding.length === 1 ? "" : "s"} still{" "}
+                    {outstanding.length === 1 ? "needs" : "need"} attention before you
+                    can submit.
+                  </p>
+                </div>
+              )}
+
+              <div className="divide-y divide-border border-y border-border">
+                {[
+                  {
+                    step: 1,
+                    label: "Complainant",
+                    value: form.anonymous ? "Anonymous" : form.complainantName || "Not provided",
+                  },
+                  {
+                    step: 1,
+                    label: "Contact",
+                    value: form.anonymous ? "Not provided" : form.contact || "Not provided",
+                  },
+                  { step: 1, label: "Category", value: form.category || "Not selected" },
+                  { step: 1, label: "Title", value: form.title || "Not provided" },
+                  {
+                    step: 1,
+                    label: "Description",
+                    value: form.description || "Not provided",
+                  },
+                  {
+                    step: 2,
+                    label: "Date of incident",
+                    value: form.incidentDate || "Not provided",
+                  },
+                  {
+                    step: 2,
+                    label: "Barangay",
+                    value: selectedBarangay?.name ?? "Not selected",
+                  },
+                  { step: 2, label: "Location", value: form.location || "Not provided" },
+                  { step: 2, label: "Landmark", value: form.landmark || "None" },
+                  { step: 2, label: "Urgency", value: form.priority },
+                  {
+                    step: 3,
+                    label: "Attachments",
+                    value: files.length ? `${files.length} file(s)` : "None",
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="grid gap-1 px-1 py-3 sm:grid-cols-[180px_1fr_auto] sm:items-start sm:gap-4"
+                  >
+                    <dt className="text-[14px] font-semibold text-text-secondary">
+                      {row.label}
+                    </dt>
+                    <dd className="whitespace-pre-wrap text-[15px] text-text-primary">
+                      {row.value}
+                    </dd>
                     <button
                       type="button"
-                      onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
-                      className="text-text-muted hover:text-brand-red"
-                      aria-label={`Remove ${name}`}
+                      onClick={() => goTo(row.step)}
+                      className="inline-flex items-center gap-1 justify-self-start text-[14px] font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover sm:justify-self-end"
                     >
-                      <X size={16} />
+                      <Pencil size={13} aria-hidden="true" />
+                      Change
+                      <span className="sr-only"> {row.label}</span>
                     </button>
-                  </li>
+                  </div>
                 ))}
-              </ul>
-            )}
+              </div>
 
-            <p className="text-[13.5px] text-text-muted">
-              Evidence is optional but helps the barangay assess the complaint.
-              Do not upload documents containing sensitive information unrelated
-              to the complaint.
-            </p>
-          </div>
-        )}
+              <Checkbox
+                id="confirm"
+                checked={confirmed}
+                onChange={(e) => {
+                  setConfirmed(e.target.checked);
+                  if (e.target.checked)
+                    setErrors((prev) => prev.filter((x) => x.field !== "confirm"));
+                }}
+                label={
+                  <span className="text-[15px]">
+                    {mode === "walk-in"
+                      ? "I confirm that these details were provided by the complainant and recorded accurately."
+                      : "I confirm that the information provided is true and correct to the best of my knowledge."}
+                  </span>
+                }
+                description={
+                  mode === "walk-in"
+                    ? undefined
+                    : "Knowingly filing a false complaint may be subject to disciplinary action."
+                }
+              />
+            </>
+          )}
 
-        {step === 4 && (
-          <div className="mt-5 space-y-5">
-            <p className="text-[14px] text-text-secondary">
-              Review the information before submitting. Go back to correct any
-              section.
-            </p>
-            <dl className="divide-y divide-[#ECEFF3] border border-border rounded-sm">
-              {[
-                ["Complainant", form.anonymous ? "Anonymous" : form.complainantName || "Not set"],
-                ["Contact", form.anonymous ? "Not provided" : form.contact || "Not set"],
-                ["Category", form.category || "Not set"],
-                ["Complaint title", form.title || "Not set"],
-                ["Description", form.description || "Not set"],
-                ["Date of incident", form.incidentDate || "Not set"],
-                ["Barangay", selectedBarangay?.name ?? "Not set"],
-                ["Location", form.location || "Not set"],
-                ["Landmark", form.landmark || "Not set"],
-                ["Urgency", form.priority],
-                ["Attachments", files.length ? `${files.length} file(s)` : "None"],
-              ].map(([label, value]) => (
-                <div key={label} className="grid sm:grid-cols-[160px_1fr] gap-1 sm:gap-4 px-4 py-3">
-                  <dt className="text-[13px] font-medium text-text-muted">{label}</dt>
-                  <dd className="text-[14px] text-text-primary whitespace-pre-wrap">{value}</dd>
-                </div>
-              ))}
-            </dl>
+          {submitError && (
+            <div className="flex items-start gap-2.5 border-l-4 border-brand-red bg-[#FDEBEC] px-4 py-3" role="alert">
+              <AlertCircle
+                size={18}
+                className="mt-0.5 shrink-0 text-brand-red"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-[15px] font-semibold text-[#7C1D24]">
+                  The complaint was not submitted
+                </p>
+                <p className="mt-0.5 text-[14.5px] text-[#7C1D24]">
+                  {submitError} Your answers are still here. Try again.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
 
-            <Checkbox
-              id="confirm"
-              required
-              label={
-                <span className="text-[13.5px]">
-                  {mode === "walk-in"
-                    ? "I confirm that the complaint details were provided by the complainant and recorded accurately."
-                    : "I confirm that the information provided is true and correct to the best of my knowledge."}
-                </span>
-              }
-            />
-          </div>
-        )}
-
-        {submitError && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-md border border-[#F0C9CD] bg-[#FDEBEC] px-3.5 py-3">
-            <AlertCircle size={17} className="text-brand-red mt-0.5 shrink-0" aria-hidden="true" />
-            <p className="text-[14px] text-[#8C2229]">{submitError}</p>
-          </div>
-        )}
-
-        <div className="mt-7 pt-5 border-t border-border flex items-center justify-between gap-3">
-          <Button variant="secondary" onClick={back} disabled={step === 1}>
-            <ArrowLeft size={15} aria-hidden="true" />
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          <Button type="button" variant="secondary" onClick={back} disabled={step === 1}>
+            <ArrowLeft size={16} aria-hidden="true" />
             Back
           </Button>
-          {step < 4 ? (
-            <Button onClick={next}>
+          {!lastStep ? (
+            <Button type="button" onClick={next} size="lg">
               Continue
-              <ArrowRight size={15} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Button>
           ) : (
-            <Button onClick={submitComplaint} disabled={submitting}>
-              <Check size={16} aria-hidden="true" />
+            <Button
+              type="button"
+              onClick={submitComplaint}
+              disabled={submitting}
+              size="lg"
+              className="min-w-[200px]"
+            >
+              <Check size={17} aria-hidden="true" />
               {submitting
-                ? "Submitting…"
+                ? "Submitting..."
                 : mode === "walk-in"
-                  ? "Record Complaint"
-                  : "Submit Complaint"}
+                  ? "Record complaint"
+                  : "Submit complaint"}
             </Button>
           )}
         </div>
-      </div>
+      </form>
     </div>
   );
 }

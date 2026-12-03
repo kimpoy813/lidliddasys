@@ -1,16 +1,60 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
+/**
+ * Surface primitives. Elevation separates layers; it never decorates.
+ * Level 0 = page ground, 1 = card, 2 = popover, 3 = modal.
+ */
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   padded?: boolean;
+  /** Adds a hairline ring instead of a shadow, for dense surfaces. */
+  flat?: boolean;
 }
 
-export function Card({ padded = true, className = "", children, ...props }: CardProps) {
+export function Card({
+  padded = true,
+  flat = false,
+  className = "",
+  children,
+  ...props
+}: CardProps) {
   return (
     <div
-      className={`bg-surface border border-border rounded-sm ${padded ? "p-5" : ""} ${className}`}
+      className={`rounded-lg border border-border bg-surface ${
+        flat ? "" : "shadow-xs"
+      } ${padded ? "p-4" : ""} ${className}`}
       {...props}
     >
       {children}
+    </div>
+  );
+}
+
+export function CardHeader({
+  title,
+  description,
+  action,
+  className = "",
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`flex items-start justify-between gap-4 border-b border-border px-4 py-3 ${className}`}
+    >
+      <div className="min-w-0">
+        <h2 className="text-[14px] font-semibold leading-5 text-text-primary">
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-0.5 text-[12.5px] leading-5 text-text-muted">
+            {description}
+          </p>
+        )}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -28,10 +72,14 @@ export function SectionHeading({
 }) {
   return (
     <div className={`flex items-start justify-between gap-4 ${className}`}>
-      <div>
-        <h2 className="text-[17px] font-semibold text-text-primary leading-snug">{title}</h2>
+      <div className="min-w-0">
+        <h2 className="text-[15px] font-semibold leading-snug text-text-primary">
+          {title}
+        </h2>
         {description && (
-          <p className="mt-0.5 text-[13px] text-text-secondary">{description}</p>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-text-muted">
+            {description}
+          </p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}
@@ -39,26 +87,36 @@ export function SectionHeading({
   );
 }
 
+/**
+ * Page header. Sits on the page ground above the working surface.
+ */
 export function PageHeader({
   title,
   description,
+  eyebrow,
   children,
 }: {
   title: string;
   description?: string;
+  eyebrow?: string;
   children?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div>
-        <h1 className="text-[26px] font-semibold tracking-tight text-text-primary leading-tight">
+      <div className="min-w-0">
+        {eyebrow && <p className="section-mark mb-1.5">{eyebrow}</p>}
+        <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 text-[14px] text-text-secondary max-w-2xl">{description}</p>
+          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-text-muted">
+            {description}
+          </p>
         )}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2 shrink-0">{children}</div>}
+      {children && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
+      )}
     </div>
   );
 }

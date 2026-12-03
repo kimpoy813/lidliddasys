@@ -37,7 +37,7 @@ export function ErrorSummary({
       tabIndex={-1}
       role="alert"
       aria-labelledby="error-summary-title"
-      className="border-l-4 border-brand-red bg-[#FDEBEC] px-5 py-4"
+      className="border-l-4 border-brand-red bg-[#FEF3F2] px-5 py-4"
     >
       <div className="flex items-start gap-2.5">
         <AlertCircle
@@ -48,7 +48,7 @@ export function ErrorSummary({
         <div>
           <h2
             id="error-summary-title"
-            className="font-heading text-[19px] font-bold text-[#7C1D24]"
+            className="font-heading text-[18px] font-bold text-[#912018]"
           >
             {title}
           </h2>
@@ -57,7 +57,7 @@ export function ErrorSummary({
               <li key={error.field}>
                 <a
                   href={error.href}
-                  className="text-[15px] font-medium text-[#7C1D24] underline decoration-1 underline-offset-4 hover:decoration-2"
+                  className="text-[15px] font-medium text-[#912018] underline decoration-1 underline-offset-4 hover:decoration-2"
                 >
                   {error.message}
                 </a>

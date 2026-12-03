@@ -6,7 +6,7 @@ import type {
 } from "react";
 
 const baseInput =
-  "w-full rounded-sm border-2 border-border bg-surface px-3 text-[16px] text-text-primary placeholder:text-text-muted transition-colors duration-150 hover:border-[#9AA6B5] focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-focus-ring/40 focus:ring-offset-1 disabled:bg-disabled-bg disabled:text-disabled-text";
+  "w-full rounded-md border border-border-strong bg-surface px-3 text-[14px] text-text-primary shadow-xs transition-[color,box-shadow,border-color] duration-100 placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 disabled:cursor-not-allowed disabled:bg-[var(--gray-50)] disabled:text-disabled-text aria-[invalid=true]:border-brand-red aria-[invalid=true]:ring-[3px] aria-[invalid=true]:ring-[var(--danger-600)]/10";
 
 export function Label({
   children,
@@ -24,31 +24,36 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      className={`block text-[15px] font-semibold text-text-primary mb-1.5 ${className}`}
+      className={`mb-1.5 block text-[13px] font-medium leading-5 text-text-primary ${className}`}
     >
       {children}
-      {required && <span className="text-brand-red ml-0.5">*</span>}
+      {required && <span className="ml-0.5 text-brand-red">*</span>}
       {optional && (
-        <span className="ml-1.5 font-normal text-text-muted text-[12px]">(optional)</span>
+        <span className="ml-1.5 text-[12.5px] font-normal text-text-muted">
+          Optional
+        </span>
       )}
     </label>
   );
 }
 
 export function FieldHint({ children }: { children: ReactNode }) {
-  return <p className="mt-1.5 text-[14px] text-text-secondary">{children}</p>;
+  return <p className="mt-1.5 text-[12.5px] leading-5 text-text-muted">{children}</p>;
 }
 
 export function FieldError({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-1.5 text-[14px] font-medium text-brand-red flex items-center gap-1" role="alert">
+    <p
+      className="mt-1.5 flex items-center gap-1.5 text-[12.5px] font-medium leading-5 text-brand-red"
+      role="alert"
+    >
       {children}
     </p>
   );
 }
 
 export function Input({ className = "", ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={`${baseInput} h-11 ${className}`} {...props} />;
+  return <input className={`${baseInput} h-9 ${className}`} {...props} />;
 }
 
 export function Textarea({
@@ -66,7 +71,7 @@ export function Select({
   return (
     <div className="relative">
       <select
-        className={`${baseInput} h-11 appearance-none pr-10 cursor-pointer ${className}`}
+        className={`${baseInput} h-9 cursor-pointer appearance-none pr-9 ${className}`}
         {...props}
       >
         {children}
@@ -94,17 +99,19 @@ export function Checkbox({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; description?: string }) {
   return (
-    <label htmlFor={id} className="flex items-start gap-2.5 cursor-pointer">
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5">
       <input
         id={id}
         type="checkbox"
-        className="mt-0.5 h-5 w-5 rounded-sm border-border text-primary accent-[#2346A0] cursor-pointer"
+        className="mt-0.5 h-4 w-4 cursor-pointer rounded-[4px] border-border-strong accent-[#2551B8]"
         {...props}
       />
       <span>
-        <span className="block text-[15px] text-text-primary">{label}</span>
+        <span className="block text-[13px] leading-5 text-text-primary">{label}</span>
         {description && (
-          <span className="block text-[14px] text-text-secondary mt-0.5">{description}</span>
+          <span className="mt-0.5 block text-[12.5px] leading-5 text-text-muted">
+            {description}
+          </span>
         )}
       </span>
     </label>

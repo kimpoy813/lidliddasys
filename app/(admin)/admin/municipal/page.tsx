@@ -34,14 +34,14 @@ export const metadata: Metadata = {
 };
 
 const statusColors: Record<string, string> = {
-  Submitted: "#2346A0",
-  "Under Review": "#65469C",
-  Assigned: "#17657A",
-  "In Progress": "#D2A52C",
-  Resolved: "#28734A",
-  Closed: "#8995A8",
-  Rejected: "#B4232D",
-  Reopened: "#9A5B12",
+  Submitted: "#2551B8",
+  "Under Review": "#5925A8",
+  Assigned: "#0E5C72",
+  "In Progress": "#B54708",
+  Resolved: "#067647",
+  Closed: "#98A2B3",
+  Rejected: "#B42318",
+  Reopened: "#9A4A07",
 };
 
 export default function MunicipalOverviewPage() {
@@ -129,10 +129,10 @@ export default function MunicipalOverviewPage() {
       </div>
 
       {/* Barangay monitoring table: central element */}
-      <section className="bg-surface border border-border rounded-sm overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-border">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
-            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
+            <h2 className="text-[15px] font-semibold text-text-primary">
               Barangay monitoring
             </h2>
             <p className="mt-0.5 text-[13px] text-text-muted">
@@ -141,7 +141,7 @@ export default function MunicipalOverviewPage() {
           </div>
           <Link
             href="/admin/barangays"
-            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-brand-blue hover:underline"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
           >
             Manage barangays
           </Link>
@@ -173,7 +173,7 @@ export default function MunicipalOverviewPage() {
                   <td className="text-right">
                     <Link
                       href="/admin/complaints"
-                      className="text-[13.5px] font-medium text-brand-blue hover:underline"
+                      className="text-[13px] font-medium text-brand-blue hover:underline"
                     >
                       View details
                     </Link>
@@ -185,9 +185,9 @@ export default function MunicipalOverviewPage() {
         </div>
       </section>
 
-      <section className="bg-surface border border-border rounded-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-border">
-          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <div className="px-4 py-3 border-b border-border">
+          <h2 className="text-[15px] font-semibold text-text-primary">
             Recent complaint records
           </h2>
         </div>

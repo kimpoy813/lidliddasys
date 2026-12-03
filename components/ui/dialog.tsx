@@ -77,16 +77,16 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className="relative w-full max-w-md rounded-sm border border-border bg-surface shadow-md"
+        className="relative w-full max-w-md rounded-md border border-border bg-surface shadow-md"
       >
         <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3.5">
-          <h2 id="dialog-title" className="font-heading text-[21px] font-bold text-brand-navy">
+          <h2 id="dialog-title" className="font-heading text-[20px] font-bold text-brand-navy">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-text-secondary hover:bg-[#F0F2F5] hover:text-brand-navy"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[#F2F4F7] hover:text-brand-navy"
             aria-label="Close dialog"
           >
             <X size={17} />

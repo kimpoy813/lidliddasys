@@ -35,8 +35,8 @@ export default function AboutPage() {
         <div className="flex items-center gap-4">
           <MunicipalSeal size={64} />
           <div>
-            <p className="eyebrow">The system</p>
-            <h1 className="mt-1 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
+            <p className="section-mark">The system</p>
+            <h1 className="mt-1 text-[32px] font-semibold leading-[1.12] tracking-[-0.024em] text-text-primary">
               About BaraAction
             </h1>
           </div>
@@ -69,7 +69,7 @@ export default function AboutPage() {
       </div>
 
       <section id="roles" className="mt-14 scroll-mt-24">
-        <h2 className="font-heading text-[28px] font-bold tracking-tight text-brand-navy">
+        <h2 className="text-[24px] font-semibold tracking-tight text-brand-navy">
           System roles and responsibilities
         </h2>
         <div className="mt-6 grid border-t-2 border-brand-navy md:grid-cols-3">
@@ -96,7 +96,7 @@ export default function AboutPage() {
 
       <div className="grid lg:grid-cols-2 gap-10">
         <div>
-          <h2 className="font-heading text-[26px] font-bold tracking-tight text-brand-navy">
+          <h2 className="font-heading text-[24px] font-bold tracking-tight text-brand-navy">
             Design principles
           </h2>
           <ul className="mt-4 space-y-4">
@@ -109,7 +109,7 @@ export default function AboutPage() {
               <li key={title} className="flex gap-3">
                 <ShieldCheck size={18} className="text-brand-green mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
-                  <h3 className="font-heading text-[17px] font-bold text-brand-navy">{title}</h3>
+                  <h3 className="text-[15px] font-semibold text-text-primary">{title}</h3>
                   <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">{desc}</p>
                 </div>
               </li>
@@ -118,7 +118,7 @@ export default function AboutPage() {
         </div>
 
         <div className="h-fit border-t-4 border-brand-gold bg-surface-muted p-6">
-          <h2 className="font-heading text-[21px] font-bold text-brand-navy">
+          <h2 className="font-heading text-[20px] font-bold text-brand-navy">
             Institutional information
           </h2>
           <dl className="mt-4 space-y-3 text-[15px]">

@@ -17,7 +17,6 @@ import {
   ChevronDown,
   Menu,
   LogOut,
-  UserCircle2,
   HelpCircle,
   ChevronsLeft,
   ChevronRight,
@@ -113,16 +112,21 @@ export function AdminShell({
   const nav = role === "super_admin" ? superAdminNav : barangayNav;
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-brand-navy text-white">
+    <div className="flex h-full flex-col bg-surface">
       {/* Seal + identity */}
-      <div className="px-4 pt-5 pb-4 border-b border-white/10">
-        <Link href={role === "super_admin" ? "/admin/municipal" : "/admin/barangay"} className="flex items-center gap-3">
-          <MunicipalSeal size={40} />
+      <div className="flex h-16 shrink-0 items-center border-b border-border px-4">
+        <Link
+          href={role === "super_admin" ? "/admin/municipal" : "/admin/barangay"}
+          className="flex items-center gap-2.5"
+        >
+          <MunicipalSeal size={32} />
           {!collapsed && (
-            <div className="leading-tight min-w-0">
-              <div className="font-heading text-[18px] font-bold">BaraAction</div>
-              <div className="text-[10.5px] text-white/55 truncate">
-                Community Complaint Handling System
+            <div className="min-w-0 leading-none">
+              <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
+                BaraAction
+              </div>
+              <div className="mt-1 truncate text-[10.5px] font-medium uppercase tracking-[0.06em] text-text-muted">
+                Lidlidda, Ilocos Sur
               </div>
             </div>
           )}
@@ -130,21 +134,22 @@ export function AdminShell({
       </div>
 
       {!collapsed && (
-        <div className="px-4 py-3.5 border-b border-white/10">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-white/40">
-            Current workspace
+        <div className="mx-2.5 mt-2.5 rounded-md border border-border bg-[var(--gray-50)] px-2.5 py-2">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+            Workspace
           </p>
-          <p className="mt-1 text-[13px] font-medium leading-snug">{workspace}</p>
-          <p className="mt-0.5 text-[11.5px] text-brand-gold/90">{userRoleLabel}</p>
+          <p className="mt-0.5 truncate text-[12.5px] font-medium leading-snug text-text-primary">
+            {workspace}
+          </p>
         </div>
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Administrative navigation">
+      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3" aria-label="Administrative navigation">
         {nav.map((group) => (
           <div key={group.label}>
             {!collapsed && (
-              <p className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-white/35">
+              <p className="mb-1 px-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-text-faint">
                 {group.label}
               </p>
             )}
@@ -157,19 +162,18 @@ export function AdminShell({
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       title={collapsed ? item.label : undefined}
-                      className={`relative flex min-h-10 items-center gap-2.5 rounded-sm px-2.5 py-2 text-[14px] transition-colors duration-150 ${
+                      className={`flex min-h-8 items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] transition-colors duration-100 ${
                         active
-                          ? "bg-nav-selected text-white font-medium"
-                          : "text-white/70 hover:bg-white/[0.06] hover:text-white"
+                          ? "bg-accent-50 font-semibold text-accent-700"
+                          : "font-medium text-text-secondary hover:bg-[var(--gray-100)] hover:text-text-primary"
                       } ${collapsed ? "justify-center" : ""}`}
                     >
-                      {active && (
-                        <span
-                          className="absolute bottom-1.5 left-0 top-1.5 w-[3px] bg-brand-gold"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <item.icon size={17} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                      <item.icon
+                        size={16}
+                        strokeWidth={active ? 2 : 1.75}
+                        className={`shrink-0 ${active ? "text-accent-600" : "text-text-muted"}`}
+                        aria-hidden="true"
+                      />
                       {!collapsed && <span className="truncate">{item.label}</span>}
                     </Link>
                   </li>
@@ -181,32 +185,38 @@ export function AdminShell({
       </nav>
 
       {/* Account controls */}
-      <div className="border-t border-white/10 p-3">
+      <div className="border-t border-border p-2.5">
         <button
           type="button"
           onClick={() => setUserMenuOpen((v) => !v)}
-          className={`w-full flex items-center gap-2.5 rounded-sm px-2 py-2 text-left hover:bg-white/[0.06] transition-colors ${collapsed ? "justify-center" : ""}`}
+          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-[var(--gray-100)] ${collapsed ? "justify-center" : ""}`}
         >
-          <UserCircle2 size={26} className="text-white/70 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-100 text-[11px] font-semibold text-accent-700">
+            {userName.slice(0, 2).toUpperCase()}
+          </span>
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-medium truncate">{userName}</span>
-                <span className="block text-[11px] text-white/45 truncate">{userRoleLabel}</span>
+                <span className="block truncate text-[12.5px] font-medium text-text-primary">
+                  {userName}
+                </span>
+                <span className="block truncate text-[11px] text-text-muted">
+                  {userRoleLabel}
+                </span>
               </span>
-              <ChevronDown size={15} className="text-white/45 shrink-0" aria-hidden="true" />
+              <ChevronDown size={14} className="shrink-0 text-text-faint" aria-hidden="true" />
             </>
           )}
         </button>
         {userMenuOpen && !collapsed && (
-          <div className="mt-1.5 rounded-sm border border-white/10 bg-[#16205C] py-1">
-            <Link href="/admin/settings" className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-white/75 hover:bg-white/[0.06]">
-              <Settings size={14} aria-hidden="true" /> Account settings
+          <div className="mt-1 overflow-hidden rounded-md border border-border bg-surface py-1 shadow-lg">
+            <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
+              <Settings size={13} aria-hidden="true" /> Account settings
             </Link>
-            <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-white/75 hover:bg-white/[0.06]">
-              <HelpCircle size={14} aria-hidden="true" /> Help and support
+            <Link href="/help" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
+              <HelpCircle size={13} aria-hidden="true" /> Help and support
             </Link>
-            <Link href="/sign-in" className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-white/75 hover:bg-white/[0.06] border-t border-white/10 mt-1 pt-2">
+            <Link href="/sign-in" className="mt-1 flex items-center gap-2 border-t border-border px-2.5 pb-1 pt-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <LogOut size={14} aria-hidden="true" /> Sign out
             </Link>
           </div>
@@ -223,7 +233,7 @@ export function AdminShell({
 
       {/* Desktop sidebar */}
       <aside
-        className="hidden lg:flex fixed inset-y-0 left-0 z-40 flex-col border-r border-white/10 transition-[width] duration-150"
+        className="fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-surface transition-[width] duration-150 lg:flex"
         style={{ width: collapsed ? 72 : "var(--sidebar-width)" }}
       >
         {sidebar}
@@ -237,16 +247,18 @@ export function AdminShell({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="absolute inset-y-0 left-0 w-[248px] shadow-md">{sidebar}</aside>
+          <aside className="absolute inset-y-0 left-0 w-[260px] border-r border-border bg-surface shadow-xl">
+            {sidebar}
+          </aside>
         </div>
       )}
 
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]"}`}>
           {/* Top bar */}
-          <header className="sticky top-0 z-30 h-16 bg-surface border-b border-border flex items-center gap-3 px-4 sm:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/85 px-4 backdrop-blur-md sm:px-6">
             <button
               type="button"
-              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
             >
@@ -254,52 +266,57 @@ export function AdminShell({
             </button>
             <button
               type="button"
-              className="hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-sm text-text-muted hover:bg-[#F0F2F5] hover:text-text-secondary"
+              className="hidden h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[var(--gray-100)] hover:text-text-secondary lg:inline-flex"
               onClick={() => setCollapsed((v) => !v)}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               <ChevronsLeft size={17} className={`transition-transform ${collapsed ? "rotate-180" : ""}`} />
             </button>
 
-            <nav className="hidden md:flex items-center gap-1.5 text-[13.5px] text-text-muted min-w-0" aria-label="Breadcrumb">
+            <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label="Breadcrumb">
               <span className="truncate">{workspace}</span>
               <ChevronRight size={13} className="shrink-0" aria-hidden="true" />
-              <span className="text-text-secondary font-medium truncate">
+              <span className="truncate font-medium text-text-primary">
                 {nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace"}
               </span>
             </nav>
 
             <div className="ml-auto flex items-center gap-2">
               <div className="hidden md:block relative">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-faint" aria-hidden="true" />
                 <input
                   type="search"
                   placeholder="Search tracking number or title"
                   aria-label="Search complaints"
-                  className="h-9 w-[240px] xl:w-[280px] rounded-sm border border-border bg-[#F8F9FB] pl-9 pr-3 text-[13px] placeholder:text-text-muted focus:bg-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus-ring/30"
+                  className="h-9 w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] shadow-xs placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
                 />
               </div>
               <Link
                 href="/admin/notifications"
-                className="relative inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary hover:bg-[#F8F9FB]"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
                 aria-label="Notifications"
               >
-                <Bell size={17} aria-hidden="true" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-brand-red" aria-hidden="true" />
+                <Bell size={16} aria-hidden="true" />
+                <span
+                  className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-red ring-2 ring-white"
+                  aria-hidden="true"
+                />
               </Link>
-              <div className="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-border">
-                <UserCircle2 size={26} className="text-text-muted" strokeWidth={1.5} aria-hidden="true" />
+              <div className="ml-1 hidden items-center gap-2 border-l border-border pl-3 sm:flex">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-100 text-[11px] font-semibold text-accent-700">
+                  {userName.slice(0, 2).toUpperCase()}
+                </span>
                 <div className="leading-tight">
-                  <p className="text-[13.5px] font-medium text-text-primary max-w-[140px] truncate">
+                  <p className="max-w-[150px] truncate text-[12.5px] font-medium text-text-primary">
                     {userName}
                   </p>
-                  <p className="text-[11px] text-text-muted">{userRoleLabel}</p>
+                  <p className="text-[10.5px] text-text-muted">{userRoleLabel}</p>
                 </div>
               </div>
             </div>
           </header>
 
-          <main id="admin-main" className="p-4 sm:p-6 lg:p-8">
+          <main id="admin-main" className="px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
             {children}
           </main>
       </div>

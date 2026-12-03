@@ -42,3 +42,9 @@ next-env.d.ts
 
 # Allow the example env template
 !.env.example
+
+# local jsdom e2e harness dependencies
+/e2e-harness/node_modules/
+
+# local PR body scratch
+/.pr-body.md

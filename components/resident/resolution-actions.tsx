@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ThumbsUp, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
  * against the complaint through the update API.
  */
 export function ResolutionActions({ complaintId }: { complaintId: string }) {
+  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -33,6 +35,8 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
             : "The complaint has been reopened. The barangay will review it again."
           : "Recorded for this session."
       );
+      // Refresh so the status badge and timeline show the new stage.
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "The update could not be saved.");
     } finally {

@@ -3,13 +3,17 @@ import { Download, Search } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
-import { auditTrail } from "@/lib/data";
+import { getAuditTrail } from "@/lib/repository";
 
 export const metadata: Metadata = {
   title: "Audit Trail | BaraAction",
 };
 
-export default function AuditTrailPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AuditTrailPage() {
+  const auditTrail = await getAuditTrail();
+
   return (
     <div className="space-y-5">
       <PageHeader

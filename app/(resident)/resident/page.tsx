@@ -3,18 +3,28 @@ import Link from "next/link";
 import { FilePlus2, ArrowRight, AlertCircle, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { complaints, barangayName } from "@/lib/data";
+import { getBarangays, getComplaints } from "@/lib/repository";
+import { barangayLabel, residentComplaints } from "@/lib/dataset";
+import { currentResident } from "@/lib/resident-session";
 
 export const metadata: Metadata = {
   title: "My Complaints | BaraAction",
 };
 
+export const dynamic = "force-dynamic";
+
 const openStatuses = ["Submitted", "Under Review", "Assigned", "In Progress", "Reopened"];
 
-export default function ResidentDashboardPage() {
-  const myComplaints = complaints
-    .filter((c) => c.complainantName === "Juan Dela Cruz" || c.id === "cmp-001")
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+export default async function ResidentDashboardPage() {
+  const [complaints, barangays, resident] = await Promise.all([
+    getComplaints(),
+    getBarangays(),
+    currentResident(),
+  ]);
+
+  // Records filed by the resident who is signed in, plus the seeded demo
+  // samples so the dashboard is never empty on a fresh database.
+  const myComplaints = residentComplaints(complaints, resident.name);
 
   const open = myComplaints.filter((c) => openStatuses.includes(c.status));
   const inProgress = myComplaints.filter((c) =>
@@ -187,7 +197,7 @@ export default function ResidentDashboardPage() {
                             {c.title}
                           </Link>
                           <span className="text-[13px] text-text-muted">
-                            {barangayName(c.barangayId)} · {c.category}
+                            {barangayLabel(barangays, c.barangayId)} · {c.category}
                           </span>
                         </td>
                         <td className="tnum whitespace-nowrap text-text-secondary">
@@ -236,7 +246,7 @@ export default function ResidentDashboardPage() {
                       {c.title}
                     </h3>
                     <p className="tnum mt-1 text-[13px] text-text-secondary">
-                      {barangayName(c.barangayId)} · Filed {c.dateFiled}
+                      {barangayLabel(barangays, c.barangayId)} · Filed {c.dateFiled}
                     </p>
                     <p className="mt-2 text-[14px] text-text-secondary">
                       {latest?.title ?? "No updates yet"}

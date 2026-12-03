@@ -7,20 +7,32 @@ export function SettingsSection({
   title,
   children,
   saveLabel = "Save Changes",
-  confirmation = "Saved for this session.",
+  confirmation = "Saved.",
+  onSave,
 }: {
   title: string;
   children: ReactNode;
   saveLabel?: string;
   confirmation?: string;
+  /** Persist the section. Without it the section is display-only. */
+  onSave?: (data: FormData) => Promise<void> | void;
 }) {
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   return (
     <form
       className="rounded-lg border border-border bg-surface shadow-xs"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
+        if (onSave) {
+          setSaving(true);
+          try {
+            await onSave(new FormData(event.currentTarget));
+          } finally {
+            setSaving(false);
+          }
+        }
         setSaved(true);
         window.setTimeout(() => setSaved(false), 5000);
       }}
@@ -37,8 +49,8 @@ export function SettingsSection({
         >
           {saved ? confirmation : "\u00A0"}
         </span>
-        <Button type="submit" size="sm">
-          {saveLabel}
+        <Button type="submit" size="sm" disabled={saving}>
+          {saving ? "Saving…" : saveLabel}
         </Button>
       </div>
     </form>

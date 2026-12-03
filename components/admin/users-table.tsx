@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/field";
-import { barangayName } from "@/lib/data";
+import type { Barangay } from "@/lib/types";
 import type { User } from "@/lib/types";
 
 const roleLabels = {
@@ -15,13 +15,20 @@ const roleLabels = {
   resident: { label: "Resident", color: "#526071", bg: "#F2F4F7" },
 };
 
-export function UsersTable({ initial }: { initial: User[] }) {
+export function UsersTable({
+  initial,
+  barangays,
+}: {
+  initial: User[];
+  barangays: Barangay[];
+}) {
   const [users, setUsers] = useState(initial);
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("All");
   const [editing, setEditing] = useState<User | null>(null);
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", role: "resident" as User["role"] });
 
   const filtered = useMemo(() => {
@@ -35,32 +42,76 @@ export function UsersTable({ initial }: { initial: User[] }) {
     });
   }, [users, query, role]);
 
-  function saveEdit(event: React.FormEvent) {
+  async function saveEdit(event: React.FormEvent) {
     event.preventDefault();
     if (!editing) return;
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === editing.id ? { ...u, name: form.name, email: form.email, role: form.role } : u
-      )
-    );
-    setEditing(null);
-    setNotice("User updated for this session.");
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/users/${editing.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: form.name, email: form.email, role: form.role }),
+      });
+      const json = (await res.json()) as { ok?: boolean; persisted?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setNotice(json.error ?? "Could not save the account.");
+        return;
+      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === editing.id ? { ...u, name: form.name, email: form.email, role: form.role } : u
+        )
+      );
+      setEditing(null);
+      setNotice(json.persisted ? "Account updated." : "Account updated for this session.");
+    } catch {
+      setNotice("Could not reach the server. Try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function addUser(event: React.FormEvent) {
+  async function addUser(event: React.FormEvent) {
     event.preventDefault();
-    const newUser: User = {
-      id: `usr-${Date.now().toString(36)}`,
-      name: form.name,
-      email: form.email,
-      role: form.role,
-      createdAt: new Date().toISOString().slice(0, 10),
-      active: true,
-    };
-    setUsers((prev) => [...prev, newUser]);
-    setAdding(false);
-    setForm({ name: "", email: "", role: "resident" });
-    setNotice("User added for this session.");
+    setSaving(true);
+    try {
+      const res = await fetch("/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: form.name.split(" ")[0] || form.name,
+          lastName: form.name.split(" ").slice(1).join(" "),
+          email: form.email,
+          role: form.role,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        persisted?: boolean;
+        id?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setNotice(json.error ?? "Could not add the account.");
+        return;
+      }
+      const newUser: User = {
+        id: json.id ?? `usr-${Date.now().toString(36)}`,
+        name: form.name,
+        email: form.email,
+        role: form.role,
+        createdAt: new Date().toISOString().slice(0, 10),
+        active: true,
+      };
+      setUsers((prev) => [...prev, newUser]);
+      setAdding(false);
+      setForm({ name: "", email: "", role: "resident" });
+      setNotice(json.persisted ? "Account added." : "Account added for this session.");
+    } catch {
+      setNotice("Could not reach the server. Try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -158,7 +209,9 @@ export function UsersTable({ initial }: { initial: User[] }) {
                         </span>
                       </td>
                       <td className="text-text-secondary">
-                        {user.barangayId ? barangayName(user.barangayId) : "Not set"}
+                        {user.barangayId
+                          ? barangays.find((b) => b.id === user.barangayId)?.name ?? "Not set"
+                          : "Not set"}
                       </td>
                       <td className="tnum text-text-secondary">{user.contact ?? "Not set"}</td>
                       <td className="tnum text-text-secondary">{user.createdAt}</td>
@@ -239,8 +292,8 @@ export function UsersTable({ initial }: { initial: User[] }) {
             <Button type="button" variant="secondary" size="sm" onClick={() => setAdding(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm">
-              Add User
+            <Button type="submit" size="sm" disabled={saving}>
+              {saving ? "Saving…" : "Add User"}
             </Button>
           </div>
         </form>
@@ -289,8 +342,8 @@ export function UsersTable({ initial }: { initial: User[] }) {
             <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(null)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm">
-              Save Changes
+            <Button type="submit" size="sm" disabled={saving}>
+              {saving ? "Saving…" : "Save Changes"}
             </Button>
           </div>
         </form>

@@ -7,9 +7,18 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const barangayId = url.searchParams.get("barangayId");
   const status = url.searchParams.get("status");
+  const ids = url.searchParams.get("ids");
+  const from = url.searchParams.get("from");
+  const to = url.searchParams.get("to");
   let complaints = await getComplaints();
   if (barangayId) complaints = complaints.filter((c) => c.barangayId === barangayId);
   if (status) complaints = complaints.filter((c) => c.status === status);
+  if (from) complaints = complaints.filter((c) => c.dateFiled >= from);
+  if (to) complaints = complaints.filter((c) => c.dateFiled <= to);
+  if (ids) {
+    const wanted = new Set(ids.split(",").map((v) => v.trim()).filter(Boolean));
+    complaints = complaints.filter((c) => wanted.has(c.id));
+  }
 
   const rows = [
     csvRow([

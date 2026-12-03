@@ -14,17 +14,18 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { complaints, getBarangay, getPersonnel } from "@/lib/data";
-import { getComplaintById, getPersonnel as getPersonnelList } from "@/lib/repository";
+import {
+  getBarangays,
+  getComplaintById,
+  getPersonnel as getPersonnelList,
+} from "@/lib/repository";
 import { ComplaintActions } from "@/components/complaint/complaint-actions";
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
 };
 
-export function generateStaticParams() {
-  return complaints.map((c) => ({ id: c.id }));
-}
+export const dynamic = "force-dynamic";
 
 function Section({
   title,
@@ -63,14 +64,17 @@ export default async function ComplaintDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [complaint, personnelList] = await Promise.all([
+  const [complaint, personnelList, barangays] = await Promise.all([
     getComplaintById(id),
     getPersonnelList(),
+    getBarangays(),
   ]);
   if (!complaint) notFound();
 
-  const barangay = getBarangay(complaint.barangayId);
-  const assigned = getPersonnel(complaint.assignedPersonnelId);
+  const barangay = barangays.find((b) => b.id === complaint.barangayId);
+  const assigned = personnelList.find(
+    (p) => p.id === complaint.assignedPersonnelId
+  );
 
   return (
     <div className="space-y-5">

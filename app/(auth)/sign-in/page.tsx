@@ -7,7 +7,7 @@ import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Checkbox } from "@/components/ui/field";
-import { setSessionForRole } from "@/lib/session";
+import { setSessionForRole, type SessionRole } from "@/lib/session";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -17,7 +17,7 @@ export default function SignInPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     if (!email || !password) {
@@ -25,19 +25,41 @@ export default function SignInPage() {
       return;
     }
     setLoading(true);
-    // Demo routing based on account role
-    setTimeout(() => {
-      if (email.includes("admin") && !email.includes("poblacion") && !email.includes("sanvicente")) {
-        setSessionForRole("super_admin");
-        router.push("/admin/municipal");
-      } else if (email.includes("poblacion") || email.includes("sanvicente") || email.includes("barangay")) {
-        setSessionForRole("barangay_admin");
-        router.push("/admin/barangay");
-      } else {
-        setSessionForRole("resident");
-        router.push("/resident");
+    try {
+      const res = await fetch("/api/auth/sign-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const account = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        role?: SessionRole;
+        name?: string;
+        email?: string;
+      };
+      if (!res.ok || !account.ok || !account.role) {
+        setError(account.error ?? "Could not sign in. Try again.");
+        return;
       }
-    }, 600);
+
+      setSessionForRole(account.role, {
+        name: account.name,
+        email: account.email ?? email,
+      });
+
+      const destination =
+        account.role === "super_admin"
+          ? "/admin/municipal"
+          : account.role === "barangay_admin"
+            ? "/admin/barangay"
+            : "/resident";
+      router.push(destination);
+    } catch {
+      setError("Could not reach the server. Check your connection and retry.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { complaints, getBarangay } from "@/lib/data";
+import { getBarangays, getComplaints } from "@/lib/repository";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { PrintControls } from "./print-controls";
 
@@ -7,14 +7,20 @@ export const metadata: Metadata = {
   title: "Complaint Acknowledgment | BaraAction",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function PrintComplaintPage({
   searchParams,
 }: {
   searchParams: Promise<{ id?: string }>;
 }) {
   const { id } = await searchParams;
+  const [complaints, barangays] = await Promise.all([
+    getComplaints(),
+    getBarangays(),
+  ]);
   const complaint = complaints.find((c) => c.id === id) ?? complaints[0];
-  const barangay = getBarangay(complaint.barangayId);
+  const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   return (
     <div className="min-h-screen bg-[#ECEEF2] py-8 print:bg-white print:py-0">

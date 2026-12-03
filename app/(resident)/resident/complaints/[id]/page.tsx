@@ -12,16 +12,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { complaints, getBarangay } from "@/lib/data";
+import { getBarangays, getComplaintById } from "@/lib/repository";
 import { ResolutionActions } from "@/components/resident/resolution-actions";
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
 };
 
-export function generateStaticParams() {
-  return complaints.map((c) => ({ id: c.id }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function ResidentComplaintDetailPage({
   params,
@@ -29,9 +27,12 @@ export default async function ResidentComplaintDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const complaint = complaints.find((c) => c.id === id);
+  const [complaint, barangays] = await Promise.all([
+    getComplaintById(id),
+    getBarangays(),
+  ]);
   if (!complaint) notFound();
-  const barangay = getBarangay(complaint.barangayId);
+  const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   return (
     <div className="max-w-3xl mx-auto space-y-5">

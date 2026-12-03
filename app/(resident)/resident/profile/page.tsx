@@ -1,13 +1,34 @@
 import type { Metadata } from "next";
-import { Input, Label, Select, Checkbox } from "@/components/ui/field";
+import { Checkbox, Input, Label } from "@/components/ui/field";
 import { SettingsSection } from "@/components/ui/settings-form";
-import { barangays } from "@/lib/data";
+import { getBarangays, getUsers } from "@/lib/repository";
+import { currentResident } from "@/lib/resident-session";
+import { ProfileForm } from "./profile-forms";
 
 export const metadata: Metadata = {
   title: "My Profile | BaraAction",
 };
 
-export default function ResidentProfilePage() {
+export const dynamic = "force-dynamic";
+
+export default async function ResidentProfilePage() {
+  const [barangays, users, resident] = await Promise.all([
+    getBarangays(),
+    getUsers(),
+    currentResident(),
+  ]);
+
+  const account =
+    users.find((u) => u.email.toLowerCase() === resident.email.toLowerCase()) ?? {
+      id: "usr-resident-demo",
+      name: resident.name,
+      email: resident.email,
+      role: "resident" as const,
+      barangayId: "brgy-poblacion",
+      createdAt: "2026-01-01",
+      active: true,
+    };
+
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <div>
@@ -19,49 +40,12 @@ export default function ResidentProfilePage() {
         </p>
       </div>
 
-      <SettingsSection
-        title="Personal information"
-        saveLabel="Save Changes"
-        confirmation="Profile saved for this session."
-      >
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="profile-first">First name</Label>
-            <Input id="profile-first" defaultValue="Juan" />
-          </div>
-          <div>
-            <Label htmlFor="profile-last">Last name</Label>
-            <Input id="profile-last" defaultValue="Dela Cruz" />
-          </div>
-          <div>
-            <Label htmlFor="profile-email">Email address</Label>
-            <Input id="profile-email" type="email" defaultValue="juan.delacruz@example.com" />
-          </div>
-          <div>
-            <Label htmlFor="profile-contact">Mobile number</Label>
-            <Input id="profile-contact" defaultValue="0917-555-2001" className="tnum" />
-          </div>
-          <div>
-            <Label htmlFor="profile-barangay">Barangay</Label>
-            <Select id="profile-barangay" defaultValue="brgy-poblacion">
-              {barangays.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="profile-address">Home address</Label>
-            <Input id="profile-address" defaultValue="Purok 2, Poblacion, Lidlidda" />
-          </div>
-        </div>
-      </SettingsSection>
+      <ProfileForm user={account} barangays={barangays} />
 
       <SettingsSection
         title="Notification preferences"
         saveLabel="Save Preferences"
-        confirmation="Notification preferences saved for this session."
+        confirmation="Notification preferences saved."
       >
         <div className="space-y-4">
           <Checkbox
@@ -87,21 +71,33 @@ export default function ResidentProfilePage() {
       <SettingsSection
         title="Account security"
         saveLabel="Update Password"
-        confirmation="Password update is disabled in demonstration mode."
+        confirmation="Password change is not available in this demonstration build."
       >
         <div className="space-y-4">
           <div>
             <Label htmlFor="profile-current-password">Current password</Label>
-            <Input id="profile-current-password" type="password" autoComplete="current-password" />
+            <Input
+              id="profile-current-password"
+              type="password"
+              autoComplete="current-password"
+            />
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="profile-new-password">New password</Label>
-              <Input id="profile-new-password" type="password" autoComplete="new-password" />
+              <Input
+                id="profile-new-password"
+                type="password"
+                autoComplete="new-password"
+              />
             </div>
             <div>
               <Label htmlFor="profile-confirm-password">Confirm new password</Label>
-              <Input id="profile-confirm-password" type="password" autoComplete="new-password" />
+              <Input
+                id="profile-confirm-password"
+                type="password"
+                autoComplete="new-password"
+              />
             </div>
           </div>
         </div>

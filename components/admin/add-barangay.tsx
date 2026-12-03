@@ -25,7 +25,7 @@ export function AddBarangayButton() {
         Add Barangay
       </Button>
       {saved && (
-        <p className="mt-1 text-[12px] text-brand-green" role="status">
+        <p className="mt-1 text-[13px] text-brand-green" role="status">
           Barangay details captured for this session.
         </p>
       )}
@@ -89,7 +89,7 @@ export function AddBarangayButton() {
               required
             />
           </div>
-          <p className="text-[11.5px] text-text-muted">
+          <p className="text-[12.5px] text-text-muted">
             Demonstration mode: new barangays are not persisted to the database.
           </p>
           <div className="flex justify-end gap-2">

@@ -47,7 +47,7 @@ export default function AnalyticsPage() {
         title="Data Analytics"
         description="Descriptive analytics generated from authorized complaint records. Reporting period: October 2025 – March 2026."
       >
-        <Select aria-label="Reporting period" className="h-9 w-[180px] text-[13px]">
+        <Select aria-label="Reporting period" className="h-9 w-[180px] text-[14px]">
           <option>October 2025 – March 2026</option>
           <option>January – March 2026</option>
           <option>2025</option>
@@ -83,7 +83,7 @@ export default function AnalyticsPage() {
                 />
               ))}
             </div>
-            <p className="mt-2.5 text-[11.5px] text-text-muted">
+            <p className="mt-2.5 text-[12.5px] text-text-muted">
               Total of <span className="tnum">{complaints.length}</span> complaints in the
               current records.
             </p>
@@ -136,7 +136,7 @@ export default function AnalyticsPage() {
         </ChartPanel>
       </div>
 
-      <p className="text-[11.5px] text-text-muted">
+      <p className="text-[12.5px] text-text-muted">
         Analytics presented are strictly descriptive and based on recorded
         complaint data. No predictive or automated assessments are generated.
       </p>

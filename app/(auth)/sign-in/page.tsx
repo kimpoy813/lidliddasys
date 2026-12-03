@@ -45,25 +45,25 @@ export default function SignInPage() {
       title="Sign in to your account"
       subtitle="Access your complaints, assignments, or municipal oversight workspace using your registered account."
     >
-      <div className="lg:hidden mb-7">
-        <h2 className="text-[22px] font-semibold text-text-primary">Sign in</h2>
-        <p className="mt-1 text-[13px] text-text-secondary">
+      <div className="mb-7 lg:hidden">
+        <h2 className="font-heading text-[26px] font-bold text-brand-navy">Sign in</h2>
+        <p className="mt-1 text-[15px] text-text-secondary">
           Access your BaraAction account.
         </p>
       </div>
 
-      <h2 className="hidden lg:block text-[22px] font-semibold text-text-primary">
+      <h2 className="hidden font-heading text-[28px] font-bold text-brand-navy lg:block">
         Welcome back
       </h2>
-      <p className="hidden lg:block mt-1 text-[13.5px] text-text-secondary">
+      <p className="mt-1 hidden text-[15px] text-text-secondary lg:block">
         Enter your credentials to access your workspace.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
         {error && (
-          <div className="flex items-start gap-2.5 rounded-md border border-[#F0C9CD] bg-[#FDEBEC] px-3.5 py-3">
+          <div className="flex items-start gap-2.5 border-l-4 border-brand-red bg-[#FDEBEC] px-3.5 py-3" role="alert">
             <AlertCircle size={17} className="text-brand-red mt-0.5 shrink-0" aria-hidden="true" />
-            <p className="text-[13px] text-[#8C2229]">{error}</p>
+            <p className="text-[15px] text-[#7C1D24]">{error}</p>
           </div>
         )}
 
@@ -89,7 +89,7 @@ export default function SignInPage() {
             </Label>
             <Link
               href="/forgot-password"
-              className="text-[12.5px] font-medium text-brand-blue hover:underline"
+              className="text-[14px] font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover"
             >
               Forgot password?
             </Link>
@@ -108,7 +108,7 @@ export default function SignInPage() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-0 top-0 h-10 w-10 inline-flex items-center justify-center text-text-muted hover:text-text-secondary"
+              className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center text-text-secondary hover:text-brand-navy"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -123,18 +123,18 @@ export default function SignInPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[13px] text-text-secondary">
+      <p className="mt-6 text-center text-[15px] text-text-secondary">
         New resident user?{" "}
-        <Link href="/register" className="font-medium text-brand-blue hover:underline">
+        <Link href="/register" className="font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover">
           Create an account
         </Link>
       </p>
 
-      <div className="mt-8 rounded-md border border-border bg-[#F8F9FB] p-4">
-        <h3 className="text-[12px] font-semibold uppercase tracking-wider text-text-muted">
+      <div className="mt-8 border-t-4 border-brand-gold bg-surface-muted p-4">
+        <h3 className="font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-text-secondary">
           Demonstration accounts
         </h3>
-        <ul className="mt-2.5 space-y-1.5 text-[12.5px] text-text-secondary">
+        <ul className="mt-2.5 space-y-1.5 text-[14px] text-text-secondary">
           <li className="flex justify-between gap-3">
             <span>Super Administrator</span>
             <span className="tnum text-text-muted">admin@lidlidda.gov.ph</span>
@@ -148,7 +148,7 @@ export default function SignInPage() {
             <span className="tnum text-text-muted">juan.delacruz@example.com</span>
           </li>
         </ul>
-        <p className="mt-2.5 text-[11.5px] text-text-muted">
+        <p className="mt-2.5 text-[13px] text-text-muted">
           Any password is accepted for demonstration purposes.
         </p>
       </div>

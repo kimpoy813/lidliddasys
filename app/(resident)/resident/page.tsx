@@ -24,10 +24,10 @@ export default function ResidentDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-tight text-text-primary">
+          <h1 className="font-heading text-[26px] font-bold tracking-tight text-brand-navy">
             My Complaints
           </h1>
-          <p className="mt-1 text-[13.5px] text-text-secondary">
+          <p className="mt-1 text-[14.5px] text-text-secondary">
             View your submitted complaints and monitor their handling progress.
           </p>
         </div>
@@ -40,43 +40,43 @@ export default function ResidentDashboardPage() {
       </div>
 
       {/* Compact summary statistics */}
-      <div className="grid grid-cols-3 bg-surface border border-border rounded-lg divide-x divide-border">
+      <div className="grid grid-cols-3 bg-surface border border-border rounded-sm divide-x divide-border">
         <div className="px-4 sm:px-5 py-4">
           <div className="flex items-center gap-2">
             <Inbox size={15} className="text-brand-blue" aria-hidden="true" />
-            <p className="text-[11.5px] font-medium text-text-muted">Submitted</p>
+            <p className="text-[12.5px] font-medium text-text-muted">Submitted</p>
           </div>
-          <p className="tnum mt-1.5 text-[24px] font-semibold text-text-primary">
+          <p className="tnum mt-1.5 font-heading text-[28px] font-bold text-brand-navy">
             {myComplaints.length}
           </p>
         </div>
         <div className="px-4 sm:px-5 py-4">
           <div className="flex items-center gap-2">
             <Clock3 size={15} className="text-[#8A570F]" aria-hidden="true" />
-            <p className="text-[11.5px] font-medium text-text-muted">In Progress</p>
+            <p className="text-[12.5px] font-medium text-text-muted">In Progress</p>
           </div>
-          <p className="tnum mt-1.5 text-[24px] font-semibold text-text-primary">
+          <p className="tnum mt-1.5 font-heading text-[28px] font-bold text-brand-navy">
             {inProgress}
           </p>
         </div>
         <div className="px-4 sm:px-5 py-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={15} className="text-brand-green" aria-hidden="true" />
-            <p className="text-[11.5px] font-medium text-text-muted">Resolved</p>
+            <p className="text-[12.5px] font-medium text-text-muted">Resolved</p>
           </div>
-          <p className="tnum mt-1.5 text-[24px] font-semibold text-text-primary">
+          <p className="tnum mt-1.5 font-heading text-[28px] font-bold text-brand-navy">
             {resolved}
           </p>
         </div>
       </div>
 
       {/* Complaints list: table on desktop, records on mobile */}
-      <section className="bg-surface border border-border rounded-lg overflow-hidden">
+      <section className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-text-primary">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
             Submitted complaints
           </h2>
-          <span className="tnum text-[12px] text-text-muted">
+          <span className="tnum text-[13px] text-text-muted">
             {myComplaints.length} record{myComplaints.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -87,7 +87,7 @@ export default function ResidentDashboardPage() {
             <p className="mt-3 text-[14px] font-medium text-text-primary">
               No complaints filed yet
             </p>
-            <p className="mt-1 text-[12.5px] text-text-muted">
+            <p className="mt-1 text-[13.5px] text-text-muted">
               File a complaint to report a community concern.
             </p>
             <Link href="/resident/file" className="mt-4 inline-block">
@@ -132,7 +132,7 @@ export default function ResidentDashboardPage() {
                       <td className="text-right">
                         <Link
                           href={`/resident/complaints/${c.id}`}
-                          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-blue hover:underline"
+                          className="inline-flex items-center gap-1 text-[13.5px] font-medium text-brand-blue hover:underline"
                         >
                           View details
                         </Link>
@@ -148,7 +148,7 @@ export default function ResidentDashboardPage() {
               {myComplaints.map((c) => (
                 <li key={c.id} className="px-4 py-4">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="tnum text-[12.5px] font-semibold text-brand-blue">
+                    <span className="tnum text-[13.5px] font-semibold text-brand-blue">
                       {c.trackingNumber}
                     </span>
                     <StatusBadge status={c.status} />
@@ -156,15 +156,15 @@ export default function ResidentDashboardPage() {
                   <h3 className="mt-1.5 text-[14px] font-medium text-text-primary leading-snug">
                     {c.title}
                   </h3>
-                  <p className="mt-1 tnum text-[12px] text-text-muted">
+                  <p className="mt-1 tnum text-[13px] text-text-muted">
                     Filed {c.dateFiled}
                   </p>
-                  <p className="mt-2 text-[12.5px] text-text-secondary">
+                  <p className="mt-2 text-[13.5px] text-text-secondary">
                     {c.timeline[c.timeline.length - 1]?.title}
                   </p>
                   <Link
                     href={`/resident/complaints/${c.id}`}
-                    className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue"
+                    className="mt-3 inline-flex items-center gap-1 text-[14px] font-medium text-brand-blue"
                   >
                     View details
                   </Link>
@@ -175,11 +175,11 @@ export default function ResidentDashboardPage() {
         )}
       </section>
 
-      <div className="rounded-lg border border-[#D7E0F1] bg-surface-muted px-5 py-4">
+      <div className="rounded-sm border border-[#D7E0F1] bg-surface-muted px-5 py-4">
         <h2 className="text-[14px] font-semibold text-text-primary">
           Need assistance?
         </h2>
-        <p className="mt-1 text-[12.5px] text-text-secondary leading-relaxed">
+        <p className="mt-1 text-[13.5px] text-text-secondary leading-relaxed">
           For questions about your complaint, contact your barangay office or the
           Municipal Office at (077) 633-0100 during office hours.
         </p>

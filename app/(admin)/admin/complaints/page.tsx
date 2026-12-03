@@ -80,7 +80,7 @@ export default function ComplaintManagementPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight text-text-primary leading-tight">
+          <h1 className="font-heading text-[26px] font-bold tracking-tight text-text-primary leading-tight">
             Complaint Management
           </h1>
           <p className="mt-1 text-[14px] text-text-secondary max-w-2xl">
@@ -105,7 +105,7 @@ export default function ComplaintManagementPage() {
       </div>
 
       {/* Filter toolbar: compact, not card-per-filter */}
-      <div className="bg-surface border border-border rounded-lg p-3.5">
+      <div className="bg-surface border border-border rounded-sm p-3.5">
         <div className="flex flex-col xl:flex-row gap-2.5">
           <div className="relative flex-1 min-w-[220px]">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
@@ -126,7 +126,7 @@ export default function ComplaintManagementPage() {
               aria-label="Filter by category"
               value={category}
               onChange={(e) => { setCategory(e.target.value); setPage(1); }}
-              className="h-9 text-[13px] xl:w-[170px]"
+              className="h-9 text-[14px] xl:w-[170px]"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
@@ -138,7 +138,7 @@ export default function ComplaintManagementPage() {
               aria-label="Filter by status"
               value={status}
               onChange={(e) => { setStatus(e.target.value); setPage(1); }}
-              className="h-9 text-[13px] xl:w-[150px]"
+              className="h-9 text-[14px] xl:w-[150px]"
             >
               <option value="All">All statuses</option>
               {statuses.map((s) => (
@@ -149,7 +149,7 @@ export default function ComplaintManagementPage() {
               aria-label="Filter by channel"
               value={channel}
               onChange={(e) => { setChannel(e.target.value); setPage(1); }}
-              className="h-9 text-[13px] xl:w-[140px]"
+              className="h-9 text-[14px] xl:w-[140px]"
             >
               <option value="All">All channels</option>
               <option value="Online">Online</option>
@@ -159,7 +159,7 @@ export default function ComplaintManagementPage() {
               aria-label="Filter by barangay"
               value={barangay}
               onChange={(e) => { setBarangay(e.target.value); setPage(1); }}
-              className="h-9 text-[13px] xl:w-[160px]"
+              className="h-9 text-[14px] xl:w-[160px]"
             >
               <option value="All">All barangays</option>
               {barangays.map((b) => (
@@ -169,7 +169,7 @@ export default function ComplaintManagementPage() {
           </div>
         </div>
         {hasFilters && (
-          <div className="mt-2.5 flex items-center gap-2 text-[12px] text-text-muted">
+          <div className="mt-2.5 flex items-center gap-2 text-[13px] text-text-muted">
             <span>
               Showing <span className="tnum font-medium text-text-secondary">{filtered.length}</span> of{" "}
               <span className="tnum">{complaints.length}</span> records
@@ -187,7 +187,7 @@ export default function ComplaintManagementPage() {
       </div>
 
       {/* Data table */}
-      <div className="bg-surface border border-border rounded-lg overflow-hidden">
+      <div className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead className="sticky top-0">
@@ -211,13 +211,13 @@ export default function ComplaintManagementPage() {
                     <p className="mt-3 text-[14px] font-medium text-text-primary">
                       No complaint records found
                     </p>
-                    <p className="mt-1 text-[12.5px] text-text-muted">
+                    <p className="mt-1 text-[13.5px] text-text-muted">
                       Adjust your search or filters to find the records you need.
                     </p>
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="mt-3 text-[12.5px] font-medium text-brand-blue hover:underline"
+                      className="mt-3 text-[13.5px] font-medium text-brand-blue hover:underline"
                     >
                       Clear all filters
                     </button>
@@ -251,7 +251,7 @@ export default function ComplaintManagementPage() {
                         <button
                           type="button"
                           onClick={() => setOpenMenu(openMenu === c.id ? null : c.id)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[#F0F2F5] hover:text-text-secondary"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-muted hover:bg-[#F0F2F5] hover:text-text-secondary"
                           aria-label={`Actions for ${c.trackingNumber}`}
                           aria-expanded={openMenu === c.id}
                         >
@@ -267,25 +267,25 @@ export default function ComplaintManagementPage() {
                             <div className="absolute right-0 z-20 mt-1 w-48 rounded-md border border-border bg-surface py-1 shadow-md text-left">
                               <Link
                                 href={`/admin/complaints/${c.id}`}
-                                className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[#F5F6F8]"
+                                className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-text-secondary hover:bg-[#F5F6F8]"
                               >
                                 <Eye size={14} aria-hidden="true" /> View details
                               </Link>
                               <Link
                                 href={`/admin/complaints/${c.id}`}
-                                className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[#F5F6F8]"
+                                className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-text-secondary hover:bg-[#F5F6F8]"
                               >
                                 <UserPlus size={14} aria-hidden="true" /> Assign personnel
                               </Link>
                               <Link
                                 href={`/admin/complaints/${c.id}`}
-                                className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[#F5F6F8]"
+                                className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-text-secondary hover:bg-[#F5F6F8]"
                               >
                                 <RefreshCw size={14} aria-hidden="true" /> Update status
                               </Link>
                               <Link
                                 href={`/print/complaint?id=${c.id}`}
-                                className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[#F5F6F8] border-t border-border mt-1 pt-2"
+                                className="flex items-center gap-2 px-3 py-2 text-[13.5px] text-text-secondary hover:bg-[#F5F6F8] border-t border-border mt-1 pt-2"
                               >
                                 <Printer size={14} aria-hidden="true" /> Print record
                               </Link>
@@ -304,7 +304,7 @@ export default function ComplaintManagementPage() {
         {/* Pagination */}
         {filtered.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-border">
-            <p className="text-[12px] text-text-muted">
+            <p className="text-[13px] text-text-muted">
               Showing{" "}
               <span className="tnum font-medium text-text-secondary">
                 {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)}
@@ -316,7 +316,7 @@ export default function ComplaintManagementPage() {
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F8F9FB] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F8F9FB] disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label="Previous page"
               >
                 <ChevronLeft size={16} />
@@ -326,7 +326,7 @@ export default function ComplaintManagementPage() {
                   key={p}
                   type="button"
                   onClick={() => setPage(p)}
-                  className={`tnum inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[12.5px] ${
+                  className={`tnum inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[13.5px] ${
                     p === currentPage
                       ? "bg-primary text-white font-medium"
                       : "border border-border text-text-secondary hover:bg-[#F8F9FB]"
@@ -340,7 +340,7 @@ export default function ComplaintManagementPage() {
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F8F9FB] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F8F9FB] disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label="Next page"
               >
                 <ChevronRight size={16} />

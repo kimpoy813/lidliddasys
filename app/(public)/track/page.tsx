@@ -25,27 +25,28 @@ export default function TrackPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-10">
+    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
       <div className="max-w-2xl">
-        <h1 className="text-[28px] font-semibold tracking-tight text-text-primary">
+        <p className="eyebrow">Monitoring</p>
+        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
           Track a complaint
         </h1>
-        <p className="mt-2 text-[14.5px] text-text-secondary">
+        <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
           Enter the tracking number provided when your complaint was filed. The
-          format is BA-YYYY-NNNN (for example, BA-2026-0001).
+          format is BA-YYYY-NNNN, for example BA-2026-0001.
         </p>
       </div>
 
-      <div className="mt-7 grid lg:grid-cols-[1.3fr_1fr] gap-8 items-start">
+      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
         <div>
           <form
             onSubmit={handleSearch}
-            className="bg-surface border border-border rounded-lg p-5"
+            className="border-t-2 border-brand-navy bg-surface p-6"
           >
             <Label htmlFor="tracking" required>
               Tracking number
             </Label>
-            <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="flex flex-col gap-2.5 sm:flex-row">
               <Input
                 id="tracking"
                 value={tracking}
@@ -63,13 +64,13 @@ export default function TrackPage() {
           </form>
 
           {searched && !result && (
-            <div className="mt-5 flex items-start gap-3 rounded-lg border border-[#F0C9CD] bg-[#FDEBEC] px-4 py-4">
+            <div className="mt-5 flex items-start gap-3 border-l-4 border-brand-red bg-[#FDEBEC] px-4 py-4">
               <AlertCircle size={19} className="text-brand-red mt-0.5 shrink-0" aria-hidden="true" />
               <div>
-                <h2 className="text-[14px] font-semibold text-brand-red">
+                <h2 className="font-heading text-[18px] font-bold text-brand-red">
                   No complaint found
                 </h2>
-                <p className="mt-1 text-[13px] text-[#8C2229] leading-relaxed">
+                <p className="mt-1 text-[15px] leading-relaxed text-[#7C1D24]">
                   We could not find a complaint with tracking number “{tracking}”.
                   Check the number and try again, or contact your barangay office
                   for assistance.
@@ -79,19 +80,19 @@ export default function TrackPage() {
           )}
 
           {result && (
-            <div className="mt-5 bg-surface border border-border rounded-lg overflow-hidden">
-              <div className="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-6 overflow-hidden border-2 border-brand-navy bg-surface">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-5">
                 <div>
-                  <p className="tnum text-[12.5px] font-semibold text-brand-blue">
+                  <p className="tnum text-[14px] font-bold text-brand-blue">
                     {result.trackingNumber}
                   </p>
-                  <h2 className="mt-0.5 text-[16px] font-semibold text-text-primary">
+                  <h2 className="mt-1 font-heading text-[21px] font-bold leading-snug text-brand-navy">
                     {result.title}
                   </h2>
                 </div>
                 <StatusBadge status={result.status} />
               </div>
-              <dl className="px-5 py-4 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[13px]">
+              <dl className="grid gap-x-6 gap-y-4 px-6 py-5 text-[15px] sm:grid-cols-2">
                 <div>
                   <dt className="text-text-muted">Barangay</dt>
                   <dd className="mt-0.5 text-text-primary font-medium">
@@ -116,25 +117,25 @@ export default function TrackPage() {
                 </div>
               </dl>
               {result.timeline.length > 0 && (
-                <div className="px-5 py-4 border-t border-border bg-[#FAFBFC]">
-                  <h3 className="text-[12px] font-semibold uppercase tracking-wider text-text-muted">
+                <div className="border-t border-border bg-surface-muted px-6 py-5">
+                  <h3 className="eyebrow">
                     Latest update
                   </h3>
-                  <p className="mt-1.5 text-[13px] text-text-primary">
+                  <p className="mt-1.5 text-[16px] font-medium text-text-primary">
                     {result.timeline[result.timeline.length - 1].title}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] text-text-secondary">
+                  <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">
                     {result.timeline[result.timeline.length - 1].description}
                   </p>
-                  <p className="mt-1.5 tnum text-[11.5px] text-text-muted">
+                  <p className="mt-1.5 tnum text-[13px] text-text-muted">
                     {result.timeline[result.timeline.length - 1].date}
                   </p>
                 </div>
               )}
-              <div className="px-5 py-4 border-t border-border">
+              <div className="border-t border-border px-6 py-4">
                 <Link
                   href="/sign-in"
-                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue underline decoration-2 underline-offset-4 hover:text-primary-hover"
                 >
                   Sign in to view complete details
                 </Link>
@@ -143,23 +144,30 @@ export default function TrackPage() {
           )}
         </div>
 
-        <aside className="bg-surface-muted border border-[#D7E0F1] rounded-lg p-5">
-          <FileSearch size={21} className="text-brand-blue" aria-hidden="true" />
-          <h2 className="mt-3 text-[15px] font-semibold text-text-primary">
+        <aside className="border-t-4 border-brand-gold bg-surface-muted p-6">
+          <FileSearch size={24} className="text-brand-navy" aria-hidden="true" />
+          <h2 className="mt-3 font-heading text-[21px] font-bold text-brand-navy">
             Where to find your tracking number
           </h2>
-          <ul className="mt-3 space-y-2.5 text-[13px] text-text-secondary">
+          <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-text-secondary">
             <li>On the confirmation screen after filing online.</li>
             <li>In the notification sent to your registered contact details.</li>
             <li>On the printed acknowledgment for walk-in complaints.</li>
           </ul>
           <hr className="section-rule my-4" />
-          <p className="text-[12.5px] text-text-secondary">
+          <p className="text-[15px] leading-relaxed text-text-secondary">
             If you have lost your tracking number, contact your barangay office
             with the approximate date and details of your complaint.
           </p>
-          <p className="mt-3 text-[12.5px] text-text-muted">
-            Try a sample: <button type="button" onClick={() => setTracking("BA-2026-0001")} className="tnum text-brand-blue hover:underline">BA-2026-0001</button>
+          <p className="mt-4 text-[15px] text-text-secondary">
+            Try a sample:{" "}
+            <button
+              type="button"
+              onClick={() => setTracking("BA-2026-0001")}
+              className="tnum font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover"
+            >
+              BA-2026-0001
+            </button>
           </p>
         </aside>
       </div>

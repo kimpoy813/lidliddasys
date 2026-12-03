@@ -82,12 +82,12 @@ export function ComplaintActions({
         </Button>
       </div>
       {message && (
-        <p className="text-[12px] text-brand-green" role="status" aria-live="polite">
+        <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
           {message}
         </p>
       )}
       {error && (
-        <p className="text-[12px] text-brand-red" role="alert">
+        <p className="text-[13px] text-brand-red" role="alert">
           {error}
         </p>
       )}

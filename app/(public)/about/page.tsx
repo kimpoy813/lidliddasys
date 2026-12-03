@@ -30,22 +30,23 @@ const roles = [
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-10">
+    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
       <div className="max-w-3xl">
         <div className="flex items-center gap-4">
-          <MunicipalSeal size={60} />
+          <MunicipalSeal size={64} />
           <div>
-            <h1 className="text-[28px] font-semibold tracking-tight text-text-primary">
+            <p className="eyebrow">The system</p>
+            <h1 className="mt-1 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
               About BaraAction
             </h1>
-            <p className="mt-0.5 text-[13.5px] text-text-secondary">
-              Community Complaint Handling System · Municipality of Lidlidda,
-              Ilocos Sur
-            </p>
           </div>
         </div>
+        <p className="mt-4 text-[16px] font-medium text-text-secondary">
+          Community Complaint Handling System · Municipality of Lidlidda,
+          Ilocos Sur
+        </p>
 
-        <div className="mt-8 space-y-4 text-[14.5px] leading-relaxed text-text-secondary">
+        <div className="mt-6 space-y-4 border-t-2 border-brand-navy pt-6 text-[16px] leading-relaxed text-text-secondary">
           <p>
             BaraAction is the community complaint handling system of the
             Municipality of Lidlidda, Ilocos Sur. It provides a centralized
@@ -67,33 +68,38 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <hr className="section-rule my-10" />
+      <section id="roles" className="mt-14 scroll-mt-24">
+        <h2 className="font-heading text-[28px] font-bold tracking-tight text-brand-navy">
+          System roles and responsibilities
+        </h2>
+        <div className="mt-6 grid border-t-2 border-brand-navy md:grid-cols-3">
+          {roles.map((role, i) => (
+            <div
+              key={role.title}
+              className={`border-b border-border py-6 md:px-6 ${
+                i === 0 ? "md:pl-0" : "md:border-l md:border-l-border"
+              } ${i === roles.length - 1 ? "md:pr-0" : ""}`}
+            >
+              <role.icon size={24} className="text-brand-navy" strokeWidth={1.75} aria-hidden="true" />
+              <h3 className="mt-3 font-heading text-[18px] font-bold leading-snug text-brand-navy">
+                {role.title}
+              </h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
+                {role.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      <h2 className="text-[20px] font-semibold tracking-tight text-text-primary">
-        System roles and responsibilities
-      </h2>
-      <div className="mt-6 grid md:grid-cols-3 gap-5">
-        {roles.map((role) => (
-          <div key={role.title} className="bg-surface border border-border rounded-lg p-5">
-            <role.icon size={21} className="text-brand-blue" strokeWidth={1.75} aria-hidden="true" />
-            <h3 className="mt-3 text-[15px] font-semibold text-text-primary leading-snug">
-              {role.title}
-            </h3>
-            <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
-              {role.description}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <hr className="section-rule my-10" />
+      <hr className="my-12 border-border" />
 
       <div className="grid lg:grid-cols-2 gap-10">
         <div>
-          <h2 className="text-[20px] font-semibold tracking-tight text-text-primary">
+          <h2 className="font-heading text-[26px] font-bold tracking-tight text-brand-navy">
             Design principles
           </h2>
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 space-y-4">
             {[
               ["Accountability", "Every complaint and action is recorded in a traceable timeline."],
               ["Accessibility", "Online and walk-in channels serve residents with varying levels of digital access."],
@@ -103,28 +109,28 @@ export default function AboutPage() {
               <li key={title} className="flex gap-3">
                 <ShieldCheck size={18} className="text-brand-green mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
-                  <h3 className="text-[14px] font-semibold text-text-primary">{title}</h3>
-                  <p className="mt-0.5 text-[13px] text-text-secondary">{desc}</p>
+                  <h3 className="font-heading text-[17px] font-bold text-brand-navy">{title}</h3>
+                  <p className="mt-0.5 text-[15px] leading-relaxed text-text-secondary">{desc}</p>
                 </div>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="bg-surface-muted border border-[#D7E0F1] rounded-lg p-6">
-          <h2 className="text-[17px] font-semibold text-text-primary">
+        <div className="h-fit border-t-4 border-brand-gold bg-surface-muted p-6">
+          <h2 className="font-heading text-[21px] font-bold text-brand-navy">
             Institutional information
           </h2>
-          <dl className="mt-4 space-y-3 text-[13px]">
-            <div className="flex justify-between gap-4 border-b border-[#D7E0F1] pb-2.5">
+          <dl className="mt-4 space-y-3 text-[15px]">
+            <div className="flex justify-between gap-4 border-b border-border pb-2.5">
               <dt className="text-text-muted">System</dt>
               <dd className="text-text-primary font-medium text-right">BaraAction</dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-[#D7E0F1] pb-2.5">
+            <div className="flex justify-between gap-4 border-b border-border pb-2.5">
               <dt className="text-text-muted">Municipality</dt>
               <dd className="text-text-primary font-medium text-right">Lidlidda, Ilocos Sur</dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-[#D7E0F1] pb-2.5">
+            <div className="flex justify-between gap-4 border-b border-border pb-2.5">
               <dt className="text-text-muted">Supervising office</dt>
               <dd className="text-text-primary font-medium text-right">DILG Municipal Office</dd>
             </div>
@@ -135,7 +141,7 @@ export default function AboutPage() {
           </dl>
           <Link
             href="/how-to-file"
-            className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
+            className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue underline decoration-2 underline-offset-4 hover:text-primary-hover"
           >
             Learn how to file a complaint
           </Link>

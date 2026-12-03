@@ -73,7 +73,7 @@ export function CategoryBarChart({
     <ul className="space-y-3">
       {data.map((row) => (
         <li key={row.category}>
-          <div className="flex items-center justify-between gap-3 text-[12.5px]">
+          <div className="flex items-center justify-between gap-3 text-[13.5px]">
             <span className="text-text-secondary truncate">{row.category}</span>
             <span className="tnum font-medium text-text-primary shrink-0">{row.count}</span>
           </div>
@@ -102,7 +102,7 @@ export function BarangayBarChart({
         .sort((a, b) => b.total - a.total)
         .map((row) => (
           <li key={row.barangay} className="flex items-center gap-3">
-            <span className="w-[104px] shrink-0 text-[12px] text-text-secondary truncate">
+            <span className="w-[104px] shrink-0 text-[13px] text-text-secondary truncate">
               {row.barangay}
             </span>
             <div className="flex-1 h-2.5 rounded-sm bg-[#EEF1F5] overflow-hidden">
@@ -111,7 +111,7 @@ export function BarangayBarChart({
                 style={{ width: `${(row.total / max) * 100}%` }}
               />
             </div>
-            <span className="tnum w-5 text-right text-[12px] font-medium text-text-primary">
+            <span className="tnum w-5 text-right text-[13px] font-medium text-text-primary">
               {row.total}
             </span>
           </li>
@@ -160,12 +160,12 @@ export function StatusDonut({
           <span className="tnum text-[24px] font-semibold text-text-primary leading-none">
             {total}
           </span>
-          <span className="text-[11px] text-text-muted mt-1">Total</span>
+          <span className="text-[12px] text-text-muted mt-1">Total</span>
         </div>
       </div>
       <ul className="flex-1 space-y-2">
         {data.map((slice) => (
-          <li key={slice.status} className="flex items-center justify-between gap-3 text-[12.5px]">
+          <li key={slice.status} className="flex items-center justify-between gap-3 text-[13.5px]">
             <span className="flex items-center gap-2 text-text-secondary">
               <span
                 className="h-2.5 w-2.5 rounded-[2px] shrink-0"

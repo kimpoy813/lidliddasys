@@ -16,7 +16,7 @@ export default function NotificationsPage() {
         description="Updates on complaint status changes, assignments, and system advisories."
       />
       <NotificationsList initial={notifications} />
-      <p className="text-[12px] text-text-muted">
+      <p className="text-[13px] text-text-muted">
         Notification preferences can be managed in{" "}
         <Link href="/admin/settings" className="text-brand-blue underline underline-offset-4">
           Account Settings

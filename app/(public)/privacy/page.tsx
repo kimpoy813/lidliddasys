@@ -37,37 +37,43 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-10">
-      <div className="max-w-3xl">
-        <h1 className="text-[28px] font-semibold tracking-tight text-text-primary">
+    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12">
+      <div className="grid gap-10 lg:grid-cols-[260px_1fr] lg:gap-16">
+      <div>
+        <p className="eyebrow">Legal</p>
+        <h1 className="mt-2 font-heading text-[36px] font-bold leading-tight tracking-tight text-brand-navy">
           Privacy notice
         </h1>
-        <p className="mt-2 text-[14.5px] text-text-secondary">
+        <p className="mt-3 text-[15px] leading-relaxed text-text-secondary">
           BaraAction | Community Complaint Handling System, Municipality of
           Lidlidda, Ilocos Sur
         </p>
-        <p className="mt-4 text-[14px] leading-relaxed text-text-secondary">
+        <hr className="my-6 border-border" />
+        <p className="text-[15px] leading-relaxed text-text-secondary">
+          Issued in accordance with the Data Privacy Act of 2012 and its
+          implementing rules and regulations.
+        </p>
+        <p className="mt-4 text-[14px] text-text-muted">Last updated: March 2026</p>
+      </div>
+      <div className="max-w-3xl">
+        <p className="border-l-4 border-brand-gold pl-4 text-[16px] leading-relaxed text-text-primary">
           This notice explains how personal information is collected, used, and
-          protected when you use BaraAction. It is issued in accordance with the
-          Data Privacy Act of 2012 and its implementing rules and regulations.
+          protected when you use BaraAction.
         </p>
 
-        <div className="mt-8 space-y-7">
+        <div className="mt-8 divide-y divide-border border-t-2 border-brand-navy">
           {sections.map((section) => (
-            <section key={section.title}>
-              <h2 className="text-[16px] font-semibold text-text-primary">
+            <section key={section.title} className="py-6">
+              <h2 className="font-heading text-[19px] font-bold text-brand-navy">
                 {section.title}
               </h2>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-text-secondary">
+              <p className="mt-2 text-[16px] leading-relaxed text-text-secondary">
                 {section.body}
               </p>
             </section>
           ))}
         </div>
-
-        <p className="mt-10 pt-5 border-t border-border text-[12.5px] text-text-muted">
-          Last updated: March 2026
-        </p>
+      </div>
       </div>
     </div>
   );

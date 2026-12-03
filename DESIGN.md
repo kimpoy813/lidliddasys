@@ -32,21 +32,28 @@ text #182230. Red and green are reserved for semantic states only.
 
 ## Typography
 
-Public Sans for all text. It is a neutral, highly legible typeface designed for
-government interfaces, which matches the audience. Tabular numerals are used
-for tracking numbers, dates, and statistics. No display fonts.
+Atkinson Hyperlegible for headings and Public Sans for body text. This is the
+UI UX Pro Max "Accessibility First" pairing: Atkinson Hyperlegible was drawn
+for maximum legibility by the Braille Institute, and Public Sans remains the
+neutral government face for running text, tables, and numerals. Body text is
+16px minimum. Tabular numerals are used for tracking numbers, dates, and
+statistics.
 
 ## Dials
 
-- ENERGY 1: calm, institutional, no spectacle
-- RHYTHM 2: consistent structure with deliberate variation between sections
+- ENERGY 2: asserted hierarchy through scale, rules, and full-bleed navy bands,
+  with no illustration, photography, or spectacle
+- RHYTHM 3: strong section alternation between paper, muted, and navy fields
 - MOTION 1: hover and state transitions only, no scroll choreography
 
 ## Design Read
 
 Reading this as: a government civic information system for residents and
-municipal staff, in a civic documentary language, dial ENERGY 1 / RHYTHM 2 /
-MOTION 1.
+municipal staff, in a Swiss informatic civic language, dial ENERGY 2 /
+RHYTHM 3 / MOTION 1. The UI UX Pro Max product database recommends
+"Accessible & Ethical + Minimalism & Swiss Style" for government and public
+service products, and a service-directory-first landing pattern for civic
+portals. The 2026-12 pass applies that recommendation.
 
 ## Decision reasons (R-31)
 
@@ -62,3 +69,25 @@ MOTION 1.
   inventing one would misrepresent the municipality.
 - No dark mode: the system is used in bright offices and on low-cost mobile
   screens where a light, high-contrast document surface is more legible.
+## UI UX Pro Max direction (2026-12)
+
+Applied from the `nextlevelbuilder/ui-ux-pro-max-skill` design-system search
+for "government civic public service complaint management municipal". The
+generated system is recorded verbatim in `ui-ux-pro-max/design-system.md`.
+
+- Pattern: Service Directory + Search. The homepage opens with a framed
+  search over six real services, each linking to an existing route or anchor,
+  rather than a marketing hero followed by a card grid.
+- Style: Accessible & Ethical, with Minimalism & Swiss Style support.
+  Squared 2px corners, 1px/2px rules instead of shadows, full-bleed navy
+  process band, left-aligned single-column reading measures.
+- Type: Atkinson Hyperlegible headings, Public Sans body, 16px base body,
+  1.6 line height.
+- Accessibility: 3px visible focus ring, 44px minimum interactive targets,
+  labelled search, live result count, skip link, reduced-motion support,
+  and measured contrast of 8:1 or better on body copy.
+- Adaptations: the generated palette (#0F172A/#0369A1/#F8FAFC) was not
+  adopted, because the repository's municipal navy, institutional blue, and
+  heritage gold are the established brand and appear in the authoritative
+  seal. The generated palette and the existing palette both target
+  high-contrast navy-and-blue government identity.

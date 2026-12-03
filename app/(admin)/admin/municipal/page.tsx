@@ -68,13 +68,13 @@ export default function MunicipalOverviewPage() {
         title="Municipal Overview"
         description="Monitor complaint handling activities across participating barangays."
       >
-        <Select aria-label="Date range" className="h-9 w-[150px] text-[13px]">
+        <Select aria-label="Date range" className="h-9 w-[150px] text-[14px]">
           <option>January – March 2026</option>
           <option>February 2026</option>
           <option>March 2026</option>
           <option>Last 12 months</option>
         </Select>
-        <Select aria-label="Barangay filter" className="h-9 w-[160px] text-[13px]">
+        <Select aria-label="Barangay filter" className="h-9 w-[160px] text-[14px]">
           <option>All barangays</option>
           {barangays.map((b) => (
             <option key={b.id}>{b.name}</option>
@@ -129,19 +129,19 @@ export default function MunicipalOverviewPage() {
       </div>
 
       {/* Barangay monitoring table: central element */}
-      <section className="bg-surface border border-border rounded-lg overflow-hidden">
+      <section className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-border">
           <div>
-            <h2 className="text-[15px] font-semibold text-text-primary">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
               Barangay monitoring
             </h2>
-            <p className="mt-0.5 text-[12px] text-text-muted">
+            <p className="mt-0.5 text-[13px] text-text-muted">
               Complaint handling summary by participating barangay
             </p>
           </div>
           <Link
             href="/admin/barangays"
-            className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-blue hover:underline"
+            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-brand-blue hover:underline"
           >
             Manage barangays
           </Link>
@@ -173,7 +173,7 @@ export default function MunicipalOverviewPage() {
                   <td className="text-right">
                     <Link
                       href="/admin/complaints"
-                      className="text-[12.5px] font-medium text-brand-blue hover:underline"
+                      className="text-[13.5px] font-medium text-brand-blue hover:underline"
                     >
                       View details
                     </Link>
@@ -185,9 +185,9 @@ export default function MunicipalOverviewPage() {
         </div>
       </section>
 
-      <section className="bg-surface border border-border rounded-lg overflow-hidden">
+      <section className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-[15px] font-semibold text-text-primary">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
             Recent complaint records
           </h2>
         </div>

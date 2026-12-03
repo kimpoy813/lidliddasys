@@ -54,7 +54,7 @@ export function ActionButton({
         {state === "pending" ? pendingLabel : children}
       </Button>
       <span
-        className={`text-[11.5px] text-brand-green ${
+        className={`text-[12.5px] text-brand-green ${
           state === "done" ? "visible" : "invisible"
         }`}
         role="status"

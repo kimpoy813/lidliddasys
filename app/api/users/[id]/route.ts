@@ -75,3 +75,58 @@ export async function PATCH(
     );
   }
 }
+
+/**
+ * DELETE /api/users/[id] — remove an account.
+ *
+ * Refuses to remove the last super administrator so the workspace can never be
+ * left without an owner. Requires `?confirm=<email>` so a stray call cannot
+ * delete an account by id alone.
+ */
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const url = new URL(request.url);
+  const confirm = (url.searchParams.get("confirm") ?? "").trim().toLowerCase();
+
+  const users = await getUsers();
+  const target = users.find((u) => u.id === id);
+  if (!target) {
+    return NextResponse.json({ ok: false, error: "Account not found" }, { status: 404 });
+  }
+  if (confirm !== target.email.toLowerCase()) {
+    return NextResponse.json(
+      { ok: false, error: "Pass ?confirm=<account email> to remove this account" },
+      { status: 400 }
+    );
+  }
+  if (
+    target.role === "super_admin" &&
+    users.filter((u) => u.role === "super_admin").length <= 1
+  ) {
+    return NextResponse.json(
+      { ok: false, error: "The last super administrator cannot be removed" },
+      { status: 409 }
+    );
+  }
+
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ ok: true, persisted: false });
+  }
+
+  try {
+    const sql = getSql()!;
+    await sql`DELETE FROM users WHERE id = ${id}`;
+    return NextResponse.json({ ok: true, persisted: true, id });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: error instanceof Error ? error.message : "Could not remove the account",
+      },
+      { status: 500 }
+    );
+  }
+}

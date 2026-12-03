@@ -309,6 +309,22 @@ function text(window) {
       signIn.matched === true && signIn.role === "resident" && signIn.name === "E2E Resident"
     );
 
+    const removed = await (
+      await fetch(`${BASE}/api/users/${reg.id}?confirm=${encodeURIComponent(email)}`, {
+        method: "DELETE",
+      })
+    ).json();
+    check("api: account removal persists", removed.persisted === true, JSON.stringify(removed));
+
+    const afterRemoval = await (await fetch(`${BASE}/api/users`)).json();
+    check(
+      "api: removed account is gone from the list",
+      !afterRemoval.users.some((u) => u.email === email)
+    );
+
+    const guard = await fetch(`${BASE}/api/users/${reg.id}`, { method: "DELETE" });
+    check("api: removal needs the confirm parameter", guard.status === 404 || guard.status === 400);
+
     // Export respects the ids filter.
     const csv = await (
       await fetch(`${BASE}/api/export/complaints?ids=${created.id}`)

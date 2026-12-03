@@ -56,7 +56,7 @@ export default function ReportsPage() {
         description="Generate printable administrative reports from the complaint records you are authorized to view."
       />
 
-      <div className="bg-surface border border-border  p-4">
+      <div className="bg-surface border border-border rounded-sm p-4">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-end">
           <div className="flex-1">
             <label htmlFor="report-type" className="mb-1.5 block text-[14px] font-semibold text-text-primary">
@@ -101,13 +101,13 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <div className="bg-surface border border-border  overflow-hidden">
+      <div className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-border">
-          <h2 className="font-heading text-[18px] font-semibold text-brand-navy">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
             Available reports
           </h2>
         </div>
-        <ul className="divide-y divide-[#EDECE6]">
+        <ul className="divide-y divide-[#ECEFF3]">
           {reports.map((report) => (
             <li
               key={report.title}
@@ -119,11 +119,11 @@ export default function ReportsPage() {
                   <h3 className="text-[14px] font-semibold text-text-primary">
                     {report.title}
                   </h3>
-                  <span className=" bg-[#F1F0EB] px-1.5 py-0.5 text-[12.5px] font-medium text-text-secondary">
+                  <span className="rounded-sm bg-[#EEF1F4] px-1.5 py-0.5 text-[12px] font-medium text-text-secondary">
                     {report.type}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[13px] text-text-secondary">
+                <p className="mt-0.5 text-[13.5px] text-text-secondary">
                   {report.description}
                 </p>
               </div>

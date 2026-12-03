@@ -26,7 +26,7 @@ export function BrandLockup({
       <div className="leading-tight">
         <div
           className={`font-bold tracking-tight ${
-            size === "lg" ? "text-[20px]" : size === "md" ? "text-[18px]" : "text-[15px]"
+            size === "lg" ? "text-[22px]" : size === "md" ? "text-[18px]" : "text-[15px]"
           } ${isLight ? "text-white" : "text-brand-navy"}`}
         >
           BaraAction
@@ -34,7 +34,7 @@ export function BrandLockup({
         {showSubtitle && (
           <div
             className={`${
-              size === "lg" ? "text-[12.5px]" : "text-[11px]"
+              size === "lg" ? "text-[12px]" : "text-[11px]"
             } ${isLight ? "text-white/70" : "text-text-secondary"}`}
           >
             Community Complaint Handling System

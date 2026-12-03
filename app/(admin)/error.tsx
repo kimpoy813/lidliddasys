@@ -15,8 +15,8 @@ export default function AdminError({
   }, [error]);
 
   return (
-    <div className=" border border-border bg-surface px-6 py-12 text-center">
-      <h1 className="text-[18px] font-semibold text-text-primary">
+    <div className="rounded-sm border border-border bg-surface px-6 py-12 text-center">
+      <h1 className="text-[19px] font-semibold text-text-primary">
         Records could not be loaded
       </h1>
       <p className="mt-2 text-[14px] text-text-secondary">

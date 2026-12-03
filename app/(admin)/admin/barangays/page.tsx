@@ -19,7 +19,7 @@ export default function BarangaysPage() {
         <AddBarangayButton />
       </PageHeader>
 
-      <div className="bg-surface border border-border  overflow-hidden">
+      <div className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -53,7 +53,7 @@ export default function BarangaysPage() {
                     </td>
                     <td className="tnum text-right font-medium">{count}</td>
                     <td>
-                      <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-green">
+                      <span className="inline-flex items-center gap-1.5 text-[13.5px] text-brand-green">
                         <CheckCircle2 size={14} aria-hidden="true" />
                         Active
                       </span>
@@ -61,7 +61,7 @@ export default function BarangaysPage() {
                     <td className="text-right">
                       <Link
                         href={`/admin/complaints?barangay=${b.id}`}
-                        className="text-[13px] font-medium text-brand-blue underline underline-offset-4"
+                        className="text-[13.5px] font-medium text-brand-blue underline underline-offset-4"
                       >
                         View records
                       </Link>
@@ -83,9 +83,9 @@ export default function BarangaysPage() {
 
       <div className="grid md:grid-cols-3 gap-5">
         {barangays.slice(0, 3).map((b) => (
-          <div key={b.id} className="bg-surface border border-border  p-5">
-            <h2 className="font-heading text-[18px] font-semibold text-brand-navy">Barangay {b.name}</h2>
-            <dl className="mt-3 space-y-2.5 text-[13px]">
+          <div key={b.id} className="bg-surface border border-border rounded-sm p-5">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">Barangay {b.name}</h2>
+            <dl className="mt-3 space-y-2.5 text-[13.5px]">
               <div className="flex items-start gap-2">
                 <MapPin size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
                 <span className="text-text-secondary">{b.address}</span>
@@ -101,7 +101,7 @@ export default function BarangaysPage() {
             </dl>
             <Link
               href="/admin/complaints"
-              className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+              className="mt-4 inline-flex items-center gap-1 text-[13.5px] font-medium text-brand-blue hover:underline"
             >
               View complaint records
             </Link>

@@ -1,20 +1,20 @@
+import { Info } from "lucide-react";
+
 /**
- * Honest demonstration label.
+ * Honest demonstration label (anti-slop R-23, R-38).
  * The records in this build are thesis demonstration data, not real
- * municipal records, so the label appears wherever records appear.
- * It is styled as a document annotation: a rule, a small caps label, text.
+ * municipal records, so the label is visible wherever records appear.
  */
 export function DemoNotice({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-brand-gold bg-accent-weak px-3.5 py-2.5 ${className}`}
+      className={`flex items-start gap-2 rounded-md border border-[#E4D3A4] bg-[#FFF9E9] px-3 py-2 text-[12px] text-[#6B5316] ${className}`}
       role="note"
     >
-      <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-warning">
-        Demonstration data
-      </span>
-      <p className="text-[12.5px] leading-relaxed text-[#5A4A28]">
-        Names, records, and figures are sample data for a thesis prototype, not
+      <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <p>
+        <span className="font-semibold">Demonstration system.</span> The records,
+        names, and figures shown are sample data for a thesis prototype, not
         actual municipal records.
       </p>
     </div>

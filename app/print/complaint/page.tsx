@@ -20,37 +20,37 @@ export default async function PrintComplaintPage({
     <div className="min-h-screen bg-[#ECEEF2] py-8 print:bg-white print:py-0">
       <PrintControls />
 
-      <article className="mx-auto max-w-[794px] bg-white px-12 py-10 print:max-w-none print:px-0 print:py-0">
+      <article className="mx-auto max-w-[794px] bg-white px-12 py-10 shadow-md print:shadow-none print:max-w-none print:px-0 print:py-0">
         {/* Institutional letterhead */}
         <header className="text-center">
           <div className="flex items-center justify-center gap-4">
             <MunicipalSeal size={66} />
             <div className="text-left">
-              <p className="text-[12.5px] text-[#5C5C55]">Republic of the Philippines</p>
+              <p className="text-[12px] text-[#526071]">Republic of the Philippines</p>
               <p className="text-[13px] font-semibold text-brand-navy">
                 Municipality of Lidlidda, Ilocos Sur
               </p>
-              <p className="text-[11px] text-[#5C5C55]">
+              <p className="text-[11.5px] text-[#526071]">
                 Under the supervision of the DILG Municipal Office
               </p>
             </div>
           </div>
           <div className="mt-4 h-[2px] bg-brand-gold" aria-hidden="true" />
-          <h1 className="mt-5 text-[18px] font-semibold tracking-wide text-brand-navy uppercase">
+          <h1 className="mt-5 text-[19px] font-bold tracking-wide text-brand-navy uppercase">
             Complaint Acknowledgment
           </h1>
-          <p className="mt-1 text-[12.5px] text-[#5C5C55]">
+          <p className="mt-1 text-[12px] text-[#526071]">
             BaraAction | Community Complaint Handling System
           </p>
         </header>
 
         <section className="mt-7">
-          <div className="flex items-center justify-between border border-[#DCDAD2] bg-[#FBFAF7] px-4 py-3">
+          <div className="flex items-center justify-between border border-[#DDE2E9] bg-[#F8F9FB] px-4 py-3">
             <div>
               <p className="text-[10.5px] uppercase tracking-wider text-[#64748B]">
                 Tracking Number
               </p>
-              <p className="tnum text-[17px] font-semibold text-brand-blue">
+              <p className="tnum text-[17px] font-bold text-brand-blue">
                 {complaint.trackingNumber}
               </p>
             </div>
@@ -71,7 +71,7 @@ export default async function PrintComplaintPage({
             concerned barangay.
           </p>
 
-          <table className="mt-5 w-full border-collapse text-[12.5px]">
+          <table className="mt-5 w-full border-collapse text-[12px]">
             <tbody>
               {[
                 ["Complaint Title", complaint.title],
@@ -84,11 +84,11 @@ export default async function PrintComplaintPage({
                 ["Incident Location", complaint.incidentLocation],
                 ["Current Status", complaint.status],
               ].map(([label, value], i) => (
-                <tr key={label} className={i % 2 === 0 ? "bg-[#FBFAF7]" : ""}>
-                  <th className="w-[170px] border border-[#DCDAD2] px-3 py-2 text-left font-semibold text-[#5C5C55] align-top">
+                <tr key={label} className={i % 2 === 0 ? "bg-[#F8F9FB]" : ""}>
+                  <th className="w-[170px] border border-[#DDE2E9] px-3 py-2 text-left font-semibold text-[#526071] align-top">
                     {label}
                   </th>
-                  <td className="border border-[#DCDAD2] px-3 py-2 text-[#182230]">
+                  <td className="border border-[#DDE2E9] px-3 py-2 text-[#182230]">
                     {value}
                   </td>
                 </tr>
@@ -100,14 +100,14 @@ export default async function PrintComplaintPage({
             <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
               Complaint Description
             </p>
-            <p className="mt-1.5 border border-[#DCDAD2] px-3 py-2.5 text-[12.5px] leading-relaxed text-[#182230]">
+            <p className="mt-1.5 border border-[#DDE2E9] px-3 py-2.5 text-[12px] leading-relaxed text-[#182230]">
               {complaint.description}
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-8 text-[11px]">
+          <div className="mt-6 grid grid-cols-2 gap-8 text-[11.5px]">
             <div>
-              <p className="text-[#5C5C55]">Received by:</p>
+              <p className="text-[#526071]">Received by:</p>
               <div className="mt-8 border-t border-[#182230] pt-1.5">
                 <p className="font-semibold text-[#182230]">
                   {barangay?.captain ?? "Barangay Administrator"}
@@ -116,7 +116,7 @@ export default async function PrintComplaintPage({
               </div>
             </div>
             <div>
-              <p className="text-[#5C5C55]">Complainant signature:</p>
+              <p className="text-[#526071]">Complainant signature:</p>
               <div className="mt-8 border-t border-[#182230] pt-1.5">
                 <p className="font-semibold text-[#182230]">
                   {complaint.isAnonymous ? "Anonymous" : complaint.complainantName}
@@ -126,7 +126,7 @@ export default async function PrintComplaintPage({
             </div>
           </div>
 
-          <div className="mt-7 border-t border-[#DCDAD2] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
+          <div className="mt-7 border-t border-[#DDE2E9] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
             <p>
               Please keep this acknowledgment for your records. Present the
               tracking number when following up on your complaint. For inquiries,

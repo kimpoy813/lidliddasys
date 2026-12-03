@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MapPin, Phone, Mail } from "lucide-react";
 import { DemoNotice } from "@/components/ui/demo-notice";
 import { ServiceDirectory } from "@/components/public/service-directory";
+import { MunicipalSeal } from "@/components/brand/seal";
 import { complaints } from "@/lib/data";
 
 const process = [
@@ -56,67 +57,105 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Masthead statement. A municipal notice leads with the statement and
-          one action, not a split layout with an aside card. */}
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-[1180px] px-5 py-12 sm:px-8 lg:py-16">
-          <p className="section-mark">Official complaint service</p>
-          <h1 className="mt-5 max-w-[19ch] text-[40px] font-semibold leading-[1.04] tracking-[-0.02em] text-brand-navy sm:text-[54px] lg:text-[60px]">
-            Report a concern in your barangay.
-          </h1>
-          <div className="mt-6 grid gap-x-14 gap-y-6 lg:grid-cols-[1.15fr_1fr]">
-            <p className="max-w-[58ch] text-[17px] leading-[1.65] text-text-secondary">
-              File a complaint with the Municipality of Lidlidda and follow it
-              through to resolution. Every complaint receives a tracking number,
-              and every action taken on it is recorded.
-            </p>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:justify-end">
-              <Link
-                href="/sign-in"
-                className="inline-flex h-11 items-center justify-center bg-primary px-6 text-[15px] font-medium text-white transition-colors hover:bg-primary-hover"
-              >
-                File a complaint
-              </Link>
-              <Link
-                href="/track"
-                className="inline-flex h-11 items-center justify-center border border-border-strong px-6 text-[15px] font-medium text-text-primary transition-colors hover:bg-surface-muted"
-              >
-                Track a complaint
-              </Link>
-            </div>
-          </div>
-
-          {/* Facts as a ruled ledger, not as stat tiles */}
-          <dl className="mt-11 grid gap-y-5 border-t border-border pt-6 sm:grid-cols-3 sm:gap-x-10">
+      {/* Hero: utilitarian civic banner */}
+      <section className="border-b-2 border-brand-navy bg-surface">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+          <div className="grid gap-10 py-12 lg:grid-cols-[1fr_380px] lg:gap-16 lg:py-16">
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted">
-                Participating barangays
-              </dt>
-              <dd className="mt-1 font-heading text-[26px] font-semibold leading-none text-brand-navy">
-                <span className="tnum">{activeBarangays}</span>
-              </dd>
+              <p className="eyebrow">Municipality of Lidlidda, Ilocos Sur</p>
+              <h1 className="mt-4 max-w-[16ch] font-heading text-[38px] font-bold leading-[1.06] tracking-tight text-brand-navy sm:text-[48px] lg:text-[56px]">
+                Report a community concern. Follow it through.
+              </h1>
+              <p className="mt-5 max-w-[620px] text-[17px] leading-relaxed text-text-secondary">
+                BaraAction is the official complaint handling system of the
+                Municipality of Lidlidda. File a complaint, receive a tracking
+                number, and see every action taken until the concern is resolved.
+              </p>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href="/sign-in"
+                  className="inline-flex h-12 items-center justify-center gap-2 bg-primary px-6 text-[16px] font-semibold text-white transition-colors hover:bg-primary-hover"
+                >
+                  File a complaint
+                  <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/track"
+                  className="inline-flex h-12 items-center justify-center border-2 border-brand-navy px-6 text-[16px] font-semibold text-brand-navy transition-colors hover:bg-surface-muted"
+                >
+                  Track a complaint
+                </Link>
+              </div>
+
+              <dl className="mt-10 grid max-w-[620px] grid-cols-2 border-t border-border pt-5 sm:grid-cols-3">
+                <div className="pr-4">
+                  <dt className="text-[13px] text-text-muted">Participating barangays</dt>
+                  <dd className="mt-0.5 font-heading text-[26px] font-bold text-brand-navy">
+                    {activeBarangays}
+                  </dd>
+                </div>
+                <div className="border-l border-border px-4">
+                  <dt className="text-[13px] text-text-muted">Complaint channels</dt>
+                  <dd className="mt-0.5 font-heading text-[18px] font-bold leading-snug text-brand-navy">
+                    Online and walk-in
+                  </dd>
+                </div>
+                <div className="col-span-2 mt-4 border-t border-border pt-4 sm:col-span-1 sm:mt-0 sm:border-l sm:border-t-0 sm:pl-4 sm:pr-0">
+                  <dt className="text-[13px] text-text-muted">Demonstration records</dt>
+                  <dd className="mt-0.5 font-heading text-[18px] font-bold leading-snug text-brand-navy">
+                    {filedRecords} sample complaints
+                  </dd>
+                </div>
+              </dl>
             </div>
-            <div className="sm:border-l sm:border-border sm:pl-10">
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted">
-                Complaint channels
-              </dt>
-              <dd className="mt-1.5 text-[15px] font-medium text-brand-navy">
-                Online and walk-in
-              </dd>
-            </div>
-            <div className="sm:border-l sm:border-border sm:pl-10">
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted">
-                Demonstration records
-              </dt>
-              <dd className="mt-1.5 text-[15px] font-medium text-brand-navy">
-                <span className="tnum">{filedRecords}</span> sample complaints
-              </dd>
-            </div>
-          </dl>
+
+            {/* Notice panel: institutional context, not stock photography */}
+            <aside className="border-t-4 border-brand-gold bg-surface-muted px-6 py-6 lg:self-start">
+              <div className="flex items-center gap-3">
+                <MunicipalSeal size={46} />
+                <div>
+                  <p className="font-heading text-[15px] font-bold text-brand-navy">
+                    Office of the Municipal Mayor
+                  </p>
+                  <p className="text-[13px] text-text-secondary">
+                    DILG Municipal Office
+                  </p>
+                </div>
+              </div>
+              <hr className="my-5 border-border" />
+              <h2 className="font-heading text-[17px] font-bold text-brand-navy">
+                Before you file
+              </h2>
+              <ul className="mt-3 space-y-3">
+                {[
+                  "Know the barangay and the date the incident happened.",
+                  "Describe the concern plainly and attach photos if you have them.",
+                  "For emergencies, contact your barangay office or emergency services directly.",
+                ].map((item) => (
+                  <li
+                    key={item}
+                    className="flex gap-2.5 text-[15px] leading-relaxed text-text-secondary"
+                  >
+                    <span
+                      className="mt-2 h-1.5 w-1.5 shrink-0 bg-brand-gold"
+                      aria-hidden="true"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <hr className="my-5 border-border" />
+              <p className="text-[14px] leading-relaxed text-text-secondary">
+                Walk-in complaints are recorded by the Barangay Administrator
+                during office hours, Monday to Friday, 8:00 AM to 5:00 PM.
+              </p>
+            </aside>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1180px] px-5 pt-6 sm:px-8">
+      <div className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-6">
         <DemoNotice />
       </div>
 
@@ -124,84 +163,92 @@ export default function HomePage() {
       <section
         id="services"
         aria-labelledby="services-heading"
-        className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8"
+        className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6"
       >
-        <div className="grid gap-10 lg:grid-cols-[290px_1fr] lg:gap-16">
+        <div className="grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-16">
           <div>
             <h2
               id="services-heading"
-              className="text-[28px] font-semibold leading-tight tracking-[-0.015em] text-brand-navy"
+              className="font-heading text-[32px] font-bold leading-tight tracking-tight text-brand-navy"
             >
-              Services
+              Municipal services
             </h2>
-            <p className="mt-2.5 border-t border-border pt-3 text-[14px] leading-relaxed text-text-secondary">
-              Start with the service you need. Each one opens the correct form or
-              guidance page. Walk-in assistance is available at every barangay
-              hall.
+            <p className="mt-3 text-[16px] leading-relaxed text-text-secondary">
+              Start with the service you need. Each service opens the correct
+              form or guidance page, and walk-in assistance remains available at
+              every barangay hall.
             </p>
-            <p className="mt-5 text-[13px] leading-relaxed text-text-secondary">
-              Not sure where to start? Call the Municipal Hall at{" "}
-              <a
-                href="tel:+63776330100"
-                className="tnum font-medium text-brand-navy underline decoration-1 underline-offset-2"
-              >
-                (077) 633-0100
-              </a>
-              , Monday to Friday.
-            </p>
+            <div className="mt-6 border-l-4 border-brand-gold pl-4">
+              <p className="text-[14px] leading-relaxed text-text-secondary">
+                Not sure where to start? Call the Municipal Hall at{" "}
+                <a
+                  href="tel:+63776330100"
+                  className="tnum font-semibold text-brand-navy underline underline-offset-4"
+                >
+                  (077) 633-0100
+                </a>
+                .
+              </p>
+            </div>
           </div>
           <ServiceDirectory />
         </div>
       </section>
 
-      {/* Process — a numbered procedure, printed plain */}
+      {/* Process */}
       <section
         aria-labelledby="process-heading"
-        className="border-y border-border bg-surface"
+        className="border-y-2 border-brand-navy bg-brand-navy text-white"
       >
-        <div className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8">
-          <div className="grid gap-8 lg:grid-cols-[290px_1fr] lg:gap-16">
-            <div>
-              <h2
-                id="process-heading"
-                className="text-[28px] font-semibold leading-tight tracking-[-0.015em] text-brand-navy"
-              >
-                How a complaint is handled
-              </h2>
-              <p className="mt-2.5 border-t border-border pt-3 text-[14px] leading-relaxed text-text-secondary">
-                Online and walk-in complaints enter the same record. Nothing is
-                deleted, so the history stays auditable.
-              </p>
-            </div>
-
-            <ol className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-              {process.map((step) => (
-                <li key={step.number} className="border-t-2 border-brand-navy pt-3">
-                  <span className="tnum text-[12.5px] font-semibold tracking-[0.05em] text-text-muted">
-                    {step.number}
-                  </span>
-                  <h3 className="mt-1 text-[18px] font-semibold leading-snug text-brand-navy">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
-                    {step.description}
-                  </p>
-                </li>
-              ))}
-            </ol>
+        <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="font-heading text-[13px] font-bold uppercase tracking-[0.12em] text-brand-gold">
+              The complaint process
+            </p>
+            <h2
+              id="process-heading"
+              className="mt-2 font-heading text-[32px] font-bold leading-tight tracking-tight"
+            >
+              One record from filing to resolution.
+            </h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-white/75">
+              Online and walk-in complaints enter the same record. Nothing is
+              removed, so the history stays auditable.
+            </p>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-2 border-t border-border pt-5">
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+            {process.map((step, index) => (
+              <li
+                key={step.number}
+                className={`lg:px-6 ${
+                  index === 0 ? "lg:pl-0" : "lg:border-l lg:border-white/20"
+                } ${index === process.length - 1 ? "lg:pr-0" : ""}`}
+              >
+                <span className="font-heading text-[15px] font-bold text-brand-gold">
+                  {step.number}
+                </span>
+                <h3 className="mt-2 font-heading text-[20px] font-bold leading-snug">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/75">
+                  {step.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/20 pt-6">
             <Link
               href="/how-to-file"
-              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-brand-blue underline decoration-1 underline-offset-2 hover:decoration-2"
+              className="inline-flex items-center gap-2 text-[15px] font-semibold text-white underline decoration-brand-gold decoration-2 underline-offset-[6px] hover:text-brand-gold"
             >
               Read the full filing procedure
-              <ArrowRight size={14} aria-hidden="true" />
+              <ArrowRight size={15} aria-hidden="true" />
             </Link>
             <Link
               href="/track"
-              className="text-[14px] text-text-secondary underline decoration-1 underline-offset-2 hover:text-brand-navy"
+              className="text-[15px] text-white/75 underline underline-offset-4 hover:text-white"
             >
               Track an existing complaint
             </Link>
@@ -209,20 +256,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Responsibilities and channels */}
+      {/* Accountability split */}
       <section
         aria-labelledby="accountability-heading"
-        className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8"
+        className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6"
       >
-        <div className="grid gap-10 lg:grid-cols-[1fr_400px] lg:gap-16">
+        <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div>
+            <p className="eyebrow">Accountability</p>
             <h2
               id="accountability-heading"
-              className="text-[28px] font-semibold leading-tight tracking-[-0.015em] text-brand-navy"
+              className="mt-2 font-heading text-[32px] font-bold leading-tight tracking-tight text-brand-navy"
             >
-              Who handles your complaint
+              Designed for residents, reviewed by the municipality.
             </h2>
-            <div className="prose-civic mt-3 border-t border-border pt-4">
+            <div className="mt-5 space-y-4 text-[16px] leading-relaxed text-text-secondary">
               <p>
                 BaraAction is used by the DILG Municipal Office, the barangay
                 administrators of participating barangays, and residents of
@@ -235,100 +283,100 @@ export default function HomePage() {
                 and is handled under the Data Privacy Act of 2012.
               </p>
             </div>
-            <div className="mt-5 flex flex-wrap gap-x-7 gap-y-2">
+            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
               <Link
                 href="/about"
-                className="text-[14px] font-medium text-brand-blue underline decoration-1 underline-offset-2 hover:decoration-2"
+                className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue underline decoration-2 underline-offset-4 hover:text-primary-hover"
               >
                 About the system
+                <ArrowRight size={14} aria-hidden="true" />
               </Link>
               <Link
                 href="/privacy"
-                className="text-[14px] font-medium text-brand-blue underline decoration-1 underline-offset-2 hover:decoration-2"
+                className="text-[15px] font-semibold text-brand-blue underline decoration-2 underline-offset-4 hover:text-primary-hover"
               >
                 Privacy notice
               </Link>
             </div>
           </div>
 
-          <div className="border-t-2 border-brand-navy">
-            <h3 className="border-b border-border py-3 text-[11px] font-bold uppercase tracking-[0.09em] text-text-secondary">
+          <div className="border-t-2 border-brand-navy bg-surface">
+            <h3 className="border-b border-border px-5 py-4 font-heading text-[18px] font-bold text-brand-navy">
               Filing channels
             </h3>
-            <div className="border-b border-border py-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h4 className="text-[15px] font-semibold text-brand-navy">
+            <div className="border-b border-border px-5 py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="font-heading text-[16px] font-bold text-brand-navy">
                   Online through the resident portal
                 </h4>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-success">
+                <span className="text-[13px] font-semibold uppercase tracking-wide text-brand-green">
                   Available
                 </span>
               </div>
-              <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">
+              <p className="mt-1.5 text-[15px] leading-relaxed text-text-secondary">
                 Register a resident account to file, attach evidence, and receive
                 status updates.
               </p>
               <Link
                 href="/register"
-                className="mt-2 inline-block text-[13px] font-medium text-brand-blue underline decoration-1 underline-offset-2"
+                className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue underline underline-offset-4"
               >
                 Create a resident account
+                <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
-            <div className="py-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h4 className="text-[15px] font-semibold text-brand-navy">
+            <div className="px-5 py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="font-heading text-[16px] font-bold text-brand-navy">
                   Walk-in at the barangay hall
                 </h4>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-text-muted">
+                <span className="text-[13px] font-semibold uppercase tracking-wide text-text-secondary">
                   Office hours
                 </span>
               </div>
-              <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">
+              <p className="mt-1.5 text-[15px] leading-relaxed text-text-secondary">
                 A Barangay Administrator records the complaint and issues a
                 printed acknowledgment with your tracking number.
               </p>
               <Link
                 href="/how-to-file#walk-in"
-                className="mt-2 inline-block text-[13px] font-medium text-brand-blue underline decoration-1 underline-offset-2"
+                className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue underline underline-offset-4"
               >
                 Walk-in requirements
+                <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Questions and contact */}
+      {/* FAQ + contact */}
       <section
         aria-labelledby="faq-heading"
         className="border-t border-border bg-surface"
       >
-        <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_300px] lg:gap-16">
+        <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_360px] lg:gap-16">
           <div>
+            <p className="eyebrow">Questions</p>
             <h2
               id="faq-heading"
-              className="text-[28px] font-semibold leading-tight tracking-[-0.015em] text-brand-navy"
+              className="mt-2 font-heading text-[32px] font-bold leading-tight tracking-tight text-brand-navy"
             >
-              Common questions
+              Frequently asked questions
             </h2>
-            <div className="mt-3 border-t border-border">
+            <div className="mt-6 border-t-2 border-brand-navy">
               {faqs.map((faq, i) => (
-                <details
-                  key={faq.q}
-                  className="group border-b border-border"
-                  open={i === 0}
-                >
-                  <summary className="flex min-h-12 cursor-pointer list-none items-start justify-between gap-5 py-3.5 text-[15px] font-medium text-brand-navy">
+                <details key={faq.q} className="group border-b border-border" open={i === 0}>
+                  <summary className="flex min-h-12 cursor-pointer list-none items-start justify-between gap-4 py-4 font-heading text-[17px] font-bold text-brand-navy">
                     {faq.q}
                     <span
-                      className="mt-0.5 shrink-0 text-[18px] font-normal leading-none text-text-muted transition-transform group-open:rotate-45"
+                      className="mt-0.5 shrink-0 font-heading text-[22px] font-normal leading-none text-text-muted transition-transform group-open:rotate-45"
                       aria-hidden="true"
                     >
                       +
                     </span>
                   </summary>
-                  <p className="max-w-[68ch] pb-4 pr-8 text-[14px] leading-[1.7] text-text-secondary">
+                  <p className="pb-4 pr-8 text-[15.5px] leading-relaxed text-text-secondary">
                     {faq.a}
                   </p>
                 </details>
@@ -336,50 +384,56 @@ export default function HomePage() {
             </div>
             <Link
               href="/help"
-              className="mt-4 inline-block text-[14px] font-medium text-brand-blue underline decoration-1 underline-offset-2"
+              className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-blue underline decoration-2 underline-offset-4"
             >
               All help topics
+              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
 
-          <aside className="lg:border-l lg:border-border lg:pl-10">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.09em] text-text-secondary">
-              Contact
+          <aside className="border-t-4 border-brand-gold bg-surface-muted p-6 lg:self-start">
+            <h2 className="font-heading text-[20px] font-bold text-brand-navy">
+              Contact and assistance
             </h2>
-            <p className="mt-2.5 text-[13px] leading-relaxed text-text-secondary">
+            <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">
               For help filing or tracking a complaint, contact the Municipal Hall
               or visit your barangay office.
             </p>
-            <address className="mt-4 space-y-2.5 text-[13px] not-italic leading-relaxed text-text-secondary">
-              <p>
-                Municipal Hall, Poblacion
-                <br />
-                Lidlidda, Ilocos Sur
+            <address className="mt-5 space-y-4 text-[15px] not-italic">
+              <p className="flex items-start gap-3">
+                <MapPin size={18} className="mt-0.5 shrink-0 text-brand-blue" aria-hidden="true" />
+                <span className="text-text-secondary">
+                  Municipal Hall, Poblacion
+                  <br />
+                  Lidlidda, Ilocos Sur
+                </span>
               </p>
-              <p>
+              <p className="flex items-start gap-3">
+                <Phone size={18} className="mt-0.5 shrink-0 text-brand-blue" aria-hidden="true" />
                 <a
                   href="tel:+63776330100"
-                  className="tnum underline decoration-1 underline-offset-2 hover:text-brand-navy"
+                  className="tnum text-text-secondary underline underline-offset-4 hover:text-brand-navy"
                 >
                   (077) 633-0100
                 </a>
               </p>
-              <p>
+              <p className="flex items-start gap-3">
+                <Mail size={18} className="mt-0.5 shrink-0 text-brand-blue" aria-hidden="true" />
                 <a
                   href="mailto:complaints@lidlidda.gov.ph"
-                  className="break-all underline decoration-1 underline-offset-2 hover:text-brand-navy"
+                  className="break-all text-text-secondary underline underline-offset-4 hover:text-brand-navy"
                 >
                   complaints@lidlidda.gov.ph
                 </a>
               </p>
-              <p className="text-text-muted">
-                Monday to Friday, 8:00 AM to 5:00 PM
-              </p>
             </address>
+            <hr className="my-5 border-border" />
+            <p className="text-[14px] leading-relaxed text-text-secondary">
+              Monday to Friday, 8:00 AM to 5:00 PM, except public holidays.
+            </p>
           </aside>
         </div>
       </section>
-
     </>
   );
 }

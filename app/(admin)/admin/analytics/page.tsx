@@ -22,19 +22,19 @@ export const metadata: Metadata = {
 };
 
 const channelData = [
-  { label: "Online", value: complaints.filter((c) => c.channel === "Online").length, color: "#1F3566" },
-  { label: "Walk-in", value: complaints.filter((c) => c.channel === "Walk-in").length, color: "#A68A4B" },
+  { label: "Online", value: complaints.filter((c) => c.channel === "Online").length, color: "#2346A0" },
+  { label: "Walk-in", value: complaints.filter((c) => c.channel === "Walk-in").length, color: "#D2A52C" },
 ];
 
 const statusData = [
-  { status: "Submitted", count: complaints.filter((c) => c.status === "Submitted").length, color: "#1F3566" },
-  { status: "Under Review", count: complaints.filter((c) => c.status === "Under Review").length, color: "#4B3D77" },
-  { status: "Assigned", count: complaints.filter((c) => c.status === "Assigned").length, color: "#1D5A68" },
-  { status: "In Progress", count: complaints.filter((c) => c.status === "In Progress").length, color: "#A68A4B" },
-  { status: "Resolved", count: complaints.filter((c) => c.status === "Resolved").length, color: "#2C5D45" },
-  { status: "Closed", count: complaints.filter((c) => c.status === "Closed").length, color: "#9A998F" },
-  { status: "Rejected", count: complaints.filter((c) => c.status === "Rejected").length, color: "#8E2B2B" },
-  { status: "Reopened", count: complaints.filter((c) => c.status === "Reopened").length, color: "#8A5A14" },
+  { status: "Submitted", count: complaints.filter((c) => c.status === "Submitted").length, color: "#2346A0" },
+  { status: "Under Review", count: complaints.filter((c) => c.status === "Under Review").length, color: "#65469C" },
+  { status: "Assigned", count: complaints.filter((c) => c.status === "Assigned").length, color: "#17657A" },
+  { status: "In Progress", count: complaints.filter((c) => c.status === "In Progress").length, color: "#D2A52C" },
+  { status: "Resolved", count: complaints.filter((c) => c.status === "Resolved").length, color: "#28734A" },
+  { status: "Closed", count: complaints.filter((c) => c.status === "Closed").length, color: "#8995A8" },
+  { status: "Rejected", count: complaints.filter((c) => c.status === "Rejected").length, color: "#B4232D" },
+  { status: "Reopened", count: complaints.filter((c) => c.status === "Reopened").length, color: "#9A5B12" },
 ];
 
 export default function AnalyticsPage() {
@@ -83,7 +83,7 @@ export default function AnalyticsPage() {
                 />
               ))}
             </div>
-            <p className="mt-2.5 text-[13px] text-text-secondary">
+            <p className="mt-2.5 text-[13.5px] text-text-secondary">
               Total of <span className="tnum font-semibold">{complaints.length}</span>{" "}
               complaints in the current records.
             </p>
@@ -136,7 +136,7 @@ export default function AnalyticsPage() {
         </ChartPanel>
       </div>
 
-      <p className="border-t border-border pt-4 text-[13px] text-text-secondary">
+      <p className="border-t border-border pt-4 text-[13.5px] text-text-secondary">
         These figures are descriptive and come only from recorded complaint data.
         The system does not generate predictive or automated assessments.
       </p>

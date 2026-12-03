@@ -37,23 +37,23 @@ export default async function ResidentComplaintDetailPage({
     <div className="max-w-3xl mx-auto space-y-5">
       <Link
         href="/resident"
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
+        className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
         Back to My Complaints
       </Link>
 
-      <div className="bg-surface border border-border  px-5 py-5">
+      <div className="bg-surface border border-border rounded-sm px-5 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="tnum text-[14px] font-semibold text-brand-blue">
             {complaint.trackingNumber}
           </span>
           <StatusBadge status={complaint.status} />
         </div>
-        <h1 className="mt-2.5 font-heading text-[20px] font-semibold tracking-tight text-text-primary leading-snug">
+        <h1 className="mt-2.5 font-heading text-[20px] font-bold tracking-tight text-text-primary leading-snug">
           {complaint.title}
         </h1>
-        <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-text-secondary">
+        <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13.5px] text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
             <Calendar size={14} className="text-text-muted" aria-hidden="true" />
             Filed <span className="tnum">{complaint.dateFiled}</span>
@@ -72,7 +72,7 @@ export default async function ResidentComplaintDetailPage({
       {/* Plain-language progress: what stage it is at and what happens next */}
       <section className="border border-border bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
-          <h2 className="font-heading text-[18px] font-semibold text-brand-navy">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
             Progress
           </h2>
           <span className="text-[14px] text-text-secondary">
@@ -141,7 +141,7 @@ export default async function ResidentComplaintDetailPage({
               ? "Action needed from you"
               : "What happens next"}
           </p>
-          <p className="mt-1 text-[15px] leading-relaxed text-text-primary">
+          <p className="mt-1 text-[15.5px] leading-relaxed text-text-primary">
             {complaint.status === "Resolved"
               ? "Confirm whether the concern was fixed. If it is still there, reopen the complaint and the barangay will review it again."
               : complaint.status === "Closed"
@@ -160,10 +160,10 @@ export default async function ResidentComplaintDetailPage({
       </section>
 
       {complaint.status === "Resolved" && (
-        <div className=" border border-[#CDE5D7] bg-[#EAEFE9] px-5 py-4">
+        <div className="rounded-sm border border-[#CDE5D7] bg-[#EAF5EE] px-5 py-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={18} className="text-brand-green" aria-hidden="true" />
-            <h2 className="text-[14px] font-semibold text-brand-green">
+            <h2 className="text-[14.5px] font-semibold text-brand-green">
               This complaint has been resolved
             </h2>
           </div>
@@ -174,11 +174,11 @@ export default async function ResidentComplaintDetailPage({
         </div>
       )}
 
-      <div className="bg-surface border border-border  px-5 py-5">
-        <h2 className="font-heading text-[18px] font-semibold text-brand-navy">
+      <div className="bg-surface border border-border rounded-sm px-5 py-5">
+        <h2 className="font-heading text-[18px] font-bold text-brand-navy">
           Complaint details
         </h2>
-        <p className="mt-2.5 text-[14px] leading-relaxed text-text-secondary">
+        <p className="mt-2.5 text-[14.5px] leading-relaxed text-text-secondary">
           {complaint.description}
         </p>
         <dl className="mt-5 grid sm:grid-cols-2 gap-4 pt-4 border-t border-border">
@@ -216,15 +216,15 @@ export default async function ResidentComplaintDetailPage({
       </div>
 
       {complaint.evidence.length > 0 && (
-        <div className="bg-surface border border-border  px-5 py-5">
-          <h2 className="font-heading text-[18px] font-semibold text-brand-navy">
+        <div className="bg-surface border border-border rounded-sm px-5 py-5">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
             Supporting evidence
           </h2>
           <ul className="mt-3.5 space-y-2">
             {complaint.evidence.map((file) => (
               <li
                 key={file.id}
-                className="flex items-center justify-between gap-3  border border-border bg-[#FBFAF7] px-3.5 py-2.5"
+                className="flex items-center justify-between gap-3 rounded-md border border-border bg-[#FAFBFC] px-3.5 py-2.5"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Paperclip size={15} className="text-text-muted shrink-0" aria-hidden="true" />
@@ -241,11 +241,11 @@ export default async function ResidentComplaintDetailPage({
         </div>
       )}
 
-      <div className="bg-surface border border-border  px-5 py-5">
-        <h2 className="font-heading text-[18px] font-semibold text-brand-navy">
+      <div className="bg-surface border border-border rounded-sm px-5 py-5">
+        <h2 className="font-heading text-[18px] font-bold text-brand-navy">
           Complaint timeline
         </h2>
-        <p className="mt-0.5 text-[13px] text-text-muted">
+        <p className="mt-0.5 text-[13.5px] text-text-muted">
           Status changes and actions taken on your complaint
         </p>
         <ol className="mt-5">
@@ -261,18 +261,18 @@ export default async function ResidentComplaintDetailPage({
                 className={`relative mt-1.5 h-[11px] w-[11px] rounded-full border-2 shrink-0 ${
                   i === complaint.timeline.length - 1
                     ? "border-brand-blue bg-brand-blue"
-                    : "border-[#B4B2A8] bg-surface"
+                    : "border-[#B8C0CC] bg-surface"
                 }`}
                 aria-hidden="true"
               />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[14px] font-semibold text-text-primary">
+                  <p className="text-[14.5px] font-semibold text-text-primary">
                     {entry.title}
                   </p>
                   <StatusBadge status={entry.status} />
                 </div>
-                <p className="mt-1 text-[13px] text-text-secondary leading-relaxed">
+                <p className="mt-1 text-[13.5px] text-text-secondary leading-relaxed">
                   {entry.description}
                 </p>
                 <p className="mt-1 tnum text-[12.5px] text-text-muted">

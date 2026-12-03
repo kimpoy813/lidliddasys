@@ -18,7 +18,7 @@ export function SettingsSection({
 
   return (
     <form
-      className="bg-surface border border-border "
+      className="bg-surface border border-border rounded-sm"
       onSubmit={(event) => {
         event.preventDefault();
         setSaved(true);
@@ -26,7 +26,7 @@ export function SettingsSection({
       }}
     >
       <div className="px-5 py-4 border-b border-border">
-        <h2 className="font-heading text-[18px] font-semibold text-brand-navy">{title}</h2>
+        <h2 className="font-heading text-[18px] font-bold text-brand-navy">{title}</h2>
       </div>
       <div className="p-5">{children}</div>
       <div className="px-5 py-4 border-t border-border flex items-center justify-end gap-3">

@@ -2,58 +2,63 @@
 
 /* ============================================================
    BaraAction — Municipality of Lidlidda, Ilocos Sur
-
-   Visual direction: official municipal print. Ink on paper.
-   One typeface for the interface; a serif reserved for titles.
-   Colour is used for meaning, not decoration. Structure is
-   carried by rules and whitespace rather than cards and shadows.
+   Institutional Design Tokens
    ============================================================ */
 
 :root {
-  /* Identity — deep official blue, one supporting gold, muted semantics */
-  --ink: #14213D;
-  --ink-soft: #1F3566;
-  --accent: #A68A4B;
-  --accent-weak: #F2EEE2;
+  /* Primary brand */
+  --brand-navy: #10184A;
+  --brand-blue: #2346A0;
+  --brand-gold: #E6B932;
+  --brand-red: #B4232D;
+  --brand-green: #28734A;
 
-  /* Paper */
-  --background: #F7F6F3;
+  /* Neutrals */
+  --background: #F5F6F8;
   --surface: #FFFFFF;
-  --surface-muted: #F1F0EB;
-  --border: #DCDAD2;
-  --border-strong: #B4B2A8;
+  --surface-muted: #EDF1FA;
+  --border: #DDE2E9;
 
-  /* Text — three steps only */
-  --text-primary: #1B1B18;
-  --text-secondary: #5C5C55;
-  --text-muted: #82827A;
+  --text-primary: #182230;
+  --text-secondary: #526071;
+  --text-muted: #64748B;
 
   /* Interactive */
-  --primary: #14213D;
-  --primary-hover: #0D1730;
-  --primary-active: #0A1226;
+  --primary: #2346A0;
+  --primary-hover: #1B367D;
+  --primary-active: #14295F;
   --primary-foreground: #FFFFFF;
-  --focus-ring: #3E5C9E;
-  --nav-selected: #22345C;
-  --disabled-bg: #E7E5DE;
-  --disabled-text: #8F8F87;
+  --focus-ring: #5475C7;
+  --nav-selected: #24346A;
+  --disabled-bg: #E5E7EB;
+  --disabled-text: #64748B;
 
-  /* Semantic — desaturated so they can sit beside the ink blue */
-  --success: #2C5D45;
-  --success-surface: #EAEFE9;
-  --warning: #7A5312;
-  --warning-surface: #F7F1E1;
-  --danger: #8E2B2B;
-  --danger-surface: #F6E9E8;
+  /* Semantic */
+  --success: #28734A;
+  --warning: #8A570F;
+  --danger: #B4232D;
 
-  /* Radius — squared. Institutional print has no rounded corners. */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
+  /* Radius — squared civic geometry (Swiss direction) */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
 
   /* Layout */
-  --sidebar-width: 252px;
-  --header-height: 60px;
+  --sidebar-width: 248px;
+  --header-height: 64px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 74, 0.06);
+  --shadow-md: 0 2px 6px rgba(16, 24, 74, 0.08);
+
+  /* Chart palette */
+  --chart-blue: #2346A0;
+  --chart-navy: #10184A;
+  --chart-blue-muted: #7691CA;
+  --chart-gold: #D2A52C;
+  --chart-green: #28734A;
+  --chart-slate: #8995A8;
+  --chart-red: #B4232D;
 }
 
 @theme inline {
@@ -61,13 +66,12 @@
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
 
-  --color-brand-navy: var(--ink);
-  --color-brand-blue: var(--ink-soft);
-  --color-brand-gold: var(--accent);
-  --color-brand-red: var(--danger);
-  --color-brand-green: var(--success);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-red: var(--brand-red);
+  --color-brand-green: var(--brand-green);
 
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
@@ -81,18 +85,18 @@
   --color-nav-selected: var(--nav-selected);
 
   --color-success: var(--success);
-  --color-success-surface: var(--success-surface);
   --color-warning: var(--warning);
-  --color-warning-surface: var(--warning-surface);
   --color-danger: var(--danger);
-  --color-danger-surface: var(--danger-surface);
 
-  --font-sans: "Public Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "Public Sans", Inter, Arial, sans-serif;
+  --font-heading: "Atkinson Hyperlegible", "Public Sans", Arial, sans-serif;
 
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 74, 0.06);
+  --shadow-md: 0 2px 6px rgba(16, 24, 74, 0.08);
 }
 
 html {
@@ -102,87 +106,66 @@ html {
 body {
   background: var(--background);
   color: var(--text-primary);
-  font-family: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Public Sans", Inter, Arial, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
-/* Display type. A high-contrast serif reads as departmental print;
-   it is the single strongest signal that this is not a template.
-   Only the serif carries negative tracking — UI text stays neutral. */
-h1,
-h2,
-h3,
+/* Display typography — Atkinson Hyperlegible headings (UI UX Pro Max:
+   Accessibility First pairing). Body copy remains Public Sans. */
+h1, h2, h3,
 .font-heading {
   font-family: var(--font-heading);
-  font-weight: 600;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-/* Long-form body copy gets slightly more leading than UI text. */
-.prose-civic {
-  font-size: 16.5px;
-  line-height: 1.72;
-  color: var(--text-secondary);
-}
-.prose-civic > * + * {
-  margin-top: 1em;
-}
-.prose-civic strong {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-.prose-civic a {
-  color: var(--ink-soft);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-/* Tabular numerals for all data */
+/* Tabular numerals for data */
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
 }
 
-/* Focus — visible, square, no glow */
+/* Focus visibility — 3px ring, WCAG 2.2 AA and UI UX Pro Max
+   "Accessible & Ethical" requirement */
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
+  border-radius: 2px;
 }
-
+/* Minimum interactive target — 44px where the control is icon-only or
+   standalone. Text links inside prose are exempt by WCAG target size
+   (inline exception). */
 .tap-target {
   min-height: 44px;
   min-width: 44px;
 }
 
+/* Selection */
 ::selection {
-  background: #D8DEEA;
-  color: var(--text-primary);
+  background: rgba(35, 70, 160, 0.18);
 }
 
-/* Scrollbar — quiet */
+/* Scrollbar — restrained */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #C9C7BF transparent;
+  scrollbar-color: #B8C0CC transparent;
 }
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #C9C7BF;
-  border: 3px solid transparent;
-  background-clip: content-box;
+  background: #B8C0CC;
+  border-radius: 4px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -217,54 +200,36 @@ h3,
   display: none;
 }
 
-/* Horizontal rules carry the structure in place of cards. */
-.rule {
+/* Swiss hairline: stronger horizontal rules on primary structure */
+.rule-strong {
+  border: 0;
+  border-top: 2px solid var(--brand-navy);
+}
+
+/* Eyebrow label — uppercase section marker */
+.eyebrow {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Utility: institutional section divider */
+.section-rule {
   border: 0;
   border-top: 1px solid var(--border);
 }
-.rule-strong {
-  border: 0;
-  border-top: 2px solid var(--ink);
-}
 
-/* Section marker: a rule with a short heavy segment, like a document
-   heading rule. Replaces the coloured eyebrow chips. */
-.section-mark {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.085em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-.section-mark::before {
-  content: "";
-  display: block;
-  width: 22px;
-  height: 2px;
-  background: var(--accent);
-  flex: none;
-}
-
-/* Retained as an alias so existing markup keeps working. */
-.eyebrow {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.085em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
+/* Utility: heritage gold accent rule */
 .gold-rule {
-  height: 2px;
-  width: 28px;
-  background: var(--accent);
+  height: 4px;
+  width: 48px;
+  background: var(--brand-gold);
   border-radius: 0;
 }
 
-/* Tables — the workhorse of an administrative system */
+/* Table base */
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -272,20 +237,19 @@ h3,
 }
 .data-table thead th {
   text-align: left;
-  font-weight: 600;
-  font-size: 11.5px;
-  letter-spacing: 0.07em;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-secondary);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border-strong);
-  padding: 9px 14px;
+  background: var(--surface-muted);
+  border-bottom: 2px solid var(--brand-navy);
+  padding: 10px 14px;
   white-space: nowrap;
-  vertical-align: bottom;
 }
 .data-table tbody td {
-  padding: 11px 14px;
-  border-bottom: 1px solid #EDECE6;
+  padding: 12px 14px;
+  border-bottom: 1px solid #ECEFF3;
   vertical-align: middle;
   color: var(--text-primary);
 }
@@ -293,29 +257,7 @@ h3,
   border-bottom: 0;
 }
 .data-table tbody tr:hover td {
-  background: #FBFAF7;
-}
-
-/* Definition list used for record metadata */
-.meta-list {
-  font-size: 14px;
-}
-.meta-list > div {
-  display: grid;
-  grid-template-columns: minmax(120px, 34%) 1fr;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #EDECE6;
-}
-.meta-list > div:last-child {
-  border-bottom: 0;
-}
-.meta-list dt {
-  color: var(--text-secondary);
-}
-.meta-list dd {
-  color: var(--text-primary);
-  font-weight: 500;
+  background: #FAFBFC;
 }
 
 /* Skip link */
@@ -323,7 +265,7 @@ h3,
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--ink);
+  background: var(--brand-navy);
   color: #fff;
   padding: 10px 16px;
   z-index: 100;
@@ -333,7 +275,7 @@ h3,
   left: 8px;
   top: 8px;
 }
-
+/* Anti-slop R-39: explicit interaction affordances */
 a[href],
 button:not(:disabled),
 summary,

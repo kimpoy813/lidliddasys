@@ -14,10 +14,10 @@ export function ChartPanel({
   className?: string;
 }) {
   return (
-    <section className={`bg-surface border border-border  ${className}`}>
+    <section className={`bg-surface border border-border rounded-sm ${className}`}>
       <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3 border-b border-border">
         <div>
-          <h2 className="font-heading text-[18px] font-semibold text-brand-navy">{title}</h2>
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">{title}</h2>
           {description && (
             <p className="mt-0.5 text-[14px] text-text-secondary">{description}</p>
           )}
@@ -30,21 +30,21 @@ export function ChartPanel({
 }
 
 export const chartColors = {
-  blue: "#1F3566",
-  navy: "#14213D",
-  blueMuted: "#8FA3C7",
-  gold: "#A68A4B",
-  green: "#2C5D45",
-  slate: "#9A998F",
-  red: "#8E2B2B",
-  grid: "#EDECE6",
+  blue: "#2346A0",
+  navy: "#10184A",
+  blueMuted: "#7691CA",
+  gold: "#D2A52C",
+  green: "#28734A",
+  slate: "#8995A8",
+  red: "#B4232D",
+  grid: "#ECEFF3",
   axis: "#64748B",
 };
 
 export const tooltipStyle = {
   contentStyle: {
     backgroundColor: "#FFFFFF",
-    border: "1px solid #DCDAD2",
+    border: "1px solid #DDE2E9",
     borderRadius: "2px",
     fontSize: "13px",
     padding: "8px 12px",
@@ -56,7 +56,7 @@ export const tooltipStyle = {
     marginBottom: "4px",
   },
   itemStyle: {
-    color: "#5C5C55",
+    color: "#526071",
     padding: 0,
   },
 };
@@ -69,10 +69,10 @@ export function ChartLegend({
   return (
     <ul className="space-y-2">
       {items.map((item) => (
-        <li key={item.label} className="flex items-center justify-between gap-3 text-[14px]">
+        <li key={item.label} className="flex items-center justify-between gap-3 text-[14.5px]">
           <span className="flex items-center gap-2 text-text-secondary">
             <span
-              className="h-2.5 w-2.5 shrink-0"
+              className="h-2.5 w-2.5 rounded-[2px] shrink-0"
               style={{ backgroundColor: item.color }}
               aria-hidden="true"
             />

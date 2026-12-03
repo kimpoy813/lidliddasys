@@ -1,25 +1,18 @@
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 
-/**
- * Figures are presented as a ruled ledger: ruled columns on the page ground,
- * label above, number beneath. No tiles, no icons, no coloured backplates.
- */
 export function StatRow({
   children,
   columns = 6,
 }: {
   children: ReactNode;
-  columns?: 4 | 5 | 6;
+  columns?: 5 | 6;
 }) {
-  const cols =
-    columns === 4
-      ? "sm:grid-cols-2 xl:grid-cols-4"
-      : columns === 5
-        ? "sm:grid-cols-3 xl:grid-cols-5"
-        : "sm:grid-cols-3 xl:grid-cols-6";
   return (
     <div
-      className={`grid grid-cols-2 border-t-2 border-brand-navy bg-surface ${cols}`}
+      className={`bg-surface border border-border rounded-sm grid grid-cols-2 sm:grid-cols-3 ${
+        columns === 5 ? "xl:grid-cols-5" : "xl:grid-cols-6"
+      } divide-x divide-y xl:divide-y-0 divide-border`}
     >
       {children}
     </div>
@@ -30,24 +23,30 @@ export function Stat({
   label,
   value,
   detail,
-  last,
+  icon: Icon,
+  accent = "blue",
 }: {
   label: string;
   value: string | number;
   detail?: string;
-  /** Suppresses the right divider on the final column. */
-  last?: boolean;
+  icon?: LucideIcon;
+  accent?: "blue" | "green" | "gold" | "red" | "navy";
 }) {
+  const accentColor = {
+    blue: "text-brand-blue",
+    green: "text-brand-green",
+    gold: "text-[#D2A52C]",
+    red: "text-brand-red",
+    navy: "text-brand-navy",
+  }[accent];
+
   return (
-    <div
-      className={`border-b border-border px-4 py-4 sm:border-b-0 ${
-        last ? "" : "sm:border-r"
-      }`}
-    >
-      <p className="text-[11px] font-semibold uppercase leading-[1.4] tracking-[0.07em] text-text-secondary">
-        {label}
-      </p>
-      <p className="tnum mt-1.5 font-heading text-[26px] font-semibold leading-none text-brand-navy">
+    <div className="px-5 py-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12.5px] font-medium leading-snug text-text-secondary">{label}</p>
+        {Icon && <Icon size={15} className={`${accentColor} shrink-0`} strokeWidth={1.75} aria-hidden="true" />}
+      </div>
+      <p className="tnum mt-1.5 font-heading text-[30px] font-bold leading-none text-brand-navy">
         {value}
       </p>
       {detail && <p className="mt-1.5 text-[12.5px] text-text-muted">{detail}</p>}

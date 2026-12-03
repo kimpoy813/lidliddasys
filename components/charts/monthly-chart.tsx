@@ -73,13 +73,13 @@ export function CategoryBarChart({
     <ul className="space-y-3">
       {data.map((row) => (
         <li key={row.category}>
-          <div className="flex items-center justify-between gap-3 text-[13px]">
+          <div className="flex items-center justify-between gap-3 text-[13.5px]">
             <span className="text-text-secondary truncate">{row.category}</span>
             <span className="tnum font-medium text-text-primary shrink-0">{row.count}</span>
           </div>
-          <div className="mt-1.5 h-2  bg-[#EEF1F5] overflow-hidden">
+          <div className="mt-1.5 h-2 rounded-sm bg-[#EEF1F5] overflow-hidden">
             <div
-              className="h-full  bg-brand-blue"
+              className="h-full rounded-sm bg-brand-blue"
               style={{ width: `${(row.count / max) * 100}%` }}
             />
           </div>
@@ -105,9 +105,9 @@ export function BarangayBarChart({
             <span className="w-[104px] shrink-0 text-[13px] text-text-secondary truncate">
               {row.barangay}
             </span>
-            <div className="flex-1 h-2.5  bg-[#EEF1F5] overflow-hidden">
+            <div className="flex-1 h-2.5 rounded-sm bg-[#EEF1F5] overflow-hidden">
               <div
-                className="h-full  bg-brand-blue"
+                className="h-full rounded-sm bg-brand-blue"
                 style={{ width: `${(row.total / max) * 100}%` }}
               />
             </div>
@@ -157,18 +157,18 @@ export function StatusDonut({
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="tnum text-[22px] font-semibold text-text-primary leading-none">
+          <span className="tnum text-[24px] font-semibold text-text-primary leading-none">
             {total}
           </span>
-          <span className="text-[12.5px] text-text-muted mt-1">Total</span>
+          <span className="text-[12px] text-text-muted mt-1">Total</span>
         </div>
       </div>
       <ul className="flex-1 space-y-2">
         {data.map((slice) => (
-          <li key={slice.status} className="flex items-center justify-between gap-3 text-[13px]">
+          <li key={slice.status} className="flex items-center justify-between gap-3 text-[13.5px]">
             <span className="flex items-center gap-2 text-text-secondary">
               <span
-                className="h-2.5 w-2.5 shrink-0"
+                className="h-2.5 w-2.5 rounded-[2px] shrink-0"
                 style={{ backgroundColor: slice.color }}
                 aria-hidden="true"
               />

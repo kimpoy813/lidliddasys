@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Building2,
+  FileText,
+  Clock3,
+  Loader,
+  CheckCircle2,
+  Archive,
   Download,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
@@ -28,14 +34,14 @@ export const metadata: Metadata = {
 };
 
 const statusColors: Record<string, string> = {
-  Submitted: "#1F3566",
-  "Under Review": "#4B3D77",
-  Assigned: "#1D5A68",
-  "In Progress": "#A68A4B",
-  Resolved: "#2C5D45",
-  Closed: "#9A998F",
-  Rejected: "#8E2B2B",
-  Reopened: "#8A5A14",
+  Submitted: "#2346A0",
+  "Under Review": "#65469C",
+  Assigned: "#17657A",
+  "In Progress": "#D2A52C",
+  Resolved: "#28734A",
+  Closed: "#8995A8",
+  Rejected: "#B4232D",
+  Reopened: "#9A5B12",
 };
 
 export default function MunicipalOverviewPage() {
@@ -83,12 +89,12 @@ export default function MunicipalOverviewPage() {
       </PageHeader>
 
       <StatRow>
-        <Stat label="Participating Barangays" value={barangays.length} detail="All active" />
-        <Stat label="Total Complaints" value={total} detail="Current period" />
-        <Stat label="Pending Complaints" value={pending} detail="Submitted, review, reopened" />
-        <Stat label="In Progress" value={inProgress} detail="Assigned and ongoing" />
-        <Stat label="Resolved Complaints" value={resolved} detail="Awaiting confirmation" />
-        <Stat label="Closed Complaints" value={closed} detail="Completed records" last />
+        <Stat label="Participating Barangays" value={barangays.length} detail="All active" icon={Building2} accent="navy" />
+        <Stat label="Total Complaints" value={total} detail="Current period" icon={FileText} accent="blue" />
+        <Stat label="Pending Complaints" value={pending} detail="Submitted, review, reopened" icon={Clock3} accent="gold" />
+        <Stat label="In Progress" value={inProgress} detail="Assigned and ongoing" icon={Loader} accent="blue" />
+        <Stat label="Resolved Complaints" value={resolved} detail="Awaiting confirmation" icon={CheckCircle2} accent="green" />
+        <Stat label="Closed Complaints" value={closed} detail="Completed records" icon={Archive} accent="navy" />
       </StatRow>
 
       <div className="grid xl:grid-cols-[1.5fr_1fr] gap-6">
@@ -123,10 +129,10 @@ export default function MunicipalOverviewPage() {
       </div>
 
       {/* Barangay monitoring table: central element */}
-      <section className="bg-surface border border-border  overflow-hidden">
+      <section className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-border">
           <div>
-            <h2 className="font-heading text-[18px] font-semibold text-brand-navy">
+            <h2 className="font-heading text-[18px] font-bold text-brand-navy">
               Barangay monitoring
             </h2>
             <p className="mt-0.5 text-[13px] text-text-muted">
@@ -135,7 +141,7 @@ export default function MunicipalOverviewPage() {
           </div>
           <Link
             href="/admin/barangays"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-brand-blue hover:underline"
           >
             Manage barangays
           </Link>
@@ -167,7 +173,7 @@ export default function MunicipalOverviewPage() {
                   <td className="text-right">
                     <Link
                       href="/admin/complaints"
-                      className="text-[13px] font-medium text-brand-blue hover:underline"
+                      className="text-[13.5px] font-medium text-brand-blue hover:underline"
                     >
                       View details
                     </Link>
@@ -179,9 +185,9 @@ export default function MunicipalOverviewPage() {
         </div>
       </section>
 
-      <section className="bg-surface border border-border  overflow-hidden">
+      <section className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-border">
-          <h2 className="font-heading text-[18px] font-semibold text-brand-navy">
+          <h2 className="font-heading text-[18px] font-bold text-brand-navy">
             Recent complaint records
           </h2>
         </div>

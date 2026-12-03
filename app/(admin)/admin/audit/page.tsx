@@ -24,7 +24,7 @@ export default function AuditTrailPage() {
         </a>
       </PageHeader>
 
-      <div className="bg-surface border border-border  p-3.5">
+      <div className="bg-surface border border-border rounded-sm p-3.5">
         <div className="flex flex-col md:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
@@ -53,7 +53,7 @@ export default function AuditTrailPage() {
         </div>
       </div>
 
-      <div className="bg-surface border border-border  overflow-hidden">
+      <div className="bg-surface border border-border rounded-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>

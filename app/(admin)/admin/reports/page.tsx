@@ -59,14 +59,14 @@ export default async function ReportsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Reports"
-        description="Generate printable administrative reports from the complaint records you are authorized to view."
+        description="Printable reports drawn from the records you are authorized to view."
       />
 
       <ReportsPicker reports={reports} barangays={barangays} />
 
-      <p className="text-[12.5px] text-text-muted">
-        Generated reports include the municipal seal, reporting period, and
-        generation date. Reports are formatted for A4 printing.
+      <p className="text-[12px] text-text-muted">
+        Every report carries the municipal seal, the reporting period, and the
+        generation date, and prints to A4.
       </p>
     </div>
   );

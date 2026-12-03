@@ -90,3 +90,18 @@ export function ChannelLabel({ channel }: { channel: "Online" | "Walk-in" }) {
     </span>
   );
 }
+
+/**
+ * Canonical chart colours for each status. Chart pages import this instead of
+ * keeping private copies, so a status has one colour everywhere.
+ */
+export const STATUS_CHART_COLORS: Record<ComplaintStatus, string> = {
+  Submitted: "#2551B8",
+  "Under Review": "#5925A8",
+  Assigned: "#0E5C72",
+  "In Progress": "#B54708",
+  Resolved: "#067647",
+  Closed: "#98A2B3",
+  Rejected: "#B42318",
+  Reopened: "#93370D",
+};

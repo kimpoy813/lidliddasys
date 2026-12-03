@@ -54,7 +54,7 @@ export default function PrivacyPage() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
               On this page
             </p>
-            <ul className="mt-3 space-y-2 border-l border-border pl-3">
+            <ul className="mt-3 space-y-2 border-l border-border-tint pl-3">
               {sections.map((section) => (
                 <li key={section.title}>
                   <a
@@ -66,14 +66,14 @@ export default function PrivacyPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 border-t border-border pt-4 text-[12px] leading-relaxed text-text-muted">
+            <p className="on-tint-muted mt-6 border-t border-border-tint pt-4 text-[12px] leading-relaxed">
               Issued in accordance with the Data Privacy Act of 2012 and its
               implementing rules and regulations.
             </p>
           </aside>
 
           <div className="max-w-[70ch]">
-            <div className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
+            <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-4">
               <p className="text-[13.5px] leading-relaxed text-text-primary">
                 This notice explains how personal information is collected, used,
                 and protected when you use BaraAction.

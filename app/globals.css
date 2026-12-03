@@ -3,10 +3,10 @@
 /* ============================================================
    BaraAction — Municipality of Lidlidda, Ilocos Sur
 
-   Visual direction: a modern operations product. Dense, quiet,
-   high-contrast surfaces; one accent colour; depth used to
-   separate layers rather than to decorate. Colour only ever
-   appears to mean something.
+   Visual direction: a modern operations product built on a 60-30-10
+   split. 60% neutral ground, 30% tinted civic surfaces that carry the
+   structure of the page, 10% saturated accent reserved for action and
+   state. Depth separates layers; colour carries meaning.
    ============================================================ */
 
 :root {
@@ -48,14 +48,26 @@
   --danger-600: #B42318;
   --danger-700: #912018;
 
-  /* Surfaces */
-  --background: var(--gray-50);
+  /* 30% — tinted civic surfaces. Cool blue-grey steps, one family, so a
+     page can alternate ground, panel and band without changing hue. */
+  --tint-25: #F7F9FD;
+  --tint-50: #EDF2FA;
+  --tint-100: #E2EAF7;
+  --tint-200: #D3E0F3;
+  --tint-300: #BACEE9;
+  --tint-400: #8FAFD6;
+
+  /* Surfaces (the 60%) */
+  --background: #F4F7FC;
   --surface: #FFFFFF;
   --surface-raised: #FFFFFF;
-  --surface-muted: var(--gray-100);
-  --surface-sunken: var(--gray-100);
+  --surface-muted: var(--tint-50);
+  --surface-sunken: var(--tint-100);
+  --surface-tint: var(--tint-100);
+  --surface-tint-strong: var(--tint-200);
   --border: var(--gray-200);
   --border-strong: var(--gray-300);
+  --border-tint: #C9D8EE;
 
   /* Text — four steps, each with a job */
   --text-primary: var(--gray-900);
@@ -104,8 +116,17 @@
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-surface-sunken: var(--surface-sunken);
+  --color-surface-tint: var(--surface-tint);
+  --color-surface-tint-strong: var(--surface-tint-strong);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-border-tint: var(--border-tint);
+
+  --color-tint-25: var(--tint-25);
+  --color-tint-50: var(--tint-50);
+  --color-tint-100: var(--tint-100);
+  --color-tint-200: var(--tint-200);
+  --color-tint-300: var(--tint-300);
 
   --color-brand-navy: var(--gray-900);
   --color-brand-blue: var(--accent-600);
@@ -428,4 +449,91 @@ input[type="radio"]:not(:disabled) {
 button:disabled,
 [aria-disabled="true"] {
   cursor: not-allowed;
+}
+
+/* ============================================================
+   60-30-10 surfaces
+
+   60%  neutral ground        body, long reading surfaces
+   30%  tinted civic fields   panels, bands, section structure
+   10%  saturated accent      actions, current state, emphasis
+
+   A "band" is a full-bleed section. A "panel" is a contained block.
+   Both draw from the same tint ramp, so the page keeps one hue.
+   ============================================================ */
+
+/* 30%: a full-bleed tinted band, used to separate major sections. */
+.band-tint {
+  background: var(--tint-50);
+  border-top: 1px solid var(--border-tint);
+  border-bottom: 1px solid var(--border-tint);
+}
+.band-tint-strong {
+  background: var(--tint-100);
+  border-top: 1px solid var(--border-tint);
+  border-bottom: 1px solid var(--border-tint);
+}
+.band-ground {
+  background: var(--background);
+}
+
+/* 30%: a contained panel. The default block for secondary content. */
+.panel-tint {
+  background: var(--tint-50);
+  border: 1px solid var(--border-tint);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.panel-tint-strong {
+  background: var(--tint-100);
+  border: 1px solid var(--border-tint);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+/* 10%: the accent is never a field. It marks an action, a current step,
+   a live value, or the one thing on the page that needs attention. */
+.accent-rule {
+  height: 3px;
+  width: 30px;
+  border-radius: 999px;
+  background: var(--accent-600);
+  margin-left: 0;
+}
+.accent-rule-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+.text-accent-strong {
+  color: var(--accent-700);
+}
+
+/* On tinted fields, secondary text steps one place darker so it keeps
+   its AA ratio. */
+.on-tint-muted {
+  color: #59677B;
+}
+.on-tint-secondary {
+  color: var(--gray-700);
+}
+
+/* A quiet numeric figure that reads as a number, not a headline. */
+.figure {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Section rhythm: generous, even, and the same on every page. */
+.section-y {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+@media (min-width: 1024px) {
+  .section-y {
+    padding-top: 5.5rem;
+    padding-bottom: 5.5rem;
+  }
 }

@@ -24,7 +24,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
       <a href="#resident-main" className="skip-link">
         Skip to main content
       </a>
-      <header className="sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
         <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
           <div className="flex h-16 items-center justify-between gap-4">
             <Link href="/resident" aria-label="BaraAction resident home">
@@ -41,8 +41,8 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                       active
-                        ? "bg-[var(--gray-100)] text-text-primary"
-                        : "text-text-secondary hover:bg-[var(--gray-50)] hover:text-text-primary"
+                        ? "bg-tint-100 text-accent-700"
+                        : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
                     }`}
                   >
                     {item.label}
@@ -142,7 +142,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="mt-8 border-t border-border bg-surface">
+      <footer className="mt-8 border-t border-border-tint bg-tint-50">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>BaraAction · Municipality of Lidlidda, Ilocos Sur</p>
           <p className="flex items-center gap-1.5">

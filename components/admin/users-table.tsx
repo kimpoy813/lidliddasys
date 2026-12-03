@@ -116,19 +116,22 @@ export function UsersTable({
 
   return (
     <>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="font-heading text-[24px] font-bold tracking-tight text-text-primary leading-tight">
-            User Management
-          </h1>
-          <p className="mt-1 text-[14px] text-text-secondary">
-            Manage authorized user accounts and role assignments across the system.
-          </p>
+      <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <span className="accent-rule block" aria-hidden="true" />
+            <h1 className="mt-3 font-heading text-[23px] font-semibold leading-tight tracking-[-0.022em] text-text-primary">
+              User Management
+            </h1>
+            <p className="on-tint-secondary mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+              Accounts and role assignments across the system.
+            </p>
+          </div>
+          <Button onClick={() => setAdding(true)}>
+            <UserPlus size={15} aria-hidden="true" />
+            Add User
+          </Button>
         </div>
-        <Button onClick={() => setAdding(true)}>
-          <UserPlus size={15} aria-hidden="true" />
-          Add User
-        </Button>
       </div>
 
       {notice && (
@@ -137,7 +140,7 @@ export function UsersTable({
         </p>
       )}
 
-      <div className="rounded-lg border border-border bg-surface shadow-xs p-3.5">
+      <div className="rounded-lg border border-border-tint bg-tint-50 p-3.5">
         <div className="flex flex-col md:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />

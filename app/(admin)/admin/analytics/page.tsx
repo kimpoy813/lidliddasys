@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/card";
 import { ChartPanel, ChartLegend } from "@/components/charts/chart-card";
 import {
   MonthlyFrequencyChart,
   CategoryBarChart,
-  BarangayBarChart,
   StatusDonut,
 } from "@/components/charts/monthly-chart";
 import { AnalyticsPeriodSelect } from "@/components/admin/analytics-period";
+import { CoverageMap } from "@/components/graphics/coverage-map";
 import {
   countByCategory,
   countByBarangay,
@@ -20,16 +21,7 @@ export const metadata: Metadata = {
   title: "Data Analytics | BaraAction",
 };
 
-const statusColors: Record<string, string> = {
-  Submitted: "#2551B8",
-  "Under Review": "#5925A8",
-  Assigned: "#0E5C72",
-  "In Progress": "#B54708",
-  Resolved: "#067647",
-  Closed: "#98A2B3",
-  Rejected: "#B42318",
-  Reopened: "#9A4A07",
-};
+const statusColors = STATUS_CHART_COLORS;
 
 function buildChannelData(complaints: Complaint[]) {
   return [
@@ -63,7 +55,7 @@ export default async function AnalyticsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Data analytics"
-        description="Descriptive figures from the complaint records you are authorized to view, covering every period on record."
+        description="Figures from the complaint records you are authorized to view."
       >
         <AnalyticsPeriodSelect complaints={complaints} />
       </PageHeader>
@@ -79,8 +71,8 @@ export default async function AnalyticsPage() {
           <div className="flex items-center justify-center py-4">
             <ChartLegend items={channelData} />
           </div>
-          <div className="mt-4 pt-4 border-t border-border">
-            <div className="flex h-4 overflow-hidden border border-border">
+          <div className="mt-4 pt-4 border-t border-border-tint">
+            <div className="flex h-3 overflow-hidden rounded-full">
               {channelData.map((c) => (
                 <div
                   key={c.label}
@@ -91,17 +83,20 @@ export default async function AnalyticsPage() {
                 />
               ))}
             </div>
-            <p className="mt-2.5 text-[13px] text-text-secondary">
-              Total of <span className="tnum font-semibold">{complaints.length}</span>{" "}
-              complaints in the current records.
+            <p className="mt-3 text-[12.5px] text-text-muted">
+              <span className="tnum font-semibold text-text-primary">{complaints.length}</span>{" "}
+              records in total.
             </p>
           </div>
         </ChartPanel>
       </div>
 
       <div className="grid xl:grid-cols-2 gap-6">
-        <ChartPanel title="Complaints by barangay" description="Total recorded complaints per barangay">
-          <BarangayBarChart data={barangayRows.map((r) => ({ barangay: r.barangay, total: r.total }))} />
+        <ChartPanel title="Coverage by barangay" description="Every participating barangay at once">
+          <CoverageMap
+            barangays={barangays.map((b) => ({ id: b.id, name: b.name, district: b.district }))}
+            counts={Object.fromEntries(barangayRows.map((r) => [r.barangay, r.total]))}
+          />
         </ChartPanel>
         <ChartPanel title="Complaints by category" description="Volume across complaint categories">
           <CategoryBarChart data={categoryData} />
@@ -144,9 +139,9 @@ export default async function AnalyticsPage() {
         </ChartPanel>
       </div>
 
-      <p className="border-t border-border pt-4 text-[13px] text-text-secondary">
-        These figures are descriptive and come only from recorded complaint data.
-        The system does not generate predictive or automated assessments.
+      <p className="border-t border-border pt-4 text-[12px] text-text-muted">
+        Descriptive figures only, drawn from recorded complaints. No predictive or
+        automated assessments are generated.
       </p>
     </div>
   );

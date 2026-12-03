@@ -18,7 +18,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-5 sm:px-8">
         <Link
           href="/"
@@ -48,8 +48,8 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                   active
-                    ? "bg-[var(--gray-100)] text-text-primary"
-                    : "text-text-secondary hover:bg-[var(--gray-50)] hover:text-text-primary"
+                    ? "bg-tint-100 text-accent-700"
+                    : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
                 }`}
               >
                 {item.label}
@@ -61,7 +61,7 @@ export function SiteHeader() {
         <div className="ml-auto hidden items-center gap-2 md:flex">
           <Link
             href="/track"
-            className="inline-flex h-9 items-center rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-[var(--gray-50)]"
+            className="inline-flex h-9 items-center rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-50"
           >
             Find a complaint
           </Link>
@@ -76,7 +76,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-[var(--gray-100)] md:hidden"
+          className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-tint-100 md:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-navigation"
@@ -89,7 +89,7 @@ export function SiteHeader() {
       {open && (
         <nav
           id="mobile-navigation"
-          className="border-t border-border bg-surface px-5 pb-4 md:hidden"
+          className="border-t border-border-tint bg-tint-50 px-5 pb-4 md:hidden"
           aria-label="Mobile"
         >
           <ul className="divide-y divide-border">
@@ -101,7 +101,7 @@ export function SiteHeader() {
                   aria-current={pathname === item.href ? "page" : undefined}
                   className={`flex min-h-11 items-center text-[14px] ${
                     pathname === item.href
-                      ? "font-semibold text-text-primary"
+                      ? "font-semibold text-accent-700"
                       : "text-text-secondary"
                   }`}
                 >
@@ -114,7 +114,7 @@ export function SiteHeader() {
             <Link
               href="/track"
               onClick={() => setOpen(false)}
-              className="inline-flex h-9 items-center justify-center rounded-md border border-border-strong text-[13px] font-medium text-text-primary"
+              className="inline-flex h-9 items-center justify-center rounded-md border border-border-strong bg-surface text-[13px] font-medium text-text-primary"
             >
               Track
             </Link>

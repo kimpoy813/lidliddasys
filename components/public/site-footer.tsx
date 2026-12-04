@@ -31,10 +31,10 @@ const columns = [
  * home instead of scattering it. Text sits at white / 90 and / 75 strength,
  * both of which clear AA on this field.
  *
- * The seal keeps its original pixels. It is full-bleed by design — the black
- * ring reaches the edge of the square — so it is set inside a white disc with
- * a few pixels of margin. The seal's own background is pure white, so it meets
- * the disc seamlessly and nothing needs to be cropped, masked or recoloured.
+ * The seal keeps its original pixels. Its white box was cleared at the source
+ * (`scripts/make-seal-transparent.py`), so it sits on the navy field directly:
+ * no disc, no white plate, no crop. The white *inside* the ring — behind the
+ * lettering — is part of the artwork and stays.
  */
 export function SiteFooter() {
   return (
@@ -48,9 +48,7 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-[1.7fr_1fr_1fr] md:gap-14">
           <div>
             <div className="flex items-center gap-3.5">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-white/25">
-                <MunicipalSeal size={50} />
-              </span>
+              <MunicipalSeal size={50} className="shrink-0" />
               <div>
                 <p className="font-heading text-[16px] font-semibold leading-none tracking-[-0.02em] text-white">
                   BaraAction

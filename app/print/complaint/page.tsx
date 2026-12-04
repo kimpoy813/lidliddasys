@@ -30,7 +30,7 @@ export default async function PrintComplaintPage({
         {/* Institutional letterhead */}
         <header className="text-center">
           <div className="flex items-center justify-center gap-4">
-            <MunicipalSeal size={66} />
+            <MunicipalSeal size={66} className="shrink-0 rounded-full bg-white" />
             <div className="text-left">
               <p className="text-[12.5px] text-[#526071]">Republic of the Philippines</p>
               <p className="text-[13px] font-semibold text-brand-navy">

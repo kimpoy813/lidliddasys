@@ -8,9 +8,12 @@ import {
   UserCheck,
   Loader,
   CheckCircle2,
+  Eye,
+  Printer,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Marker } from "@/components/ui/page";
+import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { Button } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
 import { ChartPanel } from "@/components/charts/chart-card";
@@ -107,7 +110,7 @@ export default async function BarangayOverviewPage() {
                   <th>Date Filed</th>
                   <th>Assigned Personnel</th>
                   <th>Status</th>
-                  <th className="text-right">Action</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -128,12 +131,20 @@ export default async function BarangayOverviewPage() {
                       <StatusBadge status={c.status} />
                     </td>
                     <td className="text-right">
-                      <Link
-                        href={`/admin/complaints/${c.id}`}
-                        className="text-[13px] font-medium text-brand-blue hover:underline"
-                      >
-                        Open record
-                      </Link>
+                      <RowActions>
+                        <RowActionLink
+                          href={`/admin/complaints/${c.id}`}
+                          label={`Open ${c.trackingNumber}`}
+                          icon={Eye}
+                          tone="primary"
+                        />
+                        <RowActionLink
+                          href={`/print/complaint?id=${c.id}`}
+                          label={`Print ${c.trackingNumber}`}
+                          icon={Printer}
+                          download
+                        />
+                      </RowActions>
                     </td>
                   </tr>
                 ))}

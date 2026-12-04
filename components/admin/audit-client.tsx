@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, ShieldCheck, Inbox } from "lucide-react";
-import { Input, Select, Label } from "@/components/ui/field";
+import { ShieldCheck, Inbox, Copy, Check, Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { RowActionButton, RowActions } from "@/components/admin/row-actions";
 import type { AuditEntry } from "@/lib/types";
 
 /**
@@ -17,6 +19,26 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("All");
   const [action, setAction] = useState("All");
+  const [copied, setCopied] = useState<string | null>(null);
+
+  // Copy one entry as plain text. The trail is evidence, and the thing an
+  // operator actually does with a row is quote it in a report, so copying is a
+  // real action rather than a placeholder. `copied` swaps the glyph to a check
+  // for two seconds so the action has a visible result without a toast.
+  function copy(entry: AuditEntry) {
+    const text = [
+      entry.timestamp,
+      `${entry.actor} (${entry.role})`,
+      entry.action,
+      entry.target,
+      entry.ipAddress,
+      entry.details,
+    ].join(" · ");
+    void navigator.clipboard?.writeText(text).then(() => {
+      setCopied(entry.id);
+      window.setTimeout(() => setCopied((id) => (id === entry.id ? null : id)), 2000);
+    });
+  }
 
   // Roles and actions come from the data, so the options can never drift from
   // the values actually present in the trail.
@@ -41,86 +63,58 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
     });
   }, [entries, query, role, action]);
 
-  const filtering = Boolean(query.trim()) || role !== "All" || action !== "All";
-
   return (
     <>
-      <div className="rounded-lg border border-border-tint bg-tint-50 p-3.5">
-        <div className="flex flex-col gap-2.5 md:flex-row">
-          <div className="relative flex-1">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-              aria-hidden="true"
-            />
-            <Label htmlFor="audit-search" className="sr-only">
-              Search audit trail
-            </Label>
-            <Input
-              id="audit-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by user, action, or target record"
-              className="h-9 pl-9"
-            />
-          </div>
-          <div>
-            <Label htmlFor="audit-role" className="sr-only">
-              Filter by role
-            </Label>
-            <Select
-              id="audit-role"
-              className="h-9 text-[14px] md:w-[190px]"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="All">All roles</option>
-              {roles.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="audit-action" className="sr-only">
-              Filter by action
-            </Label>
-            <Select
-              id="audit-action"
-              className="h-9 text-[14px] md:w-[180px]"
-              value={action}
-              onChange={(e) => setAction(e.target.value)}
-            >
-              <option value="All">All actions</option>
-              {actions.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <p className="mt-2 text-[12px] text-text-muted" aria-live="polite">
-          {filtering
-            ? `${filtered.length} of ${entries.length} entries match`
-            : `${entries.length} ${entries.length === 1 ? "entry" : "entries"} recorded`}
-          {filtering && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setRole("All");
-                setAction("All");
-              }}
-              className="ml-2 font-medium text-brand-blue hover:underline"
-            >
-              Clear
-            </button>
-          )}
-        </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[13px] font-semibold text-text-primary">Audit trail</p>
+        <a href="/api/export/audit" download>
+          <Button variant="secondary" size="sm">
+            <Download size={15} aria-hidden="true" />
+            Export CSV
+          </Button>
+        </a>
       </div>
+
+      <FilterBar
+        noun="entries"
+        resultCount={filtered.length}
+        totalCount={entries.length}
+        onClearAll={() => {
+          setQuery("");
+          setRole("All");
+          setAction("All");
+        }}
+        filters={[
+          {
+            kind: "search",
+            id: "audit-search",
+            label: "Search audit trail",
+            placeholder: "Search by user, action, or target record",
+            value: query,
+            onChange: setQuery,
+          },
+          {
+            kind: "select",
+            id: "audit-role",
+            label: "Filter by role",
+            allLabel: "All roles",
+            value: role,
+            options: roles.map((r) => ({ value: r, label: r })),
+            onChange: setRole,
+            width: "md:w-[210px]",
+          },
+          {
+            kind: "select",
+            id: "audit-action",
+            label: "Filter by action",
+            allLabel: "All actions",
+            value: action,
+            options: actions.map((a) => ({ value: a, label: a })),
+            onChange: setAction,
+            width: "md:w-[190px]",
+          },
+        ]}
+      />
 
       <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
         <div className="overflow-x-auto">
@@ -134,12 +128,13 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
                 <th>Target Record</th>
                 <th>IP Address</th>
                 <th>Details</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="settle-group">
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-14 text-center">
+                  <td colSpan={8} className="px-4 py-14 text-center">
                     {entries.length === 0 ? (
                       <>
                         <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-tint-100 text-accent-700">
@@ -182,6 +177,19 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
                     <span className="block truncate" title={entry.details}>
                       {entry.details}
                     </span>
+                  </td>
+                  <td className="text-right">
+                    <RowActions>
+                      <RowActionButton
+                        onClick={() => copy(entry)}
+                        label={
+                          copied === entry.id
+                            ? `Copied ${entry.action} by ${entry.actor}`
+                            : `Copy ${entry.action} by ${entry.actor}`
+                        }
+                        icon={copied === entry.id ? Check : Copy}
+                      />
+                    </RowActions>
                   </td>
                 </tr>
               ))}

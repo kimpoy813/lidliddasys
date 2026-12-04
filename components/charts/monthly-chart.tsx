@@ -185,3 +185,55 @@ export function StatusDonut({
     </div>
   );
 }
+/**
+ * Backlog ageing.
+ *
+ * Every other panel describes *how many* records there are. None of them says
+ * how long the open ones have been open, which is the question an overseer
+ * actually asks of a complaint register: not "are there many", but "which ones
+ * have been sitting too long". Open records are bucketed by age, with the
+ * oldest bucket in the strongest colour so the eye lands on the problem first.
+ *
+ * Buckets are cumulative in meaning but exclusive in membership: a record is in
+ * exactly one bar, so the bar heights sum to the open count.
+ */
+export function AgeingChart({ data }: { data: Array<{ bucket: string; count: number }> }) {
+  const max = Math.max(1, ...data.map((d) => d.count));
+  // Oldest last in the array; the chart reads left-to-right from fresh to stale.
+  const colour = ["#2551B8", "#4E7CC9", "#B54708", "#B42318"];
+
+  return (
+    <div className="space-y-3">
+      {data.map((row, i) => {
+        const pct = (row.count / max) * 100;
+        return (
+          <div key={row.bucket} className="flex items-center gap-3">
+            <span className="w-[104px] shrink-0 text-[12.5px] text-text-secondary">
+              {row.bucket}
+            </span>
+            <div className="relative h-6 flex-1 overflow-hidden rounded-[3px] bg-tint-100">
+              <div
+                className="h-full rounded-[3px] transition-[width] duration-500"
+                style={{
+                  width: `${pct}%`,
+                  backgroundColor: colour[Math.min(i, colour.length - 1)],
+                  // A zero-count bucket keeps a hairline so the row still reads
+                  // as "none here" rather than as a missing row.
+                  minWidth: row.count === 0 ? "2px" : undefined,
+                  opacity: row.count === 0 ? 0.25 : 1,
+                }}
+              />
+            </div>
+            <span className="tnum w-8 shrink-0 text-right text-[13px] font-semibold text-text-primary">
+              {row.count}
+            </span>
+          </div>
+        );
+      })}
+      <p className="pt-1 text-[11.5px] text-text-muted">
+        Days since filing, for records still open. Closed and rejected records are
+        excluded.
+      </p>
+    </div>
+  );
+}

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SessionProvider } from "@/lib/session";
 import { AdminFrame } from "@/components/admin/admin-frame";
+import { StorageNotice } from "@/components/ui/storage-notice";
 import { getSession, roleAllowed } from "@/lib/session-server";
+import { isDatabaseConfigured } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: {
@@ -39,7 +41,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         barangayId: session.barangayId,
       }}
     >
-      <AdminFrame>{children}</AdminFrame>
+      <AdminFrame>
+        {/* Decided here, on the server, and handed down as a prop. Reading the
+            environment from the client frame made this render on deployments
+            that were demonstrably connected to the database. */}
+        <StorageNotice configured={isDatabaseConfigured()} className="mb-5" />
+        {children}
+      </AdminFrame>
     </SessionProvider>
   );
 }

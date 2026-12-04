@@ -4,8 +4,9 @@ import Link from "next/link";
 import { SignOutButton } from "@/components/ui/sign-out-button";
 import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, useRef, useCallback, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle } from "lucide-react";
+import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
 import { StorageNotice } from "@/components/ui/storage-notice";
 
@@ -30,13 +31,20 @@ export function ResidentShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const userRef = useRef<HTMLDivElement>(null);
+  const userTriggerRef = useRef<HTMLButtonElement>(null);
+  const closeUser = useCallback(() => setUserOpen(false), []);
+  // Escape closes the account menu, and so does clicking anywhere else. Before
+  // this, the only way out was to re-click the trigger.
+  useDismissable(userOpen, closeUser, userRef, userTriggerRef);
 
   return (
     <div className="min-h-screen bg-background">
       <a href="#resident-main" className="skip-link">
         Skip to main content
       </a>
-      <header className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
         <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
           <div className="flex h-16 items-center justify-between gap-4">
             <Link href="/resident" aria-label="BaraAction resident home">
@@ -75,8 +83,9 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                   aria-hidden="true"
                 />
               </button>
-              <div className="relative hidden sm:block">
+              <div ref={userRef} className="relative hidden sm:block">
                 <button
+                  ref={userTriggerRef}
                   type="button"
                   onClick={() => setUserOpen((v) => !v)}
                   className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 hover:bg-[#F9FAFB]"
@@ -92,7 +101,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 </button>
                 {userOpen && (
                   <>
-                    <div className="fixed inset-0 z-10" onClick={() => setUserOpen(false)} aria-hidden="true" />
+                    <div className="fixed inset-0 z-10" onClick={closeUser} aria-hidden="true" />
                     <div className="absolute right-0 z-20 mt-1.5 w-52 overflow-hidden rounded-md border border-border bg-surface py-1 shadow-lg">
                       <div className="px-3 py-2 border-b border-border">
                         <p className="text-[12.5px] font-medium text-text-primary">{session.name}</p>
@@ -124,7 +133,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {menuOpen && (
-          <nav className="space-y-0.5 border-t border-border bg-surface px-4 py-2 md:hidden" aria-label="Mobile resident navigation">
+          <nav className="nav-drop space-y-0.5 border-t border-border bg-surface px-4 py-2 md:hidden" aria-label="Mobile resident navigation">
             {navItems.map((item) => (
               <Link
                 key={item.href}

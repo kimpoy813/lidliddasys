@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/field";
 import { Stat, StatRow } from "@/components/admin/stat";
 import { ChartPanel } from "@/components/charts/chart-card";
 import {
@@ -29,6 +28,7 @@ import {
 } from "@/lib/dataset";
 import { getBarangays, getComplaints, getUsers } from "@/lib/repository";
 import { FirstRunPanel } from "@/components/admin/first-run-panel";
+import { OverviewFilters } from "@/components/admin/overview-filters";
 
 export const metadata: Metadata = {
   title: "Municipal Overview | BaraAction",
@@ -38,12 +38,41 @@ const statusColors = STATUS_CHART_COLORS;
 
 export const dynamic = "force-dynamic";
 
-export default async function MunicipalOverviewPage() {
-  const [complaints, barangays, users] = await Promise.all([
+/** Days back from today, or null for "all time". */
+function rangeStart(range: string): Date | null {
+  if (range === "all") return null;
+  const days = Number(range);
+  const span = Number.isFinite(days) && days > 0 ? days : 90;
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - span);
+  return start;
+}
+
+export default async function MunicipalOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string; barangay?: string }>;
+}) {
+  const params = await searchParams;
+  const range = params.range === "all" ? "all" : params.range ?? "90";
+  const barangayFilter = params.barangay ?? "all";
+
+  const [allComplaints, barangays, users] = await Promise.all([
     getComplaints(),
     getBarangays(),
     getUsers(),
   ]);
+
+  // One filter pass, then every figure below is derived from the result. The
+  // header controls and the numbers can therefore never disagree.
+  const start = rangeStart(range);
+  const complaints = allComplaints.filter((c) => {
+    if (barangayFilter !== "all" && c.barangayId !== barangayFilter) return false;
+    if (!start) return true;
+    const filed = new Date(c.dateFiled);
+    return !Number.isNaN(filed.getTime()) && filed >= start;
+  });
   const total = complaints.length;
   const pending = complaints.filter((c) =>
     ["Submitted", "Under Review", "Reopened"].includes(c.status)
@@ -58,7 +87,7 @@ export default async function MunicipalOverviewPage() {
   // A brand-new deployment has nothing to chart. Showing six zeroes over two
   // blank tables reads as a broken page, so the empty case gets a checklist
   // instead and the analytics return on the first real record.
-  const isEmptyRegister = complaints.length === 0;
+  const isEmptyRegister = allComplaints.length === 0;
   const staffCount = users.filter((u) => u.role !== "resident").length;
   const statusData = Object.entries(statusColors).map(([status, color]) => ({
     status,
@@ -72,18 +101,11 @@ export default async function MunicipalOverviewPage() {
         title="Municipal Overview"
         description="Monitor complaint handling activities across participating barangays."
       >
-        <Select aria-label="Date range" className="h-9 w-[150px] text-[14px]">
-          <option>January – March 2026</option>
-          <option>February 2026</option>
-          <option>March 2026</option>
-          <option>Last 12 months</option>
-        </Select>
-        <Select aria-label="Barangay filter" className="h-9 w-[160px] text-[14px]">
-          <option>All barangays</option>
-          {barangays.map((b) => (
-            <option key={b.id}>{b.name}</option>
-          ))}
-        </Select>
+        <OverviewFilters
+          barangays={barangays.map((b) => ({ id: b.id, name: b.name }))}
+          range={range}
+          barangay={barangayFilter}
+        />
         <Link href="/admin/reports">
           <Button variant="secondary">
             <Download size={15} aria-hidden="true" />
@@ -96,8 +118,28 @@ export default async function MunicipalOverviewPage() {
         <FirstRunPanel hasBarangays={barangays.length > 0} staffCount={staffCount} />
       )}
 
-      {!isEmptyRegister && (
-      <>
+      {/* A filter that matches nothing is not an empty register: say so, and
+          offer the way out, instead of showing six zeroes and blank charts. */}
+      {!isEmptyRegister && complaints.length === 0 && (
+        <section className="rounded-lg border border-border-tint bg-tint-25 px-5 py-8 text-center">
+          <p className="text-[13.5px] font-medium text-text-primary">
+            Nothing filed in this view
+          </p>
+          <p className="mx-auto mt-1 max-w-[52ch] text-[13px] leading-relaxed text-text-muted">
+            No complaint matches the current date range and barangay. The
+            register itself is not empty.
+          </p>
+          <Link
+            href="/admin/municipal?range=all"
+            className="mt-2.5 inline-flex text-[13px] font-medium text-brand-blue hover:underline"
+          >
+            Clear the filters
+          </Link>
+        </section>
+      )}
+
+      {complaints.length > 0 && (
+      <div className="space-y-6">
       <StatRow>
         <Stat label="Participating Barangays" value={barangays.length} detail="All active" icon={Building2} accent="navy" />
         <Stat label="Total Complaints" value={total} detail="Current period" icon={FileText} accent="blue" />
@@ -137,8 +179,9 @@ export default async function MunicipalOverviewPage() {
           <CategoryBarChart data={categoryData} />
         </ChartPanel>
       </div>
-      </>
+      </div>
       )}
+
 
       {/* Barangay monitoring table: central element */}
       <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">

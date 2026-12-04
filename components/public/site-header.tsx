@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { useDismissable } from "@/lib/use-dismissable";
 import { MunicipalSeal } from "@/components/brand/seal";
 
 const navItems = [
@@ -16,9 +17,13 @@ const navItems = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismissable(open, close, headerRef, triggerRef);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-5 sm:px-8">
         <Link
           href="/"
@@ -75,6 +80,7 @@ export function SiteHeader() {
         </div>
 
         <button
+          ref={triggerRef}
           type="button"
           className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-tint-100 md:hidden"
           onClick={() => setOpen((v) => !v)}
@@ -89,7 +95,7 @@ export function SiteHeader() {
       {open && (
         <nav
           id="mobile-navigation"
-          className="border-t border-border-tint bg-tint-50 px-5 pb-4 md:hidden"
+          className="nav-drop border-t border-border-tint bg-tint-50 px-5 pb-4 md:hidden"
           aria-label="Mobile"
         >
           <ul className="divide-y divide-border">
@@ -97,7 +103,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  onClick={() => setOpen(false)}
+                  onClick={close}
                   aria-current={pathname === item.href ? "page" : undefined}
                   className={`flex min-h-11 items-center text-[14px] ${
                     pathname === item.href
@@ -113,14 +119,14 @@ export function SiteHeader() {
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Link
               href="/track"
-              onClick={() => setOpen(false)}
+              onClick={close}
               className="inline-flex h-9 items-center justify-center rounded-md border border-border-strong bg-surface text-[13px] font-medium text-text-primary"
             >
               Track
             </Link>
             <Link
               href="/sign-in"
-              onClick={() => setOpen(false)}
+              onClick={close}
               className="inline-flex h-9 items-center justify-center rounded-md bg-primary text-[13px] font-medium text-white"
             >
               Sign in

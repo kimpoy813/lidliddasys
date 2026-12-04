@@ -31,12 +31,23 @@ export function ReportsPicker({
 }) {
   const [type, setType] = useState(reports[0].slug);
   const [barangayId, setBarangayId] = useState("all");
+  const [period, setPeriod] = useState("90");
 
   const href = useMemo(() => {
     const params = new URLSearchParams({ report: type });
     if (barangayId !== "all") params.set("barangayId", barangayId);
+    // Resolve the period to real ISO dates here, so the printed sheet can state
+    // the exact window it covers instead of a hard-coded label.
+    if (period !== "all") {
+      const days = Number(period);
+      const to = new Date();
+      const from = new Date();
+      from.setDate(from.getDate() - days);
+      params.set("from", from.toISOString().slice(0, 10));
+      params.set("to", to.toISOString().slice(0, 10));
+    }
     return `/print/report?${params.toString()}`;
-  }, [type, barangayId]);
+  }, [type, barangayId, period]);
 
   return (
     <>
@@ -68,11 +79,16 @@ export function ReportsPicker({
             >
               Reporting period
             </label>
-            <Select id="report-period">
-              <option>March 2026</option>
-              <option>February 2026</option>
-              <option>January to March 2026</option>
-              <option>October 2025 to March 2026</option>
+            <Select
+              id="report-period"
+              value={period}
+              onChange={(e) => setPeriod(e.target.value)}
+            >
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="180">Last 6 months</option>
+              <option value="365">Last 12 months</option>
+              <option value="all">All records to date</option>
             </Select>
           </div>
           <div className="flex-1">

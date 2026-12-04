@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { SignOutButton } from "@/components/ui/sign-out-button";
-import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
   FileText,
@@ -109,6 +109,25 @@ export function AdminShell({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const router = useRouter();
+  const searchRef = useRef<HTMLInputElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  // Escape closes the mobile drawer, and the page behind it must not scroll.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawerRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const nav = role === "super_admin" ? superAdminNav : barangayNav;
 
@@ -248,7 +267,15 @@ export function AdminShell({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="absolute inset-y-0 left-0 w-[260px] border-r border-border-tint bg-tint-50 shadow-xl">
+          <aside
+            ref={drawerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            id="admin-mobile-nav"
+            aria-label="Navigation menu"
+            className="drawer-in absolute inset-y-0 left-0 w-[280px] border-r border-border-tint bg-tint-50 shadow-xl outline-none"
+          >
             {sidebar}
           </aside>
         </div>
@@ -262,6 +289,8 @@ export function AdminShell({
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+              aria-controls="admin-mobile-nav"
             >
               <Menu size={18} />
             </button>
@@ -283,15 +312,32 @@ export function AdminShell({
             </nav>
 
             <div className="ml-auto flex items-center gap-2">
-              <div className="hidden md:block relative">
-                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-faint" aria-hidden="true" />
+              {/* A search box that does nothing is worse than no search box: it
+                  teaches people the system is broken. This one carries the
+                  query to the complaints list, which already knows how to
+                  filter by tracking number, title, complainant, or personnel. */}
+              <form
+                role="search"
+                className="relative hidden md:block"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const value = searchRef.current?.value.trim() ?? "";
+                  router.push(
+                    value
+                      ? `/admin/complaints?q=${encodeURIComponent(value)}`
+                      : "/admin/complaints"
+                  );
+                }}
+              >
+                <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-faint" aria-hidden="true" />
                 <input
+                  ref={searchRef}
                   type="search"
                   placeholder="Search tracking number or title"
                   aria-label="Search complaints"
                   className="h-9 w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] shadow-xs placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
                 />
-              </div>
+              </form>
               <Link
                 href="/admin/notifications"
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"

@@ -104,6 +104,26 @@ GET /api/setup?token=YOUR_SETUP_TOKEN
 Use `&reset=1` to drop and recreate all tables. The seed is idempotent: it
 only inserts when the tables are empty.
 
+### Emptying a working deployment
+
+`POST /api/setup/reset` (or `GET` with query parameters, for use from a
+browser) drops every record table, re-seeds only the reference barangay list,
+and creates a single Super Administrator. It is gated by `SETUP_TOKEN` and
+requires `confirm=reset`.
+
+```
+GET /api/setup/reset?token=YOUR_SETUP_TOKEN&confirm=reset
+```
+
+The `GET` form generates the password and returns it once with
+`Cache-Control: no-store`; copy it at that moment, sign in at `/sign-in`, and
+change it from Admin → Security. `POST` accepts `name`, `email` and `password`
+if you would rather choose them yourself. `e2e-harness/reset.mjs` verifies the
+wipe and the new account against PGlite.
+
+This is destructive by design: it also drops `audit_trail`. Do not run it on a
+deployment whose records are still needed.
+
 Health check:
 
 ```

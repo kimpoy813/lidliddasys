@@ -3,215 +3,239 @@
  *
  * Drawn in SVG rather than generated as bitmaps: they inherit the palette,
  * stay sharp at every size, cost no network request, and cannot drift from the
- * rest of the interface. Each one states something concrete about how the
- * system works rather than being generic decoration.
+ * rest of the interface.
+ *
+ * Reviewed at their real rendered size (170–280px wide) rather than at source
+ * scale. The first edition was drawn at 640px and shrunk to 200px on the page,
+ * where the fine detail turned to mush and the subject stopped being readable:
+ * the counter scene was two floating circles and two headless domes, which
+ * could have been anything at all. Every figure here is now built from large,
+ * few, contrasting shapes so the subject survives the shrink.
+ *
+ * Two rules for anything added here, both enforced by e2e-harness/craft.mjs:
+ *   1. At 200px wide, a reader who has not read the caption should still be
+ *      able to say what it is.
+ *   2. A label must fit inside the shape drawn around it. A stamp that
+ *      overflows its own border was this file's original defect.
  */
-import type { ComplaintStatus } from "@/lib/types";
-
 const ink = "#101828";
 const soft = "#8FAFD6";
 const line = "#C9D8EE";
 const field = "#EDF2FA";
 const accent = "#2551B8";
 const accentDeep = "#1C3E90";
+const paper = "#FFFFFF";
 
 /**
- * A complaint record as a physical docket: a card with a tracking number, a
- * few written lines, and a status stamp. Used where a page needs one strong
- * object rather than another paragraph.
- */
-export function DocketIllustration({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 320 260"
-      role="img"
-      aria-label="A complaint record shown as a docket with a tracking number and a status stamp."
-      className={className}
-    >
-      <rect x="34" y="26" width="236" height="196" rx="10" fill={field} stroke={line} />
-      <rect x="50" y="42" width="236" height="196" rx="10" fill="#FFFFFF" stroke={line} />
-      <rect x="50" y="42" width="236" height="44" rx="10" fill="#F7F9FD" />
-      <rect x="50" y="76" width="236" height="10" fill="#F7F9FD" />
-      <circle cx="72" cy="64" r="9" fill="none" stroke={accent} strokeWidth="2.5" />
-      <circle cx="72" cy="64" r="3" fill={accent} />
-      <text x="90" y="69" fontSize="11.5" fontWeight="700" fill={ink} fontFamily="ui-sans-serif">
-        BA-2026-0013
-      </text>
-      <line x1="50" y1="86" x2="286" y2="86" stroke={line} />
-
-      <rect x="68" y="104" width="150" height="9" rx="4.5" fill={ink} opacity="0.82" />
-      <rect x="68" y="122" width="200" height="7" rx="3.5" fill={soft} opacity="0.55" />
-      <rect x="68" y="137" width="186" height="7" rx="3.5" fill={soft} opacity="0.55" />
-      <rect x="68" y="152" width="120" height="7" rx="3.5" fill={soft} opacity="0.55" />
-
-      <g transform="rotate(-7 206 196)">
-        <rect x="150" y="176" width="112" height="34" rx="6" fill="#EAF1FE" stroke={accent} strokeWidth="1.5" />
-        <text x="206" y="198" textAnchor="middle" fontSize="12" fontWeight="700" fill={accentDeep} fontFamily="ui-sans-serif">
-          IN PROGRESS
-        </text>
-      </g>
-
-      <circle cx="286" cy="230" r="16" fill={accent} opacity="0.1" />
-      <path d="M 280 230 l 4.5 4.5 L 292 225" fill="none" stroke={accent} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/**
- * A resident at a counter handing over a form, reduced to the two objects that
- * matter: the form and the receiving hand-off point. Used on the walk-in and
- * help pages, where the reader is deciding between filing online and going in
- * person.
+ * Handing a form across a counter: two people with heads, shoulders and a
+ * visible arm reaching toward each other, over a counter with a solid top.
+ *
+ * The previous version drew the people as a circle and a dome that stopped
+ * below the counter, with no arm — so at 280px it read as two dots behind a
+ * stripe, and the subject was not recoverable. Shoulders now rise above the
+ * counter, the near figure has an arm that visibly holds the form, and the
+ * counter has thickness.
  */
 export function CounterIllustration({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 320 220"
       role="img"
-      aria-label="A resident handing a complaint form across a barangay hall counter."
+      aria-label="A resident handing a complaint form across a barangay hall counter to a clerk."
       className={className}
     >
-      <rect x="18" y="24" width="284" height="172" rx="12" fill={field} />
-      <rect x="18" y="150" width="284" height="46" rx="8" fill="#FFFFFF" stroke={line} />
-      <rect x="18" y="150" width="284" height="8" fill={accent} opacity="0.14" />
+      <rect x="10" y="16" width="300" height="188" rx="14" fill={field} />
 
-      {/* Form being handed over */}
-      <g transform="rotate(-4 150 122)">
-        <rect x="96" y="84" width="112" height="74" rx="6" fill="#FFFFFF" stroke={line} />
-        <rect x="110" y="98" width="52" height="6" rx="3" fill={ink} opacity="0.8" />
-        <rect x="110" y="112" width="82" height="5" rx="2.5" fill={soft} opacity="0.6" />
-        <rect x="110" y="124" width="76" height="5" rx="2.5" fill={soft} opacity="0.6" />
-        <rect x="110" y="140" width="30" height="8" rx="4" fill={accent} opacity="0.85" />
+      {/* The clerk, behind the counter on the right. Filled accent so the two
+          people are told apart by tone as well as position. */}
+      <circle cx="246" cy="74" r="17" fill={accent} />
+      <path d="M 214 150 v-16 a 32 32 0 0 1 64 0 v 16 Z" fill={accent} />
+      {/* Clerk's arm reaching left to take the form. */}
+      <path
+        d="M 232 128 q -22 12 -34 26"
+        fill="none"
+        stroke={accent}
+        strokeWidth="13"
+        strokeLinecap="round"
+      />
+
+      {/* The resident, near left, in ink. */}
+      <circle cx="74" cy="80" r="17" fill={ink} />
+      <path d="M 42 156 v-16 a 32 32 0 0 1 64 0 v 16 Z" fill={ink} />
+      {/* Resident's arm holding the form up. */}
+      <path
+        d="M 88 132 q 16 6 30 0"
+        fill="none"
+        stroke={ink}
+        strokeWidth="13"
+        strokeLinecap="round"
+      />
+
+      {/* The counter: a solid top edge, then the front panel. */}
+      <rect x="10" y="156" width="300" height="10" fill={line} />
+      <rect x="10" y="166" width="300" height="38" rx="6" fill={paper} stroke={line} />
+
+      {/* The form, held between them, above the counter. */}
+      <g transform="rotate(-5 160 116)">
+        <rect x="122" y="80" width="80" height="66" rx="5" fill={paper} stroke={accent} strokeWidth="2" />
+        <rect x="134" y="92" width="46" height="7" rx="3.5" fill={ink} opacity="0.85" />
+        <rect x="134" y="106" width="56" height="5" rx="2.5" fill={soft} opacity="0.7" />
+        <rect x="134" y="118" width="50" height="5" rx="2.5" fill={soft} opacity="0.7" />
+        <rect x="134" y="130" width="26" height="8" rx="4" fill={accent} />
       </g>
 
-      {/* Two figures, kept abstract */}
-      <circle cx="70" cy="96" r="13" fill={ink} opacity="0.85" />
-      <path d="M 52 150 a 18 18 0 0 1 36 0 z" fill={ink} opacity="0.85" />
-      <circle cx="252" cy="88" r="13" fill={accent} />
-      <path d="M 234 150 a 18 18 0 0 1 36 0 z" fill={accent} />
-
-      <circle cx="120" cy="176" r="12" fill="#FFFFFF" stroke={line} />
-      <path d="M 114 176 l 4 4 l 8 -8" fill="none" stroke={accent} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-
-      <rect x="150" y="168" width="118" height="7" rx="3.5" fill={soft} opacity="0.5" />
-      <rect x="150" y="182" width="86" height="7" rx="3.5" fill={soft} opacity="0.35" />
+      {/* A receipt strips off the counter: filing in person leaves a record. */}
+      <rect x="206" y="176" width="76" height="5" rx="2.5" fill={soft} opacity="0.45" />
+      <rect x="206" y="187" width="52" height="5" rx="2.5" fill={soft} opacity="0.3" />
     </svg>
   );
 }
 
 /**
- * A shield built from record rows, used on the privacy and about pages where
- * the subject is protection of personal data. The rows are the point: this is
- * protected records, not a generic security badge.
+ * Personal data staying with its case: a shield whose body is the record
+ * itself — a header row, ruled lines, and one highlighted line that stands for
+ * the protected detail. The shield is filled solid and outlined boldly so it
+ * still reads as a shield once shrunk to 190px.
  */
 export function RecordsShieldIllustration({ className = "" }: { className?: string }) {
+  // Rows are centred on x=130 by deriving the left edge from the width, so the
+  // stack stays balanced inside the shield without hand-tuned offsets.
+  const rows = [
+    { y: 76, w: 92, tone: soft, opacity: 0.5 },
+    { y: 102, w: 118, tone: accent, opacity: 1 },
+    { y: 128, w: 84, tone: soft, opacity: 0.5 },
+    { y: 154, w: 104, tone: soft, opacity: 0.35 },
+  ];
   return (
     <svg
       viewBox="0 0 260 260"
       role="img"
-      aria-label="A shield formed from complaint record rows, representing protected personal data."
+      aria-label="A shield made of complaint record lines, standing for protected personal data."
       className={className}
     >
+      {/* Shield silhouette: a straight top, straight sides, and a point. */}
+      {/* One silhouette, filled paper and outlined boldly. An earlier version
+          also drew an inset second shield, whose edges did not follow the outer
+          one and left a pale sliver down the left side — visible at 190px. */}
       <path
-        d="M130 18 L220 52 V132 C220 186 180 224 130 242 C80 224 40 186 40 132 V52 Z"
-        fill="#FFFFFF"
-        stroke={line}
-        strokeWidth="2"
+        d="M130 16 L216 48 V132 C216 186 178 222 130 244 C82 222 44 186 44 132 V48 Z"
+        fill={paper}
+        stroke={accentDeep}
+        strokeWidth="7"
+        strokeLinejoin="round"
       />
-      <path
-        d="M130 30 L208 60 V132 C208 180 173 213 130 229 C87 213 52 180 52 132 V60 Z"
-        fill={field}
-      />
-      {[72, 96, 120, 144, 168].map((y, i) => (
-        <g key={y}>
-          <rect x="78" y={y} width={i % 2 === 0 ? 86 : 64} height="8" rx="4" fill={i === 1 ? accent : soft} opacity={i === 1 ? 0.9 : 0.45} />
-          {i < 4 && <line x1="78" y1={y + 20} x2="176" y2={y + 20} stroke={line} strokeWidth="1" />}
-        </g>
+
+      {/* The record rows *are* the content of the shield. */}
+      <rect x="79" y="50" width="102" height="10" rx="5" fill={ink} opacity="0.8" />
+      {rows.map((r) => (
+        <rect
+          key={r.y}
+          x={130 - r.w / 2}
+          y={r.y}
+          width={r.w}
+          height={9}
+          rx="4.5"
+          fill={r.tone}
+          opacity={r.opacity}
+        />
       ))}
-      <circle cx="130" cy="200" r="17" fill={accent} />
-      <path d="M 122 200 l 5.5 5.5 L 139 193" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+
+      {/* Seal of protection at the point of the shield. */}
+      <circle cx="130" cy="196" r="21" fill={accent} />
+      <path
+        d="M 121 196 l 6.5 6.5 L 140 188"
+        fill="none"
+        stroke={paper}
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 /**
- * Empty-state graphic: an empty record tray. Used where a list has no rows,
- * so the empty state says "nothing filed yet" rather than "error".
+ * Empty state: an open in-tray with nothing in it, plus a ruled sheet waiting
+ * beside it. The tray has a visible open mouth and a stack groove, so it reads
+ * as a tray rather than as a blank panel — the previous version was two
+ * rounded rectangles and could have been any container at all.
  */
 export function EmptyTrayIllustration({ className = "" }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 200 140"
+      viewBox="0 0 200 150"
       role="img"
-      aria-label="An empty record tray."
+      aria-label="An open in-tray with no records in it, and one blank sheet waiting."
       className={className}
     >
-      <rect x="24" y="30" width="152" height="88" rx="10" fill={field} stroke={line} />
-      <rect x="40" y="20" width="120" height="16" rx="8" fill="#FFFFFF" stroke={line} />
-      <rect x="40" y="46" width="120" height="10" rx="5" fill={soft} opacity="0.35" />
-      <rect x="40" y="64" width="92" height="10" rx="5" fill={soft} opacity="0.22" />
-      <circle cx="100" cy="96" r="13" fill="#FFFFFF" stroke={line} strokeWidth="2" />
-      <path d="M 94 96 h 12 M 100 90 v 12" stroke={accent} strokeWidth="2" strokeLinecap="round" />
+      {/* The waiting sheet, standing up behind the tray. */}
+      <rect x="66" y="22" width="76" height="56" rx="4" fill={paper} stroke={line} strokeWidth="2" transform="rotate(-6 104 50)" />
+      <rect x="80" y="38" width="46" height="5" rx="2.5" fill={soft} opacity="0.35" transform="rotate(-6 104 50)" />
+      <rect x="80" y="50" width="34" height="5" rx="2.5" fill={soft} opacity="0.25" transform="rotate(-6 104 50)" />
+
+      {/* The tray: a back wall, a floor, and a front lip, so the mouth is open. */}
+      <path d="M 34 62 h 132 v 34 h -132 Z" fill={field} stroke={line} strokeWidth="2" />
+      <path d="M 26 96 h 148 l -14 34 h -120 Z" fill={paper} stroke={line} strokeWidth="2" />
+      <path d="M 26 96 h 148" stroke={accentDeep} strokeWidth="4" strokeLinecap="round" />
+
+      {/* The empty mouth reads as a shadow, not as a missing row. */}
+      <rect x="44" y="104" width="112" height="8" rx="4" fill={soft} opacity="0.22" />
     </svg>
   );
 }
 
 /**
- * Tracking illustration: a route with a start, three checks, and a destination.
- * Used on the track page's aside so the act of tracking has a picture.
+ * Tracking: a route from a filed record to a resolved one, with the travelled
+ * half drawn solid and the remaining half dashed. The end is a finish flag, not
+ * an unexplained arrow, so the reader can name both terminals at 200px.
  */
 export function RouteIllustration({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 260 200"
       role="img"
-      aria-label="A route from filing to resolution with three completed checkpoints."
+      aria-label="A route from a filed complaint to a resolved one, with the completed part solid and the rest dashed."
       className={className}
     >
-      <rect x="16" y="18" width="228" height="164" rx="12" fill={field} />
+      <rect x="10" y="14" width="240" height="172" rx="14" fill={field} />
+
+      {/* Remaining leg: dashed, so the whole route is visible. */}
       <path
-        d="M 52 152 C 52 96, 92 132, 110 92 C 126 56, 168 74, 196 44"
+        d="M 62 146 C 96 146 96 96 130 96 C 164 96 164 60 196 60"
         fill="none"
-        stroke={line}
-        strokeWidth="4"
+        stroke={soft}
+        strokeWidth="6"
         strokeLinecap="round"
+        strokeDasharray="2 12"
+        opacity="0.8"
       />
+      {/* Completed leg: solid accent, over the first half of the same curve. */}
       <path
-        d="M 52 152 C 52 96, 92 132, 110 92"
+        d="M 62 146 C 96 146 96 96 130 96"
         fill="none"
         stroke={accent}
-        strokeWidth="4"
+        strokeWidth="6"
         strokeLinecap="round"
       />
-      <circle cx="52" cy="152" r="10" fill={accent} />
-      <circle cx="52" cy="152" r="4" fill="#FFFFFF" />
-      {[
-        [88, 122],
-        [110, 92],
-        [148, 74],
-      ].map(([cx, cy], i) => (
-        <g key={i}>
-          <circle cx={cx} cy={cy} r="9" fill="#FFFFFF" stroke={accent} strokeWidth="2.5" />
-          <path d={`M ${cx - 3.5} ${cy} l 3 3 l 6 -6`} fill="none" stroke={accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      ))}
-      <circle cx="196" cy="44" r="13" fill="#FFFFFF" stroke={line} strokeWidth="2.5" />
-      <path d="M 196 37 l -5 7 h 4 v 6 h 2 v -6 h 4 z" fill={accent} opacity="0.85" />
+
+      {/* Start: the filed record. */}
+      <circle cx="62" cy="146" r="15" fill={paper} stroke={accent} strokeWidth="5" />
+      <circle cx="62" cy="146" r="5" fill={accent} />
+
+      {/* Checkpoint on the completed leg. */}
+      <circle cx="130" cy="96" r="14" fill={paper} stroke={accentDeep} strokeWidth="4" />
+      <path
+        d="M 124 96 l 5 5 L 137 90"
+        fill="none"
+        stroke={accentDeep}
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* End: a finish flag on a pole. */}
+      <line x1="196" y1="24" x2="196" y2="76" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+      <path d="M 196 24 h 42 l -11 13 l 11 13 h -42 Z" fill={accent} />
     </svg>
   );
-}
-
-/** Maps a status to the colour the illustrations use, for consistency. */
-export function statusInk(status: ComplaintStatus): string {
-  const map: Record<ComplaintStatus, string> = {
-    Submitted: accent,
-    "Under Review": "#5925A8",
-    Assigned: "#0E5C72",
-    "In Progress": "#B54708",
-    Resolved: "#067647",
-    Closed: "#475467",
-    Rejected: "#B42318",
-    Reopened: "#93370D",
-  };
-  return map[status];
 }

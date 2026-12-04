@@ -61,7 +61,7 @@ export function SiteFooter() {
               </div>
             </div>
 
-            <p className="mt-4 max-w-[44ch] text-[13px] leading-relaxed text-white/80">
+            <p className="mt-4 max-w-[44ch] text-[14px] leading-relaxed text-white/80">
               An official complaint handling service of the Municipality of
               Lidlidda, Ilocos Sur, operating under the DILG Municipal Office.
             </p>

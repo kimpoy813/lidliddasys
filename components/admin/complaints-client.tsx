@@ -185,7 +185,7 @@ export function ComplaintsClientView({
           <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
             Complaints
           </h1>
-          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-text-muted">
+          <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-text-muted">
             Review, assign, and monitor records from every submission channel.
           </p>
         </div>

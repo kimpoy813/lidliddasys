@@ -6,6 +6,7 @@ import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useCallback, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle } from "lucide-react";
+import { RouteFocus } from "@/components/ui/route-focus";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
 import { StorageNotice } from "@/components/ui/storage-notice";
@@ -156,6 +157,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
       </header>
 
       <main id="resident-main" className="mx-auto max-w-[1120px] px-5 py-6 sm:px-8 sm:py-7">
+        <RouteFocus targetId="resident-main" />
         <StorageNotice className="mb-5" />
         {children}
       </main>

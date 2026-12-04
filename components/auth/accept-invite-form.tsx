@@ -34,7 +34,7 @@ export function AcceptInviteForm({
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             Link expired or already used
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+          <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
             Ask the DILG Municipal Office to send a new invitation. If you already
             set a password, sign in instead.
           </p>
@@ -59,7 +59,7 @@ export function AcceptInviteForm({
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             You&apos;re all set
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+          <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
             Sign in as {account.email}.
           </p>
           <Button

@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             Check your email
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+          <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
             If an account exists for the email address provided, password reset
             instructions have been sent. Follow the link in the email to set a
             new password.

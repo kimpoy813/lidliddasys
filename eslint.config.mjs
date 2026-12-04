@@ -18,6 +18,9 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Harness scripts are Node test runners, not application code: the
+      // `cond ? pass++ : fail++` idiom trips a rule written for React sources.
+      "e2e-harness/**",
     ],
   },
 ];

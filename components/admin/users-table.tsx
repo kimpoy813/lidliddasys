@@ -133,7 +133,7 @@ export function UsersTable({
             <h1 className="mt-3 font-heading text-[23px] font-semibold leading-tight tracking-[-0.022em] text-text-primary">
               User Management
             </h1>
-            <p className="on-tint-secondary mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+            <p className="on-tint-secondary mt-1.5 text-[14px] leading-relaxed text-text-secondary">
               Accounts and role assignments across the system.
             </p>
           </div>

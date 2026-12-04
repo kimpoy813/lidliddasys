@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 /**
@@ -20,6 +20,9 @@ export function Dialog({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<Element | null>(null);
+  // Two dialogs can exist on one page; a fixed id would label the second one
+  // with the first one's heading.
+  const titleId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -76,11 +79,11 @@ export function Dialog({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="dialog-title"
+        aria-labelledby={titleId}
         className="relative w-full max-w-md rounded-md border border-border bg-surface shadow-md"
       >
         <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3.5">
-          <h2 id="dialog-title" className="font-heading text-[20px] font-bold text-brand-navy">
+          <h2 id={titleId} className="font-heading text-[20px] font-bold text-brand-navy">
             {title}
           </h2>
           <button

@@ -90,7 +90,7 @@ export default function AboutPage() {
               <h2 className="mt-4 text-[14px] font-semibold text-text-primary">
                 Personal data stays with the case
               </h2>
-              <p className="on-tint-muted mt-1.5 text-[12.5px] leading-relaxed">
+              <p className="on-tint-muted mt-1.5 text-[14px] leading-relaxed">
                 Contact details are visible only to the personnel handling the
                 complaint, under the Data Privacy Act of 2012.
               </p>
@@ -101,7 +101,7 @@ export default function AboutPage() {
           </aside>
         </div>
 
-        <section id="roles" className="mt-14 scroll-mt-24">
+        <section id="roles" className="mt-14 scroll-mt-28">
           <SectionHead
             eyebrow="Access control"
             title="Who can do what"
@@ -122,7 +122,7 @@ export default function AboutPage() {
                 <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.05em] text-accent-700">
                   {role.tag}
                 </p>
-                <p className="on-tint-muted mt-2 text-[13px] leading-relaxed">
+                <p className="on-tint-muted mt-2 text-[14px] leading-relaxed">
                   {role.body}
                 </p>
               </div>
@@ -144,7 +144,7 @@ export default function AboutPage() {
             ].map(([title, desc]) => (
               <div key={title} className="bg-surface px-4 py-5">
                 <h3 className="text-[13px] font-semibold text-text-primary">{title}</h3>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-text-muted">{desc}</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-text-muted">{desc}</p>
               </div>
             ))}
           </div>

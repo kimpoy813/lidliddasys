@@ -125,7 +125,7 @@ export default async function MunicipalOverviewPage({
           <p className="text-[13.5px] font-medium text-text-primary">
             Nothing filed in this view
           </p>
-          <p className="mx-auto mt-1 max-w-[52ch] text-[13px] leading-relaxed text-text-muted">
+          <p className="mx-auto mt-1 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
             No complaint matches the current date range and barangay. The
             register itself is not empty.
           </p>

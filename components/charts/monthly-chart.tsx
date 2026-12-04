@@ -135,7 +135,7 @@ export function StatusDonut({
   return (
     <div className="flex items-center gap-6">
       <div className="relative shrink-0">
-        <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Complaint status distribution">
+        <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true" focusable="false">
           <circle cx="70" cy="70" r={radius} fill="none" stroke="#EEF1F5" strokeWidth="18" />
           {data.map((slice, sliceIndex) => {
             const fraction = total === 0 ? 0 : slice.count / total;

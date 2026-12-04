@@ -44,7 +44,7 @@ export default async function ResidentDashboardPage() {
           <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
             My complaints
           </h1>
-          <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-text-muted">
+          <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-text-muted">
             Follow the progress of each complaint and see what the barangay has
             done so far.
           </p>
@@ -70,7 +70,7 @@ export default async function ResidentDashboardPage() {
                   ? "One complaint needs your confirmation"
                   : `${needsYou.length} complaints need your confirmation`}
               </h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-[var(--warning-700)]">
+              <p className="mt-1 text-[14px] leading-relaxed text-[var(--warning-700)]">
                 The barangay marked{" "}
                 {needsYou.length === 1 ? "a complaint" : "these complaints"} as
                 resolved. Confirm the fix, or reopen it if the problem is still
@@ -175,7 +175,7 @@ export default async function ResidentDashboardPage() {
             <p className="mt-3 text-[15px] font-semibold text-text-primary">
               No complaints filed yet
             </p>
-            <p className="on-tint-muted mx-auto mt-1 max-w-sm text-[13px] leading-relaxed">
+            <p className="on-tint-muted mx-auto mt-1 max-w-sm text-[14px] leading-relaxed">
               A filed complaint appears here with its status and full history.
             </p>
             <Link href="/resident/file" className="mt-5 inline-block">

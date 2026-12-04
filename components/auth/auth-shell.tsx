@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MunicipalSeal } from "@/components/brand/seal";
+import { RouteFocus } from "@/components/ui/route-focus";
 import { ShieldCheck, FileText, Bell } from "lucide-react";
 
 /**
@@ -19,7 +20,10 @@ export function AuthShell({
   return (
     <div className="grid min-h-screen bg-surface lg:grid-cols-2">
       {/* Statement panel — the 30% field, carrying the illustration weight */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-border-tint bg-tint-50 px-12 py-12 lg:flex">
+      <div
+        aria-hidden="true"
+        className="relative hidden flex-col justify-between overflow-hidden border-r border-border-tint bg-tint-50 px-12 py-12 lg:flex"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-28 -left-20 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,var(--tint-200)_0%,transparent_70%)]"
@@ -85,8 +89,14 @@ export function AuthShell({
         </p>
       </div>
 
-      {/* Form panel */}
-      <div className="flex flex-col items-center justify-center px-5 py-10 sm:px-10">
+      {/* Form panel — the only thing on this page a visitor acts on. It is the
+          <main> landmark: the statement panel opposite is decorative and would
+          otherwise be read out before the form on small screens. */}
+      <main
+        id="auth-main"
+        className="flex flex-col items-center justify-center px-5 py-10 sm:px-10"
+      >
+        <RouteFocus targetId="auth-main" />
         <div className="w-full max-w-[400px]">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
             <MunicipalSeal size={34} priority />
@@ -101,7 +111,7 @@ export function AuthShell({
           </div>
           {children}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -221,6 +221,20 @@ async function apiPosture() {
       `HTTP ${setup.status}`
     );
 
+    // The sample-data cleanup must never be reachable without the setup token.
+    const retire = await fetch(`${BASE}/api/setup?retireSamples=1`);
+    check(
+      "api: sample cleanup requires the setup token",
+      retire.status === 401 || retire.status === 403,
+      `HTTP ${retire.status}`
+    );
+    const retireWrong = await fetch(`${BASE}/api/setup?retireSamples=1&token=wrong`);
+    check(
+      "api: sample cleanup rejects a wrong token",
+      retireWrong.status === 401 || retireWrong.status === 403,
+      `HTTP ${retireWrong.status}`
+    );
+
     // Validation still works without storage, so residents get useful errors.
     const invalid = await post("/api/users", {
       firstName: "",

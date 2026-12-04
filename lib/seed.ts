@@ -1,4 +1,5 @@
 import { getSql } from "./db";
+import { usableAdministrators } from "./accounts";
 import { barangays } from "./data";
 
 /**
@@ -39,19 +40,14 @@ export async function seedDatabase(): Promise<{
   return { seeded: false, counts: await getCounts() };
 }
 
-/** True once at least one administrator account exists. */
+/**
+ * True once at least one administrator can actually sign in.
+ *
+ * Uses the shared definition: a staff role without a password hash is a row,
+ * not an administrator, and counting it would block first-run setup.
+ */
 export async function hasAdministrator(): Promise<boolean> {
-  const sql = getSql();
-  if (!sql) return false;
-  try {
-    const rows = (await sql`
-      SELECT COUNT(*)::int AS count FROM users
-      WHERE role IN ('super_admin', 'barangay_admin') AND active = TRUE
-    `) as Array<{ count: number }>;
-    return (rows[0]?.count ?? 0) > 0;
-  } catch {
-    return false;
-  }
+  return (await usableAdministrators()) > 0;
 }
 
 async function getCounts(): Promise<Record<string, number>> {

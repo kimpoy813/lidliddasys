@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { usableAdministrators } from "@/lib/accounts";
 
 export const dynamic = "force-dynamic";
 
@@ -28,12 +29,12 @@ export async function GET() {
         (SELECT COUNT(*)::int FROM users) AS users
     `) as Array<{ complaints: number; barangays: number; users: number }>;
 
-    const admins = (await sql`
-      SELECT COUNT(*)::int AS count FROM users
-      WHERE role IN ('super_admin','barangay_admin') AND active = TRUE
-    `) as Array<{ count: number }>;
+    // An administrator must be able to sign in to count. A staff row without a
+    // password hash cannot authenticate, so treating it as ready would report a
+    // healthy deployment that nobody can actually use.
+    const admins = await usableAdministrators();
 
-    const ready = rows[0].barangays > 0 && (admins[0]?.count ?? 0) > 0;
+    const ready = rows[0].barangays > 0 && admins > 0;
 
     return NextResponse.json({
       status: ready ? "ok" : "not_ready",
@@ -42,10 +43,12 @@ export async function GET() {
       setup:
         ready
           ? "Configured. Staff accounts are managed in Admin → Users."
-          : admins[0]?.count === 0
-            ? "No administrator yet. Complete first-run setup at /setup."
+          : admins === 0
+            ? rows[0].barangays === 0
+              ? "No barangays yet. Run first-run setup at /setup."
+              : "No administrator who can sign in yet. Complete first-run setup at /setup."
             : "No barangays registered. Add them in Admin → Barangays.",
-      counts: { ...rows[0], administrators: admins[0]?.count ?? 0 },
+      counts: { ...rows[0], administrators: admins },
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

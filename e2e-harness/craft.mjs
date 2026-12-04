@@ -228,5 +228,102 @@ for (const file of sources) {
 check("no SVG text is cut off by its viewBox", clippedText.length === 0, clippedText.join("; "));
 check("no diagram shrinks its type below 9px at its floor width", shrunkText.length === 0, shrunkText.join("; "));
 
+// --- 10. An illustration is drawn for the size it is displayed at ----------
+// The editorial graphics were drawn at 640px and rendered at 170-280px, where
+// fine detail turned to mush and the subject stopped being readable — the
+// counter scene read as two dots behind a stripe. Two things cause that, and
+// both are mechanical enough to check:
+//
+//   1. A `<text>` label wider than the box drawn around it. The docket's
+//      "IN PROGRESS" stamp overflowed its own border by 9px.
+//   2. A graphic whose shapes are all tiny strokes: at 200px a 1px rule is a
+//      hairline of grey mush. Anything meant to be read needs a shape at least
+//      ~18 units on its longest side, relative to the viewBox.
+const smallShapes = [];
+const overflowingLabels = [];
+for (const file of uiSources) {
+  const raw = strip(readFileSync(file, "utf8"));
+  const rel = file.replace(ROOT, "");
+  for (const svg of raw.matchAll(/<svg\b[\s\S]*?<\/svg>/g)) {
+    const block = svg[0];
+    const vb = block.match(/viewBox="0 0 (\d+) (\d+)"/);
+    if (!vb) continue;
+    const vbW = Number(vb[1]);
+    const line0 = raw.slice(0, svg.index).split("\n").length;
+    const at = `${rel}:${line0}`;
+
+    // 1. A label must fit the rect drawn around it, when both are literal.
+    //    The host is the smallest rect that contains the label's anchor point
+    //    in *both* axes; the label's own extent must sit inside it.
+    const rects = [...block.matchAll(
+      /<rect[^>]*\bx="([\d.]+)"[^>]*\by="([\d.]+)"[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/g
+    )].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] }));
+
+    for (const el of block.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
+      const attrs = el[1];
+      const body = el[2].replace(/\{[^}]*\}/g, "").trim();
+      if (!body) continue;
+      const fs = Number((attrs.match(/fontSize="([\d.]+)"/) ?? [])[1] ?? 0);
+      const ls = Number((attrs.match(/letterSpacing="([\d.]+)"/) ?? [])[1] ?? 0);
+      if (!fs) continue;
+      // A label in a box is nearly always bold and often uppercase, and both
+      // are wider per character than running text. Measured against a real sans:
+      // "IN PROGRESS" at 12px is 82px (0.68em), not the 0.52em that prose
+      // averages — that gap is exactly what hid the stamp overflow.
+      const bold =
+        /fontWeight="(?:[6-9]\d\d|bold)"/.test(attrs) || body === body.toUpperCase();
+      const perChar = bold ? 0.68 : CHAR;
+      const w = body.length * (fs * perChar + ls);
+
+      const tx = Number((attrs.match(/\bx="([\d.]+)"/) ?? [])[1] ?? NaN);
+      const ty = Number((attrs.match(/\by="([\d.]+)"/) ?? [])[1] ?? NaN);
+      if (Number.isNaN(tx) || Number.isNaN(ty)) continue; // inside a rotated group
+      const anchor = (attrs.match(/textAnchor="(\w+)"/) ?? [])[1] ?? "start";
+      const left = anchor === "middle" ? tx - w / 2 : anchor === "end" ? tx - w : tx;
+      const right = left + w;
+      // Baseline to cap-height: the visual top is a little under one em.
+      const top = ty - fs;
+      const bottom = ty + fs * 0.25;
+
+      const host = rects
+        .filter((r) => r.x <= tx && r.x + r.w >= tx && r.y <= ty && r.y + r.h >= ty)
+        .sort((a, b) => a.w * a.h - b.w * b.h)[0];
+      if (!host) continue;
+      const overL = host.x - left;
+      const overR = right - (host.x + host.w);
+      const overT = host.y - top;
+      const overB = bottom - (host.y + host.h);
+      const worst = Math.max(overL, overR, overT, overB);
+      if (worst > 2) {
+        overflowingLabels.push(
+          `${at} → "${body.slice(0, 18)}" escapes its ${host.w}x${host.h} box by ${worst.toFixed(0)}u`
+        );
+      }
+    }
+
+    // 2. The graphic must have at least one large shape, or it is a texture.
+    const sizes = [
+      ...[...block.matchAll(/<(?:rect|circle)\b[^>]*?(?:width|r)="([\d.]+)"/g)].map((m) => Number(m[1])),
+      ...[...block.matchAll(/\br="([\d.]+)"/g)].map((m) => Number(m[1]) * 2),
+    ];
+    const biggest = sizes.length ? Math.max(...sizes) : 0;
+    // Decorative orphans (the footer texture) opt out by being aria-hidden.
+    const decorative = /aria-hidden="true"/.test(block.slice(0, 400));
+    if (!decorative && biggest > 0 && biggest < vbW * 0.18) {
+      smallShapes.push(`${at} → largest shape ${biggest}u in a ${vbW}u box`);
+    }
+  }
+}
+check(
+  "a label fits the box drawn around it",
+  overflowingLabels.length === 0,
+  overflowingLabels.join("; ")
+);
+check(
+  "an illustration has a shape that survives a 200px render",
+  smallShapes.length === 0,
+  smallShapes.join("; ")
+);
+
 console.log(`\n${pass}/${pass + fail} craft checks passed`);
 process.exit(fail === 0 ? 0 : 1);

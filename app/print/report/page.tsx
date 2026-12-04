@@ -86,7 +86,7 @@ export default async function PrintReportPage({
       <article className="mx-auto max-w-[794px] bg-white px-12 py-10 shadow-md print:shadow-none print:max-w-none print:px-0 print:py-0">
         <header>
           <div className="flex items-center gap-4">
-            <MunicipalSeal size={62} />
+            <MunicipalSeal size={62} className="shrink-0 rounded-full bg-white" />
             <div>
               <p className="text-[11px] text-[#526071]">Republic of the Philippines</p>
               <p className="text-[13px] font-semibold text-brand-navy">

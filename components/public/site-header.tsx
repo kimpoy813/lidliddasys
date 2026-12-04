@@ -8,6 +8,7 @@ import { useDismissable } from "@/lib/use-dismissable";
 import { MunicipalSeal } from "@/components/brand/seal";
 
 const navItems = [
+  { href: "/", label: "Home" },
   { href: "/how-to-file", label: "How to file" },
   { href: "/track", label: "Track" },
   { href: "/about", label: "About" },
@@ -43,6 +44,7 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {navItems.map((item) => {
+            // "/" matches exactly; every other href also lights its children.
             const active =
               pathname === item.href ||
               (item.href !== "/" && pathname.startsWith(item.href));
@@ -104,9 +106,15 @@ export function SiteHeader() {
                 <Link
                   href={item.href}
                   onClick={close}
-                  aria-current={pathname === item.href ? "page" : undefined}
+                  aria-current={
+                    pathname === item.href ||
+                    (item.href !== "/" && pathname.startsWith(item.href))
+                      ? "page"
+                      : undefined
+                  }
                   className={`flex min-h-11 items-center text-[14px] ${
-                    pathname === item.href
+                    pathname === item.href ||
+                    (item.href !== "/" && pathname.startsWith(item.href))
                       ? "font-semibold text-accent-700"
                       : "text-text-secondary"
                   }`}

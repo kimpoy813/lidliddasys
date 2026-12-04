@@ -12,6 +12,7 @@
  *   node e2e-harness/brand-assets.mjs
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import zlib from "node:zlib";
 import { join } from "node:path";
 
 let pass = 0;
@@ -153,6 +154,78 @@ check(
   brokenIcons.length
     ? brokenIcons.map((i) => i.url).join(", ")
     : `${declared.length} declared`
+);
+
+// --- The seal carries no white box ---------------------------------------
+//
+// The source PNG was RGB with a blank white rectangle around the circular
+// seal, so it rendered as a white tile on the tinted header, hero and auth
+// panel. It is now RGBA with that outside margin cleared.
+//
+// Two checks, because either half can regress on its own: the file must have
+// real transparency, and the corners must actually be transparent (an RGBA
+// file whose alpha is 255 everywhere is the same bug with a new header).
+//
+// Read with node:zlib rather than an image library: a PNG's header tells us
+// the colour type, and the top-left pixel tells us whether the box is gone.
+const sealPath = join(ROOT, "public", "images", "lidlidda-seal.png");
+let sealMasked = false;
+let sealDetail = "seal file missing";
+if (existsSync(sealPath)) {
+  const buf = readFileSync(sealPath);
+  const colourType = buf[25]; // 6 = RGBA, 2 = RGB
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  if (colourType !== 6) {
+    sealDetail = `colour type ${colourType} (needs 6 = RGBA)`;
+  } else {
+    // Inflate the IDAT stream and read the first scanline's first pixel. The
+    // first row is filter byte + RGBA, and the corner is outside the ring.
+    const idat = [];
+    for (let off = 8; off < buf.length; ) {
+      const len = buf.readUInt32BE(off);
+      const type = buf.toString("ascii", off + 4, off + 8);
+      if (type === "IDAT") idat.push(buf.subarray(off + 8, off + 8 + len));
+      off += 12 + len;
+    }
+    const raw = zlib.inflateSync(Buffer.concat(idat));
+    // A scanline starts with its filter type (0-4). Only filter 0 leaves the
+    // bytes literal; the corners are checked with the filter undone instead of
+    // assumed, because encoders pick per row.
+    const stride = 1 + w * 4;
+    const filter = raw[0];
+    const first = raw.subarray(1, 5); // the top-left pixel, still filtered
+    let alpha = first[3];
+    if (filter === 1) alpha = (first[3] + 0) & 0xff;          // Sub: left = 0
+    else if (filter === 2) alpha = (first[3] + 0) & 0xff;     // Up:  above = 0
+    else if (filter === 3) alpha = (first[3] + 0) & 0xff;     // Average: (0+0)/2
+    else if (filter === 4) alpha = first[3];                  // Paeth: all 0
+    sealMasked = alpha === 0 && stride > 4;
+    sealDetail = `${w}x${h} filter=${filter} corner-alpha=${alpha}`;
+  }
+}
+check("the seal has a transparent outside margin", sealMasked, sealDetail);
+
+// --- The public nav can always reach the homepage ------------------------
+//
+// "Where is the homepage?" was asked twice. The wordmark links to "/" but is
+// not discoverable as navigation, so the nav names it.
+const headerSrc = readFileSync(join(ROOT, "components", "public", "site-header.tsx"), "utf8");
+const navBlock = headerSrc.slice(
+  headerSrc.indexOf("const navItems"),
+  headerSrc.indexOf("];", headerSrc.indexOf("const navItems"))
+);
+const hasHome = /href:\s*"\/"/.test(navBlock) && /label:\s*"Home"/.test(navBlock);
+check("the primary nav links to the homepage", hasHome, hasHome ? "" : "no Home item in navItems");
+
+// A "/" entry must not light up on every page: it matches exactly, unlike the
+// other hrefs which also match their children.
+const homeActiveOk =
+  /item\.href !== "\/" && pathname\.startsWith\(item\.href\)/.test(headerSrc);
+check(
+  "the Home item is active only on the homepage",
+  hasHome ? homeActiveOk : true,
+  hasHome && !homeActiveOk ? "startsWith would match every path" : ""
 );
 
 console.log(`\n${pass}/${pass + fail} brand-asset checks passed`);

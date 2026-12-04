@@ -8,12 +8,17 @@ interface SealProps {
 
 /**
  * Official Municipality of Lidlidda seal supplied by the project owner.
- * Preserved without modification. No recoloring, cropping, or replacement.
  *
- * Served as PNG (converted losslessly from the supplied WebP, same 770x772
- * pixels) because a raster seal needs to be usable outside the browser too:
- * printed acknowledgments, outreach material, and the paper forms the
- * Municipal Hall hands out.
+ * The artwork is unaltered: no recolouring, no cropping, no replacement, and
+ * the white *inside* the ring (behind the lettering) is part of the design and
+ * is preserved exactly.
+ *
+ * One thing was removed: the white rectangle around the circular seal. The
+ * source was an RGB bitmap whose margin was blank white pixels, so on a tinted
+ * surface the seal sat in a visible white box. `scripts/make-seal-transparent.py`
+ * clears only the white connected to the outside of the ring and keeps every
+ * enclosed white pixel, at the same 770x772 size. The result is an RGBA PNG, so
+ * places that print on white stock (the letterheads) set `bg-white` explicitly.
  */
 export function MunicipalSeal({ size = 44, className = "", priority = false }: SealProps) {
   return (

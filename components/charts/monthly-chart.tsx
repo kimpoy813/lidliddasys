@@ -46,6 +46,8 @@ export function MonthlyFrequencyChart({
             stroke={chartColors.blue}
             strokeWidth={2}
             dot={{ r: 3, fill: chartColors.blue, strokeWidth: 0 }}
+            isAnimationActive
+            animationDuration={700}
             activeDot={{ r: 4 }}
           />
           <Line
@@ -135,7 +137,7 @@ export function StatusDonut({
       <div className="relative shrink-0">
         <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Complaint status distribution">
           <circle cx="70" cy="70" r={radius} fill="none" stroke="#EEF1F5" strokeWidth="18" />
-          {data.map((slice) => {
+          {data.map((slice, sliceIndex) => {
             const fraction = total === 0 ? 0 : slice.count / total;
             const dash = fraction * circumference;
             const offset = circumference * 0.25 - cumulative * circumference;
@@ -152,6 +154,8 @@ export function StatusDonut({
                 strokeWidth="18"
                 strokeDasharray={`${dash} ${circumference - dash}`}
                 strokeDashoffset={offset}
+                className="donut-slice"
+                style={{ animationDelay: `${sliceIndex * 90}ms` }}
               />
             );
           })}

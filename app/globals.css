@@ -346,6 +346,43 @@ h1 {
   animation: dot-halo 2.8s ease-out infinite;
 }
 
+
+/* A list or grid that settles as a group: direct children arrive in
+   sequence. Pure CSS, so it works in server components and cannot fail to
+   hydrate. Delay is capped so a long table never feels slow. */
+.settle-group > * {
+  animation: rise-in 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.settle-group > :nth-child(1)  { animation-delay: 0ms; }
+.settle-group > :nth-child(2)  { animation-delay: 40ms; }
+.settle-group > :nth-child(3)  { animation-delay: 80ms; }
+.settle-group > :nth-child(4)  { animation-delay: 120ms; }
+.settle-group > :nth-child(5)  { animation-delay: 160ms; }
+.settle-group > :nth-child(6)  { animation-delay: 200ms; }
+.settle-group > :nth-child(7)  { animation-delay: 230ms; }
+.settle-group > :nth-child(8)  { animation-delay: 260ms; }
+.settle-group > :nth-child(9)  { animation-delay: 280ms; }
+.settle-group > :nth-child(n+10) { animation-delay: 300ms; }
+
+/* Donut slices draw themselves once. The dash offset is supplied per slice
+   as --dash; nothing loops, so a still frame is always the true value. */
+.donut-slice {
+  animation: donut-draw 760ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes donut-draw {
+  from { stroke-dasharray: 0 9999; }
+}
+
+/* Bars grow from their baseline rather than appearing at full height. */
+.bar-grow {
+  transform-origin: bottom center;
+  animation: bar-grow 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes bar-grow {
+  from { transform: scaleY(0.02); opacity: 0.4; }
+  to   { transform: none; opacity: 1; }
+}
+
 /* A quiet "open now" dot. A single soft halo, not a blinking beacon. */
 .live-dot {
   position: relative;

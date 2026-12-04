@@ -27,7 +27,8 @@ import {
   countByBarangay,
   monthlyFrequency,
 } from "@/lib/dataset";
-import { getBarangays, getComplaints } from "@/lib/repository";
+import { getBarangays, getComplaints, getUsers } from "@/lib/repository";
+import { FirstRunPanel } from "@/components/admin/first-run-panel";
 
 export const metadata: Metadata = {
   title: "Municipal Overview | BaraAction",
@@ -38,9 +39,10 @@ const statusColors = STATUS_CHART_COLORS;
 export const dynamic = "force-dynamic";
 
 export default async function MunicipalOverviewPage() {
-  const [complaints, barangays] = await Promise.all([
+  const [complaints, barangays, users] = await Promise.all([
     getComplaints(),
     getBarangays(),
+    getUsers(),
   ]);
   const total = complaints.length;
   const pending = complaints.filter((c) =>
@@ -53,6 +55,11 @@ export default async function MunicipalOverviewPage() {
   const closed = complaints.filter((c) => c.status === "Closed").length;
   const barangayRows = countByBarangay(complaints, barangays);
   const categoryData = countByCategory(complaints);
+  // A brand-new deployment has nothing to chart. Showing six zeroes over two
+  // blank tables reads as a broken page, so the empty case gets a checklist
+  // instead and the analytics return on the first real record.
+  const isEmptyRegister = complaints.length === 0;
+  const staffCount = users.filter((u) => u.role !== "resident").length;
   const statusData = Object.entries(statusColors).map(([status, color]) => ({
     status,
     color,
@@ -85,6 +92,12 @@ export default async function MunicipalOverviewPage() {
         </Link>
       </PageHeader>
 
+      {isEmptyRegister && (
+        <FirstRunPanel hasBarangays={barangays.length > 0} staffCount={staffCount} />
+      )}
+
+      {!isEmptyRegister && (
+      <>
       <StatRow>
         <Stat label="Participating Barangays" value={barangays.length} detail="All active" icon={Building2} accent="navy" />
         <Stat label="Total Complaints" value={total} detail="Current period" icon={FileText} accent="blue" />
@@ -124,6 +137,8 @@ export default async function MunicipalOverviewPage() {
           <CategoryBarChart data={categoryData} />
         </ChartPanel>
       </div>
+      </>
+      )}
 
       {/* Barangay monitoring table: central element */}
       <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
@@ -157,7 +172,7 @@ export default async function MunicipalOverviewPage() {
                 <th className="text-right">Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="settle-group">
               {barangayRows.map((row) => (
                 <tr key={row.barangay}>
                   <td className="font-medium">{row.barangay}</td>
@@ -199,7 +214,27 @@ export default async function MunicipalOverviewPage() {
                 <th>Status</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="settle-group">
+              {complaints.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center">
+                    <p className="text-[13px] font-medium text-text-secondary">
+                      No complaint records yet
+                    </p>
+                    <p className="mx-auto mt-1 max-w-[46ch] text-[12.5px] leading-relaxed text-text-muted">
+                      Records appear here in the order they are filed — online by
+                      residents, or encoded at the hall.
+                    </p>
+                    <Link
+                      href="/admin/complaints/new"
+                      className="group mt-2.5 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+                    >
+                      Encode the first filing
+                      <span className="nudge-arrow" aria-hidden="true">→</span>
+                    </Link>
+                  </td>
+                </tr>
+              )}
               {complaints.slice(0, 6).map((c) => (
                 <tr key={c.id}>
                   <td className="tnum font-medium text-brand-blue">

@@ -135,6 +135,54 @@ export function SectionHead({
 }
 
 /**
+ * Icon beside two lines of text.
+ *
+ * A flexbox alignment class cannot centre an icon against a stacked label — the
+ * row would need the icon's centre to land on the label's first line. These rows
+ * used to approximate that with a hardcoded `mt-0.5`, which drifts as soon as a
+ * font size or line-height changes. The grid puts both children on one baseline
+ * row with the icon area reserving its width, so they stay centred together.
+ */
+export function IconRow({
+  icon,
+  children,
+  className = "",
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`grid grid-cols-[auto_1fr] items-start gap-2.5 ${className}`}>
+      <span className="flex h-[1.55em] items-center text-text-faint">{icon}</span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * A bullet, step number, or check disc aligned to the first line of its text.
+ *
+ * These used to be given a fixed `mt-1`/`mt-0.5` to fake alignment, which only
+ * holds for one font size. The wrapper is exactly one line tall and centres the
+ * marker inside it, so the marker's centre is the first line's centre at any
+ * size.
+ */
+export function Marker({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <span className={`flex h-[1.55em] shrink-0 items-center ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+/**
  * A short, skimmable summary block. Three or four of these replace a wall of
  * prose: each one is a claim with a single supporting line.
  */
@@ -158,11 +206,11 @@ export function PointList({
               : "border border-border bg-surface shadow-xs"
           }`}
         >
-          <div className="flex items-start gap-2.5">
+          <div className="grid grid-cols-[auto_1fr] items-start gap-2.5">
             {point.icon && (
-              <span className="mt-0.5 shrink-0 text-accent-600">{point.icon}</span>
+              <span className="flex h-[1.55em] items-center text-accent-600">{point.icon}</span>
             )}
-            <div>
+            <div className="min-w-0">
               <h3 className="text-[13.5px] font-semibold leading-snug text-text-primary">
                 {point.title}
               </h3>

@@ -62,7 +62,7 @@ export function NotificationsList({ initial }: { initial: NotificationItem[] }) 
                 key={n.id}
                 className={`flex gap-3.5 px-5 py-4 ${n.read ? "" : "bg-surface-muted/50"}`}
               >
-                <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-md bg-[#EEF1F5] shrink-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF1F5]">
                   <Icon size={16} className="text-text-secondary" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">

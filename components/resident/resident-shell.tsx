@@ -16,6 +16,15 @@ const navItems = [
   { href: "/help", label: "Help" },
 ];
 
+/** First letters of the first and last name parts, for the avatar disc. */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  const first = parts[0][0] ?? "";
+  const last = parts.length > 1 ? (parts[parts.length - 1][0] ?? "") : "";
+  return (first + last).toUpperCase();
+}
+
 export function ResidentShell({ children }: { children: ReactNode }) {
   const session = useSession();
   const pathname = usePathname();
@@ -57,12 +66,12 @@ export function ResidentShell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
                 aria-label="Notifications"
               >
                 <Bell size={16} aria-hidden="true" />
                 <span
-                  className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-red ring-2 ring-white"
+                  className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-red ring-2 ring-white"
                   aria-hidden="true"
                 />
               </button>
@@ -73,11 +82,11 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                   className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 hover:bg-[#F9FAFB]"
                   aria-expanded={userOpen}
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-100 text-[10.5px] font-semibold text-accent-700">
-                    JD
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-100 text-[10.5px] font-semibold text-accent-700">
+                    {initials(session.name)}
                   </span>
-                  <span className="text-[12.5px] font-medium text-text-primary">
-                    Juan Dela Cruz
+                  <span className="max-w-[140px] truncate text-[12.5px] font-medium text-text-primary">
+                    {session.name}
                   </span>
                   <ChevronDown size={13} className="text-text-faint" aria-hidden="true" />
                 </button>

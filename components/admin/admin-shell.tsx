@@ -294,12 +294,12 @@ export function AdminShell({
               </div>
               <Link
                 href="/admin/notifications"
-                className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
                 aria-label="Notifications"
               >
                 <Bell size={16} aria-hidden="true" />
                 <span
-                  className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-red ring-2 ring-white"
+                  className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-red ring-2 ring-white"
                   aria-hidden="true"
                 />
               </Link>

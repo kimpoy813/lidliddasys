@@ -96,7 +96,7 @@ export function ReportsPicker({
             </Select>
           </div>
           <Link href={href}>
-            <Button size="lg">
+            <Button size="md">
               <Printer size={16} aria-hidden="true" />
               Generate report
             </Button>

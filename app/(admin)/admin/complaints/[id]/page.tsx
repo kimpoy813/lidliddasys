@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Marker } from "@/components/ui/page";
 import {
   getBarangays,
   getComplaintById,
@@ -203,7 +204,9 @@ export default async function ComplaintDetailsPage({
               <ul className="space-y-4">
                 {complaint.actions.map((action) => (
                   <li key={action.id} className="flex gap-3">
-                    <div className="mt-1.5 h-2 w-2 rounded-full bg-brand-blue shrink-0" aria-hidden="true" />
+                    <Marker>
+                      <span className="h-2 w-2 rounded-full bg-brand-blue" aria-hidden="true" />
+                    </Marker>
                     <div>
                       <p className="text-[14px] text-text-primary leading-relaxed">
                         {action.description}

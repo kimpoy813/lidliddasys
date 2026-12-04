@@ -167,11 +167,9 @@ export function TrackClientView() {
                 role="status"
               >
                 <div className="flex items-start gap-2.5">
-                  <AlertCircle
-                    size={16}
-                    className="mt-0.5 shrink-0 text-brand-red"
-                    aria-hidden="true"
-                  />
+                  <span className="flex h-5 shrink-0 items-center text-brand-red">
+                    <AlertCircle size={16} aria-hidden="true" />
+                  </span>
                   <div>
                     <h2 className="text-[14px] font-semibold text-[var(--danger-700)]">
                       No complaint found
@@ -366,10 +364,9 @@ export function TrackClientView() {
                   "In any notification sent to your registered contact details.",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
-                    <span
-                      className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--tint-400)]"
-                      aria-hidden="true"
-                    />
+                    <span className="flex h-[1.6em] shrink-0 items-center" aria-hidden="true">
+                      <span className="h-1 w-1 rounded-full bg-[var(--tint-400)]" />
+                    </span>
                     {item}
                   </li>
                 ))}

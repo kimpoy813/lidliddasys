@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
+import { Marker } from "@/components/ui/page";
 import { Button } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
 import { ChartPanel } from "@/components/charts/chart-card";
@@ -159,7 +160,9 @@ export default async function BarangayOverviewPage() {
               .slice(0, 6)
               .map((entry, i) => (
                 <li key={`${entry.id}-${i}`} className="px-5 py-3.5 flex gap-3.5">
-                  <div className="mt-1 h-2 w-2 rounded-full bg-brand-blue shrink-0" aria-hidden="true" />
+                  <Marker>
+                    <span className="h-2 w-2 rounded-full bg-brand-blue" aria-hidden="true" />
+                  </Marker>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <p className="text-[14px] font-medium text-text-primary">

@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
@@ -10,27 +10,32 @@ import { Input, Label, Checkbox } from "@/components/ui/field";
 import { setSessionForRole, type SessionRole } from "@/lib/session";
 
 /**
- * `useSearchParams` suspends during prerender, so the form is a child component
- * behind a boundary. The fallback is the same layout with the fields disabled,
- * which keeps the page from jumping when it resolves.
+ * The page renders one shell and one form. `useSearchParams` used to suspend
+ * during prerender, and the fix at the time was to put the whole form behind a
+ * boundary whose fallback was a *second* full shell — which produced two <h1>
+ * elements, and in the production build served the placeholder with no form at
+ * all. The prefill is read from `window.location` after mount instead, so there
+ * is nothing to suspend on and the form is present in the first response.
  */
 export default function SignInPage() {
-  return (
-    <Suspense fallback={<AuthShell title="Sign in to your account" subtitle="Access your workspace."><div className="h-64" /></AuthShell>}>
-      <SignInForm />
-    </Suspense>
-  );
+  return <SignInForm />;
 }
 
 function SignInForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   // Registration hands the new account's address over so people do not retype it.
-  const [email, setEmail] = useState(searchParams.get("email") ?? "");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const handover = new URLSearchParams(window.location.search).get("email");
+    if (handover) {
+      setEmail((current) => current || handover);
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -100,11 +105,9 @@ function SignInForm() {
             className="flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
             role="alert"
           >
-            <AlertCircle
-              size={15}
-              className="mt-0.5 shrink-0 text-brand-red"
-              aria-hidden="true"
-            />
+            <span className="flex h-5 shrink-0 items-center text-brand-red">
+              <AlertCircle size={15} aria-hidden="true" />
+            </span>
             <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
           </div>
         )}

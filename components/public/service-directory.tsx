@@ -152,7 +152,7 @@ export function ServiceDirectory() {
                   </h3>
                   <ArrowUpRight
                     size={15}
-                    className="mt-0.5 shrink-0 text-text-faint transition-colors group-hover:text-brand-blue"
+                    className="shrink-0 text-text-faint transition-colors group-hover:text-brand-blue"
                     aria-hidden="true"
                   />
                 </div>

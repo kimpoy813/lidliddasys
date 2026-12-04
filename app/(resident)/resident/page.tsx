@@ -61,11 +61,9 @@ export default async function ResidentDashboardPage() {
       {needsYou.length > 0 && (
         <section className="rounded-lg border border-[var(--warning-200)] bg-warning-50 px-3.5 py-3 shadow-xs">
           <div className="flex items-start gap-2.5">
-            <AlertCircle
-              size={16}
-              className="mt-0.5 shrink-0 text-[var(--warning-600)]"
-              aria-hidden="true"
-            />
+            <span className="flex h-5 shrink-0 items-center text-[var(--warning-600)]">
+              <AlertCircle size={16} aria-hidden="true" />
+            </span>
             <div>
               <h2 className="text-[13px] font-semibold text-[var(--warning-700)]">
                 {needsYou.length === 1

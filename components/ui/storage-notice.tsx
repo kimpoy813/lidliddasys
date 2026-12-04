@@ -21,7 +21,9 @@ export function StorageNotice({ className = "" }: { className?: string }) {
       className={`flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2 text-[12.5px] text-[var(--danger-700)] ${className}`}
       role="alert"
     >
-      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--danger-600)]" aria-hidden="true" />
+      <span className="flex h-[1.55em] shrink-0 items-center" aria-hidden="true">
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger-600)]" />
+      </span>
       <p>
         <span className="font-semibold">Storage is not configured.</span> This
         deployment cannot save records. Set <code className="font-mono text-[11.5px]">DATABASE_URL</code>{" "}

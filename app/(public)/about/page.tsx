@@ -107,11 +107,11 @@ export default function AboutPage() {
             title="Who can do what"
             description="Three roles, each with a fixed scope inside the record."
           />
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
+          <div className="mt-6 grid items-stretch gap-3 md:grid-cols-3">
             {roles.map((role) => (
               <div
                 key={role.title}
-                className="rounded-lg border border-border-tint bg-tint-50 p-5"
+                className="flex h-full flex-col rounded-lg border border-border-tint bg-tint-50 p-5"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-md bg-surface text-accent-700">
                   {role.icon}

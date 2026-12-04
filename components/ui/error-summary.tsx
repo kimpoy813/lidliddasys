@@ -40,11 +40,9 @@ export function ErrorSummary({
       className="rounded-md border border-[var(--danger-200)] bg-danger-50 px-3.5 py-3"
     >
       <div className="flex items-start gap-2.5">
-        <AlertCircle
-          size={20}
-          className="mt-0.5 shrink-0 text-brand-red"
-          aria-hidden="true"
-        />
+        <span className="flex h-[1.35em] shrink-0 items-center text-brand-red">
+          <AlertCircle size={20} aria-hidden="true" />
+        </span>
         <div>
           <h2
             id="error-summary-title"

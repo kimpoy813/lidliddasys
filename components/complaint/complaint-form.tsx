@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
 import type { Barangay } from "@/lib/types";
+import { useSession } from "@/lib/session";
 
 const steps = [
   { number: 1, title: "Complaint information", short: "Information" },
@@ -74,14 +75,15 @@ export function ComplaintForm({
   const [submitError, setSubmitError] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [savedId, setSavedId] = useState("");
+  const session = useSession();
   const [files, setFiles] = useState<string[]>([]);
   const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState<SummaryError[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState<FormState>({
-    complainantName: mode === "walk-in" ? "" : "Juan Dela Cruz",
-    contact: mode === "walk-in" ? "" : "0917-555-2001",
-    address: mode === "walk-in" ? "" : "Purok 2, Poblacion, Lidlidda",
+    complainantName: mode === "walk-in" ? "" : (session.name ?? ""),
+    contact: mode === "walk-in" ? "" : "",
+    address: mode === "walk-in" ? "" : "",
     anonymous: false,
     category: "",
     title: "",
@@ -655,11 +657,9 @@ export function ComplaintForm({
               </fieldset>
 
               <div className="flex items-start gap-2.5 rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
-                <AlertCircle
-                  size={18}
-                  className="mt-0.5 shrink-0 text-[#93370D]"
-                  aria-hidden="true"
-                />
+                <span className="flex h-[1.625em] shrink-0 items-center text-[#93370D]">
+                  <AlertCircle size={18} aria-hidden="true" />
+                </span>
                 <p className="text-[14px] leading-relaxed text-[#93370D]">
                   For emergencies or immediate threats to life and property,
                   contact your barangay office or emergency services directly.
@@ -724,11 +724,9 @@ export function ComplaintForm({
               )}
 
               <div className="flex items-start gap-2.5 rounded-md border border-border bg-[var(--gray-50)] px-3 py-2.5">
-                <Info
-                  size={18}
-                  className="mt-0.5 shrink-0 text-brand-blue"
-                  aria-hidden="true"
-                />
+                <span className="flex h-[1.625em] shrink-0 items-center text-brand-blue">
+                  <Info size={18} aria-hidden="true" />
+                </span>
                 <p className="text-[14px] leading-relaxed text-text-secondary">
                   Evidence is optional, but it helps the barangay assess the
                   complaint faster. Do not upload documents unrelated to the
@@ -837,11 +835,9 @@ export function ComplaintForm({
 
           {submitError && (
             <div className="flex items-start gap-2.5 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5" role="alert">
-              <AlertCircle
-                size={18}
-                className="mt-0.5 shrink-0 text-brand-red"
-                aria-hidden="true"
-              />
+              <span className="flex h-[1.625em] shrink-0 items-center text-brand-red">
+                <AlertCircle size={18} aria-hidden="true" />
+              </span>
               <div>
                 <p className="text-[15px] font-semibold text-[#912018]">
                   The complaint was not submitted
@@ -855,7 +851,13 @@ export function ComplaintForm({
         </div>
 
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          <Button type="button" variant="secondary" onClick={back} disabled={step === 1}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={back}
+            disabled={step === 1}
+            size="lg"
+          >
             <ArrowLeft size={16} aria-hidden="true" />
             Back
           </Button>

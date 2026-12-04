@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, AlertCircle, Clock, MapPin, ArrowRight } from "lucide-react";
-import { PageIntro, PageBody, Panel, SectionHead, ArrowLink } from "@/components/ui/page";
+import { PageIntro, PageBody, Panel, SectionHead, ArrowLink, Marker } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { CounterIllustration } from "@/components/graphics/illustrations";
 
@@ -42,12 +42,14 @@ function StepList({ steps }: { steps: string[] }) {
     <ol className="mt-4 space-y-2.5">
       {steps.map((step, i) => (
         <li key={step} className="flex gap-3">
-          <span
-            className="tnum mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tint-200 text-[11px] font-semibold text-accent-700"
-            aria-hidden="true"
-          >
-            {i + 1}
-          </span>
+          <Marker>
+            <span
+              className="tnum flex h-5 w-5 items-center justify-center rounded-full bg-tint-200 text-[11px] font-semibold text-accent-700"
+              aria-hidden="true"
+            >
+              {i + 1}
+            </span>
+          </Marker>
           <span className="text-[13.5px] leading-relaxed text-text-secondary">
             {step}
           </span>
@@ -132,9 +134,11 @@ export default function HowToFilePage() {
               <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
                 {requirements.map((req) => (
                   <li key={req} className="flex gap-2">
-                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--success-50)]">
-                      <Check size={10} strokeWidth={3} className="text-[var(--success-700)]" aria-hidden="true" />
-                    </span>
+                    <Marker>
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--success-50)]">
+                        <Check size={10} strokeWidth={3} className="text-[var(--success-700)]" aria-hidden="true" />
+                      </span>
+                    </Marker>
                     <span className="text-[12.5px] leading-relaxed text-text-secondary">{req}</span>
                   </li>
                 ))}

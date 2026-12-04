@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin, Phone, Mail, FileCheck2, Search, Building2, ShieldCheck } from "lucide-react";
 import { StorageNotice } from "@/components/ui/storage-notice";
 import { ServiceDirectory } from "@/components/public/service-directory";
-import { PointList } from "@/components/ui/page";
+import { PointList, IconRow } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { DocketIllustration } from "@/components/graphics/illustrations";
 import { getBarangays, getComplaints } from "@/lib/repository";
@@ -335,32 +335,29 @@ export default async function HomePage() {
                 Municipal Hall
               </h2>
               <address className="mt-3 space-y-3 text-[13px] not-italic leading-relaxed">
-                <p className="flex items-start gap-2.5">
-                  <MapPin size={15} className="mt-0.5 shrink-0 text-text-faint" aria-hidden="true" />
+                <IconRow icon={<MapPin size={15} aria-hidden="true" />}>
                   <span className="text-text-secondary">
                     Poblacion, Lidlidda
                     <br />
                     Ilocos Sur
                   </span>
-                </p>
-                <p className="flex items-start gap-2.5">
-                  <Phone size={15} className="mt-0.5 shrink-0 text-text-faint" aria-hidden="true" />
+                </IconRow>
+                <IconRow icon={<Phone size={15} aria-hidden="true" />}>
                   <a
                     href="tel:+63776330100"
                     className="tnum text-text-secondary hover:text-text-primary hover:underline"
                   >
                     (077) 633-0100
                   </a>
-                </p>
-                <p className="flex items-start gap-2.5">
-                  <Mail size={15} className="mt-0.5 shrink-0 text-text-faint" aria-hidden="true" />
+                </IconRow>
+                <IconRow icon={<Mail size={15} aria-hidden="true" />}>
                   <a
                     href="mailto:complaints@lidlidda.gov.ph"
                     className="break-all text-text-secondary hover:text-text-primary hover:underline"
                   >
                     complaints@lidlidda.gov.ph
                   </a>
-                </p>
+                </IconRow>
               </address>
               <p className="mt-3 border-t border-border-tint pt-3 text-[12px] text-text-muted">
                 Monday to Friday, 8:00 AM to 5:00 PM

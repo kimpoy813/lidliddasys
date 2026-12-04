@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Users, Phone, MapPin, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
+import { IconRow } from "@/components/ui/page";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { AddBarangayButton } from "@/components/admin/add-barangay";
 
@@ -93,17 +94,29 @@ export default async function BarangaysPage() {
           <div key={b.id} className="rounded-lg border border-border-tint bg-tint-50 p-5">
             <h2 className="text-[15px] font-semibold text-text-primary">Barangay {b.name}</h2>
             <dl className="mt-3 space-y-2.5 text-[13px]">
-              <div className="flex items-start gap-2">
-                <MapPin size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="on-tint-secondary text-text-secondary">{b.address}</span>
+              <div>
+                <dt className="sr-only">Address</dt>
+                <dd>
+                  <IconRow icon={<MapPin size={14} aria-hidden="true" className="text-text-muted" />}>
+                    <span className="on-tint-secondary text-text-secondary">{b.address}</span>
+                  </IconRow>
+                </dd>
               </div>
-              <div className="flex items-start gap-2">
-                <Users size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="on-tint-secondary text-text-secondary">{b.captain}</span>
+              <div>
+                <dt className="sr-only">Barangay captain</dt>
+                <dd>
+                  <IconRow icon={<Users size={14} aria-hidden="true" className="text-text-muted" />}>
+                    <span className="on-tint-secondary text-text-secondary">{b.captain}</span>
+                  </IconRow>
+                </dd>
               </div>
-              <div className="flex items-start gap-2">
-                <Phone size={14} className="text-text-muted mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="on-tint-secondary tnum text-text-secondary">{b.contact}</span>
+              <div>
+                <dt className="sr-only">Contact number</dt>
+                <dd>
+                  <IconRow icon={<Phone size={14} aria-hidden="true" className="text-text-muted" />}>
+                    <span className="on-tint-secondary tnum text-text-secondary">{b.contact}</span>
+                  </IconRow>
+                </dd>
               </div>
             </dl>
             <Link

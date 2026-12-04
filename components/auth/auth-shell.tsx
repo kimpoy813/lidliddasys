@@ -67,7 +67,7 @@ export function AuthShell({
             },
           ].map(({ icon: Icon, heading, desc }) => (
             <li key={heading} className="flex gap-3">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-tint bg-surface shadow-xs">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-tint bg-surface shadow-xs">
                 <Icon size={14} className="text-accent-600" strokeWidth={1.9} aria-hidden="true" />
               </span>
               <div>

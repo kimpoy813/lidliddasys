@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, ArrowRight } from "lucide-react";
-import { PageIntro, PageBody, Panel, SectionHead } from "@/components/ui/page";
+import { PageIntro, PageBody, Panel, SectionHead, IconRow } from "@/components/ui/page";
 import { StatusFlow } from "@/components/graphics/status-flow";
 import { RouteIllustration } from "@/components/graphics/illustrations";
 
@@ -73,9 +73,9 @@ export default function HelpPage() {
       />
 
       <PageBody>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid items-stretch gap-3 md:grid-cols-3">
           {topics.map((topic) => (
-            <Panel key={topic.title} tint="soft">
+            <Panel key={topic.title} tint="soft" className="h-full">
               <h2 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-accent-700">
                 {topic.title}
               </h2>
@@ -131,27 +131,31 @@ export default function HelpPage() {
                 For anything the barangay cannot settle.
               </p>
               <ul className="mt-4 space-y-3 text-[13px]">
-                <li className="flex items-start gap-2.5">
-                  <MapPin size={15} className="mt-0.5 shrink-0 text-text-faint" aria-hidden="true" />
-                  <span className="text-text-secondary">
-                    DILG Municipal Office, Municipal Hall, Poblacion, Lidlidda, Ilocos Sur
-                  </span>
+                <li>
+                  <IconRow icon={<MapPin size={15} aria-hidden="true" />}>
+                    <span className="text-text-secondary">
+                      DILG Municipal Office, Municipal Hall, Poblacion, Lidlidda, Ilocos Sur
+                    </span>
+                  </IconRow>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <Phone size={15} className="mt-0.5 shrink-0 text-text-faint" aria-hidden="true" />
-                  <a href="tel:+63776330100" className="tnum text-text-secondary hover:text-text-primary hover:underline">
-                    (077) 633-0100
-                  </a>
+                <li>
+                  <IconRow icon={<Phone size={15} aria-hidden="true" />}>
+                    <a href="tel:+63776330100" className="tnum text-text-secondary hover:text-text-primary hover:underline">
+                      (077) 633-0100
+                    </a>
+                  </IconRow>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <Mail size={15} className="mt-0.5 shrink-0 text-text-faint" aria-hidden="true" />
-                  <a href="mailto:complaints@lidlidda.gov.ph" className="break-all text-text-secondary hover:text-text-primary hover:underline">
-                    complaints@lidlidda.gov.ph
-                  </a>
+                <li>
+                  <IconRow icon={<Mail size={15} aria-hidden="true" />}>
+                    <a href="mailto:complaints@lidlidda.gov.ph" className="break-all text-text-secondary hover:text-text-primary hover:underline">
+                      complaints@lidlidda.gov.ph
+                    </a>
+                  </IconRow>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <Clock size={15} className="mt-0.5 shrink-0 text-text-faint" aria-hidden="true" />
-                  <span className="text-text-secondary">Monday to Friday, 8:00 AM to 5:00 PM</span>
+                <li>
+                  <IconRow icon={<Clock size={15} aria-hidden="true" />}>
+                    <span className="text-text-secondary">Monday to Friday, 8:00 AM to 5:00 PM</span>
+                  </IconRow>
                 </li>
               </ul>
             </div>

@@ -36,6 +36,14 @@ for (const p of pages) {
   const unlabelledImgs = [...d.querySelectorAll("img")].filter((i) => !i.hasAttribute("alt"));
   if (unlabelledImgs.length) bad.push(`img without alt x${unlabelledImgs.length}`);
 
+  // A page whose only content is a Suspense fallback renders structurally but is
+  // unusable. The sign-in form must appear in the served HTML, not after hydration.
+  if (p === "/sign-in") {
+    if (!d.querySelector("#email") || !d.querySelector("#password")) {
+      bad.push("sign-in form missing from the served HTML");
+    }
+  }
+
   const namelessButtons = [...d.querySelectorAll("button")].filter(
     (b) => !b.textContent.trim() && !b.getAttribute("aria-label")
   );

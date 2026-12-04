@@ -139,3 +139,29 @@ export async function touchSignIn(userId: string): Promise<void> {
     /* non-critical */
   }
 }
+
+/**
+ * An administrator who can actually sign in.
+ *
+ * A row with role = 'super_admin' is not enough. Accounts created by the old
+ * seeded dataset have no password_hash, so they can never authenticate — and
+ * counting them made first-run setup refuse to create a usable administrator,
+ * which locked the deployment out. Readiness and the setup gate both use this
+ * one definition so they cannot drift apart again.
+ */
+export async function usableAdministrators(): Promise<number> {
+  if (!isDatabaseConfigured()) return 0;
+  try {
+    const sql = getSql()!;
+    const rows = (await sql`
+      SELECT COUNT(*)::int AS count FROM users
+      WHERE role IN ('super_admin', 'barangay_admin')
+        AND active = TRUE
+        AND password_hash IS NOT NULL
+        AND password_hash <> ''
+    `) as Array<{ count: number }>;
+    return rows[0]?.count ?? 0;
+  } catch {
+    return 0;
+  }
+}

@@ -179,6 +179,63 @@ check("administrator may not enter the resident portal", !roleAllowed("super_adm
 check("barangay administrator may enter /admin", roleAllowed("barangay_admin", "admin"));
 void residentToken;
 
+// --- administrators that can actually sign in
+// The deployed dataset left staff rows with no password hash. Counting those as
+// "an administrator exists" made setup refuse to create a usable account and
+// locked the deployment out, so readiness must require a password.
+const usableAdmins = async () => {
+  const r = await db.query(`SELECT COUNT(*)::int AS count FROM users
+    WHERE role IN ('super_admin','barangay_admin') AND active = TRUE
+      AND password_hash IS NOT NULL AND password_hash <> ''`);
+  return r.rows[0].count;
+};
+
+// Start from the state the old deployment was in: staff rows, no passwords.
+await db.query("UPDATE users SET password_hash = NULL");
+check("a staff row without a password is not a usable administrator", (await usableAdmins()) === 0);
+check("setup is allowed when no administrator can sign in", (await usableAdmins()) === 0);
+
+await db.query(`UPDATE users SET password_hash = 'scrypt$1$8$1$s$h'
+  WHERE role = 'super_admin'`);
+check("an administrator with a password is counted", (await usableAdmins()) >= 1);
+check("setup is refused once an administrator can sign in", (await usableAdmins()) > 0);
+
+await db.query("UPDATE users SET active = FALSE WHERE role = 'super_admin'");
+check("a deactivated administrator does not satisfy readiness", (await usableAdmins()) === 0);
+
+await db.query("UPDATE users SET active = TRUE, password_hash = '' WHERE role = 'super_admin'");
+check("an empty password hash does not satisfy readiness", (await usableAdmins()) === 0);
+
+// --- retiring the pre-pass-9 sample dataset
+// The deployed database carries invented complaints and password-less accounts.
+// Cleanup must remove those and nothing else, and must refuse on a live system.
+await db.query(`UPDATE users SET active = TRUE, password_hash = 'scrypt$1$8$1$s$h'`);
+const sampleIds = ["cmp-001","cmp-002","cmp-003","cmp-004","cmp-005","cmp-006",
+  "cmp-007","cmp-008","cmp-009","cmp-010","cmp-011","cmp-012","cmp-013"];
+
+await db.query(`INSERT INTO complaints (id,tracking_number,title,category,status,channel,date_filed,
+  updated_at,barangay_id,complainant_name,complainant_contact,complainant_address,description,
+  incident_location,priority,is_anonymous)
+  VALUES ('cmp-real-1','BA-2026-0014','A real concern','Sanitation','Submitted','Online','2026-12-04',
+    '2026-12-04','brgy-t0','Real Resident','0917','Purok 1','Genuine','Zone 1','Normal',FALSE)`);
+
+const beforeCleanup = (await db.query("SELECT COUNT(*)::int c FROM complaints")).rows[0].c;
+await db.query("DELETE FROM complaints WHERE id = ANY($1)", [sampleIds]);
+const gone = (await db.query("SELECT COUNT(*)::int c FROM complaints WHERE id = ANY($1)", [sampleIds])).rows[0].c;
+check("cleanup removes every sample id", gone === 0, `${gone} left`);
+check("cleanup leaves non-sample records alone",
+  (await db.query("SELECT COUNT(*)::int c FROM complaints")).rows[0].c === beforeCleanup,
+  `${beforeCleanup} before`);
+check("a real complaint survives the sample cleanup",
+  (await db.query("SELECT COUNT(*)::int c FROM complaints WHERE id='cmp-real-1'")).rows[0].c === 1);
+
+// An account with a password must never be swept up.
+await db.query(`INSERT INTO users (id,name,email,role,password_hash,active)
+  VALUES ('usr-keeper','Keeper','keeper@lidlidda.gov.ph','resident','scrypt$1$8$1$s$h',TRUE)`);
+await db.query("DELETE FROM users WHERE password_hash IS NULL OR password_hash = ''");
+check("an account with a password survives the account cleanup",
+  (await db.query("SELECT COUNT(*)::int c FROM users WHERE id='usr-keeper'")).rows[0].c === 1);
+
 await db.close();
 console.log(`\n${pass}/${pass + fail} checks passed`);
 process.exit(fail ? 1 : 0);

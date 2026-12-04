@@ -3,6 +3,8 @@ import { createSchema, dropSchema } from "@/lib/schema";
 import { seedDatabase } from "@/lib/seed";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { hashPassword, passwordProblem } from "@/lib/password";
+import { usableAdministrators } from "@/lib/accounts";
+import { retireSampleData } from "@/lib/retire-sample-data";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +39,21 @@ export async function GET(request: Request) {
   }
 
   try {
+    // Removes the pre-pass-9 sample dataset without touching anything real.
+    // Same SETUP_TOKEN gate as the rest of this endpoint, and it refuses on its
+    // own once an administrator can sign in.
+    if (searchParams.get("retireSamples") === "1") {
+      const outcome = await retireSampleData();
+      if (!outcome.ok) {
+        return NextResponse.json({ ok: false, error: outcome.reason }, { status: 409 });
+      }
+      return NextResponse.json({
+        ok: true,
+        removed: outcome.removed,
+        next: "Sample data removed. Complete first-run setup at /setup.",
+      });
+    }
+
     const reset = searchParams.get("reset") === "1";
     if (reset) await dropSchema();
     await createSchema();
@@ -44,19 +61,16 @@ export async function GET(request: Request) {
 
     const sql = getSql()!;
     const version = (await sql`SELECT version()`) as Array<{ version: string }>;
-    const admins = (await sql`
-      SELECT COUNT(*)::int AS count FROM users
-      WHERE role IN ('super_admin', 'barangay_admin') AND active = TRUE
-    `) as Array<{ count: number }>;
+    const admins = await usableAdministrators();
 
     return NextResponse.json({
       ok: true,
       reset,
       seeded: result.seeded,
       counts: result.counts,
-      administrators: admins[0]?.count ?? 0,
+      administrators: admins,
       next:
-        (admins[0]?.count ?? 0) === 0
+        admins === 0
           ? "POST this endpoint with name, email and password to create the first administrator."
           : "An administrator exists. Create further accounts from Admin → Users.",
       database: version[0]?.version?.split(" ").slice(0, 2).join(" "),
@@ -122,12 +136,7 @@ export async function POST(request: Request) {
     await seedDatabase();
     const sql = getSql()!;
 
-    const existing = (await sql`
-      SELECT COUNT(*)::int AS count FROM users
-      WHERE role IN ('super_admin', 'barangay_admin') AND active = TRUE
-    `) as Array<{ count: number }>;
-
-    if ((existing[0]?.count ?? 0) > 0) {
+    if ((await usableAdministrators()) > 0) {
       return NextResponse.json(
         {
           error:

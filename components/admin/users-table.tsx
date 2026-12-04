@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { UserPlus, Pencil, Mail, ShieldCheck, Building2, UserCircle2 } from "lucide-react";
 import { FilterBar } from "@/components/admin/filter-bar";
-import { RowActionButton, RowActionLink, RowActions } from "@/components/admin/row-actions";
+import { RowActionLink, RowActions } from "@/components/admin/row-actions";
+import { RowActionButton } from "@/components/admin/row-action-button";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";

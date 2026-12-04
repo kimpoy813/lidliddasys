@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { ShieldCheck, Inbox, Copy, Check, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FilterBar } from "@/components/admin/filter-bar";
-import { RowActionButton, RowActions } from "@/components/admin/row-actions";
+import { RowActions } from "@/components/admin/row-actions";
+import { RowActionButton } from "@/components/admin/row-action-button";
 import type { AuditEntry } from "@/lib/types";
 
 /**

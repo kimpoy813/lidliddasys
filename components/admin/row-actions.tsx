@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
@@ -15,6 +13,15 @@ import type { LucideIcon } from "lucide-react";
  * `title`, so it is nameable by a screen reader and hoverable by a mouse. A
  * 36px hit area meets the pointer target floor while the glyph stays 15-17px,
  * which keeps a dense table from turning into a wall of buttons.
+ *
+ * This file must stay free of `"use client"`. Three admin pages are server
+ * components and pass `icon={FolderOpen}` — a function. Marking this module as
+ * a client boundary is what broke them: React refuses to serialise a component
+ * reference into client props, and the pages threw at request time with
+ * "Functions cannot be passed directly to Client Components". The links here
+ * are plain `<Link>`s and need no interactivity, so they render on the server.
+ * Only `RowActionButton`, which needs `onClick`, is a client component, and it
+ * lives in its own file.
  */
 
 const base =
@@ -46,39 +53,6 @@ export function RowActionLink({
     >
       <Icon size={16} aria-hidden="true" />
     </Link>
-  );
-}
-
-export function RowActionButton({
-  onClick,
-  label,
-  icon: Icon,
-  disabled = false,
-  tone = "default",
-}: {
-  onClick: () => void;
-  label: string;
-  icon: LucideIcon;
-  disabled?: boolean;
-  tone?: "default" | "primary" | "danger";
-}) {
-  const toneClass =
-    tone === "primary"
-      ? "text-brand-blue"
-      : tone === "danger"
-        ? "hover:bg-danger-50 hover:text-[var(--danger-700)]"
-        : "";
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      className={`${base} ${toneClass}`}
-    >
-      <Icon size={16} aria-hidden="true" />
-    </button>
   );
 }
 

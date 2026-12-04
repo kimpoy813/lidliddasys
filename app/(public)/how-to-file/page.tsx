@@ -83,7 +83,7 @@ export default function HowToFilePage() {
           <Panel tint="soft">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-accent-700">
+                <p className="text-[12px] font-medium text-accent-700">
                   Online
                 </p>
                 <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
@@ -117,7 +117,7 @@ export default function HowToFilePage() {
           <div id="walk-in" className="scroll-mt-28">
             <Panel>
               <CounterIllustration className="mb-4 w-full max-w-[280px]" />
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <p className="text-[12px] font-medium text-text-muted">
                 In person
               </p>
               <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
@@ -128,7 +128,7 @@ export default function HowToFilePage() {
                 acknowledgment.
               </p>
 
-              <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <h3 className="mt-5 text-[12px] font-medium text-text-muted">
                 What to bring
               </h3>
               <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2">

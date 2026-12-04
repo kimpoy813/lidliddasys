@@ -225,7 +225,7 @@ export function TrackClientView() {
 
                 {/* Stage tracker */}
                 <div className="border-b border-border-tint px-5 py-5">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                  <h3 className="text-[12px] font-medium text-text-muted">
                     Where it stands
                   </h3>
                   <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-text-primary">
@@ -277,7 +277,7 @@ export function TrackClientView() {
                   )}
 
                   <div className="mt-5 rounded-md border border-border bg-[var(--gray-50)] px-3.5 py-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                    <p className="text-[12px] font-medium text-text-muted">
                       What happens next
                     </p>
                     <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
@@ -311,7 +311,7 @@ export function TrackClientView() {
 
                 {latest && (
                   <div className="border-t border-border-tint bg-tint-50 px-5 py-4">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                    <h3 className="text-[12px] font-medium text-text-muted">
                       Latest update
                     </h3>
                     <p className="mt-1.5 text-[13.5px] font-medium text-text-primary">

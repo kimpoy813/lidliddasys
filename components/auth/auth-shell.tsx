@@ -24,10 +24,6 @@ export function AuthShell({
         aria-hidden="true"
         className="relative hidden flex-col justify-between overflow-hidden border-r border-border-tint bg-tint-50 px-12 py-12 lg:flex"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 -left-20 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,var(--tint-200)_0%,transparent_70%)]"
-        />
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <MunicipalSeal size={36} priority />
@@ -35,7 +31,7 @@ export function AuthShell({
               <span className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
                 BaraAction
               </span>
-              <span className="mt-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-text-muted">
+              <span className="mt-1 text-[11.5px] font-medium text-text-muted">
                 Municipality of Lidlidda
               </span>
             </span>
@@ -72,7 +68,7 @@ export function AuthShell({
           ].map(({ icon: Icon, heading, desc }) => (
             <li key={heading} className="flex gap-3">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-tint bg-surface shadow-xs">
-                <Icon size={14} className="text-accent-600" strokeWidth={1.9} aria-hidden="true" />
+                <Icon size={14} className="text-accent-600" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <div>
                 <p className="text-[13px] font-semibold leading-5 text-text-primary">
@@ -104,7 +100,7 @@ export function AuthShell({
               <p className="font-heading text-[15px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
                 BaraAction
               </p>
-              <p className="mt-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-text-muted">
+              <p className="mt-1 text-[11.5px] font-medium text-text-muted">
                 Municipality of Lidlidda
               </p>
             </div>

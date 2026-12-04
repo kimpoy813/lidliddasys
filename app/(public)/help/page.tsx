@@ -76,7 +76,7 @@ export default function HelpPage() {
         <div className="grid items-stretch gap-3 md:grid-cols-3">
           {topics.map((topic) => (
             <Panel key={topic.title} tint="soft" className="h-full">
-              <h2 className="text-[13px] font-semibold uppercase tracking-[0.06em] text-accent-700">
+              <h2 className="text-[13px] font-medium text-accent-700">
                 {topic.title}
               </h2>
               <ul className="mt-3 space-y-0.5">

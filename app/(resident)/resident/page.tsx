@@ -136,7 +136,7 @@ export default async function ResidentDashboardPage() {
       {myComplaints.length > 0 && (
         <div className="rounded-lg border border-border-tint bg-surface px-4 py-3 shadow-xs">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-text-muted">
+            <p className="text-[12px] font-medium text-text-muted">
               Closed out
             </p>
             <p className="tnum text-[12px] font-medium text-text-secondary">

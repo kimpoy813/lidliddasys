@@ -10,7 +10,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap select-none transition-all duration-100 disabled:cursor-not-allowed disabled:bg-[var(--gray-100)] disabled:text-[var(--gray-400)] disabled:border-[var(--gray-200)] disabled:shadow-none";
+  // Named properties only: `transition-all` also animates width, height and
+  // layout, which stutter on a low-end Android. A press is a 1px sink — the
+  // control acknowledges the finger without bouncing away from it.
+  "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,transform] duration-100 active:translate-y-px disabled:cursor-not-allowed disabled:bg-[var(--gray-100)] disabled:text-[var(--gray-400)] disabled:border-[var(--gray-200)] disabled:shadow-none disabled:active:translate-y-0";
 
 const variants: Record<Variant, string> = {
   primary:

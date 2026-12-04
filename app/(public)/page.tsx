@@ -19,22 +19,22 @@ import { getBarangays, getComplaints } from "@/lib/repository";
 
 const points = [
   {
-    icon: <FileCheck2 size={16} strokeWidth={1.9} aria-hidden="true" />,
+    icon: <FileCheck2 size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "A number you keep",
     body: "Every complaint is issued a tracking number the moment it is recorded.",
   },
   {
-    icon: <Search size={16} strokeWidth={1.9} aria-hidden="true" />,
+    icon: <Search size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "Every action logged",
     body: "Status changes record who made them and when, and nothing is deleted.",
   },
   {
-    icon: <Building2 size={16} strokeWidth={1.9} aria-hidden="true" />,
+    icon: <Building2 size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "Two ways in",
     body: "File online, or have a Barangay Administrator record it at the hall.",
   },
   {
-    icon: <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" />,
+    icon: <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "Scoped access",
     body: "A barangay sees its own records. The municipal office sees the whole picture.",
   },
@@ -83,11 +83,9 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero — tinted field (30%) with one accent action (10%) */}
+      {/* The ground is a flat tinted field. No wash behind it: the seal and the
+          docket are the only things allowed to carry light. */}
       <section className="relative overflow-hidden border-b border-border-tint bg-tint-50">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,var(--tint-200)_0%,transparent_70%)]"
-        />
         <div className="relative mx-auto max-w-[1200px] px-5 pb-14 pt-14 sm:px-8 lg:pb-20 lg:pt-20">
           <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
             <div>
@@ -129,7 +127,7 @@ export default async function HomePage() {
                   { value: `${resolvedShare}%`, label: "resolved", sub: "or closed" },
                 ].map((stat, i) => (
                   <div key={stat.label} className={i > 0 ? "border-l border-border-tint pl-8" : ""}>
-                    <dt className="text-[11px] font-medium uppercase tracking-[0.055em] text-text-muted">
+                    <dt className="text-[12px] font-medium text-text-muted">
                       {stat.label}
                     </dt>
                     <dd>
@@ -154,7 +152,7 @@ export default async function HomePage() {
               <SealCrest size={150} />
               <div className="rise rise-2 mt-6 w-full max-w-[330px] rounded-xl border border-border-tint bg-surface p-3.5 shadow-sm">
                 <div className="flex items-center justify-between gap-3 border-b border-border-tint pb-2.5">
-                  <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-text-muted">
+                  <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-text-muted">
                     <Inbox size={12} aria-hidden="true" />
                     Latest filing
                   </span>
@@ -369,7 +367,7 @@ export default async function HomePage() {
 
           <aside>
             <div className="rounded-lg border border-border-tint bg-surface p-4 shadow-xs">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <h2 className="text-[12px] font-medium text-text-muted">
                 Municipal Hall
               </h2>
               <address className="mt-3 space-y-3 text-[13px] not-italic leading-relaxed">

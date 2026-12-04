@@ -206,7 +206,7 @@ export function UsersTable({
                     <tr key={user.id}>
                       <td>
                         <div className="flex items-center gap-2.5">
-                          <UserCircle2 size={20} className="text-text-muted shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                          <UserCircle2 size={20} className="text-text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span className="font-medium">{user.name}</span>
                         </div>
                       </td>

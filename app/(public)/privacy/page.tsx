@@ -51,7 +51,7 @@ export default function PrivacyPage() {
       <PageBody>
         <div className="grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-14">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+            <p className="text-[12px] font-medium text-text-muted">
               On this page
             </p>
             <ul className="mt-3 space-y-2 border-l border-border-tint pl-3">

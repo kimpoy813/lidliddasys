@@ -92,7 +92,7 @@ export function SiteFooter() {
             <nav key={col.heading} aria-labelledby={`footer-${col.heading}`}>
               <p
                 id={`footer-${col.heading}`}
-                className="text-[11px] font-semibold uppercase tracking-[0.07em] text-white/80"
+                className="text-[12px] font-medium text-white/80"
               >
                 {col.heading}
               </p>

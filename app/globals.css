@@ -329,12 +329,6 @@ h1 {
   to   { opacity: 1; transform: none; }
 }
 
-/* A short rail that fills left to right, used by the process diagram. */
-@keyframes rail-fill {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
-}
-
 /* Page-level arrival. Children share the offset so the page reads as one
    movement rather than a set of independent ones. */
 .rise        { animation: rise-in 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
@@ -345,7 +339,6 @@ h1 {
 
 .seal-calm  { animation: draw-ring 700ms ease-out both; }
 
-.rail-fill { transform-origin: left center; animation: rail-fill 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 
 /* The current timeline stage, marked with a halo rather than a colour change. */
 .stage-halo::after {

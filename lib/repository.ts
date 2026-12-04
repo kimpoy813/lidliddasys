@@ -235,6 +235,32 @@ export async function getNotifications(): Promise<NotificationItem[]> {
   }
 }
 
+/**
+ * How many notifications nobody has read yet.
+ *
+ * The bell badge used to be a hardcoded red dot, so it was on permanently and
+ * meant nothing — a dot that is always lit is indistinguishable from a dot that
+ * is broken. This is the number the badge needs; it returns 0 when there is no
+ * database, which is the honest answer rather than "unknown, so show a dot".
+ *
+ * Counted in SQL rather than by fetching the table: the shell asks for this on
+ * every admin page render.
+ */
+export async function getUnreadNotificationCount(): Promise<number> {
+  if (!(await liveDatabase())) return 0;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`
+      SELECT COUNT(*)::int AS unread FROM notifications WHERE read = FALSE
+    `) as Array<{ unread: number }>;
+    return rows[0]?.unread ?? 0;
+  } catch {
+    // A missing notifications table on a fresh deployment is not an error the
+    // chrome should report; it simply has nothing unread.
+    return 0;
+  }
+}
+
 export async function getAuditTrail(): Promise<AuditEntry[]> {
   if (!(await liveDatabase())) return [];
   const sql = getSql()!;

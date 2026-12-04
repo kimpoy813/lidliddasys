@@ -5,6 +5,7 @@ import { AdminFrame } from "@/components/admin/admin-frame";
 import { StorageNotice } from "@/components/ui/storage-notice";
 import { getSession, roleAllowed } from "@/lib/session-server";
 import { isDatabaseConfigured } from "@/lib/db";
+import { getUnreadNotificationCount } from "@/lib/repository";
 
 export const metadata: Metadata = {
   title: {
@@ -27,7 +28,10 @@ export const dynamic = "force-dynamic";
  * for a system that holds complaint records.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
+  const [session, unreadNotifications] = await Promise.all([
+    getSession(),
+    getUnreadNotificationCount(),
+  ]);
 
   if (!session) redirect("/sign-in?next=/admin/municipal");
   if (!roleAllowed(session.role, "admin")) redirect("/resident");
@@ -41,7 +45,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         barangayId: session.barangayId,
       }}
     >
-      <AdminFrame>
+      <AdminFrame unreadNotifications={unreadNotifications}>
         {/* Decided here, on the server, and handed down as a prop. Reading the
             environment from the client frame made this render on deployments
             that were demonstrably connected to the database. */}

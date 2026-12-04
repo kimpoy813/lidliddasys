@@ -542,5 +542,41 @@ check(
   unconditionalDots.join("; ")
 );
 
+// --- 17. A server component must not hand a component to a client one ----
+// The companion check: catch it at the call site. If a server page passes an
+// icon-looking prop, the receiving component must not be a client module.
+const serverIconProps = [];
+const clientFiles = new Set(
+  graphSources.filter((f) => /^["']use client["']/m.test(readFileSync(f, "utf8")))
+);
+for (const file of graphSources) {
+  const raw = readFileSync(file, "utf8");
+  if (/^["']use client["']/m.test(raw)) continue; // server (or neutral) module
+  const rel = file.replace(ROOT, "");
+  for (const m of raw.matchAll(/icon=\{\s*([A-Z][\w$]*)\s*\}/g)) {
+    // Which component is this attribute inside? Walk back to the nearest <Tag.
+    const before = raw.slice(0, m.index);
+    const tag = [...before.matchAll(/<([A-Z][\w$]*)\b/g)].pop();
+    if (!tag) continue;
+    // Resolve the tag to a file to see if it is a client boundary.
+    for (const spec of raw.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)) {
+      const names = spec[1].split(",").map((s) => s.trim().split(/\s+as\s+/).pop());
+      if (!names.includes(tag[1])) continue;
+      const target = fileForSpecifier(spec[2], file);
+      if (target && clientFiles.has(target)) {
+        const line = before.split("\n").length;
+        serverIconProps.push(
+          `${rel}:${line} → <${tag[1]}> is a client component, given icon={${m[1]}}`
+        );
+      }
+    }
+  }
+}
+check(
+  "a server component does not hand a component reference to a client one",
+  serverIconProps.length === 0,
+  serverIconProps.join("; ")
+);
+
 console.log(`\n${pass}/${pass + fail} craft checks passed`);
 process.exit(fail === 0 ? 0 : 1);

@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Inbox,
 } from "lucide-react";
-import { StorageNotice } from "@/components/ui/storage-notice";
 import { ServiceDirectory } from "@/components/public/service-directory";
 import { PointList, IconRow } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
@@ -184,10 +183,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6">
-        <StorageNotice />
-      </div>
-
       {/* Services — neutral ground (60%) */}
       <section
         id="services"
@@ -294,7 +289,7 @@ export default async function HomePage() {
                   Available
                 </span>
               </div>
-              <p className="on-tint-muted mt-1.5 text-[13px] leading-relaxed">
+              <p className="on-tint-muted mt-1.5 text-[14px] leading-relaxed">
                 Register once, then file with evidence attached and follow the status.
               </p>
               <Link
@@ -315,7 +310,7 @@ export default async function HomePage() {
                   Office hours
                 </span>
               </div>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-text-muted">
+              <p className="mt-1.5 text-[14px] leading-relaxed text-text-muted">
                 An administrator records it for you and prints your acknowledgment.
               </p>
               <Link

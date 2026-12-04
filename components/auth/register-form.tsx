@@ -68,7 +68,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             Account created
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+          <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
             Your resident account is ready. Sign in with{createdEmail ? ` ${createdEmail}` : " your email"}
             {" "}and the password you just chose to file and track complaints.
           </p>

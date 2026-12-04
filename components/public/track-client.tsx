@@ -174,7 +174,7 @@ export function TrackClientView() {
                     <h2 className="text-[14px] font-semibold text-[var(--danger-700)]">
                       No complaint found
                     </h2>
-                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--danger-700)]">
+                    <p className="mt-1 text-[14px] leading-relaxed text-[var(--danger-700)]">
                       We could not find a complaint with tracking number{" "}
                       <strong className="tnum break-all">
                         {tracking.trim() || "—"}
@@ -280,7 +280,7 @@ export function TrackClientView() {
                     <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
                       What happens next
                     </p>
-                    <p className="mt-1 text-[13.5px] leading-relaxed text-text-primary">
+                    <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
                       {nextStep}
                     </p>
                   </div>
@@ -317,7 +317,7 @@ export function TrackClientView() {
                     <p className="mt-1.5 text-[13.5px] font-medium text-text-primary">
                       {latest.title}
                     </p>
-                    <p className="mt-0.5 text-[13px] leading-relaxed text-text-secondary">
+                    <p className="mt-0.5 text-[14px] leading-relaxed text-text-secondary">
                       {latest.description}
                     </p>
                     <p className="tnum mt-1.5 text-[12px] text-text-faint">
@@ -357,7 +357,7 @@ export function TrackClientView() {
               <h2 className="mt-3 text-[15px] font-semibold text-text-primary">
                 Where to find your number
               </h2>
-              <ul className="on-tint-secondary mt-3 space-y-2.5 text-[13px] leading-relaxed">
+              <ul className="on-tint-secondary mt-3 space-y-2.5 text-[14px] leading-relaxed">
                 {[
                   "On the confirmation screen after filing online.",
                   "On the printed acknowledgment for walk-in complaints.",
@@ -377,7 +377,7 @@ export function TrackClientView() {
               <h2 className="text-[15px] font-semibold text-text-primary">
                 Lost your number?
               </h2>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+              <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
                 Contact your barangay office with the approximate date and
                 details of the complaint. Staff can locate the record without the
                 tracking number.

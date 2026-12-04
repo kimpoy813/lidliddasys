@@ -96,7 +96,7 @@ export default function HelpPage() {
           ))}
         </div>
 
-        <div id="statuses" className="mt-12 scroll-mt-24 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+        <div id="statuses" className="mt-12 scroll-mt-28 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
           <section>
             <SectionHead
               eyebrow="Reference"
@@ -121,13 +121,13 @@ export default function HelpPage() {
             </dl>
           </section>
 
-          <aside id="contact" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
+          <aside id="contact" className="scroll-mt-28 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-lg border border-border-tint bg-surface p-5 shadow-xs">
               <RouteIllustration className="w-full max-w-[200px]" />
               <h2 className="mt-4 text-[15px] font-semibold text-text-primary">
                 Talk to the Municipal Office
               </h2>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+              <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
                 For anything the barangay cannot settle.
               </p>
               <ul className="mt-4 space-y-3 text-[13px]">

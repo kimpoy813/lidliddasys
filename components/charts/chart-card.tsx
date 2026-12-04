@@ -4,12 +4,20 @@ export function ChartPanel({
   title,
   description,
   action,
+  summary,
   children,
   className = "",
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
+  /**
+   * What the chart says, in one sentence of plain language ("Most complaints
+   * are open; 4 of 9 are under review."). A graphic alone is not readable by a
+   * screen reader and the surrounding figures do not state the conclusion, so
+   * every panel carries this. (ui-ux-pro-max `screen-reader-summary`.)
+   */
+  summary?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -24,7 +32,17 @@ export function ChartPanel({
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-5">
+        {summary && (
+          // Visible, not sr-only: on a narrow screen the chart loses labels
+          // first, and the sentence is the only thing still stating the point.
+          <p className="mb-4 border-l-2 border-[var(--border-tint)] pl-3 text-[14px] leading-relaxed text-text-secondary">
+            <span className="sr-only">Chart summary: </span>
+            {summary}
+          </p>
+        )}
+        {children}
+      </div>
     </section>
   );
 }

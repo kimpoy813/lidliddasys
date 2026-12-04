@@ -77,7 +77,7 @@ export function SectionHeading({
           {title}
         </h2>
         {description && (
-          <p className="mt-0.5 text-[13px] leading-relaxed text-text-muted">
+          <p className="mt-0.5 text-[14px] leading-relaxed text-text-muted">
             {description}
           </p>
         )}
@@ -111,7 +111,7 @@ export function PageHeader({
             {title}
           </h1>
           {description && (
-            <p className="on-tint-secondary mt-1.5 max-w-2xl text-[13px] leading-relaxed text-text-secondary">
+            <p className="on-tint-secondary mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-secondary">
               {description}
             </p>
           )}

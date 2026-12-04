@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/card";
+import Link from "next/link";
+import { EmptyTrayIllustration } from "@/components/graphics/illustrations";
 import { ChartPanel, ChartLegend } from "@/components/charts/chart-card";
 import {
   MonthlyFrequencyChart,
@@ -30,6 +32,13 @@ function buildChannelData(complaints: Complaint[]) {
   ];
 }
 
+/**
+ * One sentence stating the conclusion of a panel, in plain language.
+ *
+ * The figures below each chart are readable, but a reader using a screen
+ * reader never gets "most complaints are still open" from a set of numbers.
+ * (ui-ux-pro-max `screen-reader-summary`, `no-color-only-encoding`.)
+ */
 function buildStatusData(complaints: Complaint[]) {
   return Object.entries(statusColors).map(([status, color]) => ({
     status,
@@ -38,7 +47,60 @@ function buildStatusData(complaints: Complaint[]) {
   }));
 }
 
-export const dynamic = "force-dynamic";
+function topEntry(rows: Array<{ label: string; value: number }>) {
+  const sorted = [...rows].sort((a, b) => b.value - a.value);
+  return sorted[0] && sorted[0].value > 0 ? sorted[0] : null;
+}
+
+function channelSummary(complaints: Complaint[]): string {
+  if (!complaints.length) return "No complaints have been filed yet, so there is nothing to compare.";
+  const online = complaints.filter((c) => c.channel === "Online").length;
+  const walkIn = complaints.length - online;
+  if (online === walkIn) return `Split evenly: ${online} filed online and ${walkIn} filed in person.`;
+  const lead = online > walkIn ? "Online" : "Walk-in";
+  const share = Math.round((Math.max(online, walkIn) / complaints.length) * 100);
+  return `${lead} filing leads at ${share}% of ${complaints.length} records (${online} online, ${walkIn} walk-in).`;
+}
+
+function frequencySummary(rows: Array<{ month: string; online: number; walkIn: number }>): string {
+  // The buckets always span the last six months, so an empty range is a real
+  // answer: nobody has filed since the window opened.
+  if (!rows.length) return "No complaints in this period.";
+  const totals = rows.map((r) => ({ label: r.month, value: r.online + r.walkIn }));
+  const peak = topEntry(totals);
+  const total = totals.reduce((sum, r) => sum + r.value, 0);
+  return peak
+    ? `${total} complaints across the last ${rows.length} months; ${peak.label} is the busiest at ${peak.value}.`
+    : `No complaints filed in the last ${rows.length} months.`;
+}
+
+function coverageSummary(barangays: { name: string }[], counts: Record<string, number>): string {
+  const covered = barangays.filter((b) => (counts[b.name] ?? 0) > 0);
+  if (!covered.length) {
+    return `None of the ${barangays.length} participating barangays has a record yet.`;
+  }
+  const top = topEntry(covered.map((b) => ({ label: b.name, value: counts[b.name] ?? 0 })));
+  const quiet = barangays.length - covered.length;
+  const verb = covered.length === 1 ? "has" : "have";
+  return `${covered.length} of ${barangays.length} ${barangays.length === 1 ? "barangay" : "barangays"} ${verb} records${top ? `; ${top.label} has the most at ${top.value}` : ""}${quiet ? `, and ${quiet} ${quiet === 1 ? "has" : "have"} none` : ""}.`;
+}
+
+function categorySummary(rows: Array<{ category: string; count: number }>): string {
+  const top = topEntry(rows.map((r) => ({ label: r.category, value: r.count })));
+  return top
+    ? `${top.label} is the most reported category with ${top.value} ${top.value === 1 ? "record" : "records"}.`
+    : "No categories have been reported yet.";
+}
+
+function statusSummary(rows: Array<{ status: string; count: number }>): string {
+  const present = rows.filter((r) => r.count > 0);
+  if (!present.length) return "There are no complaints to break down by status.";
+  const top = topEntry(present.map((r) => ({ label: r.status, value: r.count })));
+  const total = present.reduce((sum, r) => sum + r.count, 0);
+  return top
+    ? `Of ${total} complaints, ${top.value} are ${top.label.toLowerCase()} — the largest group.`
+    : "There are no complaints to break down by status.";
+}
 
 export default async function AnalyticsPage() {
   const [complaints, barangays] = await Promise.all([
@@ -50,6 +112,11 @@ export default async function AnalyticsPage() {
   const barangayRows = countByBarangay(complaints, barangays);
   const categoryData = countByCategory(complaints);
   const frequency = monthlyFrequency(complaints);
+  const channelText = channelSummary(complaints);
+  const frequencyText = frequencySummary(frequency);
+  const coverageText = coverageSummary(barangays, Object.fromEntries(barangayRows.map((r) => [r.barangay, r.total])));
+  const categoryText = categorySummary(categoryData);
+  const statusText = statusSummary(statusData);
 
   return (
     <div className="space-y-6">
@@ -60,14 +127,37 @@ export default async function AnalyticsPage() {
         <AnalyticsPeriodSelect complaints={complaints} />
       </PageHeader>
 
+      {complaints.length === 0 && (
+        <section className="rounded-lg border border-border bg-surface px-6 py-12 text-center shadow-xs">
+          <EmptyTrayIllustration className="mx-auto w-full max-w-[200px]" />
+          <h2 className="mt-5 font-heading text-[20px] font-semibold text-text-primary">
+            Nothing to analyse yet
+          </h2>
+          <p className="mx-auto mt-2 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
+            These figures are built from complaint records. Once the first one is
+            filed — online by a resident, or encoded at the hall — every panel on
+            this page fills in on its own.
+          </p>
+          <Link
+            href="/admin/complaints/new"
+            className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-[14px] font-medium text-white transition-colors hover:bg-primary-hover"
+          >
+            Encode a walk-in complaint
+          </Link>
+        </section>
+      )}
+
+      {complaints.length > 0 && (
+      <>
       <div className="grid xl:grid-cols-[1.5fr_1fr] gap-6">
         <ChartPanel
           title="Monthly complaint frequency"
           description="Complaints received per month by submission channel"
+          summary={frequencyText}
         >
           <MonthlyFrequencyChart data={frequency} />
         </ChartPanel>
-        <ChartPanel title="Submission channel" description="Online versus walk-in complaints">
+        <ChartPanel title="Submission channel" description="Online versus walk-in complaints" summary={channelText}>
           <div className="flex items-center justify-center py-4">
             <ChartLegend items={channelData} />
           </div>
@@ -92,24 +182,28 @@ export default async function AnalyticsPage() {
       </div>
 
       <div className="grid xl:grid-cols-2 gap-6">
-        <ChartPanel title="Coverage by barangay" description="Every participating barangay at once">
+        <ChartPanel title="Coverage by barangay" description="Every participating barangay at once" summary={coverageText}>
           <CoverageMap
             barangays={barangays.map((b) => ({ id: b.id, name: b.name, district: b.district }))}
             counts={Object.fromEntries(barangayRows.map((r) => [r.barangay, r.total]))}
           />
         </ChartPanel>
-        <ChartPanel title="Complaints by category" description="Volume across complaint categories">
+        <ChartPanel title="Complaints by category" description="Volume across complaint categories" summary={categoryText}>
           <CategoryBarChart data={categoryData} />
         </ChartPanel>
       </div>
 
       <div className="grid xl:grid-cols-[1fr_1.5fr] gap-6">
-        <ChartPanel title="Status distribution" description="Current status of all complaints">
+        <ChartPanel title="Status distribution" description="Current status of all complaints" summary={statusText}>
           <StatusDonut data={statusData.filter((s) => s.count > 0)} />
         </ChartPanel>
 
         {/* Accessible tabular alternative */}
-        <ChartPanel title="Tabular summary" description="Exact values by barangay and status">
+        <ChartPanel
+          title="Tabular summary"
+          description="Exact values by barangay and status"
+          summary={`The same figures as above, in tables: ${barangayRows.length} barangays by status. Use this when a screen reader or a printed copy needs the exact numbers.`}
+        >
           <div className="overflow-x-auto">
             <table className="data-table">
               <thead>
@@ -143,6 +237,8 @@ export default async function AnalyticsPage() {
         Descriptive figures only, drawn from recorded complaints. No predictive or
         automated assessments are generated.
       </p>
+      </>
+      )}
     </div>
   );
 }

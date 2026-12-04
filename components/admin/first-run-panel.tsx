@@ -77,7 +77,7 @@ export function FirstRunPanel({
             >
               The register is empty
             </h2>
-            <p className="mt-1 max-w-[52ch] text-[13px] leading-relaxed text-text-muted">
+            <p className="mt-1 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
               Nothing has been filed yet. Charts and totals appear as soon as
               the first record is entered, so start with the three steps below.
             </p>
@@ -106,7 +106,7 @@ export function FirstRunPanel({
               <h3 className="text-[13.5px] font-semibold text-text-primary">
                 {step.title}
               </h3>
-              <p className="mt-0.5 max-w-[68ch] text-[13px] leading-relaxed text-text-muted">
+              <p className="mt-0.5 max-w-[68ch] text-[14px] leading-relaxed text-text-muted">
                 {step.body}
               </p>
               <Link

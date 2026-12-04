@@ -137,7 +137,7 @@ export function ServiceDirectory() {
           <p className="text-[13px] font-medium text-[var(--warning-700)]">
             No service matches &ldquo;{query}&rdquo;
           </p>
-          <p className="mt-1 text-[13px] leading-relaxed text-[var(--warning-700)]/80">
+          <p className="mt-1 text-[14px] leading-relaxed text-[var(--warning-700)]/80">
             Try a broader term, or read the{" "}
             <Link
               href="/how-to-file#categories"
@@ -181,7 +181,7 @@ export function ServiceDirectory() {
                     aria-hidden="true"
                   />
                 </div>
-                <p className="mt-1.5 flex-1 text-[12.5px] leading-relaxed text-text-muted">
+                <p className="mt-1.5 flex-1 text-[14px] leading-relaxed text-text-muted">
                   {service.description}
                 </p>
                 <span className="mt-3 inline-flex w-fit items-center rounded-md bg-tint-100 px-1.5 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.04em] text-accent-700">

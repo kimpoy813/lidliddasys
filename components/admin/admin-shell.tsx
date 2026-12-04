@@ -23,6 +23,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { MunicipalSeal } from "@/components/brand/seal";
+import { RouteFocus } from "@/components/ui/route-focus";
 
 type Role = "super_admin" | "barangay_admin";
 
@@ -364,6 +365,7 @@ export function AdminShell({
           </header>
 
           <main id="admin-main" className="px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+          <RouteFocus targetId="admin-main" />
             {children}
           </main>
       </div>

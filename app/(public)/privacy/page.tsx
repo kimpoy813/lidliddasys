@@ -74,7 +74,7 @@ export default function PrivacyPage() {
 
           <div className="max-w-[70ch]">
             <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-4">
-              <p className="text-[13.5px] leading-relaxed text-text-primary">
+              <p className="text-[14px] leading-relaxed text-text-primary">
                 This notice explains how personal information is collected, used,
                 and protected when you use BaraAction.
               </p>
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
                 <section
                   key={section.title}
                   id={section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
-                  className="scroll-mt-24 py-5"
+                  className="scroll-mt-28 py-5"
                 >
                   <h2 className="text-[15px] font-semibold text-text-primary">
                     {section.title}

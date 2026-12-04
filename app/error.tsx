@@ -23,7 +23,7 @@ export default function GlobalError({
         <h1 className="mt-5 text-[22px] font-semibold text-text-primary">
           Something went wrong
         </h1>
-        <p className="mt-2 text-[13px] text-text-secondary leading-relaxed">
+        <p className="mt-2 text-[14px] text-text-secondary leading-relaxed">
           The page could not be loaded. This may be a temporary connection
           problem. Try again, or return to the homepage.
         </p>

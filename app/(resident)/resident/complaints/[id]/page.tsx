@@ -263,7 +263,7 @@ export default async function ResidentComplaintDetailPage({
                   </p>
                   <StatusBadge status={entry.status} />
                 </div>
-                <p className="mt-1 text-[13px] text-text-secondary leading-relaxed">
+                <p className="mt-1 text-[14px] text-text-secondary leading-relaxed">
                   {entry.description}
                 </p>
                 <p className="mt-1 tnum text-[12.5px] text-text-muted">

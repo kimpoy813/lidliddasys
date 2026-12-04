@@ -214,7 +214,7 @@ export function PointList({
               <h3 className="text-[13.5px] font-semibold leading-snug text-text-primary">
                 {point.title}
               </h3>
-              <p className={`mt-1 text-[13px] leading-relaxed ${tint ? "on-tint-muted" : "text-text-muted"}`}>
+              <p className={`mt-1 text-[14px] leading-relaxed ${tint ? "on-tint-muted" : "text-text-muted"}`}>
                 {point.body}
               </p>
             </div>

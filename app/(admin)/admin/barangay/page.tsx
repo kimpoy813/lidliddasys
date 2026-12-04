@@ -223,15 +223,48 @@ export default async function BarangayOverviewPage() {
       </div>
 
       <div className="grid xl:grid-cols-2 gap-6">
-        <ChartPanel title="Monthly complaint frequency" description="Complaints received in Barangay Poblacion">
+        <ChartPanel
+          title="Monthly complaint frequency"
+          description="Complaints received in Barangay Poblacion"
+          summary={
+            local.length
+              ? `${local.length} ${local.length === 1 ? "record spans" : "records span"} the last six months for this barangay.`
+              : "No complaints have been filed in this barangay in the last six months."
+          }
+        >
           <MonthlyFrequencyChart data={monthlyFrequency(local)} />
         </ChartPanel>
-        <ChartPanel title="Complaint status distribution" description="Current records in this barangay">
+        <ChartPanel
+          title="Complaint status distribution"
+          description="Current records in this barangay"
+          summary={
+            local.length
+              ? `Of ${local.length} records, ${statusData
+                  .filter((s) => s.count > 0)
+                  .sort((a, b) => b.count - a.count)
+                  .map((s) => `${s.count} ${s.status.toLowerCase()}`)
+                  .join(", ")}.`
+              : "There are no records to break down by status yet."
+          }
+        >
           <StatusDonut data={statusData.filter((s) => s.count > 0)} />
         </ChartPanel>
       </div>
 
-      <ChartPanel title="Category distribution" description="Reported complaints by category">
+      <ChartPanel
+        title="Category distribution"
+        description="Reported complaints by category"
+        summary={
+          local.length
+            ? (() => {
+                const top = countByCategory(local)[0];
+                return top
+                  ? `${top.category} leads this barangay with ${top.count} ${top.count === 1 ? "record" : "records"}.`
+                  : "No categories have been reported yet.";
+              })()
+            : "No categories have been reported in this barangay yet."
+        }
+      >
         <CategoryBarChart data={countByCategory(local)} />
       </ChartPanel>
     </div>

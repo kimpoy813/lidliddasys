@@ -19,6 +19,7 @@ import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/component
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
 import type { Barangay } from "@/lib/types";
 import { useSession } from "@/lib/session";
+import { usePathname } from "next/navigation";
 
 const steps = [
   { number: 1, title: "Complaint information", short: "Information" },
@@ -57,7 +58,27 @@ type FormState = {
 
 const today = new Date().toISOString().slice(0, 10);
 
-export function ComplaintForm({
+/**
+ * Remount the form when the page changes.
+ *
+ * This is a stateful multi-step form, and its internal state is keyed by
+ * nothing, so navigating from "file a complaint" to "record a walk-in" reused
+ * the mounted component: the resident was still standing on step 2 with a
+ * half-filled form, and the mode-dependent copy was stale. Keying the export
+ * by pathname gives each entry point its own clean form without touching the
+ * form's own logic.
+ */
+export function ComplaintForm(props: {
+  barangays: Barangay[];
+  mode?: "resident" | "walk-in";
+  backHref?: string;
+  backLabel?: string;
+}) {
+  const pathname = usePathname();
+  return <ComplaintFormState key={pathname} {...props} />;
+}
+
+function ComplaintFormState({
   barangays,
   mode = "resident",
   backHref = "/resident",

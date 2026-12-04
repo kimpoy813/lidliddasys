@@ -114,7 +114,7 @@ export default function HowToFilePage() {
           </Panel>
 
           {/* Walk-in */}
-          <div id="walk-in" className="scroll-mt-24">
+          <div id="walk-in" className="scroll-mt-28">
             <Panel>
               <CounterIllustration className="mb-4 w-full max-w-[280px]" />
               <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
@@ -123,7 +123,7 @@ export default function HowToFilePage() {
               <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
                 Or at your barangay hall
               </h2>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+              <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
                 An administrator records it for you and hands you a printed
                 acknowledgment.
               </p>
@@ -146,7 +146,7 @@ export default function HowToFilePage() {
 
               <div className="mt-4 flex items-start gap-2 rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
                 <AlertCircle size={14} className="mt-0.5 shrink-0 text-[var(--warning-600)]" aria-hidden="true" />
-                <p className="text-[12px] leading-relaxed text-[var(--warning-700)]">
+                <p className="text-[14px] leading-relaxed text-[var(--warning-700)]">
                   Not an emergency service. Call your barangay office or emergency
                   services for immediate danger.
                 </p>
@@ -156,7 +156,7 @@ export default function HowToFilePage() {
         </div>
 
         {/* Process — one diagram replaces four paragraphs */}
-        <section id="after-filing" className="mt-10 scroll-mt-24">
+        <section id="after-filing" className="mt-10 scroll-mt-28">
           <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-7 sm:px-8">
             <SectionHead
               title="What happens after you file"
@@ -170,7 +170,7 @@ export default function HowToFilePage() {
         </section>
 
         {/* Categories — compact two-column list, not a ten-row table */}
-        <section id="categories" className="mt-10 scroll-mt-24">
+        <section id="categories" className="mt-10 scroll-mt-28">
           <SectionHead
             eyebrow="Reference"
             title="Pick the closest category"

@@ -264,7 +264,7 @@ export default async function ComplaintDetailsPage({
 
         {/* Right content area: metadata and timeline */}
         <div className="space-y-5">
-          <div className="xl:sticky xl:top-4 overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+          <div className="xl:sticky xl:top-20 overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
             <h2 className="text-[15px] font-semibold text-text-primary">
               Case information
             </h2>
@@ -356,7 +356,7 @@ export default async function ComplaintDetailsPage({
                     <p className="text-[13px] font-semibold text-text-primary leading-snug">
                       {entry.title}
                     </p>
-                    <p className="mt-0.5 text-[13px] text-text-secondary leading-relaxed">
+                    <p className="mt-0.5 text-[14px] text-text-secondary leading-relaxed">
                       {entry.description}
                     </p>
                     <p className="mt-1 tnum text-[12.5px] text-text-muted">

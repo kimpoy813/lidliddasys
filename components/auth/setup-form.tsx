@@ -71,7 +71,7 @@ export function SetupForm() {
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             Setup complete
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+          <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
             Sign in with the email and password you just set.
           </p>
           <Button className="mt-6" fullWidth size="lg" onClick={() => router.push("/sign-in")}>
@@ -90,7 +90,7 @@ export function SetupForm() {
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
         First administrator
       </h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-text-muted">
+      <p className="mt-1 text-[14px] leading-relaxed text-text-muted">
         The setup token is the value of <code className="font-mono text-[12px]">SETUP_TOKEN</code> in
         this deployment&apos;s environment. It is used once and never stored.
       </p>

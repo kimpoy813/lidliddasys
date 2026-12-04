@@ -90,6 +90,24 @@
   --warning: var(--warning-600);
   --danger: var(--danger-600);
 
+  /* Text-on-semantic — the only colours allowed on a filled semantic button.
+     The skill's token layer names these `on-primary` / `on-danger`; keeping
+     them here means a filled button never has to guess its label colour. */
+  --on-primary: #FFFFFF;
+  --on-danger: #FFFFFF;
+
+  /* Motion — one rhythm for the whole product, so a drawer and a hover do not
+     feel like two different applications. Duration and easing are separate
+     so a caller can change pace without inventing a new curve. */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout — the two container widths the whole system is built on. */
+  --container-public: 1200px;
+  --container-resident: 1120px;
+
   /* Radius — one scale, tuned to 6/8px. Modern, not pill-shaped. */
   --radius-sm: 6px;
   --radius-md: 8px;

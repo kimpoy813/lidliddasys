@@ -19,6 +19,7 @@ import {
   CategoryBarChart,
   BarangayBarChart,
   StatusDonut,
+  AgeingChart,
 } from "@/components/charts/monthly-chart";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -89,6 +90,33 @@ export default async function MunicipalOverviewPage({
   // instead and the analytics return on the first real record.
   const isEmptyRegister = allComplaints.length === 0;
   const staffCount = users.filter((u) => u.role !== "resident").length;
+  // Ageing: how long the still-open records have been open. One bucket per
+  // record, so the bars sum to the open count rather than double-counting.
+  const OPEN_STATUSES = ["Submitted", "Under Review", "Reopened", "Assigned", "In Progress"];
+  const today = new Date();
+  const ageing = [
+    { bucket: "0–7 days", count: 0 },
+    { bucket: "8–30 days", count: 0 },
+    { bucket: "31–90 days", count: 0 },
+    { bucket: "Over 90 days", count: 0 },
+  ];
+  for (const c of complaints) {
+    if (!OPEN_STATUSES.includes(c.status)) continue;
+    const filed = new Date(c.dateFiled);
+    if (Number.isNaN(filed.getTime())) continue;
+    const days = Math.floor((today.getTime() - filed.getTime()) / 86_400_000);
+    const i = days <= 7 ? 0 : days <= 30 ? 1 : days <= 90 ? 2 : 3;
+    ageing[i].count += 1;
+  }
+  const openCount = ageing.reduce((sum, b) => sum + b.count, 0);
+  const oldest = ageing[3].count;
+  const ageingSummary =
+    openCount === 0
+      ? "No open records, so there is no backlog to age."
+      : oldest === 0
+        ? `All ${openCount} open records are under 90 days old.`
+        : `${oldest} of ${openCount} open records have been open more than 90 days.`;
+
   const statusData = Object.entries(statusColors).map(([status, color]) => ({
     status,
     color,
@@ -167,18 +195,26 @@ export default async function MunicipalOverviewPage({
 
       <div className="grid xl:grid-cols-2 gap-6">
         <ChartPanel
+          title="Backlog ageing"
+          description="How long open records have been open"
+          summary={ageingSummary}
+        >
+          <AgeingChart data={ageing} />
+        </ChartPanel>
+        <ChartPanel
           title="Complaint distribution by barangay"
           description="Total complaints per participating barangay"
         >
           <BarangayBarChart data={barangayRows.map((r) => ({ barangay: r.barangay, total: r.total }))} />
         </ChartPanel>
-        <ChartPanel
-          title="Most frequently reported categories"
-          description="Complaint volume by category"
-        >
-          <CategoryBarChart data={categoryData} />
-        </ChartPanel>
       </div>
+
+      <ChartPanel
+        title="Most frequently reported categories"
+        description="Complaint volume by category"
+      >
+        <CategoryBarChart data={categoryData} />
+      </ChartPanel>
       </div>
       )}
 

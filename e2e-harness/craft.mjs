@@ -42,6 +42,25 @@ const walk = (dir) => {
 walk(join(ROOT, "app"));
 walk(join(ROOT, "components"));
 
+// The import-graph check below has to be able to reach the module that
+// actually reads the environment. The first version of this file only collected
+// .tsx under app/ and components/, so `lib/db.ts` — where every connection
+// string is read — was invisible, and a client component importing it passed
+// cleanly. `graphSources` covers what the UI checks must not, and is used only
+// by the environment checks.
+const graphSources = [];
+const walkGraph = (dir) => {
+  for (const entry of readdirSync(dir)) {
+    if (["node_modules", ".next", ".git"].includes(entry)) continue;
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) walkGraph(full);
+    else if (/\.(ts|tsx)$/.test(entry)) graphSources.push(full);
+  }
+};
+walkGraph(join(ROOT, "app"));
+walkGraph(join(ROOT, "components"));
+walkGraph(join(ROOT, "lib"));
+
 /** Strip comments so prose that names a tell is not reported as the tell. */
 const strip = (text) =>
   text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -323,6 +342,125 @@ check(
   "an illustration has a shape that survives a 200px render",
   smallShapes.length === 0,
   smallShapes.join("; ")
+);
+
+// --- 13. A client component must not read the server environment -----------
+// The admin and resident workspaces each rendered `<StorageNotice />` from a
+// "use client" shell. `process.env.DATABASE_URL` does not exist in the browser,
+// so on a correctly configured production deployment the notice evaluated to
+// "no database" and told every administrator their records were not being
+// saved — while the page beneath it displayed live rows from Neon. The warning
+// appeared precisely where storage worked.
+//
+// A project variable is only visible on the server (Next inlines NEXT_PUBLIC_*
+// and nothing else), so any `process.env` read in a client module is either
+// dead code or a lie. This check fails on both.
+// Reading `process.env` in a client file is the direct form. The form that
+// actually shipped was two hops away: the client imported the storage notice,
+// which imported `lib/db`, whose `isDatabaseConfigured()` reads the environment.
+// So this walks the import graph from each client module and reports any module
+// in that closure that touches a server-only variable.
+const fileForSpecifier = (spec, fromFile) => {
+  let base;
+  if (spec.startsWith("@/")) base = join(ROOT, spec.slice(2));
+  else if (spec.startsWith(".")) base = join(fromFile, "..", spec);
+  else return null;
+  base = base.replace(/\.[tj]sx?$/, "");
+  for (const ext of [".ts", ".tsx"]) {
+    if (graphSources.includes(base + ext)) return base + ext;
+    // Directory imports resolve to index.*
+    if (graphSources.includes(join(base, "index" + ext))) return join(base, "index" + ext);
+  }
+  return null;
+};
+
+/** Does this file read a server-only environment variable, directly? */
+const readsServerEnv = (file) => {
+  const raw = readFileSync(file, "utf8");
+  return raw
+    .split("\n")
+    .some(
+      (line) =>
+        !/^\s*(\/\/|\*|\/\*)/.test(line) &&
+        !/NEXT_PUBLIC_/.test(line) &&
+        /process\.env\.(?!NODE_ENV)[A-Z_]/.test(line)
+    );
+};
+
+/** Every module reachable from `entry` through local imports. */
+const importClosure = (entry) => {
+  const seen = new Set([entry]);
+  const queue = [entry];
+  while (queue.length) {
+    const file = queue.shift();
+    const raw = readFileSync(file, "utf8");
+    // `import type { X } from "…"` is erased at compile time and creates no
+    // runtime edge, so it must not count. (track-client type-imports a route
+    // handler's response type; following that edge produced a false positive.)
+    const withoutTypeImports = raw.replace(/^\s*import\s+type\s[^;]*;/gm, "");
+    for (const m of withoutTypeImports.matchAll(/from\s+["']([^"']+)["']/g)) {
+      const hit = fileForSpecifier(m[1], file);
+      if (!hit || seen.has(hit)) continue;
+      seen.add(hit);
+      queue.push(hit);
+    }
+  }
+  return seen;
+};
+
+const clientEnvReads = [];
+for (const file of sources) {
+  const raw = readFileSync(file, "utf8");
+  if (!/^["']use client["']/m.test(raw)) continue;
+  const rel = file.replace(ROOT, "");
+
+  // Direct read in the client module itself.
+  raw.split("\n").forEach((line, i) => {
+    if (/NEXT_PUBLIC_/.test(line)) return;
+    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+    if (/process\.env\.(?!NODE_ENV)[A-Z_]/.test(line)) {
+      clientEnvReads.push(`${rel}:${i + 1} → ${line.trim().slice(0, 64)}`);
+    }
+  });
+
+  // Indirect: a module this client imports (at any depth) reads it.
+  for (const dep of importClosure(file)) {
+    if (dep === file) continue;
+    if (readsServerEnv(dep)) {
+      clientEnvReads.push(
+        `${rel} → reaches ${dep.replace(ROOT, "")}, which reads the server environment`
+      );
+    }
+  }
+}
+check(
+  "no client component reads a server-only environment variable",
+  clientEnvReads.length === 0,
+  clientEnvReads.join("; ")
+);
+
+// --- 14. The storage notice is rendered from the server -------------------
+// The check above catches the general mistake; this one names the specific
+// component, because it is the one whose failure is silent and misleading.
+const noticeCallers = [];
+for (const file of sources) {
+  const raw = readFileSync(file, "utf8");
+  if (!raw.includes("<StorageNotice")) continue;
+  if (!/from ["']@\/components\/ui\/storage-notice["']/.test(raw)) continue;
+  const rel = file.replace(ROOT, "");
+  if (/^["']use client["']/m.test(raw)) {
+    noticeCallers.push(`${rel} → rendered from a client component`);
+    continue;
+  }
+  // The decision must be made on the server and passed in.
+  if (!/configured=\{/.test(raw)) {
+    noticeCallers.push(`${rel} → <StorageNotice> without an explicit configured= prop`);
+  }
+}
+check(
+  "the storage notice is decided on the server, never in the browser",
+  noticeCallers.length === 0,
+  noticeCallers.join("; ")
 );
 
 console.log(`\n${pass}/${pass + fail} craft checks passed`);

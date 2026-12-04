@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { SessionProvider } from "@/lib/session";
 import { ResidentShell } from "@/components/resident/resident-shell";
+import { StorageNotice } from "@/components/ui/storage-notice";
 import { getSession, roleAllowed } from "@/lib/session-server";
+import { isDatabaseConfigured } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Resident Portal | BaraAction",
@@ -29,7 +31,11 @@ export default async function ResidentLayout({ children }: { children: React.Rea
         barangayId: session.barangayId,
       }}
     >
-      <ResidentShell>{children}</ResidentShell>
+      <ResidentShell>
+        {/* Resolved on the server; see components/ui/storage-notice.tsx. */}
+        <StorageNotice configured={isDatabaseConfigured()} className="mb-5" />
+        {children}
+      </ResidentShell>
     </SessionProvider>
   );
 }

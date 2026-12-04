@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Users, Phone, MapPin, CheckCircle2 } from "lucide-react";
+import { Building2, Users, Phone, MapPin, CheckCircle2, FolderOpen, FilePlus2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { IconRow } from "@/components/ui/page";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { AddBarangayButton } from "@/components/admin/add-barangay";
+import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 
 export const metadata: Metadata = {
   title: "Participating Barangays | BaraAction",
@@ -39,7 +40,7 @@ export default async function BarangaysPage() {
                 <th className="text-right">Population</th>
                 <th className="text-right">Complaints</th>
                 <th>Status</th>
-                <th className="text-right">Action</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -67,12 +68,19 @@ export default async function BarangaysPage() {
                       </span>
                     </td>
                     <td className="text-right">
-                      <Link
-                        href={`/admin/complaints?barangay=${b.id}`}
-                        className="text-[13px] font-medium text-brand-blue underline underline-offset-4"
-                      >
-                        View records
-                      </Link>
+                      <RowActions>
+                        <RowActionLink
+                          href={`/admin/complaints?barangay=${b.id}`}
+                          label={`View complaint records for ${b.name}`}
+                          icon={FolderOpen}
+                          tone="primary"
+                        />
+                        <RowActionLink
+                          href={`/admin/complaints/new?barangay=${b.id}`}
+                          label={`Encode a walk-in complaint for ${b.name}`}
+                          icon={FilePlus2}
+                        />
+                      </RowActions>
                     </td>
                   </tr>
                 );

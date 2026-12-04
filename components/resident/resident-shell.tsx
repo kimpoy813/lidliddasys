@@ -9,7 +9,6 @@ import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle }
 import { RouteFocus } from "@/components/ui/route-focus";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
-import { StorageNotice } from "@/components/ui/storage-notice";
 
 const navItems = [
   { href: "/resident", label: "My Complaints" },
@@ -158,7 +157,6 @@ export function ResidentShell({ children }: { children: ReactNode }) {
 
       <main id="resident-main" className="mx-auto max-w-[1120px] px-5 py-6 sm:px-8 sm:py-7">
         <RouteFocus targetId="resident-main" />
-        <StorageNotice className="mb-5" />
         {children}
       </main>
 

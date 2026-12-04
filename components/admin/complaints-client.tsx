@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  X,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -18,7 +17,8 @@ import {
   Square,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/field";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { Barangay, Complaint, ComplaintStatus } from "@/lib/types";
 
@@ -43,16 +43,19 @@ export function ComplaintsClientView({
   complaints,
   barangays,
   initialQuery = "",
+  initialBarangay = "All",
 }: {
   complaints: Complaint[];
   barangays: Barangay[];
   initialQuery?: string;
+  /** Pre-applied barangay filter, from the ?barangay= deep link. */
+  initialBarangay?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("All");
   const [channel, setChannel] = useState("All");
-  const [barangay, setBarangay] = useState("All");
+  const [barangay, setBarangay] = useState(initialBarangay);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<{ key: SortKey; direction: SortDirection }>({
@@ -103,8 +106,6 @@ export function ComplaintsClientView({
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageRows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const hasFilters =
-    query || category !== "All" || status !== "All" || channel !== "All" || barangay !== "All";
 
   const pageIds = pageRows.map((c) => c.id);
   const allOnPageSelected = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
@@ -205,108 +206,80 @@ export function ComplaintsClientView({
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="rounded-lg border border-border bg-surface p-3 shadow-xs">
-        <div className="flex flex-col gap-3 xl:flex-row">
-          <div className="relative min-w-[220px] flex-1">
-            <Search
-              size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search title, tracking number, complainant, or personnel"
-              aria-label="Search complaints"
-              className="h-11 pl-10"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:flex">
-            <Select
-              aria-label="Filter by category"
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value);
-                setPage(1);
-              }}
-              className="h-11 text-[14px] xl:w-[170px]"
-            >
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c === "All" ? "All categories" : c}
-                </option>
-              ))}
-            </Select>
-            <Select
-              aria-label="Filter by status"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-              className="h-11 text-[14px] xl:w-[150px]"
-            >
-              <option value="All">All statuses</option>
-              {statuses.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </Select>
-            <Select
-              aria-label="Filter by channel"
-              value={channel}
-              onChange={(e) => {
-                setChannel(e.target.value);
-                setPage(1);
-              }}
-              className="h-11 text-[14px] xl:w-[140px]"
-            >
-              <option value="All">All channels</option>
-              <option value="Online">Online</option>
-              <option value="Walk-in">Walk-in</option>
-            </Select>
-            <Select
-              aria-label="Filter by barangay"
-              value={barangay}
-              onChange={(e) => {
-                setBarangay(e.target.value);
-                setPage(1);
-              }}
-              className="h-11 text-[14px] xl:w-[160px]"
-            >
-              <option value="All">All barangays</option>
-              {barangays.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
-          <p className="text-[13px] text-text-secondary" role="status" aria-live="polite">
-            <span className="tnum font-semibold text-text-primary">{filtered.length}</span> of{" "}
-            <span className="tnum">{complaints.length}</span> records
-            {hasFilters ? " match the current filters" : ""}
-          </p>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-blue hover:underline"
-            >
-              <X size={13} aria-hidden="true" />
-              Clear filters
-            </button>
-          )}
-        </div>
-      </div>
+      <FilterBar
+        noun="records"
+        resultCount={filtered.length}
+        totalCount={complaints.length}
+        onClearAll={resetFilters}
+        filters={[
+          {
+            kind: "search",
+            id: "complaints-search",
+            label: "Search complaints",
+            placeholder: "Search title, tracking number, complainant, or personnel",
+            value: query,
+            onChange: (v) => {
+              setQuery(v);
+              setPage(1);
+            },
+          },
+          {
+            kind: "select",
+            id: "complaints-category",
+            label: "Filter by category",
+            allLabel: "All categories",
+            value: category,
+            options: categories.filter((c) => c !== "All").map((c) => ({ value: c, label: c })),
+            onChange: (v) => {
+              setCategory(v);
+              setPage(1);
+            },
+            width: "xl:w-[180px]",
+          },
+          {
+            kind: "select",
+            id: "complaints-status",
+            label: "Filter by status",
+            allLabel: "All statuses",
+            value: status,
+            options: statuses.map((s) => ({ value: s, label: s })),
+            onChange: (v) => {
+              setStatus(v);
+              setPage(1);
+            },
+            width: "xl:w-[160px]",
+          },
+          {
+            kind: "select",
+            id: "complaints-channel",
+            label: "Filter by channel",
+            allLabel: "All channels",
+            value: channel,
+            options: [
+              { value: "Online", label: "Online" },
+              { value: "Walk-in", label: "Walk-in" },
+            ],
+            onChange: (v) => {
+              setChannel(v);
+              setPage(1);
+            },
+            width: "xl:w-[150px]",
+          },
+          {
+            kind: "select",
+            id: "complaints-barangay",
+            label: "Filter by barangay",
+            allLabel: "All barangays",
+            value: barangay,
+            options: barangays.map((b) => ({ value: b.id, label: b.name })),
+            onChange: (v) => {
+              setBarangay(v);
+              setPage(1);
+            },
+            width: "xl:w-[170px]",
+          },
+        ]}
+      />
 
       {/* Bulk action bar appears only when rows are selected */}
       {selected.size > 0 && (
@@ -374,7 +347,7 @@ export function ComplaintsClientView({
                 <SortHeader column="dateFiled">Filed</SortHeader>
                 <th>Assigned to</th>
                 <SortHeader column="status">Status</SortHeader>
-                <th className="text-right">View</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -443,13 +416,26 @@ export function ComplaintsClientView({
                         <StatusBadge status={c.status} />
                       </td>
                       <td className="text-right">
-                        <Link
-                          href={`/admin/complaints/${c.id}`}
-                          className="inline-flex h-9 w-9 items-center justify-center text-text-secondary hover:bg-surface-muted hover:text-brand-navy"
-                          aria-label={`View ${c.trackingNumber}`}
-                        >
-                          <Eye size={17} aria-hidden="true" />
-                        </Link>
+                        <RowActions>
+                          <RowActionLink
+                            href={`/admin/complaints/${c.id}`}
+                            label={`View ${c.trackingNumber}`}
+                            icon={Eye}
+                            tone="primary"
+                          />
+                          <RowActionLink
+                            href={`/print/complaint?id=${c.id}`}
+                            label={`Print ${c.trackingNumber}`}
+                            icon={Printer}
+                            download
+                          />
+                          <RowActionLink
+                            href={`/api/export/complaints?ids=${encodeURIComponent(c.id)}`}
+                            label={`Export ${c.trackingNumber} as CSV`}
+                            icon={Download}
+                            download
+                          />
+                        </RowActions>
                       </td>
                     </tr>
                   );

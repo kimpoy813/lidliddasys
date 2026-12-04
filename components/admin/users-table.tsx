@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, UserPlus, ShieldCheck, Building2, UserCircle2 } from "lucide-react";
+import { UserPlus, Pencil, Mail, ShieldCheck, Building2, UserCircle2 } from "lucide-react";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { RowActionButton, RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";
@@ -150,32 +152,39 @@ export function UsersTable({
         </p>
       )}
 
-      <div className="rounded-lg border border-border-tint bg-tint-50 p-3.5">
-        <div className="flex flex-col md:flex-row gap-2.5">
-          <div className="relative flex-1">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name or email"
-              aria-label="Search users"
-              className="pl-9 h-9"
-            />
-          </div>
-          <Select
-            aria-label="Filter by role"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="h-9 text-[14px] md:w-[200px]"
-          >
-            <option value="All">All roles</option>
-            <option value="super_admin">Super Administrator</option>
-            <option value="barangay_admin">Barangay Administrator</option>
-            <option value="resident">Resident</option>
-          </Select>
-        </div>
-      </div>
+      <FilterBar
+        noun="accounts"
+        resultCount={filtered.length}
+        totalCount={users.length}
+        onClearAll={() => {
+          setQuery("");
+          setRole("All");
+        }}
+        filters={[
+          {
+            kind: "search",
+            id: "users-search",
+            label: "Search users",
+            placeholder: "Search by name or email",
+            value: query,
+            onChange: setQuery,
+          },
+          {
+            kind: "select",
+            id: "users-role",
+            label: "Filter by role",
+            allLabel: "All roles",
+            value: role,
+            options: [
+              { value: "super_admin", label: "Super Administrator" },
+              { value: "barangay_admin", label: "Barangay Administrator" },
+              { value: "resident", label: "Resident" },
+            ],
+            onChange: setRole,
+            width: "md:w-[220px]",
+          },
+        ]}
+      />
 
       <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
         <div className="overflow-x-auto">
@@ -189,7 +198,7 @@ export function UsersTable({
                 <th>Contact</th>
                 <th>Date Created</th>
                 <th>Status</th>
-                <th className="text-right">Action</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -235,16 +244,22 @@ export function UsersTable({
                         </span>
                       </td>
                       <td className="text-right">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditing(user);
-                            setForm({ name: user.name, email: user.email, role: user.role });
-                          }}
-                          className="text-[13px] font-medium text-brand-blue underline underline-offset-4"
-                        >
-                          Edit
-                        </button>
+                        <RowActions>
+                          <RowActionButton
+                            onClick={() => {
+                              setEditing(user);
+                              setForm({ name: user.name, email: user.email, role: user.role });
+                            }}
+                            label={`Edit ${user.name}`}
+                            icon={Pencil}
+                            tone="primary"
+                          />
+                          <RowActionLink
+                            href={`mailto:${user.email}`}
+                            label={`Email ${user.name}`}
+                            icon={Mail}
+                          />
+                        </RowActions>
                       </td>
                     </tr>
                   );

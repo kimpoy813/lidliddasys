@@ -2,6 +2,7 @@ import { SiteHeader } from "@/components/public/site-header";
 import { SiteFooter } from "@/components/public/site-footer";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { StorageNotice } from "@/components/ui/storage-notice";
+import { isDatabaseConfigured } from "@/lib/db";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,7 +21,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
          * storage is configured.
          */}
         <div className="mx-auto w-full max-w-[1200px] px-5 pt-4 empty:hidden sm:px-8">
-          <StorageNotice />
+          <StorageNotice configured={isDatabaseConfigured()} />
         </div>
         {children}
       </main>

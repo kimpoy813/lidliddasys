@@ -1,5 +1,3 @@
-import { isDatabaseConfigured } from "@/lib/db";
-
 /**
  * Storage notice.
  *
@@ -12,9 +10,31 @@ import { isDatabaseConfigured } from "@/lib/db";
  * plain, factual line appears above the workspace. When storage is configured
  * the component renders nothing, so a working deployment carries no disclaimer
  * anywhere.
+ *
+ * **This must only ever be rendered from a server component, with `configured`
+ * evaluated on the server.** The check reads `process.env`, which exists on the
+ * server and does not exist in the browser. It used to be rendered from
+ * `AdminFrame`, a `"use client"` component wrapping every admin page — so on a
+ * correctly configured production deployment the client bundle read
+ * `process.env.DATABASE_URL` as `undefined`, decided storage was missing, and
+ * showed this warning to every administrator while the pages below it were
+ * displaying live records from Neon. The banner was inverted: it appeared
+ * exactly where storage was working. `e2e-harness/craft.mjs` checks 13 and 14
+ * now fail the build if this component is rendered from client code.
  */
-export function StorageNotice({ className = "" }: { className?: string }) {
-  if (isDatabaseConfigured()) return null;
+export function StorageNotice({
+  configured,
+  className = "",
+}: {
+  /**
+   * The result of `isDatabaseConfigured()`, evaluated on the server. Passing it
+   * in rather than reading the environment here is what keeps the decision on
+   * the server; see the note above.
+   */
+  configured: boolean;
+  className?: string;
+}) {
+  if (configured) return null;
 
   return (
     <div

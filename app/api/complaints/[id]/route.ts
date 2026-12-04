@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { requireStaff } from "@/lib/api-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,9 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const guarded = await requireStaff();
+  if ("response" in guarded) return guarded.response;
+
   const { id } = await params;
   let body: UpdatePayload;
   try {
@@ -35,11 +39,14 @@ export async function POST(
   }
 
   if (!isDatabaseConfigured()) {
-    return NextResponse.json({
-      ok: true,
-      persisted: false,
-      message: "Demonstration mode: change recorded for this session only.",
-    });
+    return NextResponse.json(
+      {
+        ok: false,
+        persisted: false,
+        error: "This deployment cannot store records because no database is configured.",
+      },
+      { status: 503 }
+    );
   }
 
   try {

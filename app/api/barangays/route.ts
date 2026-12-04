@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { requireSuperAdmin } from "@/lib/api-guard";
 import { getBarangays } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,9 @@ function slugify(value: string) {
 
 /** POST /api/barangays — add a participating barangay. */
 export async function POST(request: Request) {
+  const guarded = await requireSuperAdmin();
+  if ("response" in guarded) return guarded.response;
+
   let body: Partial<BarangayPayload>;
   try {
     body = (await request.json()) as Partial<BarangayPayload>;
@@ -50,11 +54,14 @@ export async function POST(request: Request) {
   }
 
   if (!isDatabaseConfigured()) {
-    return NextResponse.json({
-      ok: true,
-      persisted: false,
-      message: "Barangay captured for this demonstration session only.",
-    });
+    return NextResponse.json(
+      {
+        ok: false,
+        persisted: false,
+        error: "This deployment cannot store records because no database is configured.",
+      },
+      { status: 503 }
+    );
   }
 
   try {

@@ -23,8 +23,8 @@ export default async function ResidentDashboardPage() {
     currentResident(),
   ]);
 
-  // Records filed by the resident who is signed in, plus the seeded demo
-  // samples so the dashboard is never empty on a fresh database.
+  // Strictly the records filed by the signed-in resident. A fresh deployment
+  // shows the empty state, which is the honest thing to show.
   const myComplaints = residentComplaints(complaints, resident.name);
 
   const open = myComplaints.filter((c) => openStatuses.includes(c.status));

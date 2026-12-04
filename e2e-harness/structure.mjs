@@ -9,6 +9,9 @@
 import { JSDOM } from "jsdom";
 
 const base = process.argv[2] || "http://localhost:3000";
+// Public pages render for anyone. The workspaces are behind a sign-in guard, so
+// they are checked there instead — asserting a 200 on /admin would mean the
+// guard had stopped working.
 const pages = [
   "/",
   "/how-to-file",
@@ -18,9 +21,7 @@ const pages = [
   "/track",
   "/sign-in",
   "/register",
-  "/admin/municipal",
-  "/admin/analytics",
-  "/resident",
+  "/setup",
 ];
 
 let issues = 0;

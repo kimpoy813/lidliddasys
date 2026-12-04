@@ -1,9 +1,18 @@
 import { getComplaints } from "@/lib/repository";
+import { requireStaff } from "@/lib/api-guard";
 import { csvResponse, csvRow } from "@/lib/csv";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Complaint register export. Staff only — a CSV of every complaint contains the
+ * same personal data as the records themselves, so it must not be downloadable
+ * without a session.
+ */
 export async function GET(request: Request) {
+  const guarded = await requireStaff();
+  if ("response" in guarded) return guarded.response;
+
   const url = new URL(request.url);
   const barangayId = url.searchParams.get("barangayId");
   const status = url.searchParams.get("status");
@@ -11,6 +20,9 @@ export async function GET(request: Request) {
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");
   let complaints = await getComplaints();
+  if (guarded.session.role === "barangay_admin") {
+    complaints = complaints.filter((c) => c.barangayId === guarded.session.barangayId);
+  }
   if (barangayId) complaints = complaints.filter((c) => c.barangayId === barangayId);
   if (status) complaints = complaints.filter((c) => c.status === status);
   if (from) complaints = complaints.filter((c) => c.dateFiled >= from);

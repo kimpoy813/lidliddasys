@@ -1,18 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Checkbox } from "@/components/ui/field";
 import { setSessionForRole, type SessionRole } from "@/lib/session";
 
+/**
+ * `useSearchParams` suspends during prerender, so the form is a child component
+ * behind a boundary. The fallback is the same layout with the fields disabled,
+ * which keeps the page from jumping when it resolves.
+ */
 export default function SignInPage() {
+  return (
+    <Suspense fallback={<AuthShell title="Sign in to your account" subtitle="Access your workspace."><div className="h-64" /></AuthShell>}>
+      <SignInForm />
+    </Suspense>
+  );
+}
+
+function SignInForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
+  // Registration hands the new account's address over so people do not retype it.
+  const [email, setEmail] = useState(searchParams.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -29,7 +44,7 @@ export default function SignInPage() {
       const res = await fetch("/api/auth/sign-in", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, password }),
       });
       const account = (await res.json()) as {
         ok?: boolean;
@@ -37,24 +52,22 @@ export default function SignInPage() {
         role?: SessionRole;
         name?: string;
         email?: string;
+        redirectTo?: string;
       };
       if (!res.ok || !account.ok || !account.role) {
         setError(account.error ?? "Could not sign in. Try again.");
         return;
       }
 
+      // The session itself is an httpOnly cookie set by the server, so this
+      // only mirrors the identity for the client-rendered chrome.
       setSessionForRole(account.role, {
         name: account.name,
         email: account.email ?? email,
       });
 
-      const destination =
-        account.role === "super_admin"
-          ? "/admin/municipal"
-          : account.role === "barangay_admin"
-            ? "/admin/barangay"
-            : "/resident";
-      router.push(destination);
+      router.push(account.redirectTo ?? "/resident");
+      router.refresh();
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
     } finally {
@@ -159,29 +172,6 @@ export default function SignInPage() {
         </Link>
       </p>
 
-      <div className="mt-8 rounded-lg border border-[var(--warning-200)] bg-warning-50 p-3.5">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-          Demonstration accounts
-        </h3>
-        <ul className="mt-2.5 space-y-1.5 text-[14px] text-text-secondary">
-          <li className="flex justify-between gap-3">
-            <span>Super Administrator</span>
-            <span className="text-text-faint">admin@lidlidda.gov.ph</span>
-          </li>
-          <li className="flex justify-between gap-3">
-            <span>Barangay Administrator</span>
-            <span className="text-text-faint">poblacion@lidlidda.gov.ph</span>
-          </li>
-          <li className="flex justify-between gap-3">
-            <span>Resident</span>
-            <span className="text-text-faint">juan.delacruz@example.com</span>
-          </li>
-        </ul>
-        <p className="mt-3 border-t border-border pt-2.5 text-[11px] leading-relaxed text-text-faint">
-          Any password is accepted. These accounts exist only for this
-          demonstration.
-        </p>
-      </div>
     </AuthShell>
   );
 }

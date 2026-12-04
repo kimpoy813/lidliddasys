@@ -5,10 +5,15 @@ export interface ResidentIdentity {
   email: string;
 }
 
-/** Demo persona used when nobody is signed in (and for the seeded samples). */
-export const DEMO_RESIDENT: ResidentIdentity = {
-  name: "Juan Dela Cruz",
-  email: "juan.delacruz@example.com",
+/**
+ * Returned when no resident cookie is present. The workspace is behind a
+ * sign-in guard, so this should be unreachable in normal use — it exists so the
+ * helper has a total return type, not to invent a person. A blank identity
+ * matches no complaints, which is the safe failure.
+ */
+export const ANONYMOUS_RESIDENT: ResidentIdentity = {
+  name: "",
+  email: "",
 };
 
 /**
@@ -19,14 +24,14 @@ export const DEMO_RESIDENT: ResidentIdentity = {
 export async function currentResident(): Promise<ResidentIdentity> {
   const store = await cookies();
   const raw = store.get("baraaction_resident")?.value;
-  if (!raw) return DEMO_RESIDENT;
+  if (!raw) return ANONYMOUS_RESIDENT;
   try {
     const parsed = JSON.parse(decodeURIComponent(raw)) as Partial<ResidentIdentity>;
     if (parsed.name && parsed.email) {
       return { name: parsed.name, email: parsed.email };
     }
   } catch {
-    /* fall through to the demo persona */
+    /* fall through to the blank identity */
   }
-  return DEMO_RESIDENT;
+  return ANONYMOUS_RESIDENT;
 }

@@ -63,7 +63,7 @@ export function UsersTable({
         )
       );
       setEditing(null);
-      setNotice(json.persisted ? "Account updated." : "Account updated for this session.");
+      setNotice("Account updated.");
     } catch {
       setNotice("Could not reach the server. Try again.");
     } finally {
@@ -90,6 +90,7 @@ export function UsersTable({
         persisted?: boolean;
         id?: string;
         error?: string;
+        invite?: { path: string; expiresAt: string } | null;
       };
       if (!res.ok || !json.ok) {
         setNotice(json.error ?? "Could not add the account.");
@@ -106,7 +107,16 @@ export function UsersTable({
       setUsers((prev) => [...prev, newUser]);
       setAdding(false);
       setForm({ name: "", email: "", role: "resident" });
-      setNotice(json.persisted ? "Account added." : "Account added for this session.");
+
+      // A staff account has no password yet, so the invitation link is the
+      // deliverable. It is shown once and expires in 72 hours.
+      if (json.invite) {
+        setNotice(
+          `Account added. Invitation link (valid 72 hours, shown once): ${window.location.origin}${json.invite.path}`
+        );
+      } else {
+        setNotice("Account added.");
+      }
     } catch {
       setNotice("Could not reach the server. Try again.");
     } finally {

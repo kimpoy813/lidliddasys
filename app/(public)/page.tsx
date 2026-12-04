@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, MapPin, Phone, Mail, FileCheck2, Search, Building2, ShieldCheck } from "lucide-react";
-import { DemoNotice } from "@/components/ui/demo-notice";
+import { StorageNotice } from "@/components/ui/storage-notice";
 import { ServiceDirectory } from "@/components/public/service-directory";
 import { PointList } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
@@ -142,7 +142,7 @@ export default async function HomePage() {
       </section>
 
       <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6">
-        <DemoNotice />
+        <StorageNotice />
       </div>
 
       {/* Services — neutral ground (60%) */}

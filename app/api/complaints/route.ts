@@ -1,15 +1,32 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { getComplaints } from "@/lib/repository";
+import { requireStaff } from "@/lib/api-guard";
+import { getSession } from "@/lib/session-server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Returns complaint records to staff only. These rows carry complainants'
+ * names, addresses, and contact numbers, so an anonymous request must not be
+ * able to enumerate them. A barangay administrator is scoped to their own
+ * barangay; the municipal office sees everything.
+ */
 export async function GET() {
+  const guarded = await requireStaff();
+  if ("response" in guarded) return guarded.response;
+
+  const { session } = guarded;
   const complaints = await getComplaints();
+  const visible =
+    session.role === "super_admin"
+      ? complaints
+      : complaints.filter((c) => c.barangayId === session.barangayId);
+
   return NextResponse.json({
     ok: true,
-    count: complaints.length,
-    complaints,
+    count: visible.length,
+    complaints: visible,
   });
 }
 
@@ -58,14 +75,28 @@ export async function POST(request: Request) {
     );
   }
 
+  // A "walk-in" record claims it was taken at the barangay hall by an
+  // administrator. Only staff may make that claim, otherwise anyone could file
+  // a complaint in an official's name.
+  let session = null;
+  if (body.channel === "Walk-in") {
+    const guarded = await requireStaff();
+    if ("response" in guarded) return guarded.response;
+    session = guarded.session;
+  }
+
   if (!isDatabaseConfigured()) {
-    // Demo mode: accept without persistence
-    return NextResponse.json({
-      ok: true,
-      persisted: false,
-      trackingNumber: `BA-${new Date().getFullYear()}-0013`,
-      message: "Complaint accepted in demonstration mode.",
-    });
+    // Refuse rather than accept-and-lose. A tracking number that resolves to
+    // nothing is worse than a clear error.
+    return NextResponse.json(
+      {
+        ok: false,
+        persisted: false,
+        error:
+          "This deployment cannot store records because no database is configured. Please contact the Municipal Office.",
+      },
+      { status: 503 }
+    );
   }
 
   try {
@@ -78,8 +109,16 @@ export async function POST(request: Request) {
     const today = new Date().toISOString().slice(0, 10);
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
     const channel = body.channel ?? "Online";
-    const anonymous = Boolean(body.anonymous);
-    const complainantName = anonymous ? "Anonymous Resident" : body.complainantName;
+    const anonymous = Boolean(body.anonymous) && channel !== "Walk-in";
+
+    // A signed-in resident files under their own name, so a complaint cannot be
+    // logged against somebody else by editing the request.
+    if (!session) session = await getSession();
+    const signedInName =
+      session && session.role === "resident" ? session.name : null;
+    const complainantName = anonymous
+      ? "Anonymous Resident"
+      : (signedInName ?? body.complainantName);
 
     await sql`
       INSERT INTO complaints (

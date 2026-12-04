@@ -100,12 +100,19 @@ export function AdminShell({
   workspace = "DILG Municipal Office",
   userName = "DILG Municipal Office",
   userRoleLabel = "Super Administrator",
+  unreadNotifications = 0,
 }: {
   children: ReactNode;
   role?: Role;
   workspace?: string;
   userName?: string;
   userRoleLabel?: string;
+  /**
+   * Unread notification count, evaluated on the server. The bell used to carry
+   * an unconditional red dot, so it was lit on a deployment with nothing to
+   * report and told the reader nothing. It now renders only when this is > 0.
+   */
+  unreadNotifications?: number;
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -342,13 +349,21 @@ export function AdminShell({
               <Link
                 href="/admin/notifications"
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
-                aria-label="Notifications"
+                aria-label={
+                  unreadNotifications > 0
+                    ? `Notifications, ${unreadNotifications} unread`
+                    : "Notifications"
+                }
               >
                 <Bell size={16} aria-hidden="true" />
-                <span
-                  className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-red ring-2 ring-white"
-                  aria-hidden="true"
-                />
+                {unreadNotifications > 0 && (
+                  <span
+                    className="absolute right-1 top-1 h-3.5 min-w-3.5 rounded-full bg-brand-red px-0.5 text-center text-[9.5px] font-semibold leading-3.5 text-white ring-2 ring-white"
+                    aria-hidden="true"
+                  >
+                    {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                  </span>
+                )}
               </Link>
               <div className="ml-1 hidden items-center gap-2 border-l border-border pl-3 sm:flex">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-100 text-[11px] font-semibold text-accent-700">

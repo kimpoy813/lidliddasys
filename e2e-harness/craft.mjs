@@ -463,5 +463,84 @@ check(
   noticeCallers.join("; ")
 );
 
+// --- 15. A table's action column is icons, not text ------------------------
+// "Use icons on the actions in every table" was asked for once, half-done, and
+// then had to be asked for again. Reviewing by eye missed three tables: the
+// municipal overview's barangay monitoring and recent-records tables, and the
+// resident portal's complaint list. So the rule is mechanical now: if a <td>
+// contains a link or a button, that control is an icon. A cell whose only
+// content is words like "Details" or "View records" fails.
+//
+// The check reads the source rather than the DOM because it must run without a
+// server or a database. It looks only inside <td>…</td>, so header links,
+// in-paragraph links and the skip link are untouched.
+const textActionCells = [];
+for (const file of sources) {
+  const raw = readFileSync(file, "utf8");
+  const rel = file.replace(ROOT, "");
+  for (const cell of raw.matchAll(/<td[^>]*>([\s\S]{0,800}?)<\/td>/g)) {
+    const block = cell[1];
+    // An empty-state cell holds a message and a "clear the filters" button; the
+    // button is not the row's action. It is recognisable by spanning the table
+    // (colSpan) — a real action cell never does.
+    if (/colSpan=/.test(cell[0])) continue;
+    if (!/<(Link|button)\b/.test(block)) continue;
+    // Words that are not in braces and not inside a tag = the visible label.
+    const visible = block
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\{[^}]*\}/g, " ")
+      .split(/\s+/)
+      .filter((w) => /^[A-Za-z][A-Za-z]{2,}$/.test(w));
+    // An icon-only control leaves no bare words behind. Allow the handful of
+    // words that legitimately sit beside an icon in a cell.
+    const allowed = new Set(["Unassigned", "Not", "set", "No"]);
+    const offending = visible.filter((w) => !allowed.has(w));
+    if (offending.length) {
+      const line = raw.slice(0, cell.index).split("\n").length;
+      textActionCells.push(`${rel}:${line} → "${offending.slice(0, 3).join(" ")}"`);
+    }
+  }
+}
+check(
+  "a table's action column uses icons, not text links",
+  textActionCells.length === 0,
+  textActionCells.join("; ")
+);
+
+// --- 16. The notification dot is conditional -----------------------------
+// Both workspace shells carried an unconditional red dot. A dot that is always
+// lit cannot be distinguished from a broken one, and it told every reader they
+// had unread work when the database held nothing. The dot must be guarded by a
+// count.
+const unconditionalDots = [];
+for (const file of sources) {
+  const raw = readFileSync(file, "utf8");
+  const lines = raw.split("\n");
+  const rel = file.replace(ROOT, "");
+  lines.forEach((line, i) => {
+    // The target is the notification indicator specifically: a small round
+    // marker sitting next to a Bell. A password-strength pip or a static error
+    // disc is not a notification and is not this check's business.
+    if (!/rounded-full/.test(line)) return;
+    if (!/bg-brand-red|bg-danger/.test(line)) return;
+    const window = lines.slice(Math.max(0, i - 14), i + 2).join("\n");
+    if (!/<Bell\b/.test(window)) return;
+    // An unconditional dot sits directly in the markup. A conditional one is
+    // either inside a {count > 0 && (…)} block or a sibling of the same
+    // ternary that renders the count.
+    const conditional =
+      /\{[^}]*>\s*0\s*&&/.test(window) ||
+      /\{unread[^}]*&&/.test(window) ||
+      /\?\s*\(?\s*<span/.test(window) ||
+      /unread[\s\S]{0,80}\?\s*\(/.test(window);
+    if (!conditional) unconditionalDots.push(`${rel}:${i + 1}`);
+  });
+}
+check(
+  "a notification badge is guarded by a count, not always on",
+  unconditionalDots.length === 0,
+  unconditionalDots.join("; ")
+);
+
 console.log(`\n${pass}/${pass + fail} craft checks passed`);
 process.exit(fail === 0 ? 0 : 1);

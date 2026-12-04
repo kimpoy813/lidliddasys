@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilePlus2, ArrowRight, AlertCircle } from "lucide-react";
+import { FilePlus2, ArrowRight, AlertCircle, Eye, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyTrayIllustration } from "@/components/graphics/illustrations";
+import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { barangayLabel, residentComplaints } from "@/lib/dataset";
@@ -194,7 +195,7 @@ export default async function ResidentDashboardPage() {
                     <th>Filed</th>
                     <th>Status</th>
                     <th>Latest update</th>
-                    <th className="text-right">Open</th>
+                    <th className="text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -237,13 +238,20 @@ export default async function ResidentDashboardPage() {
                           </span>
                         </td>
                         <td className="text-right">
-                          <Link
-                            href={`/resident/complaints/${c.id}`}
-                            className="inline-flex items-center gap-1 text-[14px] font-semibold text-brand-blue hover:underline"
-                          >
-                            Details
-                            <ArrowRight size={14} aria-hidden="true" />
-                          </Link>
+                          <RowActions>
+                            <RowActionLink
+                              href={`/resident/complaints/${c.id}`}
+                              label={`Open ${c.trackingNumber}`}
+                              icon={Eye}
+                              tone="primary"
+                            />
+                            <RowActionLink
+                              href={`/print/complaint?id=${c.id}`}
+                              label={`Print ${c.trackingNumber}`}
+                              icon={Printer}
+                              download
+                            />
+                          </RowActions>
                         </td>
                       </tr>
                     );

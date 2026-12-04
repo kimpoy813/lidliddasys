@@ -83,6 +83,10 @@ export function countByBarangay(list: Complaint[], barangays: Barangay[]) {
   return barangays.map((b) => {
     const rows = list.filter((c) => c.barangayId === b.id);
     return {
+      // The id travels with the row so a table action can link to that
+      // barangay's records. Without it the "View details" links could only go to
+      // the unfiltered register, which is what they used to do.
+      barangayId: b.id,
       barangay: b.name,
       total: rows.length,
       pending: rows.filter((c) =>

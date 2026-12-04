@@ -72,17 +72,22 @@ export function ResidentShell({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
+              {/*
+                This was a <button> with no onClick and an unconditional red dot:
+                it looked like a live notification control, did nothing when
+                pressed, and claimed unread work on every visit. Notifications
+                are not addressed to an account (the table has no recipient
+                column), so there is nothing honest to count for a resident — and
+                their updates live on each complaint record. The control now goes
+                there and carries no badge until a resident-scoped store exists.
+              */}
+              <Link
+                href="/resident#resident-records"
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
-                aria-label="Notifications"
+                aria-label="Your complaint updates"
               >
                 <Bell size={16} aria-hidden="true" />
-                <span
-                  className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-red ring-2 ring-white"
-                  aria-hidden="true"
-                />
-              </button>
+              </Link>
               <div ref={userRef} className="relative hidden sm:block">
                 <button
                   ref={userTriggerRef}

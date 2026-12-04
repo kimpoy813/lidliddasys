@@ -9,6 +9,10 @@ import {
   CheckCircle2,
   Archive,
   Download,
+  FolderOpen,
+  FilePlus2,
+  Eye,
+  Printer,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,6 +34,7 @@ import {
 import { getBarangays, getComplaints, getUsers } from "@/lib/repository";
 import { FirstRunPanel } from "@/components/admin/first-run-panel";
 import { OverviewFilters } from "@/components/admin/overview-filters";
+import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 
 export const metadata: Metadata = {
   title: "Municipal Overview | BaraAction",
@@ -248,7 +253,7 @@ export default async function MunicipalOverviewPage({
                 <th className="text-right">Resolved</th>
                 <th className="text-right">Closed</th>
                 <th>Latest Activity</th>
-                <th className="text-right">Action</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="settle-group">
@@ -262,12 +267,19 @@ export default async function MunicipalOverviewPage({
                   <td className="tnum text-right text-text-secondary">{row.closed}</td>
                   <td className="tnum text-text-secondary">{row.latest}</td>
                   <td className="text-right">
-                    <Link
-                      href="/admin/complaints"
-                      className="text-[13px] font-medium text-brand-blue hover:underline"
-                    >
-                      View details
-                    </Link>
+                    <RowActions>
+                      <RowActionLink
+                        href={`/admin/complaints?barangay=${row.barangayId}`}
+                        label={`View complaint records for ${row.barangay}`}
+                        icon={FolderOpen}
+                        tone="primary"
+                      />
+                      <RowActionLink
+                        href={`/admin/complaints/new?barangay=${row.barangayId}`}
+                        label={`Encode a walk-in complaint for ${row.barangay}`}
+                        icon={FilePlus2}
+                      />
+                    </RowActions>
                   </td>
                 </tr>
               ))}
@@ -291,12 +303,13 @@ export default async function MunicipalOverviewPage({
                 <th>Barangay</th>
                 <th>Date Filed</th>
                 <th>Status</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="settle-group">
               {complaints.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center">
+                  <td colSpan={6} className="px-4 py-10 text-center">
                     <p className="text-[13px] font-medium text-text-secondary">
                       No complaint records yet
                     </p>
@@ -328,6 +341,22 @@ export default async function MunicipalOverviewPage({
                   <td className="tnum text-text-secondary">{c.dateFiled}</td>
                   <td>
                     <StatusBadge status={c.status} />
+                  </td>
+                  <td className="text-right">
+                    <RowActions>
+                      <RowActionLink
+                        href={`/admin/complaints/${c.id}`}
+                        label={`Open ${c.trackingNumber}`}
+                        icon={Eye}
+                        tone="primary"
+                      />
+                      <RowActionLink
+                        href={`/print/complaint?id=${c.id}`}
+                        label={`Print ${c.trackingNumber}`}
+                        icon={Printer}
+                        download
+                      />
+                    </RowActions>
                   </td>
                 </tr>
               ))}

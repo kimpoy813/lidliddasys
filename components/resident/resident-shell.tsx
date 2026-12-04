@@ -142,15 +142,15 @@ export function ResidentShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="mt-8 border-t border-border-tint bg-tint-50">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <footer className="mt-8 bg-primary text-white">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>BaraAction · Municipality of Lidlidda, Ilocos Sur</p>
           <p className="flex items-center gap-1.5">
             <FileText size={13} aria-hidden="true" />
             For assistance, call{" "}
             <a
               href="tel:+63776330100"
-              className="tnum text-text-secondary underline decoration-[var(--gray-300)] underline-offset-2 hover:text-text-primary"
+              className="tnum text-white/90 underline decoration-white/40 underline-offset-2 transition-colors hover:text-white hover:decoration-white"
             >
               (077) 633-0100
             </a>

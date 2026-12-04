@@ -11,7 +11,7 @@
  *
  *   node e2e-harness/brand-assets.mjs
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 let pass = 0;
@@ -89,17 +89,70 @@ check(
   strayAssets.join(", ")
 );
 
-// The app icons are PNG too, except favicon.ico which browsers request by
-// convention and which no page references directly.
-const publicFiles = readdirSync(join(ROOT, "public"));
-const rasterIcons = publicFiles.filter((f) =>
-  /^(favicon-\d+|icon-\d+|apple-touch-icon)/i.test(f)
-);
-const nonPngIcons = rasterIcons.filter((f) => !f.toLowerCase().endsWith(".png"));
+// The app icons are PNG too.
+//
+// This check used to only look at `public/`, and its comment carried a
+// carve-out for favicon.ico — which is exactly how an ICO survived: Next treats
+// `app/favicon.ico` as a file convention and emits it first in the icon list,
+// ahead of the PNGs, so it became the icon a browser actually picked. The check
+// now scans both directories and reads the real bytes, so a PNG renamed to
+// `.ico` cannot slip through either.
+const ICON_DIRS = ["public", "app"];
+const iconFiles = [];
+for (const dir of ICON_DIRS) {
+  try {
+    for (const entry of readdirSync(join(ROOT, dir))) {
+      const full = join(ROOT, dir, entry);
+      if (!statSync(full).isFile()) continue;
+      if (!/\.(png|ico|svg|jpe?g|webp|gif|avif)$/i.test(entry)) continue;
+      // Only icon-shaped assets: the seal is covered by its own checks.
+      if (!/favicon|icon|logo|mark/i.test(entry)) continue;
+      iconFiles.push({ rel: `${dir}/${entry}`, full });
+    }
+  } catch {
+    // A missing directory is not a brand-asset failure.
+  }
+}
+
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const wrongIcons = iconFiles.filter(({ full, rel }) => {
+  if (!rel.toLowerCase().endsWith(".png")) return true;      // wrong extension
+  const head = readFileSync(full).subarray(0, 8);            // or wrong bytes
+  return !head.equals(PNG_MAGIC);
+});
 check(
-  "app icons are PNG",
-  nonPngIcons.length === 0,
-  nonPngIcons.length ? nonPngIcons.join(", ") : `${rasterIcons.length} icon(s)`
+  "every app icon is a real PNG",
+  wrongIcons.length === 0,
+  wrongIcons.length
+    ? wrongIcons.map((i) => i.rel).join(", ")
+    : `${iconFiles.length} icon(s) checked`
+);
+
+// An ICO anywhere is the specific regression that shipped: it outranks the PNGs
+// in the emitted <head>.
+const icoIcons = iconFiles.filter(({ rel }) => rel.toLowerCase().endsWith(".ico"));
+check(
+  "no .ico icon ships",
+  icoIcons.length === 0,
+  icoIcons.map((i) => i.rel).join(", ")
+);
+
+// Every icon a page declares must resolve to a file that exists and is PNG, so
+// a rename cannot leave a dead or wrong-format reference in the head.
+const declared = [...readFileSync(join(ROOT, "app/layout.tsx"), "utf8").matchAll(
+  /url:\s*"(\/[^"]+)"[^}]*type:\s*"([^"]+)"/g
+)].map((m) => ({ url: m[1], type: m[2] }));
+const brokenIcons = declared.filter(({ url, type }) => {
+  if (type !== "image/png") return true;
+  const disk = join(ROOT, "public", url.replace(/^\//, ""));
+  return !existsSync(disk);
+});
+check(
+  "declared icons are PNG files that exist",
+  declared.length > 0 && brokenIcons.length === 0,
+  brokenIcons.length
+    ? brokenIcons.map((i) => i.url).join(", ")
+    : `${declared.length} declared`
 );
 
 console.log(`\n${pass}/${pass + fail} brand-asset checks passed`);

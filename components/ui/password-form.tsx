@@ -91,7 +91,7 @@ export function PasswordForm({
             <Input id={confirmId} name={confirmId} type="password" autoComplete="new-password" minLength={10} required />
           </div>
         </div>
-        <FieldHint>At least 10 characters.</FieldHint>
+        <FieldHint>At least 10 characters</FieldHint>
       </div>
 
       <div className="flex items-center justify-end gap-3 border-t border-border px-5 py-4">

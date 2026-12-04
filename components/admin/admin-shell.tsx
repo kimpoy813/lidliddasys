@@ -146,7 +146,7 @@ export function AdminShell({
               <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
                 BaraAction
               </div>
-              <div className="mt-1 truncate text-[10.5px] font-medium uppercase tracking-[0.06em] text-text-muted">
+              <div className="mt-1 truncate text-[11.5px] font-medium text-text-muted">
                 Lidlidda, Ilocos Sur
               </div>
             </div>
@@ -156,7 +156,7 @@ export function AdminShell({
 
       {!collapsed && (
         <div className="mx-2.5 mt-2.5 rounded-md border border-border-tint bg-surface px-2.5 py-2">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+          <p className="text-[11.5px] font-medium text-text-muted">
             Workspace
           </p>
           <p className="mt-0.5 truncate text-[12.5px] font-medium leading-snug text-text-primary">
@@ -170,7 +170,7 @@ export function AdminShell({
         {nav.map((group) => (
           <div key={group.label}>
             {!collapsed && (
-              <p className="mb-1 px-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+              <p className="mb-1 px-2 text-[11.5px] font-medium text-text-muted">
                 {group.label}
               </p>
             )}

@@ -17,19 +17,19 @@ export const metadata: Metadata = {
 
 const roles = [
   {
-    icon: <Landmark size={16} strokeWidth={1.9} aria-hidden="true" />,
+    icon: <Landmark size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "DILG Municipal Office",
     tag: "Super Administrator",
     body: "Oversight across barangays, accounts, and consolidated reports.",
   },
   {
-    icon: <Users size={16} strokeWidth={1.9} aria-hidden="true" />,
+    icon: <Users size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "Barangay Administrator",
     tag: "Per barangay",
     body: "Validates complaints, records walk-ins, assigns personnel, documents actions.",
   },
   {
-    icon: <FileText size={16} strokeWidth={1.9} aria-hidden="true" />,
+    icon: <FileText size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "Resident",
     tag: "Self-service",
     body: "Files online, attaches evidence, tracks progress, confirms the fix.",
@@ -119,7 +119,7 @@ export default function AboutPage() {
                 <h3 className="mt-3 text-[14px] font-semibold text-text-primary">
                   {role.title}
                 </h3>
-                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.05em] text-accent-700">
+                <p className="mt-0.5 text-[12px] font-medium text-accent-700">
                   {role.tag}
                 </p>
                 <p className="on-tint-muted mt-2 text-[14px] leading-relaxed">

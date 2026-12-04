@@ -161,7 +161,7 @@ export function ServiceDirectory() {
             <li key={service.title}>
               <Link
                 href={service.href}
-                className="group flex h-full flex-col rounded-lg border border-border bg-surface p-4 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-tint-300 hover:shadow-md"
+                className="group flex h-full flex-col rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-tint-300 hover:shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
@@ -169,7 +169,7 @@ export function ServiceDirectory() {
                       className="mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-tint-100 text-accent-700 transition-colors duration-150 group-hover:bg-accent-50"
                       aria-hidden="true"
                     >
-                      <service.icon size={14} strokeWidth={1.9} />
+                      <service.icon size={14} strokeWidth={1.75} />
                     </span>
                     <h3 className="text-[14px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">
                       {service.title}
@@ -184,7 +184,7 @@ export function ServiceDirectory() {
                 <p className="mt-1.5 flex-1 text-[14px] leading-relaxed text-text-muted">
                   {service.description}
                 </p>
-                <span className="mt-3 inline-flex w-fit items-center rounded-md bg-tint-100 px-1.5 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.04em] text-accent-700">
+                <span className="mt-3 inline-flex w-fit items-center rounded-md bg-tint-100 px-1.5 py-0.5 text-[11.5px] font-medium text-accent-700">
                   {service.group}
                 </span>
               </Link>

@@ -31,11 +31,12 @@ export function MunicipalSeal({ size = 44, className = "", priority = false }: S
 /**
  * The seal as a hero element.
  *
- * It sits in the middle of a calibration ring that is drawn once on load, then
- * keeps a slow, faint pulse behind it — the same motion a printed seal would
- * have if you held it up to a lamp. Two earlier attempts at this (a spinning
- * ring, a bouncing disc) read as a casino; the rule here is that the seal
- * itself never moves and the ornament around it moves very little.
+ * It sits in the middle of a calibration ring that is drawn once on arrival and
+ * then stops. There is deliberately no loop behind it: a printed seal does not
+ * breathe, and a slow ambient glow is the tell that a screen was decorated
+ * rather than designed. Two earlier attempts (a spinning ring, a bouncing
+ * disc) read as a casino. The rule here is that the seal never moves and the
+ * ornament around it moves once, then rests.
  */
 export function SealCrest({ size = 168 }: { size?: number }) {
   return (
@@ -45,11 +46,6 @@ export function SealCrest({ size = 168 }: { size?: number }) {
         aria-hidden="true"
         className="seal-calm absolute rounded-full border border-[var(--tint-300)]"
         style={{ width: size + 46, height: size + 46 }}
-      />
-      <span
-        aria-hidden="true"
-        className="seal-pulse absolute rounded-full bg-[radial-gradient(circle,var(--tint-100)_0%,transparent_68%)]"
-        style={{ width: size + 96, height: size + 96 }}
       />
       <Image
         src="/images/lidlidda-seal.png"

@@ -329,11 +329,6 @@ h1 {
   to   { opacity: 1; transform: none; }
 }
 
-@keyframes seal-breathe {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50%      { opacity: 0.85; transform: scale(1.035); }
-}
-
 /* A short rail that fills left to right, used by the process diagram. */
 @keyframes rail-fill {
   from { transform: scaleX(0); }
@@ -349,7 +344,6 @@ h1 {
 .rise-3 { animation-delay: 180ms; }
 
 .seal-calm  { animation: draw-ring 700ms ease-out both; }
-.seal-pulse { animation: seal-breathe 7s ease-in-out infinite; }
 
 .rail-fill { transform-origin: left center; animation: rail-fill 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 
@@ -414,7 +408,11 @@ h1 {
 .drawer-in { animation: drawer-in 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 .nav-drop  { animation: nav-drop 160ms ease-out both; }
 
-/* A quiet "open now" dot. A single soft halo, not a blinking beacon. */
+/* A solid state dot. It used to carry a looping halo, which implied the page
+   was receiving live updates. It is not: it sits beside a static description of
+   the service. A dot that means "this office is open" is a colour, not a
+   heartbeat. The halo remains only on the complaint timeline, where the newest
+   entry really does mark a live state. */
 .live-dot {
   position: relative;
   display: inline-block;
@@ -424,34 +422,10 @@ h1 {
   border-radius: 999px;
   background: var(--success-600);
 }
-.live-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 999px;
-  border: 1px solid var(--success-600);
-  opacity: 0;
-  animation: dot-halo 3.2s ease-out infinite;
-}
 @keyframes dot-halo {
   0%   { opacity: 0.55; transform: scale(0.7); }
   70%  { opacity: 0;    transform: scale(1.5); }
   100% { opacity: 0;    transform: scale(1.5); }
-}
-
-/* Cards lift a little under the pointer. The shadow does the work; the
-   movement is 2px so it never looks like a bounce. */
-.lift {
-  transition:
-    transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    box-shadow 200ms ease,
-    border-color 200ms ease;
-}
-@media (hover: hover) {
-  .lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px -8px rgba(16, 24, 40, 0.16);
-  }
 }
 
 /* A link arrow nudges the way it points. */
@@ -505,24 +479,42 @@ h1 {
   border-top: 1px solid var(--border-strong);
 }
 
-/* Section label: small, uppercase, quietly tracked. No chip, no bar. */
+/* Section label: a quiet line of sentence case in the heading face. It used
+   to be 11px uppercase with 0.07em tracking — the "tracked capitals" tell. The
+   words in the markup were already sentence case; only the CSS was shouting,
+   so the label now reads as a caption someone wrote, not a stamp. */
 .section-mark {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-muted);
 }
 .eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-muted);
 }
+
+/* The one caption role that replaces the old uppercase recipes. Put it on a
+   <p>, <dt> or <h3>; it never sets text-transform, so the copy decides its own
+   case and a translator does not have to shout. */
+.label-quiet {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+.label-quiet-sm {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
 
 .gold-rule {
   height: 2px;

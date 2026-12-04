@@ -271,7 +271,7 @@ function ComplaintFormState({
           </div>
 
           <div className="mt-7 rounded-md border border-border bg-[var(--gray-50)] px-5 py-4">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-text-secondary">
+            <p className="text-[13px] font-medium text-text-secondary">
               Tracking number
             </p>
             <p className="tnum mt-1 font-heading text-[32px] font-bold leading-none text-brand-navy">

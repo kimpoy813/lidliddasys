@@ -140,7 +140,7 @@ export function AcceptInviteForm({
             minLength={10}
             required
           />
-          <FieldHint>At least 10 characters. Stored only as a one-way hash.</FieldHint>
+          <FieldHint>At least 10 characters, stored only as a one-way hash</FieldHint>
         </div>
 
         <div>

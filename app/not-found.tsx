@@ -23,7 +23,7 @@ export default function NotFound() {
               <span className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
                 BaraAction
               </span>
-              <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.06em] text-text-muted">
+              <span className="mt-1 text-[11.5px] font-medium text-text-muted">
                 Municipality of Lidlidda
               </span>
             </span>
@@ -32,10 +32,6 @@ export default function NotFound() {
       </header>
 
       <main className="relative mx-auto w-full max-w-[1200px] flex-1 px-5 py-16 sm:px-8 lg:py-20">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[240px] bg-[radial-gradient(50%_100%_at_30%_0%,var(--accent-50)_0%,transparent_70%)]"
-        />
         <div className="relative max-w-3xl">
           <p className="tnum section-mark">Error 404</p>
           <h1 className="mt-4 max-w-[20ch] text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-text-primary sm:text-[46px]">
@@ -50,7 +46,7 @@ export default function NotFound() {
           <div className="mt-9 grid gap-3 sm:grid-cols-2">
             <Link
               href="/track"
-              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
+              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
                 <Search
@@ -70,7 +66,7 @@ export default function NotFound() {
             </Link>
             <Link
               href="/help"
-              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
+              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
                 <LifeBuoy
@@ -91,7 +87,7 @@ export default function NotFound() {
           </div>
 
           <div className="mt-10 border-t border-border pt-5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+            <h2 className="text-[12px] font-medium text-text-muted">
               All pages
             </h2>
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">

@@ -140,7 +140,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
             Mobile number
           </Label>
           <Input id="contact" name="contact" type="tel" autoComplete="tel" placeholder="09XX-XXX-XXXX" className="tnum" required />
-          <FieldHint>Used for complaint status notifications.</FieldHint>
+          <FieldHint>Used for complaint status notifications</FieldHint>
         </div>
 
         <div>
@@ -212,7 +212,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
                   }`}
                   aria-hidden="true"
                 >
-                  {rule.met && <Check size={9} strokeWidth={4} />}
+                  {rule.met && <Check size={9} strokeWidth={3} />}
                 </span>
                 {rule.label}
                 <span className="sr-only">{rule.met ? "— met" : "— not met"}</span>

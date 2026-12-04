@@ -49,7 +49,7 @@ function Section({
 function Field({ label, value, mono }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div>
-      <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
+      <dt className="text-[12.5px] font-medium text-text-muted">
         {label}
       </dt>
       <dd className={`mt-1 text-[14px] text-text-primary ${mono ? "tnum" : ""}`}>

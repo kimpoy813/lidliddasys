@@ -32,12 +32,14 @@ text #182230. Red and green are reserved for semantic states only.
 
 ## Typography
 
-Atkinson Hyperlegible for headings and Public Sans for body text. This is the
-UI UX Pro Max "Accessibility First" pairing: Atkinson Hyperlegible was drawn
-for maximum legibility by the Braille Institute, and Public Sans remains the
-neutral government face for running text, tables, and numerals. Body text is
-16px minimum. Tabular numerals are used for tracking numbers, dates, and
-statistics.
+Inter Tight for headings and Inter for body text, both self-hosted. Earlier
+drafts of this file named Atkinson Hyperlegible and Public Sans; the shipped
+build has never used them, and this section now matches the code
+(`app/globals.css`, `--font-heading` / body). Inter is a neutral working face
+that holds up at the 11–13px sizes a records interface needs for table
+metadata and field hints. Body prose is 14px minimum, long-form copy 15.5px.
+Tabular numerals (`tnum`) are used for tracking numbers, dates, statistics and
+any figure that sits in a column.
 
 ## Dials
 
@@ -60,8 +62,8 @@ portals. The 2026-12 pass applies that recommendation.
 - Navy: the municipal seal's dominant field color; it carries institutional
   authority without decorative effect.
 - Gold: the seal's accent; used once per view as the identity motif.
-- Public Sans: designed for government services and highly legible at small
-  sizes for users with limited digital literacy.
+- Inter / Inter Tight: a neutral working face, legible at the small sizes used
+  for table metadata and field hints, with tabular figures for records.
 - Tables over cards: complaint records are compared and scanned, which is what
   tables are for; cards would add containers without adding meaning.
 - Seal lockup: identifies the operating institution on every page.
@@ -81,8 +83,8 @@ generated system is recorded verbatim in `ui-ux-pro-max/design-system.md`.
 - Style: Accessible & Ethical, with Minimalism & Swiss Style support.
   Squared 2px corners, 1px/2px rules instead of shadows, full-bleed navy
   process band, left-aligned single-column reading measures.
-- Type: Atkinson Hyperlegible headings, Public Sans body, 16px base body,
-  1.6 line height.
+- Type: Inter Tight headings, Inter body, 14px base body and 15.5px long-form,
+  1.55–1.65 line height.
 - Accessibility: 3px visible focus ring, 44px minimum interactive targets,
   labelled search, live result count, skip link, reduced-motion support,
   and measured contrast of 8:1 or better on body copy.

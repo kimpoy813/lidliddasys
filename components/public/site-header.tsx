@@ -35,7 +35,7 @@ export function SiteHeader() {
             <span className="font-heading text-[16px] font-semibold tracking-[-0.02em] text-text-primary">
               BaraAction
             </span>
-            <span className="mt-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-text-muted">
+            <span className="mt-1 text-[11.5px] font-medium text-text-muted">
               Municipality of Lidlidda
             </span>
           </span>

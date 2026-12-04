@@ -127,7 +127,7 @@ export default async function ResidentComplaintDetailPage({
           })}
         </ol>
         <div className="border-t border-border-tint bg-tint-50 px-5 py-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-accent-700">
+          <p className="text-[12px] font-medium text-accent-700">
             {complaint.status === "Resolved"
               ? "Action needed from you"
               : "What happens next"}
@@ -174,7 +174,7 @@ export default async function ResidentComplaintDetailPage({
         </p>
         <dl className="mt-5 grid sm:grid-cols-2 gap-4 pt-4 border-t border-border">
           <div>
-            <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
+            <dt className="text-[12.5px] font-medium text-text-muted">
               Date of incident
             </dt>
             <dd className="tnum mt-1 text-[14px] text-text-primary">
@@ -182,7 +182,7 @@ export default async function ResidentComplaintDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
+            <dt className="text-[12.5px] font-medium text-text-muted">
               Location
             </dt>
             <dd className="mt-1 text-[14px] text-text-primary">
@@ -190,13 +190,13 @@ export default async function ResidentComplaintDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
+            <dt className="text-[12.5px] font-medium text-text-muted">
               Submission channel
             </dt>
             <dd className="mt-1 text-[14px] text-text-primary">{complaint.channel}</dd>
           </div>
           <div>
-            <dt className="text-[12.5px] font-medium uppercase tracking-wide text-text-muted">
+            <dt className="text-[12.5px] font-medium text-text-muted">
               Last updated
             </dt>
             <dd className="tnum mt-1 text-[14px] text-text-primary">

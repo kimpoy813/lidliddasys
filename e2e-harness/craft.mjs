@@ -578,5 +578,64 @@ check(
   serverIconProps.join("; ")
 );
 
+// --- 18. An icon-only control must carry an accessible name ---------------
+// A bare glyph is not a control: a screen reader announces "button". Every
+// button and link whose only content is an icon must have `aria-label` (or
+// `aria-labelledby`). This is the floor; #19 raises it to sighted users.
+const lucideNames = (raw) => {
+  const names = new Set();
+  for (const m of raw.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']lucide-react["']/g)) {
+    for (const part of m[1].split(",")) {
+      const n = part.trim().split(/\s+as\s+/).pop();
+      if (n) names.add(n);
+    }
+  }
+  return names;
+};
+
+/** The content of a tag with its icons and JSX comments removed. */
+const withoutIcons = (body, icons) => {
+  let b = body.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "");
+  for (const icon of icons) {
+    b = b
+      .replace(new RegExp(`<${icon}\\b[^>]*?/>`, "g"), "")
+      .replace(new RegExp(`<${icon}\\b[^>]*?>[\\s\\S]*?</${icon}>`, "g"), "");
+  }
+  return b.trim();
+};
+
+const namelessIcons = [];
+const untippedIcons = [];
+for (const file of sources) {
+  const raw = readFileSync(file, "utf8");
+  const icons = lucideNames(raw);
+  if (icons.size === 0) continue;
+  const rel = file.replace(ROOT, "");
+  for (const tag of ["button", "Link"]) {
+    const re = new RegExp(`<${tag}\\b([^>]*?)>([\\s\\S]{0,600}?)</${tag}>`, "g");
+    for (const m of raw.matchAll(re)) {
+      const attrs = m[1];
+      if (attrs.includes(">")) continue; // nested markup; not a flat control
+      if (withoutIcons(m[2], icons)) continue; // has real content
+      const line = raw.slice(0, m.index).split("\n").length;
+      if (!/aria-label(ledby)?=/.test(attrs)) namelessIcons.push(`${rel}:${line}`);
+      // A tooltip must be the immediate wrapper: the six preceding lines.
+      const context = raw.slice(0, m.index).split("\n").slice(-6);
+      if (!context.some((l) => l.includes("<Tooltip"))) untippedIcons.push(`${rel}:${line}`);
+    }
+  }
+}
+
+check(
+  "every icon-only control has an accessible name",
+  namelessIcons.length === 0,
+  namelessIcons.join("; ")
+);
+check(
+  "every icon-only control shows a tooltip (not just aria-label)",
+  untippedIcons.length === 0,
+  untippedIcons.join("; ")
+);
+
 console.log(`\n${pass}/${pass + fail} craft checks passed`);
 process.exit(fail === 0 ? 0 : 1);

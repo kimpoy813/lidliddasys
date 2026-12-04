@@ -1,18 +1,20 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /**
  * Row actions.
  *
  * Tables in this admin previously ended in a bare "Edit" text link, or in a
  * single unlabelled icon, and the audit trail ended in nothing at all. Every
- * row action is now an icon with a tooltip and an accessible name, in the same
- * place, at the same size, so the action column reads as a column.
+ * row action is now an icon with a label, in the same place, at the same size,
+ * so the action column reads as a column.
  *
- * The icon is never the only affordance: each one carries `aria-label` and
- * `title`, so it is nameable by a screen reader and hoverable by a mouse. A
- * 36px hit area meets the pointer target floor while the glyph stays 15-17px,
- * which keeps a dense table from turning into a wall of buttons.
+ * **Knowing what an icon means.** An `aria-label` alone names the control for a
+ * screen reader and says nothing to a mouse user, who is left guessing what a
+ * glyph does. Each action carries an `aria-label` for assistive tech and a
+ * visible tooltip for everyone else (components/ui/tooltip.tsx, CSS-only so
+ * these stay server-rendered). The tooltip text is the same words as the name.
  *
  * This file must stay free of `"use client"`. Three admin pages are server
  * components and pass `icon={FolderOpen}` — a function. Marking this module as
@@ -20,8 +22,8 @@ import type { LucideIcon } from "lucide-react";
  * reference into client props, and the pages threw at request time with
  * "Functions cannot be passed directly to Client Components". The links here
  * are plain `<Link>`s and need no interactivity, so they render on the server.
- * Only `RowActionButton`, which needs `onClick`, is a client component, and it
- * lives in its own file.
+ * `RowActionButton`, which needs `onClick`, is a client component in its own
+ * file.
  */
 
 const base =
@@ -35,6 +37,7 @@ export function RowActionLink({
   icon: Icon,
   download = false,
   tone = "default",
+  tipSide = "start",
 }: {
   href: string;
   /** Accessible name and tooltip. Say what it does to what: "View BA-2026-0001". */
@@ -42,17 +45,20 @@ export function RowActionLink({
   icon: LucideIcon;
   download?: boolean;
   tone?: "default" | "primary";
+  /** "end" anchors the tooltip to the right, for the last column in a table. */
+  tipSide?: "start" | "end";
 }) {
   return (
-    <Link
-      href={href}
-      aria-label={label}
-      title={label}
-      download={download || undefined}
-      className={`${base} ${tone === "primary" ? "text-brand-blue" : ""}`}
-    >
-      <Icon size={16} aria-hidden="true" />
-    </Link>
+    <Tooltip label={label} side={tipSide}>
+      <Link
+        href={href}
+        aria-label={label}
+        download={download || undefined}
+        className={`${base} ${tone === "primary" ? "text-brand-blue" : ""}`}
+      >
+        <Icon size={16} aria-hidden="true" />
+      </Link>
+    </Tooltip>
   );
 }
 

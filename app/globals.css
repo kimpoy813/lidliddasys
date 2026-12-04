@@ -698,3 +698,107 @@ button:disabled,
     padding-bottom: 5.5rem;
   }
 }
+
+/* Tooltip for icon-only controls.
+   ---------------------------------------------------------------------------
+   An icon with only an `aria-label` is named for a screen reader and silent for
+   everyone else: a sighted mouse user has to guess what a glyph means. The
+   native `title` attribute was the only hint here, and it is unusably slow
+   (~1s) and unstyled on every platform.
+
+   This is deliberately CSS-only — a sibling element revealed on hover and
+   focus — because the row actions render on the *server* and must not acquire a
+   client boundary just to show a label. (Marking that module "use client" once
+   already broke three pages; see audit-014.)
+
+   Shape: a small dark plate above the control, with a caret. It appears on
+   :hover and :focus-visible so it works for a mouse and a keyboard, and it is
+   aria-hidden because the control it belongs to already has the name. */
+.tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 40;
+  translate: -50% 2px;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  border-radius: 5px;
+  background: var(--gray-900);
+  color: #fff;
+  padding: 4px 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  box-shadow: 0 2px 6px rgb(16 24 40 / 0.18);
+  transition: opacity 110ms ease 60ms, translate 110ms ease 60ms;
+}
+
+/* The caret. */
+.tip-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  border: 4px solid transparent;
+  border-top-color: var(--gray-900);
+}
+
+.tip:hover > .tip-bubble,
+.tip:focus-within > .tip-bubble {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* In a right-aligned action cell the final control sits hard against the table
+   edge, where a centred bubble would spill past the border and be clipped. The
+   last tooltip in the cell anchors to the right instead. Doing this in CSS
+   rather than a prop means a new action added to any row is handled already. */
+.data-table td:last-child .tip:last-child > .tip-bubble,
+.data-table td.text-right .tip:last-child > .tip-bubble {
+  left: auto;
+  right: 0;
+  translate: 0 2px;
+}
+.data-table td:last-child .tip:last-child > .tip-bubble::after,
+.data-table td.text-right .tip:last-child > .tip-bubble::after {
+  left: auto;
+  right: 10px;
+  translate: 0 0;
+}
+.data-table td:last-child .tip:last-child:hover > .tip-bubble,
+.data-table td:last-child .tip:last-child:focus-within > .tip-bubble,
+.data-table td.text-right .tip:last-child:hover > .tip-bubble,
+.data-table td.text-right .tip:last-child:focus-within > .tip-bubble {
+  translate: 0 0;
+}
+
+/* A bubble on the last column would run off the right edge of the table, so the
+   right-most actions anchor their tooltip to the right instead of the centre. */
+.tip-end > .tip-bubble {
+  left: auto;
+  right: 0;
+  translate: 0 2px;
+}
+.tip-end > .tip-bubble::after {
+  left: auto;
+  right: 10px;
+  translate: 0 0;
+}
+.tip-end:hover > .tip-bubble,
+.tip-end:focus-within > .tip-bubble {
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip-bubble {
+    transition-duration: 1ms;
+  }
+}

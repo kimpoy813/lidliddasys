@@ -1,6 +1,7 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /**
  * The interactive row action.
@@ -21,12 +22,15 @@ export function RowActionButton({
   icon: Icon,
   disabled = false,
   tone = "default",
+  tipSide = "start",
 }: {
   onClick: () => void;
   label: string;
   icon: LucideIcon;
   disabled?: boolean;
   tone?: "default" | "primary" | "danger";
+  /** "end" anchors the tooltip to the right, for the last column in a table. */
+  tipSide?: "start" | "end";
 }) {
   const toneClass =
     tone === "primary"
@@ -35,15 +39,16 @@ export function RowActionButton({
         ? "hover:bg-danger-50 hover:text-[var(--danger-700)]"
         : "";
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      className={`${base} ${toneClass}`}
-    >
-      <Icon size={16} aria-hidden="true" />
-    </button>
+    <Tooltip label={label} side={tipSide}>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        disabled={disabled}
+        className={`${base} ${toneClass}`}
+      >
+        <Icon size={16} aria-hidden="true" />
+      </button>
+    </Tooltip>
   );
 }

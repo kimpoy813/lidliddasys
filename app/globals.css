@@ -285,11 +285,119 @@ h1 {
   background: transparent;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                             */
+/*                                                                    */
+/* Restrained on purpose. Two rules:                              */
+/*   1. nothing moves unless it is arriving, or it is a control the   */
+/*      pointer is actually on;                                       */
+/*   2. the seal never animates — the ornament around it does.        */
+/* Durations are 140-420ms so a page settles before the eye does.     */
+/* ------------------------------------------------------------------ */
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes draw-ring {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes seal-breathe {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%      { opacity: 0.85; transform: scale(1.035); }
+}
+
+/* A short rail that fills left to right, used by the process diagram. */
+@keyframes rail-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* Page-level arrival. Children share the offset so the page reads as one
+   movement rather than a set of independent ones. */
+.rise        { animation: rise-in 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.rise-slow   { animation: rise-in 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.rise-1 { animation-delay: 60ms; }
+.rise-2 { animation-delay: 120ms; }
+.rise-3 { animation-delay: 180ms; }
+
+.seal-calm  { animation: draw-ring 700ms ease-out both; }
+.seal-pulse { animation: seal-breathe 7s ease-in-out infinite; }
+
+.rail-fill { transform-origin: left center; animation: rail-fill 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+/* The current timeline stage, marked with a halo rather than a colour change. */
+.stage-halo::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-500);
+  opacity: 0;
+  animation: dot-halo 2.8s ease-out infinite;
+}
+
+/* A quiet "open now" dot. A single soft halo, not a blinking beacon. */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--success-600);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 1px solid var(--success-600);
+  opacity: 0;
+  animation: dot-halo 3.2s ease-out infinite;
+}
+@keyframes dot-halo {
+  0%   { opacity: 0.55; transform: scale(0.7); }
+  70%  { opacity: 0;    transform: scale(1.5); }
+  100% { opacity: 0;    transform: scale(1.5); }
+}
+
+/* Cards lift a little under the pointer. The shadow does the work; the
+   movement is 2px so it never looks like a bounce. */
+.lift {
+  transition:
+    transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -8px rgba(16, 24, 40, 0.16);
+  }
+}
+
+/* A link arrow nudges the way it points. */
+.nudge-arrow { transition: transform 180ms ease; }
+@media (hover: hover) {
+  .group:hover .nudge-arrow { transform: translateX(3px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

@@ -38,7 +38,7 @@ export default async function ResidentDashboardPage() {
   const needsYou = myComplaints.filter((c) => c.status === "Resolved");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 rise">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
@@ -129,6 +129,32 @@ export default async function ResidentDashboardPage() {
           </dd>
         </div>
       </dl>
+
+      {/* Completion is the one number a resident actually cares about, so it
+          gets a bar rather than a fourth figure to read. Width is the real
+          ratio; an empty register shows an honest empty track. */}
+      {myComplaints.length > 0 && (
+        <div className="rounded-lg border border-border-tint bg-surface px-4 py-3 shadow-xs">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-text-muted">
+              Closed out
+            </p>
+            <p className="tnum text-[12px] font-medium text-text-secondary">
+              {resolved} of {myComplaints.length}
+            </p>
+          </div>
+          <div
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-tint-100"
+            role="img"
+            aria-label={`${resolved} of ${myComplaints.length} complaints resolved`}
+          >
+            <span
+              className="block h-full rounded-full bg-[var(--success-600)] transition-[width] duration-700 ease-out"
+              style={{ width: `${Math.round((resolved / myComplaints.length) * 100)}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       <section aria-labelledby="resident-records">
         <div className="flex items-end justify-between gap-4 border-b border-border-tint pb-2">

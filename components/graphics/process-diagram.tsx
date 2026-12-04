@@ -40,7 +40,18 @@ export function ProcessDiagram() {
           aria-label="Four stages: submit, validate, act, confirm. Online and walk-in complaints enter the same record."
           className="h-auto w-full min-w-[380px]"
         >
-          <line x1="40" y1="30" x2="680" y2="30" stroke="#C9D8EE" strokeWidth="3" strokeLinecap="round" />
+          {/* The rail draws itself once, left to right, so the eye follows the
+              order of the four stages rather than landing on all of them at once. */}
+          <line
+            x1="40"
+            y1="30"
+            x2="680"
+            y2="30"
+            stroke="#C9D8EE"
+            strokeWidth="3"
+            strokeLinecap="round"
+            className="rail-fill"
+          />
           {steps.map((step, i) => {
             const x = 40 + i * (640 / 3);
             return (

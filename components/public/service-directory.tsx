@@ -2,7 +2,17 @@
 
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Search } from "lucide-react";
+import {
+  ArrowUpRight,
+  Search,
+  FilePlus2,
+  Radar,
+  Building2,
+  Tags,
+  GitBranch,
+  LifeBuoy,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface ServiceItem {
   title: string;
@@ -11,6 +21,7 @@ export interface ServiceItem {
   action: string;
   keywords: string;
   group: "Filing" | "Monitoring" | "Guidance";
+  icon: LucideIcon;
 }
 
 const services: ServiceItem[] = [
@@ -22,6 +33,7 @@ const services: ServiceItem[] = [
     action: "Sign in to file",
     keywords: "submit report online resident portal complaint evidence",
     group: "Filing",
+    icon: FilePlus2,
   },
   {
     title: "Track an existing complaint",
@@ -31,6 +43,7 @@ const services: ServiceItem[] = [
     action: "Open the tracker",
     keywords: "track status reference number follow up progress BA",
     group: "Monitoring",
+    icon: Radar,
   },
   {
     title: "File at your barangay hall",
@@ -40,6 +53,7 @@ const services: ServiceItem[] = [
     action: "Read walk-in procedure",
     keywords: "walk in barangay hall in person assistance counter",
     group: "Filing",
+    icon: Building2,
   },
   {
     title: "Complaint categories",
@@ -49,6 +63,7 @@ const services: ServiceItem[] = [
     action: "View categories",
     keywords: "category type drainage waste lighting water safety noise sanitation",
     group: "Guidance",
+    icon: Tags,
   },
   {
     title: "What happens after filing",
@@ -58,6 +73,7 @@ const services: ServiceItem[] = [
     action: "See the process",
     keywords: "process timeline validation assignment resolution next steps",
     group: "Guidance",
+    icon: GitBranch,
   },
   {
     title: "Help and support",
@@ -67,6 +83,7 @@ const services: ServiceItem[] = [
     action: "Get help",
     keywords: "help FAQ support contact problem account password lost number",
     group: "Guidance",
+    icon: LifeBuoy,
   },
 ];
 
@@ -147,9 +164,17 @@ export function ServiceDirectory() {
                 className="group flex h-full flex-col rounded-lg border border-border bg-surface p-4 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-tint-300 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-[14px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">
-                    {service.title}
-                  </h3>
+                  <div className="flex items-start gap-2.5">
+                    <span
+                      className="mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-tint-100 text-accent-700 transition-colors duration-150 group-hover:bg-accent-50"
+                      aria-hidden="true"
+                    >
+                      <service.icon size={14} strokeWidth={1.9} />
+                    </span>
+                    <h3 className="text-[14px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">
+                      {service.title}
+                    </h3>
+                  </div>
                   <ArrowUpRight
                     size={15}
                     className="shrink-0 text-text-faint transition-colors group-hover:text-brand-blue"

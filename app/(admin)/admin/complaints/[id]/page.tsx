@@ -345,7 +345,13 @@ export default async function ComplaintDetailsPage({
                         : "border-[#D0D5DD] bg-surface"
                     }`}
                     aria-hidden="true"
-                  />
+                  >
+                    {/* The current stage keeps a slow halo. Only the newest
+                        entry gets it, so the timeline reads as "here, now". */}
+                    {i === complaint.timeline.length - 1 && (
+                      <span className="stage-halo absolute inset-0 rounded-full" />
+                    )}
+                  </span>
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-text-primary leading-snug">
                       {entry.title}

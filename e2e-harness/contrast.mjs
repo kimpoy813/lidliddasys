@@ -29,6 +29,13 @@ const pairs = [
   ["muted on tint-200", "#4C5A6E", "#D3E0F3", 4.5],
   ["accent on tint-200", "#1C3E90", "#D3E0F3", 4.5],
 
+  // Footer: the primary button blue, used as a structural field
+  ["footer body on primary", "#D3DCF1", "#2551B8", 4.5],
+  ["footer label on primary", "#D3DCF1", "#2551B8", 4.5],
+  ["footer link on primary", "#DEE5F4", "#2551B8", 4.5],
+  ["footer heading on primary", "#FFFFFF", "#2551B8", 4.5],
+  ["footer demo dot on primary", "#FEC84B", "#2551B8", 3],
+
   // 10% — accent fields and buttons
   ["white on accent-600", "#FFFFFF", "#2551B8", 4.5],
   ["white on accent-700", "#FFFFFF", "#1C3E90", 4.5],

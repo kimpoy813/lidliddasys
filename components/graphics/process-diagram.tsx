@@ -30,7 +30,7 @@ const steps = [
   },
 ];
 
-export function ProcessDiagram({ compact = false }: { compact?: boolean }) {
+export function ProcessDiagram() {
   return (
     <figure className="w-full">
       <div className="overflow-x-auto">

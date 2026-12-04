@@ -6,6 +6,7 @@ import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useCallback, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle } from "lucide-react";
+import { Tooltip } from "@/components/ui/tooltip";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
@@ -81,13 +82,15 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 their updates live on each complaint record. The control now goes
                 there and carries no badge until a resident-scoped store exists.
               */}
-              <Link
-                href="/resident#resident-records"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
-                aria-label="Your complaint updates"
-              >
-                <Bell size={16} aria-hidden="true" />
-              </Link>
+              <Tooltip label="Your complaint updates">
+                <Link
+                  href="/resident#resident-records"
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
+                  aria-label="Your complaint updates"
+                >
+                  <Bell size={16} aria-hidden="true" />
+                </Link>
+              </Tooltip>
               <div ref={userRef} className="relative hidden sm:block">
                 <button
                   ref={userTriggerRef}
@@ -125,15 +128,17 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                   </>
                 )}
               </div>
-              <button
-                type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] md:hidden"
-                onClick={() => setMenuOpen((v) => !v)}
-                aria-expanded={menuOpen}
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-              >
-                {menuOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
+              <Tooltip label={menuOpen ? "Close menu" : "Open menu"}>
+                <button
+                  type="button"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] md:hidden"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-expanded={menuOpen}
+                  aria-label={menuOpen ? "Close menu" : "Open menu"}
+                >
+                  {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+                </button>
+              </Tooltip>
             </div>
           </div>
         </div>

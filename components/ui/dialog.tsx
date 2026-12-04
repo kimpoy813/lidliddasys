@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /**
  * Accessible dialog (anti-slop R-26, R-32).
@@ -86,14 +87,16 @@ export function Dialog({
           <h2 id={titleId} className="font-heading text-[20px] font-bold text-brand-navy">
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[#F2F4F7] hover:text-brand-navy"
-            aria-label="Close dialog"
-          >
-            <X size={17} />
-          </button>
+          <Tooltip label="Close dialog" side="end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[#F2F4F7] hover:text-brand-navy"
+              aria-label="Close dialog"
+            >
+              <X size={17} aria-hidden="true" />
+            </button>
+          </Tooltip>
         </div>
         <div className="px-5 py-4">{children}</div>
       </div>

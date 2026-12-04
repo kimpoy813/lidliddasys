@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { RouteFocus } from "@/components/ui/route-focus";
+import { Tooltip } from "@/components/ui/tooltip";
 
 type Role = "super_admin" | "barangay_admin";
 
@@ -292,24 +293,28 @@ export function AdminShell({
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]"}`}>
           {/* Top bar */}
           <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface/90 px-4 backdrop-blur-md sm:px-6">
-            <button
-              type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={mobileOpen}
-              aria-controls="admin-mobile-nav"
-            >
-              <Menu size={18} />
-            </button>
-            <button
-              type="button"
-              className="hidden h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[var(--gray-100)] hover:text-text-secondary lg:inline-flex"
-              onClick={() => setCollapsed((v) => !v)}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              <ChevronsLeft size={17} className={`transition-transform ${collapsed ? "rotate-180" : ""}`} />
-            </button>
+            <Tooltip label="Open navigation menu">
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={mobileOpen}
+                aria-controls="admin-mobile-nav"
+              >
+                <Menu size={18} aria-hidden="true" />
+              </button>
+            </Tooltip>
+            <Tooltip label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+              <button
+                type="button"
+                className="hidden h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[var(--gray-100)] hover:text-text-secondary lg:inline-flex"
+                onClick={() => setCollapsed((v) => !v)}
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              >
+                <ChevronsLeft size={17} aria-hidden="true" className={`transition-transform ${collapsed ? "rotate-180" : ""}`} />
+              </button>
+            </Tooltip>
 
             <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label="Breadcrumb">
               <span className="truncate">{workspace}</span>
@@ -346,6 +351,14 @@ export function AdminShell({
                   className="h-9 w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] shadow-xs placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
                 />
               </form>
+              <Tooltip
+                label={
+                  unreadNotifications > 0
+                    ? `Notifications, ${unreadNotifications} unread`
+                    : "Notifications"
+                }
+                side="end"
+              >
               <Link
                 href="/admin/notifications"
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
@@ -365,6 +378,7 @@ export function AdminShell({
                   </span>
                 )}
               </Link>
+              </Tooltip>
               <div className="ml-1 hidden items-center gap-2 border-l border-border pl-3 sm:flex">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-100 text-[11px] font-semibold text-accent-700">
                   {userName.slice(0, 2).toUpperCase()}

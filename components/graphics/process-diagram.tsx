@@ -2,6 +2,14 @@
  * Process diagram: the four stages a complaint passes through, drawn as a
  * connected rail rather than four separate cards. Numbers are deliberately
  * small; the connector is what carries the eye.
+ *
+ * Two layouts, because one cannot serve both screens. The horizontal rail
+ * needs about 640px to place four legible labels side by side; scaled into a
+ * phone's 340px content column the old SVG rendered its text near 5.8px and
+ * cut the two end labels off at the viewBox edge. So the four stages are built
+ * in HTML: stacked below `sm`, on one rail from `sm` up. Text keeps its real
+ * size at every width, and no label can be clipped because none of them is
+ * positioned absolutely.
  */
 const steps = [
   {
@@ -30,55 +38,60 @@ const steps = [
   },
 ];
 
+/**
+ * A rail node. Below `sm` the four stages stack; from `sm` up they sit on one
+ * rail with a hairline running through the numbers. Both are HTML rather than
+ * SVG so the detail text stays at 12.5px whatever width the container gives.
+ */
+function ProcessRail() {
+  return (
+    <ol className="mt-1 grid gap-0 sm:grid-cols-4 sm:gap-4">
+      {steps.map((step, i) => (
+        <li
+          key={step.n}
+          className="relative flex gap-3 pb-4 last:pb-0 sm:block sm:pb-0"
+        >
+          {/* Vertical connector, phone only. */}
+          {i < steps.length - 1 && (
+            <span
+              className="absolute left-[11px] top-7 bottom-0 w-px bg-[#C9D8EE] sm:hidden"
+              aria-hidden="true"
+            />
+          )}
+          {/* Horizontal connector, sm and up: from this node to the next. */}
+          {i < steps.length - 1 && (
+            <span
+              className="absolute left-[30px] right-[-16px] top-[11px] hidden h-px bg-[#C9D8EE] sm:block"
+              aria-hidden="true"
+            />
+          )}
+          <span
+            className="relative z-10 flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full border border-[#C9D8EE] bg-surface"
+            aria-hidden="true"
+          >
+            <span className="absolute inset-[5px] rounded-full" style={{ background: step.color }} />
+          </span>
+          <div className="min-w-0 sm:mt-3">
+            <p className="text-[13.5px] font-semibold leading-snug text-text-primary sm:text-[13px]">
+              {step.title}
+            </p>
+            <p className="mt-0.5 text-[12.5px] leading-snug text-text-muted">
+              {step.line}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ProcessDiagram() {
   return (
     <figure className="w-full">
-      <div className="overflow-x-auto">
-        <svg
-          viewBox="0 0 720 132"
-          role="img"
-          aria-label="Four stages: submit, validate, act, confirm. Online and walk-in complaints enter the same record."
-          className="h-auto w-full min-w-[380px]"
-        >
-          {/* The rail draws itself once, left to right, so the eye follows the
-              order of the four stages rather than landing on all of them at once. */}
-          <line
-            x1="40"
-            y1="30"
-            x2="680"
-            y2="30"
-            stroke="#C9D8EE"
-            strokeWidth="3"
-            strokeLinecap="round"
-            className="rail-fill"
-          />
-          {steps.map((step, i) => {
-            const x = 40 + i * (640 / 3);
-            return (
-              <g key={step.n}>
-                <circle cx={x} cy="30" r="13" fill="#FFFFFF" stroke="#C9D8EE" strokeWidth="2.5" />
-                <circle cx={x} cy="30" r="6" fill={step.color} />
-                <text
-                  x={x}
-                  y="72"
-                  textAnchor="middle"
-                  fontSize="14.5"
-                  fontWeight="650"
-                  fill="#101828"
-                >
-                  {step.title}
-                </text>
-                <text x={x} y="94" textAnchor="middle" fontSize="11.5" fill="#59677B">
-                  {step.line}
-                </text>
-              </g>
-            );
-          })}
-          <text x="360" y="124" textAnchor="middle" fontSize="11" fill="#8A97A8">
-            One record, from the first message to the last action
-          </text>
-        </svg>
-      </div>
+      <ProcessRail />
+      <p className="mt-4 border-t border-border-tint pt-3 text-[12px] text-text-muted">
+        One record, from the first message to the last action
+      </p>
     </figure>
   );
 }

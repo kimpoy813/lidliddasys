@@ -1,13 +1,21 @@
 import type { ComplaintStatus } from "@/lib/types";
 
 /**
- * Status flow diagram.
+ * Status flow.
  *
  * Shows the real state machine of a complaint record, because a resident needs
- * to know where their complaint can go next. Drawn as a branching rail rather
- * than a straight line: a record can end closed, or be reopened.
+ * to know where their complaint can go next. Every state name here is one the
+ * database actually uses.
  *
- * Every state name here is one the database actually uses.
+ * Built in HTML rather than SVG. The old drawing scaled a fixed 720-unit
+ * viewBox into whatever column it was given: at 340px the captions rendered at
+ * 6.4px, and because each was centred on its node the first and last were cut
+ * off at the edge of the drawing. HTML cannot do that — every label keeps its
+ * real size, wraps, and no longer has an edge to run past.
+ *
+ * Two layouts: one rail from `lg` up, where six stages fit side by side; a
+ * vertical list below that. The branching outcomes are stated in words, since
+ * a dashed curve cannot explain itself at any size.
  */
 const tint = {
   line: "#C9D8EE",
@@ -50,102 +58,72 @@ export function StatusFlow({
 
   return (
     <figure className={`w-full ${className}`}>
-      <div className="overflow-x-auto">
-        <svg
-          viewBox="0 0 720 250"
-          role="img"
-          aria-label="Complaint status flow: submitted, under review, assigned, in progress, resolved and closed, with a reopening path back to review or a rejection that ends the record."
-          className="h-auto w-full min-w-[420px]"
-        >
-          {/* Main rail */}
-          <line x1="52" y1="72" x2="668" y2="72" stroke={tint.line} strokeWidth="3" strokeLinecap="round" />
-
-          {live.map((stage, i) => {
-            const x = 52 + i * 123.2;
-            const isCurrent = i === currentIndex;
-            const isPast = currentIndex >= 0 && i < currentIndex;
-            const filled = isCurrent || isPast;
-            return (
-              <g key={stage.status}>
-                {isCurrent && (
-                  <circle cx={x} cy="72" r="17" fill={stage.color} opacity="0.12" />
-                )}
-                <circle
-                  cx={x}
-                  cy="72"
-                  r="9"
-                  fill={filled ? stage.color : "#FFFFFF"}
-                  stroke={filled ? stage.color : tint.nodeSoft}
-                  strokeWidth={filled ? 0 : 2.5}
+      <ol className="grid gap-0 lg:grid-cols-6 lg:gap-3">
+        {live.map((stage, i) => {
+          const isCurrent = i === currentIndex;
+          const isPast = currentIndex >= 0 && i < currentIndex;
+          const filled = isCurrent || isPast;
+          return (
+            <li
+              key={stage.status}
+              className="relative flex gap-3 pb-4 last:pb-0 lg:block lg:pb-0"
+            >
+              {/* Connector: vertical below lg, horizontal on the rail. */}
+              {i < live.length - 1 && (
+                <span
+                  className="absolute left-[9px] top-5 bottom-0 w-px lg:hidden"
+                  style={{ background: filled ? stage.color : tint.line, opacity: filled ? 0.4 : 1 }}
+                  aria-hidden="true"
                 />
-                {isCurrent && <circle cx={x} cy="72" r="3.5" fill="#FFFFFF" />}
-
-                <text
-                  x={x}
-                  y="108"
-                  textAnchor="middle"
-                  fontSize="13"
-                  fontWeight={isCurrent ? 700 : 600}
-                  fill={isCurrent ? stage.color : tint.text}
+              )}
+              {i < live.length - 1 && (
+                <span
+                  className="absolute left-[26px] right-[-12px] top-[9px] hidden h-px lg:block"
+                  style={{ background: filled ? stage.color : tint.line, opacity: filled ? 0.4 : 1 }}
+                  aria-hidden="true"
+                />
+              )}
+              {/* The dot is centred in the first line's line-box rather than
+                  pushed down by a fixed margin, so it tracks the text size. */}
+              <span
+                className="relative z-10 flex h-[19px] w-[19px] shrink-0 items-center justify-center self-start rounded-full border-2 leading-none"
+                style={{
+                  borderColor: filled ? stage.color : tint.nodeSoft,
+                  background: filled ? stage.color : "#FFFFFF",
+                }}
+                aria-hidden="true"
+              >
+                {isCurrent && <span className="h-[5px] w-[5px] rounded-full bg-white" />}
+              </span>
+              <div className="min-w-0 lg:mt-3">
+                <p
+                  className="text-[13.5px] leading-snug lg:text-[12.5px]"
+                  style={{
+                    color: isCurrent ? stage.color : tint.text,
+                    fontWeight: isCurrent ? 700 : 600,
+                  }}
                 >
                   {stage.short}
-                </text>
-                <text
-                  x={x}
-                  y="126"
-                  textAnchor="middle"
-                  fontSize="11.5"
-                  fill={tint.textMuted}
-                >
+                </p>
+                <p className="mt-0.5 text-[12.5px] leading-snug text-text-muted lg:text-[12px]">
                   {stage.caption}
-                </text>
-              </g>
-            );
-          })}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
 
-          {/* Reopening path: from resolved back to review */}
-          <path
-            d="M 544 90 C 544 132, 360 132, 292 96"
-            fill="none"
-            stroke="#B54708"
-            strokeWidth="2"
-            strokeDasharray="5 4"
-            markerEnd="url(#arrow-reopen)"
-          />
-          <text x="352" y="152" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#93370D">
-            Reopened if the fix is not there
-          </text>
-
-          {/* Rejection path: ends the record */}
-          <path
-            d="M 544 90 C 566 132, 640 136, 646 176"
-            fill="none"
-            stroke={tint.danger}
-            strokeWidth="2"
-            strokeDasharray="5 4"
-            markerEnd="url(#arrow-reject)"
-          />
-          <g>
-            <rect x="600" y="184" width="94" height="30" rx="15" fill="#FEF0EF" stroke="#FECDCA" />
-            <text x="647" y="203" textAnchor="middle" fontSize="12" fontWeight="600" fill="#912018">
-              Rejected
-            </text>
-          </g>
-          <text x="647" y="232" textAnchor="middle" fontSize="11" fill={tint.textMuted}>
-            With a written reason
-          </text>
-
-          <defs>
-            <marker id="arrow-reopen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <path d="M0,0 L0,7 L6,3.5 z" fill="#B54708" />
-            </marker>
-            <marker id="arrow-reject" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <path d="M0,0 L0,7 L6,3.5 z" fill={tint.danger} />
-            </marker>
-          </defs>
-        </svg>
+      <div className="mt-4 grid gap-1.5 border-t border-border-tint pt-3 sm:grid-cols-2 sm:gap-4">
+        <p className="text-[12.5px] leading-snug text-[#93370D]">
+          <span className="font-semibold">Reopened</span> if the fix is not there
+        </p>
+        <p className="text-[12.5px] leading-snug text-[#912018]">
+          <span className="font-semibold">Rejected</span> with a written reason, which ends the record
+        </p>
       </div>
-      <figcaption className="mt-2 text-[12px] text-text-muted">
+
+      <figcaption className="mt-3 text-[12px] text-text-muted">
         Each step is stamped with a time and the person who took it.
       </figcaption>
     </figure>

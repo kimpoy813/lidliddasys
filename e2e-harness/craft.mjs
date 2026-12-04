@@ -176,5 +176,57 @@ for (const file of uiSources) {
 }
 check("field hints and button labels end without a period", trailingDots.length === 0, trailingDots.join("; "));
 
+// --- 9. No SVG text is cut off by its own viewBox, or shrunk to nothing ---
+// The reported bug. Two diagrams centred each label on its node, and the first
+// and last nodes sat on the drawing's edge, so the end labels ran past the
+// viewBox and were cropped ("Online, or at the barangay hall" lost its opening
+// words, "You close it, or reopen it" its ending). A `min-w-[…px]` floor does
+// not save it: the box shrinks, so the type shrinks with it, down to ~6px.
+//
+// Text inside an illustration is exempt: it depicts a document, and the
+// accessible name carries the meaning. What is checked is text that is the
+// content — measured against the box it has to live in.
+const clippedText = [];
+const shrunkText = [];
+// Rough advance width per character for the neutral sans at 1em.
+const CHAR = 0.52;
+for (const file of sources) {
+  const raw = strip(readFileSync(file, "utf8"));
+  const rel = file.replace(ROOT, "");
+  for (const svg of raw.matchAll(/<svg\b[\s\S]*?<\/svg>/g)) {
+    const block = svg[0];
+    const vb = block.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    if (!vb) continue;
+    const vbW = Number(vb[1]);
+    const floorM = block.match(/min-w-\[(\d+)px\]/);
+    const floor = floorM ? Number(floorM[1]) : null;
+    const line0 = raw.slice(0, svg.index).split("\n").length;
+
+    for (const el of block.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
+      const attrs = el[1];
+      const body = el[2].replace(/\{["'`]?|["'`]?\}/g, "").replace(/<[^>]*>/g, "").trim();
+      if (!body) continue; // dynamic content: cannot measure statically
+      const x = Number((attrs.match(/\bx="([\d.]+)"/) ?? [])[1] ?? 0);
+      const fs = Number((attrs.match(/fontSize="([\d.]+)"/) ?? [])[1] ?? 0);
+      if (!fs) continue;
+      const anchor = (attrs.match(/textAnchor="(\w+)"/) ?? [])[1] ?? "start";
+      const w = Math.min(...body.split("\n").map((s) => s.trim().length)) * fs * CHAR;
+      const left = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
+      const right = left + w;
+      if (left < -1 || right > vbW + 1) {
+        clippedText.push(`${rel}:${line0} → "${body.slice(0, 34)}" spans ${left.toFixed(0)}…${right.toFixed(0)} of 0…${vbW}`);
+      }
+      // If the drawing declares a floor width, that floor is the narrowest it
+      // will ever be drawn: the type scales by floor / viewBox.
+      if (floor) {
+        const rendered = fs * (floor / vbW);
+        if (rendered < 9) shrunkText.push(`${rel}:${line0} → ${fs}px at ${floor}/${vbW} = ${rendered.toFixed(1)}px`);
+      }
+    }
+  }
+}
+check("no SVG text is cut off by its viewBox", clippedText.length === 0, clippedText.join("; "));
+check("no diagram shrinks its type below 9px at its floor width", shrunkText.length === 0, shrunkText.join("; "));
+
 console.log(`\n${pass}/${pass + fail} craft checks passed`);
 process.exit(fail === 0 ? 0 : 1);

@@ -42,11 +42,13 @@ const PAGE_SIZE = 8;
 export function ComplaintsClientView({
   complaints,
   barangays,
+  initialQuery = "",
 }: {
   complaints: Complaint[];
   barangays: Barangay[];
+  initialQuery?: string;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("All");
   const [channel, setChannel] = useState("All");

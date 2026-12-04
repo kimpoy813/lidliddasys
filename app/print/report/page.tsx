@@ -26,9 +26,30 @@ const reportTitles: Record<string, string> = {
 export default async function PrintReportPage({
   searchParams,
 }: {
-  searchParams: Promise<{ report?: string; barangayId?: string }>;
+  searchParams: Promise<{ report?: string; barangayId?: string; from?: string; to?: string }>;
 }) {
-  const { report = "municipal-summary", barangayId } = await searchParams;
+  const { report = "municipal-summary", barangayId, from, to } = await searchParams;
+
+  // The period was previously a line of fixed text on a printed document, which
+  // is worse than no label: it asserts a range the figures may not cover. The
+  // range is now whatever the request says, and the label is derived from it.
+  const parseDate = (value?: string) => {
+    if (!value) return null;
+    const d = new Date(`${value}T00:00:00`);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+  const fromDate = parseDate(from);
+  const toDate = parseDate(to);
+  const formatPeriod = (d: Date) =>
+    d.toLocaleDateString("en-PH", { day: "numeric", month: "short", year: "numeric" });
+  const periodLabel =
+    fromDate && toDate
+      ? `${formatPeriod(fromDate)} – ${formatPeriod(toDate)}`
+      : fromDate
+        ? `From ${formatPeriod(fromDate)}`
+        : toDate
+          ? `Up to ${formatPeriod(toDate)}`
+          : "All records to date";
   const [allComplaints, barangays, personnel, audit] = await Promise.all([
     getComplaints(),
     getBarangays(),
@@ -37,9 +58,14 @@ export default async function PrintReportPage({
   ]);
 
   const scopedBarangay = barangays.find((b) => b.id === barangayId);
-  const complaints = scopedBarangay
-    ? allComplaints.filter((c) => c.barangayId === scopedBarangay.id)
-    : allComplaints;
+  const complaints = allComplaints.filter((c) => {
+    if (scopedBarangay && c.barangayId !== scopedBarangay.id) return false;
+    const filed = new Date(c.dateFiled);
+    if (Number.isNaN(filed.getTime())) return true;
+    if (fromDate && filed < fromDate) return false;
+    if (toDate && filed > toDate) return false;
+    return true;
+  });
 
   const barangayRows = countByBarangay(complaints, barangays);
   const categoryData = countByCategory(complaints);
@@ -78,7 +104,7 @@ export default async function PrintReportPage({
                 {reportTitles[report] ?? "Municipal Complaint Summary"}
               </h1>
               <p className="mt-1 text-[12.5px] text-[#526071]">
-                Reporting period: January – March 2026
+                Reporting period: {periodLabel}
                 {scopedBarangay ? ` · ${scopedBarangay.name}` : ""}
               </p>
             </div>

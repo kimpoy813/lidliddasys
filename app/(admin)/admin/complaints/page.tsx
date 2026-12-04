@@ -12,11 +12,25 @@ export const dynamic = "force-dynamic";
  * Server wrapper. Loads live records so a newly filed complaint appears here
  * immediately, then hands them to the interactive table.
  */
-export default async function ComplaintManagementPage() {
+export default async function ComplaintManagementPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const [complaints, barangays] = await Promise.all([
     getComplaints(),
     getBarangays(),
   ]);
 
-  return <ComplaintsClientView complaints={complaints} barangays={barangays} />;
+  // The workspace header search lands here as ?q=…, so the table opens
+  // pre-filtered rather than making the user type the same thing twice.
+  const { q } = await searchParams;
+
+  return (
+    <ComplaintsClientView
+      complaints={complaints}
+      barangays={barangays}
+      initialQuery={q ?? ""}
+    />
+  );
 }

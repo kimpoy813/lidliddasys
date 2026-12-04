@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, AlertCircle, Check } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Checkbox, FieldHint } from "@/components/ui/field";
@@ -12,6 +12,7 @@ import type { Barangay } from "@/lib/types";
 export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [createdEmail, setCreatedEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -179,6 +180,9 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
               className="pr-11"
               minLength={10}
               required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-describedby="password-rules"
             />
             <button
               type="button"
@@ -189,6 +193,32 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
+          <ul id="password-rules" className="mt-2 space-y-1">
+            {[
+              { met: password.length >= 10, label: "At least 10 characters" },
+              { met: /[a-zA-Z]/.test(password) && /[0-9]/.test(password), label: "Letters and numbers" },
+            ].map((rule) => (
+              <li
+                key={rule.label}
+                className={`flex items-center gap-1.5 text-[12px] transition-colors ${
+                  rule.met ? "text-[var(--success-700)]" : "text-text-muted"
+                }`}
+              >
+                <span
+                  className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    rule.met
+                      ? "border-[var(--success-600)] bg-[var(--success-600)] text-white"
+                      : "border-border-strong"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {rule.met && <Check size={9} strokeWidth={4} />}
+                </span>
+                {rule.label}
+                <span className="sr-only">{rule.met ? "— met" : "— not met"}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <Checkbox

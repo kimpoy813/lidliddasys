@@ -55,11 +55,7 @@ export function AddBarangayButton() {
                 setError(json.error ?? "Could not add the barangay.");
                 return;
               }
-              setSaved(
-                json.persisted
-                  ? "Barangay added to the participating list."
-                  : "Barangay captured for this demonstration session only."
-              );
+              setSaved("Barangay added to the participating list.");
               setOpen(false);
               setForm({ name: "", district: "Poblacion", captain: "", contact: "" });
               router.refresh();

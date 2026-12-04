@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/card";
-import { Input, Label, Select, Checkbox } from "@/components/ui/field";
-import { SettingsSection } from "@/components/ui/settings-form";
-import { getUsers } from "@/lib/repository";
+import { Label, Select } from "@/components/ui/field";
+import { PasswordForm } from "@/components/ui/password-form";
+import { getSession } from "@/lib/session-server";
+import { AdminProfileForm } from "./profile-form";
 
 export const metadata: Metadata = {
   title: "Settings | BaraAction",
@@ -10,15 +11,16 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+const ROLE_LABEL: Record<string, string> = {
+  super_admin: "Super Administrator",
+  barangay_admin: "Barangay Administrator",
+  resident: "Resident",
+};
+
 export default async function SettingsPage() {
-  const users = await getUsers();
-  const account =
-    users.find((u) => u.role === "super_admin") ??
-    users[0] ?? {
-      id: "",
-      name: "DILG Municipal Office",
-      email: "admin@lidlidda.gov.ph",
-    };
+  // Only the signed-in administrator may edit these details, so read the
+  // session rather than assuming "the first super admin" is the operator.
+  const session = await getSession();
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -27,92 +29,46 @@ export default async function SettingsPage() {
         description="Manage your account information, security, and notification preferences."
       />
 
-      <SettingsSection
-        title="Profile information"
-        saveLabel="Save Changes"
-        confirmation="Profile details updated."
-        onSave={async (data) => {
-          "use server";
-          const id = String(data.get("id") ?? "");
-          const name = String(data.get("name") ?? "").trim();
-          const email = String(data.get("email") ?? "").trim();
-          if (!id || !name || !email) return;
-          const { getSql, isDatabaseConfigured } = await import("@/lib/db");
-          if (!isDatabaseConfigured()) return;
-          const sql = getSql()!;
-          await sql`UPDATE users SET name = ${name}, email = ${email} WHERE id = ${id}`;
-        }}
-      >
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="settings-name">Full name</Label>
-              <Input id="settings-name" name="name" defaultValue={account.name} />
-            </div>
-            <div>
-              <Label htmlFor="settings-email">Email address</Label>
-              <Input id="settings-email" name="email" type="email" defaultValue={account.email} />
-              <input type="hidden" name="id" value={account.id} />
-            </div>
-            <div>
-              <Label htmlFor="settings-contact">Contact number</Label>
-              <Input id="settings-contact" defaultValue="(077) 633-0100" className="tnum" readOnly />
-            </div>
-            <div>
-              <Label htmlFor="settings-role">Role</Label>
-              <Input id="settings-role" defaultValue="Super Administrator" disabled />
-            </div>
-          </div>
-      </SettingsSection>
+      {session ? (
+        <AdminProfileForm
+          id={session.userId}
+          name={session.name}
+          email={session.email}
+          roleLabel={ROLE_LABEL[session.role] ?? "Administrator"}
+        />
+      ) : (
+        <p className="text-[13.5px] text-text-secondary">
+          Sign in to view and change your account details.
+        </p>
+      )}
 
-      <SettingsSection title="Change password" saveLabel="Update Password" confirmation="Password change is not available in this demonstration build.">
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="current-password">Current password</Label>
-              <Input id="current-password" type="password" autoComplete="current-password" />
-            </div>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="new-password">New password</Label>
-                <Input id="new-password" type="password" autoComplete="new-password" />
-              </div>
-              <div>
-                <Label htmlFor="confirm-password">Confirm new password</Label>
-                <Input id="confirm-password" type="password" autoComplete="new-password" />
-              </div>
-            </div>
-          </div>
-      </SettingsSection>
+      <PasswordForm idPrefix="settings" title="Change password" />
 
-      <SettingsSection title="Notification preferences" saveLabel="Save Preferences" confirmation="Notification preferences saved.">
-          <div className="space-y-4">
-            <Checkbox
-              id="notif-status"
-              defaultChecked
-              label="Complaint status updates"
-              description="Receive notifications when a complaint status changes."
-            />
-            <Checkbox
-              id="notif-assignment"
-              defaultChecked
-              label="Assignment notifications"
-              description="Receive notifications when a complaint is assigned to you."
-            />
-            <Checkbox
-              id="notif-system"
-              defaultChecked
-              label="System advisories"
-              description="Receive maintenance and system update announcements."
-            />
-            <div className="pt-2">
-              <Label htmlFor="notif-channel">Notification channel</Label>
-              <Select id="notif-channel" className="sm:w-[280px]">
-                <option>In-system and email</option>
-                <option>In-system only</option>
-                <option>Email only</option>
-              </Select>
-            </div>
+      {/*
+        Notification preferences are not stored yet, so this form is presented
+        as information rather than a save button that silently discards input.
+        The channel is the municipal office's standing arrangement.
+      */}
+      <section className="rounded-lg border border-border bg-surface shadow-xs">
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="text-[15px] font-semibold text-text-primary">Notification preferences</h2>
+          <p className="mt-0.5 text-[12.5px] text-text-muted">
+            How this office is notified about complaint activity.
+          </p>
+        </div>
+        <div className="space-y-4 p-5">
+          <div>
+            <Label htmlFor="notif-channel">Notification channel</Label>
+            <Select id="notif-channel" defaultValue="in-system-email" disabled className="sm:w-[280px]">
+              <option value="in-system-email">In-system and email</option>
+            </Select>
+            <p className="mt-2 text-[12.5px] text-text-muted">
+              Notifications are delivered in-system and by email to the office address
+              on file. Individual preferences are configured by the DILG municipal office.
+            </p>
           </div>
-      </SettingsSection>
+        </div>
+      </section>
     </div>
   );
 }

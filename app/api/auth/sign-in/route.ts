@@ -1,20 +1,22 @@
 import { NextResponse } from "next/server";
-import { getUsers } from "@/lib/repository";
+import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { verifyPassword } from "@/lib/password";
+import { createSession, workspaceFor, type SessionRole } from "@/lib/session-server";
+import { touchSignIn } from "@/lib/accounts";
 
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/auth/sign-in — resolve which account an email belongs to.
+ * POST /api/auth/sign-in
  *
- * The sign-in screen used to guess the role from substrings in the email, so a
- * resident who registered through the form was sent to the demo dashboard.
- * This looks the address up in the users table and falls back to the demo
- * personas only when nothing matches.
- *
- * Demonstration build: passwords are not verified yet (the form says so).
+ * Verifies an email and password against the users table and opens a real
+ * server-side session. There is no fallback: an unknown address, a wrong
+ * password, a deactivated account, or an account that has not accepted its
+ * invitation all fail with the same message. Telling an attacker which of those
+ * it was would confirm whether an address is registered.
  */
 export async function POST(request: Request) {
-  let body: { email?: string };
+  let body: { email?: string; password?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -22,55 +24,77 @@ export async function POST(request: Request) {
   }
 
   const email = (body.email ?? "").trim().toLowerCase();
-  if (!email) {
+  const password = body.password ?? "";
+
+  if (!email || !password) {
     return NextResponse.json(
-      { ok: false, error: "Enter your email address" },
+      { ok: false, error: "Enter your email address and password." },
       { status: 400 }
     );
   }
 
-  const users = await getUsers();
-  const account = users.find((u) => u.email.toLowerCase() === email);
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Sign-in is unavailable because the database is not configured. Set DATABASE_URL and try again.",
+      },
+      { status: 503 }
+    );
+  }
 
-  if (account) {
+  const failure = () =>
+    NextResponse.json(
+      { ok: false, error: "Email or password is incorrect." },
+      { status: 401 }
+    );
+
+  try {
+    const sql = getSql()!;
+    const rows = (await sql`
+      SELECT id, name, email, role, barangay_id, password_hash, active
+      FROM users
+      WHERE LOWER(email) = ${email}
+      LIMIT 1
+    `) as Array<{
+      id: string;
+      name: string;
+      email: string;
+      role: SessionRole;
+      barangay_id: string | null;
+      password_hash: string | null;
+      active: boolean;
+    }>;
+
+    const account = rows[0];
+    if (!account || !account.active || !account.password_hash) return failure();
+
+    const valid = await verifyPassword(password, account.password_hash);
+    if (!valid) return failure();
+
+    await createSession({
+      userId: account.id,
+      name: account.name,
+      email: account.email,
+      role: account.role,
+      barangayId: account.barangay_id ?? undefined,
+    });
+    await touchSignIn(account.id);
+
     return NextResponse.json({
       ok: true,
-      matched: true,
       role: account.role,
       name: account.name,
       email: account.email,
-      barangayId: account.barangayId ?? null,
+      barangayId: account.barangay_id,
+      redirectTo: workspaceFor(account.role),
     });
+  } catch (error) {
+    console.error("Sign-in failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "Could not sign in right now. Try again." },
+      { status: 500 }
+    );
   }
-
-  // Demonstration fallbacks so the sample accounts keep working.
-  if (email.includes("admin")) {
-    return NextResponse.json({
-      ok: true,
-      matched: false,
-      role: "super_admin",
-      name: "DILG Municipal Office",
-      email,
-    });
-  }
-  if (email.includes("barangay") || email.includes("poblacion") || email.includes("sanvicente")) {
-    return NextResponse.json({
-      ok: true,
-      matched: false,
-      role: "barangay_admin",
-      name: "Nena S. Agustin",
-      email,
-      barangayId: "brgy-poblacion",
-    });
-  }
-
-  // Anything else: treat as the resident demonstration persona.
-  return NextResponse.json({
-    ok: true,
-    matched: false,
-    role: "resident",
-    name: "Juan Dela Cruz",
-    email,
-    barangayId: "brgy-poblacion",
-  });
 }

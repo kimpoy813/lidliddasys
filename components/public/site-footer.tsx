@@ -119,10 +119,10 @@ export function SiteFooter() {
           </p>
           <p className="flex items-center gap-1.5 text-white/85">
             <span
-              className="h-1.5 w-1.5 rounded-full bg-[var(--warning-300)]"
+              className="h-1.5 w-1.5 rounded-full bg-[var(--success-300)]"
               aria-hidden="true"
             />
-            Demonstration system
+            Official municipal service
           </p>
         </div>
       </div>

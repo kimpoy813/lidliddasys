@@ -13,6 +13,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [createdEmail, setCreatedEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -27,6 +28,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
       contact: String(data.get("contact") ?? ""),
       barangayId: String(data.get("barangayId") ?? ""),
       address: String(data.get("address") ?? ""),
+      password: String(data.get("password") ?? ""),
     };
 
     setLoading(true);
@@ -41,7 +43,10 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
         setError(json.error ?? "Could not create your account. Try again.");
         return;
       }
+      // The account can now be used immediately: the password chosen here is
+      // the one that signs in, so send the resident straight to the form.
       setSubmitted(true);
+      setCreatedEmail(payload.email.trim().toLowerCase());
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
     } finally {
@@ -63,10 +68,17 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
             Account created
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
-            Your resident account has been created. You may now sign in to file
-            and track complaints.
+            Your resident account is ready. Sign in with{createdEmail ? ` ${createdEmail}` : " your email"}
+            {" "}and the password you just chose to file and track complaints.
           </p>
-          <Button className="mt-6" fullWidth size="lg" onClick={() => router.push("/sign-in")}>
+          <Button
+            className="mt-6"
+            fullWidth
+            size="lg"
+            onClick={() =>
+              router.push(createdEmail ? `/sign-in?email=${encodeURIComponent(createdEmail)}` : "/sign-in")
+            }
+          >
             Continue to sign in
           </Button>
         </div>
@@ -163,9 +175,9 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
               name="password"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder="At least 10 characters"
               className="pr-11"
-              minLength={8}
+              minLength={10}
               required
             />
             <button

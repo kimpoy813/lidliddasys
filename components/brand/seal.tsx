@@ -12,8 +12,8 @@ interface SealProps {
  *
  * Served as PNG (converted losslessly from the supplied WebP, same 770x772
  * pixels) because a raster seal needs to be usable outside the browser too:
- * printed acknowledgments, slide decks, and the paper forms the thesis
- * defence will hand around.
+ * printed acknowledgments, outreach material, and the paper forms the
+ * Municipal Hall hands out.
  */
 export function MunicipalSeal({ size = 44, className = "", priority = false }: SealProps) {
   return (

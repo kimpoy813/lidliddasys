@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -11,7 +11,7 @@ import {
   Phone,
   FileSearch,
 } from "lucide-react";
-import type { Barangay, Complaint } from "@/lib/types";
+import type { TrackedComplaint } from "@/app/api/track/route";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
@@ -32,32 +32,28 @@ const statusMeaning: Record<string, string> = {
 /** The four stages a complainant actually cares about. */
 const journey = ["Submitted", "Under Review", "Assigned", "In Progress"];
 
-function stageIndex(status: Complaint["status"]) {
+function stageIndex(status: string) {
   if (status === "Resolved" || status === "Closed") return 4;
   if (status === "Rejected") return -1;
   if (status === "Reopened") return 3;
   return Math.max(0, journey.indexOf(status));
 }
 
-export function TrackClientView({
-  complaints,
-  barangays,
-}: {
-  complaints: Complaint[];
-  barangays: Barangay[];
-}) {
+/**
+ * Public tracking.
+ *
+ * The lookup happens on the server so the browser never receives the complaint
+ * register. Only the one matched record is returned, and it carries no
+ * complainant name, contact number, or address.
+ */
+export function TrackClientView() {
   const [tracking, setTracking] = useState("");
   const [searched, setSearched] = useState(false);
-  const [result, setResult] = useState<Complaint | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<TrackedComplaint | null>(null);
   const [error, setError] = useState("");
 
-  // Offer a real, recently filed number as the sample.
-  const samples = useMemo(
-    () => [...complaints].sort((a, b) => b.dateFiled.localeCompare(a.dateFiled)).slice(0, 1),
-    [complaints]
-  );
-
-  function handleSearch(e: React.FormEvent) {
+  async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const value = tracking.trim();
     if (!value) {
@@ -67,20 +63,33 @@ export function TrackClientView({
       return;
     }
     setError("");
-    // Residents retype numbers from receipts, so ignore case, spaces, dashes
-    // and underscores: "ba 2026 0013" and "BA20260013" both resolve.
-    const normalised = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const squash = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const found =
-      complaints.find((c) => squash(c.trackingNumber) === normalised) ??
-      complaints.find((c) => c.id.toLowerCase() === value.trim().toLowerCase()) ??
-      null;
-    setResult(found);
-    setSearched(true);
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/track?number=${encodeURIComponent(value)}`);
+      const json = (await res.json()) as {
+        found?: boolean;
+        complaint?: TrackedComplaint;
+        error?: string;
+      };
+      if (!res.ok) {
+        setError(json.error ?? "Could not check that tracking number. Try again.");
+        setResult(null);
+        setSearched(false);
+        return;
+      }
+      setResult(json.found && json.complaint ? json.complaint : null);
+      setSearched(true);
+    } catch {
+      setError("Could not reach the server. Check your connection and retry.");
+      setResult(null);
+      setSearched(false);
+    } finally {
+      setBusy(false);
+    }
   }
 
   const stage = result ? stageIndex(result.status) : -1;
-  const latest = result?.timeline[result.timeline.length - 1];
+  const latest = result?.latestUpdate;
   const nextStep = result
     ? result.status === "Submitted"
       ? "The barangay will review the details and may contact you."
@@ -128,9 +137,9 @@ export function TrackClientView({
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? "tracking-error" : "tracking-hint"}
                   />
-                  <Button type="submit" size="md" className="shrink-0">
+                  <Button type="submit" size="md" className="shrink-0" disabled={busy}>
                     <Search size={15} aria-hidden="true" />
-                    Track
+                    {busy ? "Checking…" : "Track"}
                   </Button>
                 </div>
 
@@ -149,24 +158,6 @@ export function TrackClientView({
                   </p>
                 )}
 
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                    Try a sample
-                  </span>
-                  {samples.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => {
-                        setTracking(s.trackingNumber);
-                        setError("");
-                      }}
-                      className="tnum inline-flex items-center rounded-md border border-border-tint bg-tint-50 px-2 py-1 text-[12.5px] font-medium text-brand-blue transition-colors hover:border-tint-300 hover:bg-tint-100"
-                    >
-                      {s.trackingNumber}
-                    </button>
-                  ))}
-                </div>
               </form>
             </Panel>
 
@@ -227,7 +218,7 @@ export function TrackClientView({
                       {result.title}
                     </h2>
                     <p className="mt-1 text-[12.5px] text-text-muted">
-                      {barangays.find((b) => b.id === result.barangayId)?.name ?? "Unassigned"} · Filed{" "}
+                      {result.barangayName} · Filed{" "}
                       <span className="tnum">{result.dateFiled}</span>
                     </p>
                   </div>

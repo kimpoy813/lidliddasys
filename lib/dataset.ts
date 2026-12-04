@@ -131,22 +131,18 @@ export function barangayLabel(barangays: Barangay[], id: string): string {
   return barangays.find((b) => b.id === id)?.name ?? "Unassigned";
 }
 
-/** The signed-in resident's records (single demo resident in this build). */
 /**
  * Complaints belonging to the signed-in resident.
  *
- * `name` comes from the session cookie (falls back to the demo persona), so a
- * resident who registers and files sees their own record rather than a
- * hardcoded sample. Seeded samples stay visible on the demo account.
+ * Matched strictly by the name on the session cookie. There is no special case
+ * for any account and no fallback population: a blank name matches nothing, so
+ * a lost session shows an empty dashboard rather than someone else's records.
  */
 export function residentComplaints(list: Complaint[], name: string) {
   const normalise = (v: string) => v.trim().toLowerCase();
   const who = normalise(name);
+  if (!who) return [];
   return list
-    .filter(
-      (c) =>
-        normalise(c.complainantName) === who ||
-        (who === normalise("Juan Dela Cruz") && c.id === "cmp-001")
-    )
+    .filter((c) => normalise(c.complainantName) === who)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }

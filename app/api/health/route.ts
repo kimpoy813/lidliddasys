@@ -7,11 +7,16 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const configured = isDatabaseConfigured();
   if (!configured) {
-    return NextResponse.json({
-      status: "ok",
-      database: "not_configured",
-      timestamp: new Date().toISOString(),
-    });
+    return NextResponse.json(
+      {
+        status: "not_ready",
+        database: "not_configured",
+        ready: false,
+        setup: "Set DATABASE_URL, then run first-run setup at /api/setup?token=…",
+        timestamp: new Date().toISOString(),
+      },
+      { status: 503 }
+    );
   }
 
   try {
@@ -23,10 +28,24 @@ export async function GET() {
         (SELECT COUNT(*)::int FROM users) AS users
     `) as Array<{ complaints: number; barangays: number; users: number }>;
 
+    const admins = (await sql`
+      SELECT COUNT(*)::int AS count FROM users
+      WHERE role IN ('super_admin','barangay_admin') AND active = TRUE
+    `) as Array<{ count: number }>;
+
+    const ready = rows[0].barangays > 0 && (admins[0]?.count ?? 0) > 0;
+
     return NextResponse.json({
-      status: "ok",
+      status: ready ? "ok" : "not_ready",
       database: "connected",
-      counts: rows[0],
+      ready,
+      setup:
+        ready
+          ? "Configured. Staff accounts are managed in Admin → Users."
+          : admins[0]?.count === 0
+            ? "No administrator yet. Complete first-run setup at /setup."
+            : "No barangays registered. Add them in Admin → Barangays.",
+      counts: { ...rows[0], administrators: admins[0]?.count ?? 0 },
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

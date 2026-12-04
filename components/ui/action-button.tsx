@@ -12,7 +12,7 @@ interface ActionButtonProps {
   confirmation: string;
   /** Optional label shown while processing. */
   pendingLabel?: string;
-  /** Optional async handler. If omitted, the button confirms the demo action. */
+  /** Optional async handler. Without one, the button only confirms locally. */
   onAction?: () => Promise<void> | void;
 }
 

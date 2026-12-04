@@ -111,6 +111,28 @@ export const schemaStatements: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_actions_complaint ON actions_taken(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_attachments_complaint ON attachments(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_trail(timestamp DESC)`,
+  `CREATE TABLE IF NOT EXISTS user_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_sessions_user ON user_sessions(user_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON user_sessions(expires_at)`,
+];
+
+/**
+ * Additive migrations. Each one is safe to run on every boot: they only add
+ * what is missing, so an existing municipal database is upgraded in place
+ * rather than dropped and re-seeded.
+ */
+const migrations = [
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_sign_in_at TIMESTAMPTZ`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token_hash TEXT`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_expires_at TIMESTAMPTZ`,
 ];
 
 export async function createSchema(): Promise<void> {
@@ -119,12 +141,15 @@ export async function createSchema(): Promise<void> {
   for (const statement of schemaStatements) {
     await sql.query(statement);
   }
+  for (const statement of migrations) {
+    await sql.query(statement);
+  }
 }
 
 export async function dropSchema(): Promise<void> {
   const sql = getSql();
   if (!sql) throw new Error("DATABASE_URL is not configured");
   await sql.query(`DROP TABLE IF EXISTS
-    audit_trail, notifications, timeline_entries, actions_taken, attachments,
-    complaints, users, personnel, barangays CASCADE`);
+    user_sessions, audit_trail, notifications, timeline_entries, actions_taken,
+    attachments, complaints, users, personnel, barangays CASCADE`);
 }

@@ -37,17 +37,76 @@ export function forgetResident() {
   document.cookie = "baraaction_resident=; path=/; max-age=0; samesite=lax";
 }
 
-export function SessionProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session>(defaultSession);
+/** Clears the client mirror and revokes the server session. */
+export async function signOut() {
+  if (typeof document === "undefined") return;
+  try {
+    await fetch("/api/auth/sign-out", { method: "POST" });
+  } catch {
+    /* the cookie is cleared locally regardless */
+  }
+  try {
+    localStorage.removeItem("baraaction-session");
+  } catch {
+    /* storage may be unavailable */
+  }
+  forgetResident();
+}
+
+function toSession(identity: {
+  role: SessionRole;
+  name: string;
+  email: string;
+  barangayId?: string;
+}): Session {
+  return {
+    ...identity,
+    workspace: identity.barangayId
+      ? "Barangay Workspace"
+      : identity.role === "resident"
+        ? "Resident Portal"
+        : "DILG Municipal Office",
+  };
+}
+
+/**
+ * The server has already resolved the session before this renders, so there is
+ * no unauthenticated window where the UI shows the wrong role. The localStorage
+ * mirror is kept only so client-side chrome survives a hard refresh; it is
+ * never the source of truth and grants nothing on its own.
+ */
+export function SessionProvider({
+  children,
+  initialSession,
+}: {
+  children: ReactNode;
+  initialSession?: {
+    role: SessionRole;
+    name: string;
+    email: string;
+    barangayId?: string;
+  };
+}) {
+  const [session, setSession] = useState<Session>(
+    initialSession ? toSession(initialSession) : defaultSession
+  );
 
   useEffect(() => {
+    if (initialSession) {
+      try {
+        localStorage.setItem("baraaction-session", JSON.stringify(toSession(initialSession)));
+      } catch {
+        /* storage may be unavailable */
+      }
+      return;
+    }
     try {
       const raw = localStorage.getItem("baraaction-session");
       if (raw) setSession(JSON.parse(raw));
     } catch {
       /* ignore malformed session */
     }
-  }, []);
+  }, [initialSession]);
 
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }

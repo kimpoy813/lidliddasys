@@ -6,24 +6,20 @@ import type {
   Personnel,
   User,
 } from "./types";
-import {
-  auditTrail as fallbackAudit,
-  barangays as fallbackBarangays,
-  complaints as fallbackComplaints,
-  notifications as fallbackNotifications,
-  personnel as fallbackPersonnel,
-  users as fallbackUsers,
-} from "./data";
+import { barangays as referenceBarangays } from "./data";
 import { getSql, isDatabaseAvailable } from "./db";
 import { ensureDatabaseReady } from "./bootstrap";
 
 /**
  * Repository layer.
  *
- * Reads from Neon PostgreSQL when configured and reachable. Falls back to the
- * bundled reference dataset when no database is available (for example during
- * static builds or local previews without DATABASE_URL). This keeps the app
- * functional in every environment while production uses live Neon records.
+ * Reads from PostgreSQL. There is no sample-record fallback any more: when the
+ * database is unreachable, record reads return empty lists rather than bundled
+ * fake complaints, so nothing can ever be mistaken for a real filing.
+ *
+ * The barangay list is the one exception. It is reference data the system owns
+ * rather than something a resident filed, and the filing form cannot work
+ * without it, so the bundled list is served when the database is down.
  */
 
 function mapComplaint(row: Record<string, unknown>): Complaint {
@@ -69,7 +65,7 @@ async function liveDatabase(): Promise<boolean> {
 }
 
 export async function getBarangays(): Promise<Barangay[]> {
-  if (!(await liveDatabase())) return fallbackBarangays;
+  if (!(await liveDatabase())) return referenceBarangays;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM barangays ORDER BY name`) as Record<string, unknown>[];
@@ -84,12 +80,12 @@ export async function getBarangays(): Promise<Barangay[]> {
       population: Number(r.population),
     }));
   } catch {
-    return fallbackBarangays;
+    return referenceBarangays;
   }
 }
 
 export async function getPersonnel(): Promise<Personnel[]> {
-  if (!(await liveDatabase())) return fallbackPersonnel;
+  if (!(await liveDatabase())) return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM personnel ORDER BY name`) as Record<string, unknown>[];
@@ -102,12 +98,39 @@ export async function getPersonnel(): Promise<Personnel[]> {
       active: Boolean(r.active),
     }));
   } catch {
-    return fallbackPersonnel;
+    return [];
+  }
+}
+
+/**
+ * The signed-in account's own row. Scoping the query by id keeps a personal
+ * page from loading the whole staff directory just to display one profile.
+ */
+export async function getUserById(id: string): Promise<User | null> {
+  if (!(await liveDatabase())) return null;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`SELECT * FROM users WHERE id = ${id} LIMIT 1`) as Record<string, unknown>[];
+    const r = rows[0];
+    if (!r) return null;
+    return {
+      id: r.id as string,
+      name: r.name as string,
+      email: r.email as string,
+      role: r.role as User["role"],
+      barangayId: (r.barangay_id as string) ?? undefined,
+      contact: (r.contact as string) ?? undefined,
+      address: (r.address as string) ?? undefined,
+      createdAt: formatDate(r.created_at),
+      active: Boolean(r.active),
+    };
+  } catch {
+    return null;
   }
 }
 
 export async function getUsers(): Promise<User[]> {
-  if (!(await liveDatabase())) return fallbackUsers;
+  if (!(await liveDatabase())) return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM users ORDER BY created_at`) as Record<string, unknown>[];
@@ -123,12 +146,12 @@ export async function getUsers(): Promise<User[]> {
       active: Boolean(r.active),
     }));
   } catch {
-    return fallbackUsers;
+    return [];
   }
 }
 
 export async function getComplaints(): Promise<Complaint[]> {
-  if (!(await liveDatabase())) return fallbackComplaints;
+  if (!(await liveDatabase())) return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM complaints ORDER BY date_filed DESC, id`) as Record<string, unknown>[];
@@ -177,7 +200,7 @@ export async function getComplaints(): Promise<Complaint[]> {
 
     return complaintList;
   } catch {
-    return fallbackComplaints;
+    return [];
   }
 }
 
@@ -194,7 +217,7 @@ export async function getComplaintByTracking(trackingNumber: string): Promise<Co
 }
 
 export async function getNotifications(): Promise<NotificationItem[]> {
-  if (!(await liveDatabase())) return fallbackNotifications;
+  if (!(await liveDatabase())) return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM notifications ORDER BY date DESC`) as Record<string, unknown>[];
@@ -208,12 +231,12 @@ export async function getNotifications(): Promise<NotificationItem[]> {
       complaintId: (r.complaint_id as string) ?? undefined,
     }));
   } catch {
-    return fallbackNotifications;
+    return [];
   }
 }
 
 export async function getAuditTrail(): Promise<AuditEntry[]> {
-  if (!(await liveDatabase())) return fallbackAudit;
+  if (!(await liveDatabase())) return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM audit_trail ORDER BY timestamp DESC`) as Record<string, unknown>[];
@@ -228,6 +251,6 @@ export async function getAuditTrail(): Promise<AuditEntry[]> {
       details: r.details as string,
     }));
   } catch {
-    return fallbackAudit;
+    return [];
   }
 }

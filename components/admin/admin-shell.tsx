@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SignOutButton } from "@/components/ui/sign-out-button";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
@@ -216,9 +217,9 @@ export function AdminShell({
             <Link href="/help" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <HelpCircle size={13} aria-hidden="true" /> Help and support
             </Link>
-            <Link href="/sign-in" className="mt-1 flex items-center gap-2 border-t border-border px-2.5 pb-1 pt-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
+            <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-2.5 pb-1 pt-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <LogOut size={14} aria-hidden="true" /> Sign out
-            </Link>
+            </SignOutButton>
           </div>
         )}
       </div>

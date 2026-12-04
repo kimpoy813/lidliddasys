@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { SignOutButton } from "@/components/ui/sign-out-button";
+import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle } from "lucide-react";
 import { BrandLockup } from "@/components/brand/lockup";
-import { DemoNotice } from "@/components/ui/demo-notice";
+import { StorageNotice } from "@/components/ui/storage-notice";
 
 const navItems = [
   { href: "/resident", label: "My Complaints" },
@@ -15,6 +17,7 @@ const navItems = [
 ];
 
 export function ResidentShell({ children }: { children: ReactNode }) {
+  const session = useSession();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
@@ -83,8 +86,8 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                     <div className="fixed inset-0 z-10" onClick={() => setUserOpen(false)} aria-hidden="true" />
                     <div className="absolute right-0 z-20 mt-1.5 w-52 overflow-hidden rounded-md border border-border bg-surface py-1 shadow-lg">
                       <div className="px-3 py-2 border-b border-border">
-                        <p className="text-[12.5px] font-medium text-text-primary">Juan Dela Cruz</p>
-                        <p className="text-[11px] text-text-muted">Resident · Poblacion</p>
+                        <p className="text-[12.5px] font-medium text-text-primary">{session.name}</p>
+                        <p className="truncate text-[11px] text-text-muted">{session.email}</p>
                       </div>
                       <Link href="/resident/profile" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
                         <UserCircle2 size={14} aria-hidden="true" /> My profile
@@ -92,9 +95,9 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                       <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
                         <HelpCircle size={14} aria-hidden="true" /> Help and support
                       </Link>
-                      <Link href="/sign-in" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)] border-t border-border mt-1 pt-2">
+                      <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)] pt-2">
                         <LogOut size={14} aria-hidden="true" /> Sign out
-                      </Link>
+                      </SignOutButton>
                     </div>
                   </>
                 )}
@@ -127,18 +130,15 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/sign-in"
-              className="flex items-center gap-2 px-3 py-2.5 text-[14px] text-text-secondary border-t border-border mt-2 pt-3"
-            >
+            <SignOutButton className="mt-2 flex w-full items-center gap-2 border-t border-border px-3 py-2.5 pt-3 text-left text-[14px] text-text-secondary">
               <LogOut size={16} aria-hidden="true" /> Sign out
-            </Link>
+            </SignOutButton>
           </nav>
         )}
       </header>
 
       <main id="resident-main" className="mx-auto max-w-[1120px] px-5 py-6 sm:px-8 sm:py-7">
-        <DemoNotice className="mb-5" />
+        <StorageNotice className="mb-5" />
         {children}
       </main>
 

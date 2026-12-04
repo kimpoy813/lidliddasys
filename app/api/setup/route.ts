@@ -2,16 +2,23 @@ import { NextResponse } from "next/server";
 import { createSchema, dropSchema } from "@/lib/schema";
 import { seedDatabase } from "@/lib/seed";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { hashPassword, passwordProblem } from "@/lib/password";
 
 export const dynamic = "force-dynamic";
 
 /**
- * One-time database setup endpoint.
+ * First-run setup.
  *
- * GET  /api/setup?token=...            -> creates schema and seeds reference data
- * GET  /api/setup?token=...&reset=1    -> drops, recreates, and reseeds
+ * GET  /api/setup?token=…                     → creates schema, seeds barangays
+ * POST /api/setup  { token, name, email, password } → creates the first
+ *                                                Super Administrator
  *
- * Protected by SETUP_TOKEN. Remove or rotate the token after initial setup.
+ * Both are gated by SETUP_TOKEN. The administrator's password is chosen here
+ * by the person setting the system up and stored only as a scrypt hash — the
+ * system never ships a default credential.
+ *
+ * Once an administrator exists, POST refuses: the account normal path is
+ * Admin → Users, which sends an invitation instead.
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -37,12 +44,21 @@ export async function GET(request: Request) {
 
     const sql = getSql()!;
     const version = (await sql`SELECT version()`) as Array<{ version: string }>;
+    const admins = (await sql`
+      SELECT COUNT(*)::int AS count FROM users
+      WHERE role IN ('super_admin', 'barangay_admin') AND active = TRUE
+    `) as Array<{ count: number }>;
 
     return NextResponse.json({
       ok: true,
       reset,
       seeded: result.seeded,
       counts: result.counts,
+      administrators: admins[0]?.count ?? 0,
+      next:
+        (admins[0]?.count ?? 0) === 0
+          ? "POST this endpoint with name, email and password to create the first administrator."
+          : "An administrator exists. Create further accounts from Admin → Users.",
       database: version[0]?.version?.split(" ").slice(0, 2).join(" "),
     });
   } catch (error) {
@@ -53,6 +69,100 @@ export async function GET(request: Request) {
   }
 }
 
+interface FirstAdminPayload {
+  token?: string;
+  name?: string;
+  email?: string;
+  password?: string;
+}
+
 export async function POST(request: Request) {
-  return GET(request);
+  const expected = process.env.SETUP_TOKEN;
+  if (!expected) {
+    return NextResponse.json(
+      { error: "SETUP_TOKEN is not configured on this deployment." },
+      { status: 401 }
+    );
+  }
+
+  let body: FirstAdminPayload;
+  try {
+    body = (await request.json()) as FirstAdminPayload;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (body.token !== expected) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "DATABASE_URL is not configured" },
+      { status: 400 }
+    );
+  }
+
+  const name = (body.name ?? "").trim();
+  const email = (body.email ?? "").trim().toLowerCase();
+  const password = body.password ?? "";
+
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json(
+      { error: "A full name and a valid email address are required." },
+      { status: 400 }
+    );
+  }
+  const problem = passwordProblem(password);
+  if (problem) {
+    return NextResponse.json({ error: problem }, { status: 400 });
+  }
+
+  try {
+    await createSchema();
+    await seedDatabase();
+    const sql = getSql()!;
+
+    const existing = (await sql`
+      SELECT COUNT(*)::int AS count FROM users
+      WHERE role IN ('super_admin', 'barangay_admin') AND active = TRUE
+    `) as Array<{ count: number }>;
+
+    if ((existing[0]?.count ?? 0) > 0) {
+      return NextResponse.json(
+        {
+          error:
+            "An administrator already exists. Add further accounts from Admin → Users.",
+        },
+        { status: 409 }
+      );
+    }
+
+    const dupe = (await sql`
+      SELECT id FROM users WHERE LOWER(email) = ${email} LIMIT 1
+    `) as Array<{ id: string }>;
+    if (dupe.length) {
+      return NextResponse.json(
+        { error: "That email address is already registered." },
+        { status: 409 }
+      );
+    }
+
+    const id = `usr-${Date.now().toString(36)}`;
+    const hash = await hashPassword(password);
+    await sql`
+      INSERT INTO users (id, name, email, role, password_hash, active)
+      VALUES (${id}, ${name}, ${email}, 'super_admin', ${hash}, TRUE)
+    `;
+
+    return NextResponse.json({
+      ok: true,
+      userId: id,
+      message: "Administrator created. Sign in at /sign-in to continue.",
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { ok: false, error: error instanceof Error ? error.message : "Setup failed" },
+      { status: 500 }
+    );
+  }
 }

@@ -1,10 +1,21 @@
 import Link from "next/link";
-import { ArrowRight, MapPin, Phone, Mail, FileCheck2, Search, Building2, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  MapPin,
+  Phone,
+  Mail,
+  FileCheck2,
+  Search,
+  Building2,
+  ShieldCheck,
+  Inbox,
+} from "lucide-react";
 import { StorageNotice } from "@/components/ui/storage-notice";
 import { ServiceDirectory } from "@/components/public/service-directory";
 import { PointList, IconRow } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
-import { DocketIllustration } from "@/components/graphics/illustrations";
+import { SealCrest } from "@/components/brand/seal";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints } from "@/lib/repository";
 
 const points = [
@@ -64,6 +75,11 @@ export default async function HomePage() {
   const filedRecords = complaints.length;
   const resolved = complaints.filter((c) => ["Resolved", "Closed"].includes(c.status)).length;
   const resolvedShare = filedRecords > 0 ? Math.round((resolved / filedRecords) * 100) : 0;
+  // Newest record for the hero docket. Undefined on an empty register, which the
+  // card shows honestly rather than filling with a placeholder complaint.
+  const latestComplaint = [...complaints].sort((a, b) =>
+    b.dateFiled.localeCompare(a.dateFiled)
+  )[0];
 
   return (
     <>
@@ -76,22 +92,22 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-[1200px] px-5 pb-14 pt-14 sm:px-8 lg:pb-20 lg:pt-20">
           <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
             <div>
-              <p className="section-mark">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--success-600)]" aria-hidden="true" />
+              <p className="section-mark rise">
+                <span className="live-dot" aria-hidden="true" />
                 Official complaint service · Lidlidda, Ilocos Sur
               </p>
-              <span className="accent-rule mt-5 block" aria-hidden="true" />
-              <h1 className="mt-5 text-[40px] font-semibold leading-[1.02] tracking-[-0.034em] text-text-primary sm:text-[52px] lg:text-[58px]">
+              <span className="accent-rule rise rise-1 mt-5 block" aria-hidden="true" />
+              <h1 className="rise rise-1 mt-5 text-[40px] font-semibold leading-[1.02] tracking-[-0.034em] text-text-primary sm:text-[52px] lg:text-[58px]">
                 Report a concern.
                 <br />
                 <span className="text-[#3A5A98]">Watch it get fixed.</span>
               </h1>
-              <p className="on-tint-secondary mt-5 max-w-[46ch] text-[16px] leading-[1.55] text-text-secondary">
+              <p className="rise rise-2 on-tint-secondary mt-5 max-w-[46ch] text-[16px] leading-[1.55] text-text-secondary">
                 One record from the first message to the last action. You get a
                 tracking number and can follow every step.
               </p>
 
-              <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+              <div className="rise rise-2 mt-7 flex flex-col gap-2.5 sm:flex-row">
                 <Link
                   href="/sign-in"
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
@@ -107,7 +123,7 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <dl className="mt-9 flex flex-wrap items-end gap-x-8 gap-y-4">
+              <dl className="rise rise-3 mt-9 flex flex-wrap items-end gap-x-8 gap-y-4">
                 {[
                   { value: activeBarangays, label: "barangays", sub: "participating" },
                   { value: filedRecords, label: "records", sub: "on file" },
@@ -130,12 +146,39 @@ export default async function HomePage() {
               </dl>
             </div>
 
-            {/* One strong object instead of a fake browser chrome */}
-            <div className="relative">
-              <DocketIllustration className="mx-auto w-full max-w-[360px] drop-shadow-sm" />
-              <p className="on-tint-muted mt-2 text-center text-[11.5px]">
-                Every filing becomes a numbered record.
-              </p>
+            {/*
+              One object, not a fake browser window: the municipal seal over a
+              record docket. The seal is the anchor; the docket behind it shows
+              what the system actually produces.
+            */}
+            <div className="relative flex flex-col items-center">
+              <SealCrest size={150} />
+              <div className="rise rise-2 mt-6 w-full max-w-[330px] rounded-xl border border-border-tint bg-surface p-3.5 shadow-sm">
+                <div className="flex items-center justify-between gap-3 border-b border-border-tint pb-2.5">
+                  <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-text-muted">
+                    <Inbox size={12} aria-hidden="true" />
+                    Latest filing
+                  </span>
+                  <span className="tnum text-[11px] font-medium text-brand-blue">
+                    {latestComplaint?.trackingNumber ?? "No records yet"}
+                  </span>
+                </div>
+                <p className="mt-2.5 truncate text-[13px] font-medium text-text-primary">
+                  {latestComplaint?.title ?? "Your first complaint will appear here."}
+                </p>
+                <div className="mt-2.5 flex items-center justify-between gap-3">
+                  {latestComplaint ? (
+                    <StatusBadge status={latestComplaint.status} />
+                  ) : (
+                    <span className="text-[11.5px] text-text-muted">
+                      The register starts empty.
+                    </span>
+                  )}
+                  <span className="text-[11px] text-text-faint">
+                    {latestComplaint ? latestComplaint.dateFiled : "—"}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

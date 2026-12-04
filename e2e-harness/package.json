@@ -1,1 +1,1 @@
-{"name":"e2e-harness","private":true,"version":"1.0.0","dependencies":{"jsdom":"^25.0.1"}}
+{"name":"e2e-harness","private":true,"version":"1.0.0","dependencies":{"@electric-sql/pglite":"^0.6.1","jsdom":"^25.0.1"}}

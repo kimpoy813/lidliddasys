@@ -236,6 +236,76 @@ await db.query("DELETE FROM users WHERE password_hash IS NULL OR password_hash =
 check("an account with a password survives the account cleanup",
   (await db.query("SELECT COUNT(*)::int c FROM users WHERE id='usr-keeper'")).rows[0].c === 1);
 
+// --- ordinances: the caps and the scope rules the form enforces -------------
+// These mirror lib/ordinances.ts and app/api/ordinances/route.ts. The check is
+// on the database because the caps are what a citation is checked against
+// later; a value that passes the app but breaks the table constraint would be
+// found only when a barangay tried to file.
+const ordCaps = {
+  "Sangguniang Barangay": { fine: 100000, days: 30 },
+  "Sangguniang Bayan": { fine: 250000, days: 180 },
+};
+const pen = (offense, fineCentavos, days) =>
+  JSON.stringify([{ offense, fineCentavos, imprisonmentDays: days, communityServiceHours: null }]);
+
+const insertOrdinance = async (id, body, barangayId, penalties) =>
+  db.query(
+    `INSERT INTO ordinances (id, number, title, category, enacting_body, barangay_id,
+      date_enacted, effectivity_date, status, summary, penalties, legal_basis,
+      enforcement, updated_at)
+     VALUES ($1,$2,'Test ordinance','Waste Management',$3,$4,'2024-01-01','2024-02-01',
+      'In force','Summary',$5::jsonb,'Basis','Enforced by the barangay tanod','2024-02-01')`,
+    [id, `Test Ordinance ${id}`, body, barangayId, penalties]
+  );
+
+await insertOrdinance("ord-test-brgy", "Sangguniang Barangay", "brgy-t0", pen(1, 100000, 0));
+await insertOrdinance("ord-test-muni", "Sangguniang Bayan", null, pen(1, 250000, 180));
+const seeded = (await db.query("SELECT COUNT(*)::int c FROM ordinances")).rows[0].c;
+check("a barangay ordinance at the cap is stored", seeded === 2, `${seeded} rows`);
+
+let muniWithBarangay = false;
+try {
+  await insertOrdinance("ord-test-bad-scope", "Sangguniang Bayan", "brgy-t0", pen(1, 100, 0));
+} catch { muniWithBarangay = true; }
+check("a municipal ordinance cannot be attached to one barangay", muniWithBarangay);
+
+let barangayWithout = false;
+try {
+  await insertOrdinance("ord-test-bad-scope-2", "Sangguniang Barangay", null, pen(1, 100, 0));
+} catch { barangayWithout = true; }
+check("a barangay ordinance must name its barangay", barangayWithout);
+
+const readPenalties = (await db.query("SELECT penalties FROM ordinances WHERE id='ord-test-muni'"))
+  .rows[0].penalties;
+const penaltyArray = typeof readPenalties === "string" ? JSON.parse(readPenalties) : readPenalties;
+check("penalties round-trip as structured levels",
+  penaltyArray[0].fineCentavos === 250000 && penaltyArray[0].imprisonmentDays === 180,
+  JSON.stringify(penaltyArray[0]));
+// The caps are legal limits, not preferences, so the test reads them out of the
+// shipped module instead of restating them. If someone raises the barangay cap
+// to ₱2,000 in code, this fails here rather than at a contested citation.
+const ordSource = readFileSync(new URL("../lib/ordinances.ts", import.meta.url), "utf8");
+const capValue = (body) => {
+  const block = ordSource.match(
+    new RegExp(`${body}: \\{ fineCentavos: pesos\\((\\d+)\\), imprisonmentDays: (\\d+) \\}`)
+  );
+  return block ? { fine: Number(block[1]) * 100, days: Number(block[2]) } : null;
+};
+const shippedBarangay = capValue("barangay");
+const shippedMunicipal = capValue("municipal");
+check("the barangay cap in code is ₱1,000 / 30 days",
+  shippedBarangay?.fine === 100000 && shippedBarangay?.days === 30, JSON.stringify(shippedBarangay));
+check("the municipal cap in code is ₱2,500 / 180 days",
+  shippedMunicipal?.fine === 250000 && shippedMunicipal?.days === 180, JSON.stringify(shippedMunicipal));
+
+// Which ordinances a barangay actually sees: its own, plus every municipal one.
+const forT0 = (await db.query(
+  `SELECT id FROM ordinances WHERE enacting_body = 'Sangguniang Bayan' OR barangay_id = $1`,
+  ["brgy-t0"]
+)).rows.map((r) => r.id);
+check("a barangay sees its own and the municipal ordinances",
+  forT0.includes("ord-test-brgy") && forT0.includes("ord-test-muni"), forT0.join(","));
+
 await db.close();
 console.log(`\n${pass}/${pass + fail} checks passed`);
 process.exit(fail ? 1 : 0);

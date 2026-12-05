@@ -71,6 +71,9 @@ portals. The 2026-12 pass applies that recommendation.
   inventing one would misrepresent the municipality.
 - No dark mode: the system is used in bright offices and on low-cost mobile
   screens where a light, high-contrast document surface is more legible.
+- Ordinance penalties are a table, not a sentence: the ordinance itself is
+  written as a schedule of offenses, and a resident checking the third offense
+  is scanning that schedule rather than reading prose.
 ## UI UX Pro Max direction (2026-12)
 
 Applied from the `nextlevelbuilder/ui-ux-pro-max-skill` design-system search

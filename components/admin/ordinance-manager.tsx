@@ -1,0 +1,819 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Pencil, Plus, Ban, Search, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Input, Label, Select, Textarea, FieldHint } from "@/components/ui/field";
+import { RowActionButton } from "@/components/admin/row-action-button";
+import { OrdinanceStatusBadge } from "@/components/ordinance/ordinance-card";
+import { ordinanceCaps, ordinanceLegalBasis, offenseLabels } from "@/lib/ordinances";
+import type { Barangay, Category, Ordinance, OrdinancePenalty, OrdinanceStatus } from "@/lib/types";
+
+const categories: Category[] = [
+  "Road and Drainage",
+  "Waste Management",
+  "Street Lighting",
+  "Water Supply",
+  "Public Safety",
+  "Noise and Nuisance",
+  "Sanitation",
+  "Public Infrastructure",
+  "Animal Control",
+  "Other",
+];
+
+const statuses: OrdinanceStatus[] = ["Draft", "Approved", "In force", "Repealed"];
+
+/**
+ * The form's own shape. Penalty inputs stay as the strings the person typed —
+ * "1,500" and "1500" are the same fine — and are converted to centavos once, on
+ * submit, so a half-typed number never becomes NaN in state.
+ */
+interface DraftPenalty {
+  offense: 1 | 2 | 3;
+  fine: string;
+  days: string;
+  hours: string;
+  additional: string;
+}
+
+interface Draft {
+  id?: string;
+  number: string;
+  title: string;
+  category: Category;
+  enactingBody: "Sangguniang Bayan" | "Sangguniang Barangay";
+  barangayId: string;
+  dateEnacted: string;
+  effectivityDate: string;
+  status: OrdinanceStatus;
+  summary: string;
+  enforcement: string;
+  penalties: DraftPenalty[];
+}
+
+const blankPenalties = (): DraftPenalty[] =>
+  [1, 2, 3].map((n) => ({
+    offense: n as 1 | 2 | 3,
+    fine: "",
+    days: "",
+    hours: "",
+    additional: "",
+  }));
+
+const blankDraft = (): Draft => ({
+  number: "",
+  title: "",
+  category: "Waste Management",
+  enactingBody: "Sangguniang Barangay",
+  barangayId: "",
+  dateEnacted: new Date().toISOString().slice(0, 10),
+  effectivityDate: "",
+  status: "Draft",
+  summary: "",
+  enforcement: "",
+  penalties: blankPenalties(),
+});
+
+const toDraft = (o: Ordinance): Draft => {
+  const byOffense = new Map(o.penalties.map((p) => [p.offense, p]));
+  return {
+    id: o.id,
+    number: o.number,
+    title: o.title,
+    category: o.category,
+    enactingBody: o.enactingBody,
+    barangayId: o.barangayId ?? "",
+    dateEnacted: o.dateEnacted,
+    effectivityDate: o.effectivityDate,
+    status: o.status,
+    summary: o.summary,
+    enforcement: o.enforcement,
+    penalties: blankPenalties().map((p) => {
+      const existing = byOffense.get(p.offense);
+      return existing
+        ? {
+            offense: p.offense,
+            fine: existing.fineCentavos === null ? "" : String(existing.fineCentavos / 100),
+            days: existing.imprisonmentDays === null ? "" : String(existing.imprisonmentDays),
+            hours:
+              existing.communityServiceHours === null
+                ? ""
+                : String(existing.communityServiceHours),
+            additional: existing.additional ?? "",
+          }
+        : p;
+    }),
+  };
+};
+
+/**
+ * Back to centavos. Accepts "1,500", "1500", "1500.50"; returns null for a
+ * blank field, which the API reads as "not imposed".
+ */
+function toCentavos(value: string): number | null {
+  const cleaned = value.replace(/[₱,\s]/g, "");
+  if (!cleaned) return null;
+  const amount = Number(cleaned);
+  if (!Number.isFinite(amount) || amount < 0) return null;
+  return Math.round(amount * 100);
+}
+
+export function OrdinanceManager({
+  initial,
+  barangays,
+}: {
+  initial: Ordinance[];
+  barangays: Barangay[];
+}) {
+  const router = useRouter();
+  const [rows, setRows] = useState(initial);
+  const [query, setQuery] = useState("");
+  const [scope, setScope] = useState("all");
+  const [editing, setEditing] = useState<Draft | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  const activeBarangays = useMemo(
+    () => [...barangays].sort((a, b) => a.name.localeCompare(b.name)),
+    [barangays]
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return rows
+      .filter((o) => {
+        const matchesQuery =
+          !q ||
+          o.number.toLowerCase().includes(q) ||
+          o.title.toLowerCase().includes(q) ||
+          o.category.toLowerCase().includes(q);
+        const matchesScope =
+          scope === "all" ||
+          (scope === "municipal" && o.enactingBody === "Sangguniang Bayan") ||
+          (scope === "barangay" && o.enactingBody === "Sangguniang Barangay") ||
+          o.barangayId === scope;
+        return matchesQuery && matchesScope;
+      })
+      .sort((a, b) => {
+        // Repealed records sink, then the most recently touched rise: the
+        // ordinance someone is looking for is almost never the repealed one.
+        const aDead = a.status === "Repealed" ? 1 : 0;
+        const bDead = b.status === "Repealed" ? 1 : 0;
+        if (aDead !== bDead) return aDead - bDead;
+        return b.updatedAt.localeCompare(a.updatedAt);
+      });
+  }, [rows, query, scope]);
+
+  const scopeLabel = (o: Ordinance) =>
+    o.enactingBody === "Sangguniang Bayan"
+      ? "All barangays"
+      : barangays.find((b) => b.id === o.barangayId)?.name ?? "Not set";
+
+  /** The live cap shown under the penalty fields; follows the enacting body. */
+  const currentCap =
+    editing?.enactingBody === "Sangguniang Bayan"
+      ? ordinanceCaps.municipal
+      : ordinanceCaps.barangay;
+
+  function setPenalty(offense: 1 | 2 | 3, patch: Partial<DraftPenalty>) {
+    setEditing((draft) =>
+      draft
+        ? {
+            ...draft,
+            penalties: draft.penalties.map((p) =>
+              p.offense === offense ? { ...p, ...patch } : p
+            ),
+          }
+        : draft
+    );
+  }
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    setError("");
+
+    if (
+      editing.enactingBody === "Sangguniang Barangay" &&
+      !editing.barangayId
+    ) {
+      setError("Choose the barangay that enacted this ordinance.");
+      return;
+    }
+
+    const penalties: OrdinancePenalty[] = editing.penalties
+      .map((p) => ({
+        offense: p.offense,
+        fineCentavos: toCentavos(p.fine),
+        imprisonmentDays: p.days.trim() ? Math.round(Number(p.days)) : null,
+        communityServiceHours: p.hours.trim() ? Math.round(Number(p.hours)) : null,
+        additional: p.additional.trim() || undefined,
+      }))
+      .filter(
+        (p) =>
+          p.fineCentavos !== null ||
+          p.imprisonmentDays !== null ||
+          p.communityServiceHours !== null ||
+          Boolean(p.additional)
+      );
+
+    setSaving(true);
+    try {
+      const payload = {
+        number: editing.number,
+        title: editing.title,
+        category: editing.category,
+        enactingBody: editing.enactingBody,
+        barangayId:
+          editing.enactingBody === "Sangguniang Barangay" ? editing.barangayId : null,
+        dateEnacted: editing.dateEnacted,
+        effectivityDate: editing.effectivityDate,
+        status: editing.status,
+        summary: editing.summary,
+        enforcement: editing.enforcement,
+        penalties,
+      };
+      const res = await fetch(
+        editing.id ? `/api/ordinances?id=${encodeURIComponent(editing.id)}` : "/api/ordinances",
+        {
+          method: editing.id ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
+      const json = (await res.json()) as { ok?: boolean; error?: string; id?: string };
+      if (!res.ok || !json.ok) {
+        setError(json.error ?? "Could not save the ordinance.");
+        return;
+      }
+      setNotice(
+        editing.id ? "Ordinance updated." : "Ordinance added to the directory."
+      );
+      setEditing(null);
+      router.refresh();
+    } catch {
+      setError("Could not reach the server. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /**
+   * Repeal is a status change, not a delete. The record stays so a violation
+   * from before the repeal can still be checked against the penalty that
+   * applied then.
+   */
+  async function repeal(o: Ordinance) {
+    const confirmed = window.confirm(
+      `Mark ${o.number} as repealed?\n\nIt stays in the directory, marked Repealed, so earlier violations can still be checked against it. It cannot be cited from today.`
+    );
+    if (!confirmed) return;
+    const penalties = o.penalties.map((p) => ({
+      offense: p.offense,
+      fineCentavos: p.fineCentavos,
+      imprisonmentDays: p.imprisonmentDays,
+      communityServiceHours: p.communityServiceHours,
+      additional: p.additional,
+    }));
+    const restore = o.status;
+    setRows((prev) =>
+      prev.map((r) => (r.id === o.id ? { ...r, status: "Repealed" } : r))
+    );
+    try {
+      const res = await fetch(`/api/ordinances?id=${encodeURIComponent(o.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          number: o.number,
+          title: o.title,
+          category: o.category,
+          enactingBody: o.enactingBody,
+          barangayId: o.barangayId,
+          dateEnacted: o.dateEnacted,
+          effectivityDate: o.effectivityDate,
+          status: "Repealed",
+          summary: o.summary,
+          enforcement: o.enforcement,
+          legalBasis: o.legalBasis,
+          penalties,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setRows((prev) =>
+          prev.map((r) => (r.id === o.id ? { ...r, status: restore } : r))
+        );
+        setNotice(json.error ?? "Could not repeal the ordinance.");
+        return;
+      }
+      setNotice(`${o.number} marked as repealed.`);
+      router.refresh();
+    } catch {
+      setRows((prev) =>
+        prev.map((r) => (r.id === o.id ? { ...r, status: restore } : r))
+      );
+      setNotice("Could not reach the server. Try again.");
+    }
+  }
+
+  async function restore(o: Ordinance) {
+    setNotice("");
+    setRows((prev) =>
+      prev.map((r) => (r.id === o.id ? { ...r, status: "In force" } : r))
+    );
+    const penalties = o.penalties.map((p) => ({
+      offense: p.offense,
+      fineCentavos: p.fineCentavos,
+      imprisonmentDays: p.imprisonmentDays,
+      communityServiceHours: p.communityServiceHours,
+      additional: p.additional,
+    }));
+    try {
+      const res = await fetch(`/api/ordinances?id=${encodeURIComponent(o.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          number: o.number,
+          title: o.title,
+          category: o.category,
+          enactingBody: o.enactingBody,
+          barangayId: o.barangayId,
+          dateEnacted: o.dateEnacted,
+          effectivityDate: o.effectivityDate,
+          status: "In force",
+          summary: o.summary,
+          enforcement: o.enforcement,
+          legalBasis: o.legalBasis,
+          penalties,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setRows((prev) =>
+          prev.map((r) => (r.id === o.id ? { ...r, status: "Repealed" } : r))
+        );
+        setNotice(json.error ?? "Could not restore the ordinance.");
+        return;
+      }
+      setNotice(`${o.number} restored to In force.`);
+      router.refresh();
+    } catch {
+      setRows((prev) =>
+        prev.map((r) => (r.id === o.id ? { ...r, status: "Repealed" } : r))
+      );
+      setNotice("Could not reach the server. Try again.");
+    }
+  }
+
+  const counts = useMemo(
+    () => ({
+      total: rows.length,
+      inForce: rows.filter((r) => r.status === "In force").length,
+      barangay: rows.filter((r) => r.enactingBody === "Sangguniang Barangay").length,
+      repealed: rows.filter((r) => r.status === "Repealed").length,
+    }),
+    [rows]
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-4 rounded-lg border border-border-tint bg-tint-50 px-5 py-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-[23px] font-semibold leading-[1.18] tracking-[-0.022em] text-text-primary">
+              Ordinances
+            </h1>
+            <p className="on-tint-secondary mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-secondary">
+              The municipal and barangay ordinances residents are held to, with
+              the penalty each one imposes. Published at{" "}
+              <a href="/ordinances" className="font-medium text-brand-blue hover:underline">
+                /ordinances
+              </a>
+              .
+            </p>
+          </div>
+          <Button
+            onClick={() => {
+              setError("");
+              setEditing(blankDraft());
+            }}
+          >
+            <Plus size={15} aria-hidden="true" />
+            Add ordinance
+          </Button>
+        </div>
+        <dl className="flex flex-wrap gap-x-8 gap-y-2 text-[12.5px]">
+          {[
+            ["On file", counts.total],
+            ["In force", counts.inForce],
+            ["Barangay ordinances", counts.barangay],
+            ["Repealed", counts.repealed],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="flex items-baseline gap-1.5">
+              <dd className="tnum text-[15px] font-semibold text-text-primary">{value}</dd>
+              <dt className="text-text-muted">{label}</dt>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      {notice && (
+        <p className="text-[13px] font-medium text-brand-green" role="status">
+          {notice}
+        </p>
+      )}
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative">
+          <Search
+            size={14}
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-faint"
+            aria-hidden="true"
+          />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search number, title, or subject"
+            aria-label="Search ordinances"
+            className="w-full pl-8 sm:w-[300px]"
+          />
+        </div>
+        <Select
+          aria-label="Filter by barangay"
+          value={scope}
+          onChange={(e) => setScope(e.target.value)}
+          className="w-full sm:w-[220px]"
+        >
+          <option value="all">All ordinances</option>
+          <option value="municipal">Municipal only</option>
+          <option value="barangay">Barangay ordinances only</option>
+          {activeBarangays.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </Select>
+        <p className="text-[12.5px] text-text-muted sm:ml-auto" aria-live="polite">
+          {filtered.length} of {rows.length}
+        </p>
+      </div>
+
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Ordinance</th>
+                <th>Applies to</th>
+                <th>Subject</th>
+                <th>Highest fine</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((o) => {
+                const highest = Math.max(
+                  ...o.penalties.map((p) => p.fineCentavos ?? 0),
+                  0
+                );
+                return (
+                  <tr key={o.id}>
+                    <td className="max-w-[360px]">
+                      <span className="tnum block text-[12.5px] font-medium text-brand-blue">
+                        {o.number}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[13px] text-text-primary">
+                        {o.title}
+                      </span>
+                    </td>
+                    <td className="text-text-secondary">{scopeLabel(o)}</td>
+                    <td className="text-text-secondary">{o.category}</td>
+                    <td className="tnum text-text-secondary">
+                      ₱{(highest / 100).toLocaleString("en-PH")}
+                    </td>
+                    <td>
+                      <OrdinanceStatusBadge status={o.status} />
+                    </td>
+                    <td className="text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <RowActionButton
+                          label={`Edit ${o.number}`}
+                          icon={Pencil}
+                          tone="primary"
+                          onClick={() => {
+                            setError("");
+                            setEditing(toDraft(o));
+                          }}
+                        />
+                        {o.status === "Repealed" ? (
+                          <RowActionButton
+                            label={`Restore ${o.number} to In force`}
+                            icon={RotateCcw}
+                            onClick={() => restore(o)}
+                          />
+                        ) : (
+                          <RowActionButton
+                            label={`Repeal ${o.number}`}
+                            icon={Ban}
+                            tone="danger"
+                            onClick={() => repeal(o)}
+                          />
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-[14px] text-text-muted">
+                    No ordinance matches this search.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Dialog
+        open={Boolean(editing)}
+        onClose={() => setEditing(null)}
+        title={editing?.id ? "Amend ordinance" : "Record an ordinance"}
+        size="lg"
+      >
+        {editing && (
+          <form className="space-y-4" onSubmit={save}>
+            <div>
+              <Label htmlFor="ord-number" required>
+                Ordinance number
+              </Label>
+              <Input
+                id="ord-number"
+                value={editing.number}
+                onChange={(e) => setEditing({ ...editing, number: e.target.value })}
+                placeholder="Municipal Ordinance No. 2026-01"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="ord-title" required>
+                Title
+              </Label>
+              <Input
+                id="ord-title"
+                value={editing.title}
+                onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="ord-body" required>
+                  Enacted by
+                </Label>
+                <Select
+                  id="ord-body"
+                  value={editing.enactingBody}
+                  onChange={(e) =>
+                    setEditing({
+                      ...editing,
+                      enactingBody: e.target.value as Draft["enactingBody"],
+                      barangayId: e.target.value === "Sangguniang Bayan" ? "" : editing.barangayId,
+                    })
+                  }
+                >
+                  <option value="Sangguniang Barangay">Sangguniang Barangay</option>
+                  <option value="Sangguniang Bayan">Sangguniang Bayan</option>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="ord-barangay" required={editing.enactingBody === "Sangguniang Barangay"}>
+                  Barangay covered
+                </Label>
+                <Select
+                  id="ord-barangay"
+                  value={editing.barangayId}
+                  onChange={(e) => setEditing({ ...editing, barangayId: e.target.value })}
+                  disabled={editing.enactingBody === "Sangguniang Bayan"}
+                >
+                  <option value="">
+                    {editing.enactingBody === "Sangguniang Bayan" ? "All barangays" : "Choose a barangay"}
+                  </option>
+                  {activeBarangays.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="ord-subject" required>
+                  Subject
+                </Label>
+                <Select
+                  id="ord-subject"
+                  value={editing.category}
+                  onChange={(e) =>
+                    setEditing({ ...editing, category: e.target.value as Category })
+                  }
+                >
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="ord-status" required>
+                  Status
+                </Label>
+                <Select
+                  id="ord-status"
+                  value={editing.status}
+                  onChange={(e) =>
+                    setEditing({ ...editing, status: e.target.value as OrdinanceStatus })
+                  }
+                >
+                  {statuses.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="ord-enacted" required>
+                  Date enacted
+                </Label>
+                <Input
+                  id="ord-enacted"
+                  type="date"
+                  value={editing.dateEnacted}
+                  onChange={(e) => setEditing({ ...editing, dateEnacted: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="ord-effective" required>
+                  Effectivity date
+                </Label>
+                <Input
+                  id="ord-effective"
+                  type="date"
+                  value={editing.effectivityDate}
+                  onChange={(e) =>
+                    setEditing({ ...editing, effectivityDate: e.target.value })
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="ord-summary" required>
+                What it requires or prohibits
+              </Label>
+              <Textarea
+                id="ord-summary"
+                value={editing.summary}
+                onChange={(e) => setEditing({ ...editing, summary: e.target.value })}
+                rows={3}
+                required
+              />
+            </div>
+
+            <fieldset className="rounded-md border border-border px-3.5 pb-3.5 pt-2">
+              <legend className="px-1 text-[13px] font-medium text-text-primary">
+                Penalties
+              </legend>
+              <FieldHint>
+                Fine up to ₱{(currentCap.fineCentavos / 100).toLocaleString("en-PH")} and
+                imprisonment up to {currentCap.imprisonmentDays} days for this enacting
+                body. Leave a field blank when the ordinance imposes none.
+              </FieldHint>
+              <div className="mt-3 space-y-3">
+                {editing.penalties.map((p) => (
+                  <div key={p.offense} className="grid gap-2 rounded-md bg-[var(--gray-50)] p-2.5 sm:grid-cols-[100px_1fr_1fr_1fr]">
+                    <p className="text-[12.5px] font-medium text-text-secondary sm:pt-2">
+                      {offenseLabels[p.offense].replace(" and subsequent offenses", "+")}
+                    </p>
+                    <div>
+                      <label
+                        htmlFor={`fine-${p.offense}`}
+                        className="mb-1 block text-[11.5px] font-medium text-text-muted"
+                      >
+                        Fine (₱)
+                      </label>
+                      <Input
+                        id={`fine-${p.offense}`}
+                        value={p.fine}
+                        onChange={(e) => setPenalty(p.offense, { fine: e.target.value })}
+                        inputMode="decimal"
+                        className="tnum"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor={`days-${p.offense}`}
+                        className="mb-1 block text-[11.5px] font-medium text-text-muted"
+                      >
+                        Imprisonment (days)
+                      </label>
+                      <Input
+                        id={`days-${p.offense}`}
+                        value={p.days}
+                        onChange={(e) => setPenalty(p.offense, { days: e.target.value })}
+                        inputMode="numeric"
+                        className="tnum"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor={`hours-${p.offense}`}
+                        className="mb-1 block text-[11.5px] font-medium text-text-muted"
+                      >
+                        Community service (h)
+                      </label>
+                      <Input
+                        id={`hours-${p.offense}`}
+                        value={p.hours}
+                        onChange={(e) => setPenalty(p.offense, { hours: e.target.value })}
+                        inputMode="numeric"
+                        className="tnum"
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <label
+                        htmlFor={`additional-${p.offense}`}
+                        className="mb-1 block text-[11.5px] font-medium text-text-muted"
+                      >
+                        Additional consequence
+                      </label>
+                      <Input
+                        id={`additional-${p.offense}`}
+                        value={p.additional}
+                        onChange={(e) =>
+                          setPenalty(p.offense, { additional: e.target.value })
+                        }
+                        placeholder="e.g. written warning, impounding of equipment"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2.5 text-[11.5px] leading-relaxed text-text-muted">
+                {editing.enactingBody === "Sangguniang Bayan"
+                  ? ordinanceLegalBasis.municipal
+                  : ordinanceLegalBasis.barangay}
+              </p>
+            </fieldset>
+
+            <div>
+              <Label htmlFor="ord-enforcement" required>
+                How it is enforced
+              </Label>
+              <Textarea
+                id="ord-enforcement"
+                value={editing.enforcement}
+                onChange={(e) => setEditing({ ...editing, enforcement: e.target.value })}
+                rows={2}
+                required
+              />
+              <FieldHint>Who issues the citation, and where a contested case goes</FieldHint>
+            </div>
+
+            {error && (
+              <p className="text-[12.5px] font-medium text-[var(--danger-700)]" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" disabled={saving}>
+                {saving ? "Saving…" : editing.id ? "Save changes" : "Add ordinance"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+    </div>
+  );
+}

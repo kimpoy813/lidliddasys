@@ -13,11 +13,18 @@ export function Dialog({
   onClose,
   title,
   children,
+  size = "md",
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /**
+   * "lg" is for a form long enough that it would otherwise run past the
+   * bottom of a laptop screen. It widens the panel and lets the body scroll
+   * while the title stays put, so the close control is never out of reach.
+   */
+  size?: "md" | "lg";
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<Element | null>(null);
@@ -81,9 +88,11 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-md rounded-md border border-border bg-surface shadow-md"
+        className={`relative flex w-full flex-col rounded-md border border-border bg-surface shadow-md ${
+          size === "lg" ? "max-w-3xl max-h-[88vh]" : "max-w-md"
+        }`}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3.5">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-5 py-3.5">
           <h2 id={titleId} className="font-heading text-[20px] font-bold text-brand-navy">
             {title}
           </h2>
@@ -98,7 +107,9 @@ export function Dialog({
             </button>
           </Tooltip>
         </div>
-        <div className="px-5 py-4">{children}</div>
+        <div className={size === "lg" ? "min-h-0 overflow-y-auto px-5 py-4" : "px-5 py-4"}>
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -19,6 +19,7 @@ const pages = [
   "/about",
   "/privacy",
   "/track",
+  "/ordinances",
   "/sign-in",
   "/register",
   "/setup",

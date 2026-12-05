@@ -3,10 +3,13 @@ import type {
   Barangay,
   Complaint,
   NotificationItem,
+  Ordinance,
+  OrdinancePenalty,
   Personnel,
   User,
 } from "./types";
 import { barangays as referenceBarangays } from "./data";
+import { ordinances as referenceOrdinances } from "./ordinances";
 import { getSql, isDatabaseAvailable } from "./db";
 import { ensureDatabaseReady } from "./bootstrap";
 
@@ -82,6 +85,84 @@ export async function getBarangays(): Promise<Barangay[]> {
   } catch {
     return referenceBarangays;
   }
+}
+
+/**
+ * The ordinance directory.
+ *
+ * Ordinances are municipal reference data, like the barangay list, so the
+ * bundled set is served when the database is unreachable — a visitor asking
+ * what applies in their barangay gets an answer even on a deployment whose
+ * storage is down. Reads never fall back to an *edited* copy, though: once the
+ * municipal office changes an entry, that entry only exists in the database.
+ */
+export async function getOrdinances(): Promise<Ordinance[]> {
+  if (!(await liveDatabase())) return referenceOrdinances;
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`
+      SELECT * FROM ordinances ORDER BY sort_order, date_enacted DESC, number
+    `) as Record<string, unknown>[];
+    if (!rows.length) return referenceOrdinances;
+    return rows.map(mapOrdinance);
+  } catch {
+    return referenceOrdinances;
+  }
+}
+
+function mapOrdinance(row: Record<string, unknown>): Ordinance {
+  return {
+    id: row.id as string,
+    number: row.number as string,
+    title: row.title as string,
+    category: row.category as Ordinance["category"],
+    enactingBody: row.enacting_body as Ordinance["enactingBody"],
+    barangayId: (row.barangay_id as string) ?? null,
+    dateEnacted: formatDate(row.date_enacted),
+    effectivityDate: formatDate(row.effectivity_date),
+    status: row.status as Ordinance["status"],
+    summary: row.summary as string,
+    penalties: normalisePenalties(row.penalties),
+    legalBasis: row.legal_basis as string,
+    enforcement: row.enforcement as string,
+    updatedAt: formatDate(row.updated_at),
+  };
+}
+
+/**
+ * The driver returns JSONB as a parsed array on some connections and as a
+ * string on others. Both are handled here so a page never renders
+ * "[object Object]" where a fine should be.
+ */
+function normalisePenalties(value: unknown): OrdinancePenalty[] {
+  let parsed: unknown = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .filter((p): p is Record<string, unknown> => Boolean(p) && typeof p === "object")
+    .map((p) => ({
+      offense: Number(p.offense) as OrdinancePenalty["offense"],
+      fineCentavos:
+        p.fineCentavos === null || p.fineCentavos === undefined
+          ? null
+          : Number(p.fineCentavos),
+      imprisonmentDays:
+        p.imprisonmentDays === null || p.imprisonmentDays === undefined
+          ? null
+          : Number(p.imprisonmentDays),
+      communityServiceHours:
+        p.communityServiceHours === null || p.communityServiceHours === undefined
+          ? null
+          : Number(p.communityServiceHours),
+      additional: (p.additional as string) || undefined,
+    }))
+    .sort((a, b) => a.offense - b.offense);
 }
 
 export async function getPersonnel(): Promise<Personnel[]> {

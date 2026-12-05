@@ -11,6 +11,7 @@ const navItems = [
   { href: "/", label: "Home" },
   { href: "/how-to-file", label: "How to file" },
   { href: "/track", label: "Track" },
+  { href: "/ordinances", label: "Ordinances" },
   { href: "/about", label: "About" },
   { href: "/help", label: "Help" },
 ];
@@ -66,9 +67,12 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 md:flex">
+          {/* A sixth nav item leaves no room for this beside the links at the
+              medium breakpoint; "Track" in the nav is the same destination, so
+              the duplicate button waits until there is space for it. */}
           <Link
             href="/track"
-            className="inline-flex h-9 items-center rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-50"
+            className="hidden h-9 items-center rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-50 lg:inline-flex"
           >
             Find a complaint
           </Link>

@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select, Textarea, FieldHint } from "@/components/ui/field";
 import { RowActionButton } from "@/components/admin/row-action-button";
 import { OrdinanceStatusBadge } from "@/components/ordinance/ordinance-card";
+import { useToast } from "@/components/ui/toast";
 import { ordinanceCaps, ordinanceLegalBasis, offenseLabels } from "@/lib/ordinances";
 import type { Barangay, Category, Ordinance, OrdinancePenalty, OrdinanceStatus } from "@/lib/types";
 
@@ -134,8 +135,8 @@ export function OrdinanceManager({
   const [scope, setScope] = useState("all");
   const [editing, setEditing] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const toast = useToast();
 
   const activeBarangays = useMemo(
     () => [...barangays].sort((a, b) => a.name.localeCompare(b.name)),
@@ -250,13 +251,20 @@ export function OrdinanceManager({
         setError(json.error ?? "Could not save the ordinance.");
         return;
       }
-      setNotice(
-        editing.id ? "Ordinance updated." : "Ordinance added to the directory."
+      toast.success(
+        editing.id ? "Ordinance updated" : "Ordinance added",
+        {
+          description: editing.id
+            ? `${payload.number} was saved and the public directory is current.`
+            : `${payload.number} is now in the directory.`,
+        }
       );
       setEditing(null);
       router.refresh();
     } catch {
-      setError("Could not reach the server. Try again.");
+      toast.error("Could not reach the server", {
+        description: "The ordinance was not saved. Check the connection and try again.",
+      });
     } finally {
       setSaving(false);
     }
@@ -307,21 +315,26 @@ export function OrdinanceManager({
         setRows((prev) =>
           prev.map((r) => (r.id === o.id ? { ...r, status: restore } : r))
         );
-        setNotice(json.error ?? "Could not repeal the ordinance.");
+        toast.error("Could not repeal the ordinance", {
+          description: json.error ?? "The record was left as it was.",
+        });
         return;
       }
-      setNotice(`${o.number} marked as repealed.`);
+      toast.success("Ordinance repealed", {
+        description: `${o.number} stays in the directory, marked Repealed, so earlier violations can still be checked against it.`,
+      });
       router.refresh();
     } catch {
       setRows((prev) =>
         prev.map((r) => (r.id === o.id ? { ...r, status: restore } : r))
       );
-      setNotice("Could not reach the server. Try again.");
+      toast.error("Could not reach the server", {
+        description: "The repeal was undone and nothing changed.",
+      });
     }
   }
 
   async function restore(o: Ordinance) {
-    setNotice("");
     setRows((prev) =>
       prev.map((r) => (r.id === o.id ? { ...r, status: "In force" } : r))
     );
@@ -356,16 +369,22 @@ export function OrdinanceManager({
         setRows((prev) =>
           prev.map((r) => (r.id === o.id ? { ...r, status: "Repealed" } : r))
         );
-        setNotice(json.error ?? "Could not restore the ordinance.");
+        toast.error("Could not restore the ordinance", {
+          description: json.error ?? "The record was left as it was.",
+        });
         return;
       }
-      setNotice(`${o.number} restored to In force.`);
+      toast.success("Ordinance restored", {
+        description: `${o.number} is in force again and can be cited from today.`,
+      });
       router.refresh();
     } catch {
       setRows((prev) =>
         prev.map((r) => (r.id === o.id ? { ...r, status: "Repealed" } : r))
       );
-      setNotice("Could not reach the server. Try again.");
+      toast.error("Could not reach the server", {
+        description: "The restore was undone and nothing changed.",
+      });
     }
   }
 
@@ -421,12 +440,6 @@ export function OrdinanceManager({
         </dl>
       </div>
 
-      {notice && (
-        <p className="text-[13px] font-medium text-brand-green" role="status">
-          {notice}
-        </p>
-      )}
-
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative">
           <Search
@@ -470,7 +483,7 @@ export function OrdinanceManager({
                 <th>Ordinance</th>
                 <th>Applies to</th>
                 <th>Subject</th>
-                <th>Highest fine</th>
+                <th>First offense</th>
                 <th>Status</th>
                 <th className="text-right">Actions</th>
               </tr>
@@ -481,6 +494,7 @@ export function OrdinanceManager({
                   ...o.penalties.map((p) => p.fineCentavos ?? 0),
                   0
                 );
+                const first = o.penalties.find((p) => p.offense === 1);
                 return (
                   <tr key={o.id}>
                     <td className="max-w-[360px]">
@@ -493,8 +507,25 @@ export function OrdinanceManager({
                     </td>
                     <td className="text-text-secondary">{scopeLabel(o)}</td>
                     <td className="text-text-secondary">{o.category}</td>
-                    <td className="tnum text-text-secondary">
-                      ₱{(highest / 100).toLocaleString("en-PH")}
+                    <td className="text-text-secondary">
+                      {first ? (
+                        <>
+                          <span className="tnum font-medium text-text-primary">
+                            {first.fineCentavos !== null
+                              ? `₱${(first.fineCentavos / 100).toLocaleString("en-PH")}`
+                              : "No fine"}
+                          </span>
+                          {/* The highest fine is the ceiling, not what anyone
+                              is quoted first. Both are kept: the first offense
+                              is what a resident is told, the ceiling is what the
+                              law allows. */}
+                          <span className="mt-0.5 block text-[12px] text-text-muted">
+                            highest is ₱{(highest / 100).toLocaleString("en-PH")}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-[12px] text-text-muted">No penalty set</span>
+                      )}
                     </td>
                     <td>
                       <OrdinanceStatusBadge status={o.status} />
@@ -780,11 +811,15 @@ export function OrdinanceManager({
                   </div>
                 ))}
               </div>
-              <p className="mt-2.5 text-[11.5px] leading-relaxed text-text-muted">
-                {editing.enactingBody === "Sangguniang Bayan"
-                  ? ordinanceLegalBasis.municipal
-                  : ordinanceLegalBasis.barangay}
-              </p>
+              {/* A field hint, not body copy: it states the statutory ceiling
+                  that the fine inputs above are allowed to reach. */}
+              <div className="mt-2.5">
+                <FieldHint>
+                  {editing.enactingBody === "Sangguniang Bayan"
+                    ? ordinanceLegalBasis.municipal
+                    : ordinanceLegalBasis.barangay}
+                </FieldHint>
+              </div>
             </fieldset>
 
             <div>

@@ -80,9 +80,22 @@ portals. The 2026-12 pass applies that recommendation.
   (5.64:1) and `white/70` is illegal on it (4.38:1); the global `accent-500`
   focus ring is 1.54:1 on this field, so the sidebar redraws focus in white
   (`e2e-harness/contrast.mjs` gates every pair).
-- Ordinance penalties are a table, not a sentence: the ordinance itself is
-  written as a schedule of offenses, and a resident checking the third offense
-  is scanning that schedule rather than reading prose.
+- Ordinance penalties lead with a sentence and keep the table: the first
+  offence is stated as one line ("A first offence is ₱500 fine and 4 hours
+  community service"), the offences follow as plain lines with the money in
+  the lead, and the exact four-column schedule stays on the page behind a
+  disclosure for anyone contesting a citation. The table alone was accurate
+  and slow to read: finding your offence, scanning four columns and
+  interpreting an em dash is three tasks for a question with one answer. Both
+  forms are kept because they answer different questions.
+- Feedback for an action is a toast, not a line above the table: the inline
+  notice sat below the fold on a long directory, never cleared, and was
+  overwritten by the next action, so the person who clicked often saw nothing.
+  A toast appears where the eye is and leaves on its own. It carries one
+  entrance and no looping animation, errors are announced assertively and
+  everything else politely, and the live region exists before any toast does —
+  a region inserted together with its text is routinely missed by screen
+  readers.
 ## UI UX Pro Max direction (2026-12)
 
 Applied from the `nextlevelbuilder/ui-ux-pro-max-skill` design-system search

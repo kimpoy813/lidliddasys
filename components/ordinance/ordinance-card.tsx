@@ -5,6 +5,7 @@ import {
   formatImprisonment,
   offenseLabels,
 } from "@/lib/ordinances";
+import { PenaltyLadder, penaltyHeadline } from "@/components/ordinance/penalty-summary";
 
 /**
  * Ordinance surfaces shared by the public directory, the complaint record, and
@@ -133,7 +134,7 @@ export function PenaltyTable({
             ))}
         </dl>
       )}
-      <p className="mt-3 text-[12px] leading-relaxed text-text-muted">
+      <p className="mt-3 text-[14px] leading-relaxed text-text-muted">
         Imprisonment is imposed only by the court, upon conviction. Community
         service is an alternative the court may allow in place of a fine.
       </p>
@@ -175,40 +176,66 @@ export function OrdinanceCard({
         <h3 className="mt-2 text-[16px] font-semibold leading-snug tracking-[-0.012em] text-text-primary">
           {ordinance.title}
         </h3>
-        <p className="mt-1.5 text-[12.5px] text-text-muted">
+        <p className="mt-1.5 text-[13px] text-text-muted">
           Subject: {ordinance.category} · Enacted <span className="tnum">{ordinance.dateEnacted}</span>{" "}
           · {repealed ? "Repealed" : "Effective"}{" "}
           <span className="tnum">{ordinance.effectivityDate}</span>
         </p>
       </header>
 
-      <div className="space-y-4 px-5 py-4">
-        <p className="text-[14px] leading-relaxed text-text-secondary">{ordinance.summary}</p>
+      <div className="space-y-5 px-5 py-4">
+        {/*
+          The answer first. Someone who reads nothing else should leave knowing
+          what a first violation costs, so it is stated as a sentence before
+          any table or legal citation.
+        */}
+        <p className="rounded-md border border-border-tint bg-tint-50 px-3.5 py-3 text-[14.5px] font-medium leading-relaxed text-text-primary">
+          {penaltyHeadline(ordinance)}
+        </p>
+
+        <p className="text-[14.5px] leading-relaxed text-text-secondary">{ordinance.summary}</p>
 
         <div>
-          <h4 className="text-[12px] font-medium text-text-muted">What a violation carries</h4>
-          <div className="mt-2 rounded-md border border-border-tint">
-            <PenaltyTable ordinance={ordinance} dense />
+          <h4 className="text-[13px] font-medium text-text-primary">What each offense costs</h4>
+          <div className="mt-2.5">
+            <PenaltyLadder ordinance={ordinance} />
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        {/*
+          The full schedule stays on the page but stops competing with the
+          plain-language list above. A resident checking one line does not need
+          four columns; someone contesting a citation does.
+        */}
+        <details className="group rounded-md border border-border-tint">
+          <summary className="flex cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary">
+            <span>Full penalty table</span>
+            <span className="text-[12.5px] text-text-muted group-open:hidden">
+              Fine, imprisonment, community service
+            </span>
+          </summary>
+          <div className="border-t border-border-tint">
+            <PenaltyTable ordinance={ordinance} dense />
+          </div>
+        </details>
+
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <h4 className="text-[12px] font-medium text-text-muted">How it is enforced</h4>
-            <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">
+            <h4 className="text-[13px] font-medium text-text-primary">Who enforces it</h4>
+            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
               {ordinance.enforcement}
             </p>
           </div>
           <div>
-            <h4 className="text-[12px] font-medium text-text-muted">Legal basis</h4>
-            <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">
+            <h4 className="text-[13px] font-medium text-text-primary">Where it comes from</h4>
+            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
               {ordinance.legalBasis}
             </p>
           </div>
         </div>
 
         {repealed && (
-          <p className="rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2 text-[12.5px] leading-relaxed text-[var(--danger-700)]">
+          <p className="rounded-md border border-[var(--danger-200)] bg-danger-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--danger-700)]">
             This ordinance has been repealed. It is kept on file so that a
             violation committed while it was in force can still be checked
             against the penalty that applied at the time. The barangay cannot
@@ -216,13 +243,13 @@ export function OrdinanceCard({
           </p>
         )}
         {ordinance.status === "Approved" && (
-          <p className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2 text-[12.5px] leading-relaxed text-[var(--warning-700)]">
+          <p className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--warning-700)]">
             Approved and posted, but not yet in force. A violation cannot be
             cited under this ordinance before its effectivity date.
           </p>
         )}
         {ordinance.status === "Draft" && (
-          <p className="rounded-md border border-border-tint bg-tint-50 px-3 py-2 text-[12.5px] leading-relaxed text-text-secondary">
+          <p className="rounded-md border border-border-tint bg-tint-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-text-secondary">
             Draft. Listed for reference only; it has no effect until the
             sanggunian passes it.
           </p>

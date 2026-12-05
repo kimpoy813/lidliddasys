@@ -129,7 +129,7 @@ export function OrdinanceDirectory({
           <span className="flex h-[1.55em] shrink-0 items-center text-text-muted" aria-hidden="true">
             <MapPin size={14} />
           </span>
-          <p className="text-[12.5px] leading-relaxed text-text-secondary">
+          <p className="text-[14px] leading-relaxed text-text-secondary">
             These are the ordinances that apply in{" "}
             <span className="font-medium text-text-primary">Barangay {selected.name}</span>:
             the barangay&rsquo;s own ordinances first, then the municipal
@@ -145,7 +145,7 @@ export function OrdinanceDirectory({
           <p className="text-[14px] font-medium text-text-primary">
             No ordinance matches this filter
           </p>
-          <p className="mx-auto mt-1 max-w-[42ch] text-[13px] leading-relaxed text-text-muted">
+          <p className="mx-auto mt-1 max-w-[42ch] text-[14px] leading-relaxed text-text-muted">
             Try another subject, or choose all barangays. The municipal
             ordinances apply everywhere in Lidlidda.
           </p>

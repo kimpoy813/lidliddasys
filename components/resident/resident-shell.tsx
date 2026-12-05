@@ -82,7 +82,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 their updates live on each complaint record. The control now goes
                 there and carries no badge until a resident-scoped store exists.
               */}
-              <Tooltip label="Your complaint updates">
+              <Tooltip label="Your complaint updates" side="bottom-end">
                 <Link
                   href="/resident#resident-records"
                   className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
@@ -128,7 +128,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                   </>
                 )}
               </div>
-              <Tooltip label={menuOpen ? "Close menu" : "Open menu"}>
+              <Tooltip label={menuOpen ? "Close menu" : "Open menu"} side="bottom-end">
                 <button
                   type="button"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] md:hidden"

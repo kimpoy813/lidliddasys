@@ -22,7 +22,7 @@ export function RowActionButton({
   icon: Icon,
   disabled = false,
   tone = "default",
-  tipSide = "start",
+  tipSide = "top",
 }: {
   onClick: () => void;
   label: string;
@@ -30,7 +30,7 @@ export function RowActionButton({
   disabled?: boolean;
   tone?: "default" | "primary" | "danger";
   /** "end" anchors the tooltip to the right, for the last column in a table. */
-  tipSide?: "start" | "end";
+  tipSide?: "top" | "end";
 }) {
   const toneClass =
     tone === "primary"

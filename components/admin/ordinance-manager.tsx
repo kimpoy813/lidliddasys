@@ -499,32 +499,36 @@ export function OrdinanceManager({
                     <td>
                       <OrdinanceStatusBadge status={o.status} />
                     </td>
-                    <td className="text-right">
-                      <div className="inline-flex items-center gap-1">
+                    {/* The actions must be direct children of the cell: every
+                        right-edge tooltip rule is keyed off `.tip:last-child`
+                        inside a `td.text-right`, and a wrapper element makes
+                        those selectors unmatchable. A `<div>` here is what put
+                        the edit bubble 124px past the card's edge. Spacing is
+                        restored by `.data-table td.text-right .tip + .tip`. */}
+                    <td className="whitespace-nowrap text-right">
+                      <RowActionButton
+                        label={`Edit ${o.number}`}
+                        icon={Pencil}
+                        tone="primary"
+                        onClick={() => {
+                          setError("");
+                          setEditing(toDraft(o));
+                        }}
+                      />
+                      {o.status === "Repealed" ? (
                         <RowActionButton
-                          label={`Edit ${o.number}`}
-                          icon={Pencil}
-                          tone="primary"
-                          onClick={() => {
-                            setError("");
-                            setEditing(toDraft(o));
-                          }}
+                          label={`Restore ${o.number} to In force`}
+                          icon={RotateCcw}
+                          onClick={() => restore(o)}
                         />
-                        {o.status === "Repealed" ? (
-                          <RowActionButton
-                            label={`Restore ${o.number} to In force`}
-                            icon={RotateCcw}
-                            onClick={() => restore(o)}
-                          />
-                        ) : (
-                          <RowActionButton
-                            label={`Repeal ${o.number}`}
-                            icon={Ban}
-                            tone="danger"
-                            onClick={() => repeal(o)}
-                          />
-                        )}
-                      </div>
+                      ) : (
+                        <RowActionButton
+                          label={`Repeal ${o.number}`}
+                          icon={Ban}
+                          tone="danger"
+                          onClick={() => repeal(o)}
+                        />
+                      )}
                     </td>
                   </tr>
                 );

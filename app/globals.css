@@ -850,16 +850,23 @@ button:disabled,
       it overhangs the border and is clipped by the card's `overflow-hidden`.
       It anchors to the right edge instead.
 
-   2. The **first** control in a two-action cell is ~72px in from that edge, but
-      its label can still be 200px wide — "View complaint records for
-      Poblacion" is. Centred, it reaches ~36px past the border and is clipped
-      just the same. It cannot anchor right: it would then reach left across the
-      neighbouring column. So it anchors *left*, onto the cell it belongs to,
-      and grows inward over the row where there is room.
+   2. The **first** control in a two-action cell sits only one button-width in
+      from that edge, not the 72px an earlier version of this comment assumed.
+      Its label can still be 200px wide — "Edit Municipal Ordinance No. 2025-02"
+      is ~218px — so a bubble growing right overhangs by ~124px and is clipped.
+      There is no room to the right of a right-aligned cell. The free space is
+      the row, which is to the LEFT, so it anchors right too and expands left
+      over the row. (It must not be centred: centred reaches past the border on
+      one side and across the neighbouring column on the other.)
 
-   Rule 2 is why the first icon's tooltip was cut off while the second one was
-   fine. Both rules key off position within the cell, so an action added to any
-   row is handled without touching the call site. */
+   Both rules key off position within the cell, so an action added to any row is
+   handled without touching the call site.
+
+   Both rules ALSO require `.tip` to be a direct child of the `td`. ordinances
+   shipped its actions inside a `<div class="inline-flex">` and every selector
+   here silently stopped matching; the bubble fell back to "above, centred" and
+   was clipped. `e2e-harness/tooltip-fit.mjs` now asserts both the nesting and
+   the computed direction, so neither can regress unnoticed. */
 .data-table td:last-child .tip:last-child > .tip-bubble,
 .data-table td.text-right .tip:last-child > .tip-bubble {
   left: auto;
@@ -879,18 +886,29 @@ button:disabled,
   translate: 0 0;
 }
 
-/* Any control that is not last in a right-aligned cell: anchor left, grow
-   inward. Placed after the rules above so it wins on the shared properties. */
+/* Any control that is not last in a right-aligned cell.
+   ---------------------------------------------------------------------------
+   This block used to anchor `left: -6px; right: auto` and claim it grew
+   "inward". It grew outward. A right-aligned cell ends one button-width from
+   the table's edge, so a bubble that starts at the first control and extends
+   right runs straight out of the card: "Edit Municipal Ordinance No. 2025-02"
+   is ~218px and measured 124px past the border, clipped by `overflow-hidden`.
+
+   The row is the space that is actually free, and it is to the LEFT. So the
+   bubble anchors to its own control's right edge and expands leftward over the
+   row — the same direction the last action uses, just one button-width earlier.
+
+   Placed after the rules above so it wins on the shared properties. */
 .data-table td.text-right .tip:not(:last-child) > .tip-bubble,
 .data-table td:last-child .tip:not(:last-child) > .tip-bubble {
-  left: -6px;
-  right: auto;
+  left: auto;
+  right: 0;
   translate: 0 2px;
 }
 .data-table td.text-right .tip:not(:last-child) > .tip-bubble::after,
 .data-table td:last-child .tip:not(:last-child) > .tip-bubble::after {
-  left: 16px;
-  right: auto;
+  left: auto;
+  right: 10px;
   translate: 0 0;
 }
 .data-table td.text-right .tip:not(:last-child):hover > .tip-bubble,
@@ -898,6 +916,14 @@ button:disabled,
 .data-table td:last-child .tip:not(:last-child):hover > .tip-bubble,
 .data-table td:last-child .tip:not(:last-child):focus-within > .tip-bubble {
   translate: 0 0;
+}
+
+/* Two actions in one cell sit adjacent once they are direct children of the
+   `td` (the tooltip rules require that). Space them here rather than wrapping
+   them in a <div>, which would make those rules unmatchable again. */
+.data-table td.text-right > .tip + .tip,
+.data-table td:last-child > .tip + .tip {
+  margin-left: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

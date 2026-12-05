@@ -19,7 +19,7 @@
  *
  *   node e2e-harness/tooltip-fit.mjs [baseUrl]
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 let pass = 0;
@@ -44,19 +44,120 @@ check(
   hasNotLast ? "" : "no :not(:last-child) rule — the first icon's label will be clipped"
 );
 
-// The first action must grow inward (left-anchored), not right-anchored: a right
-// anchor there would reach across the neighbouring column.
-// The rule lists two selectors before its declaration block; match the block
-// that follows either of them.
+// The first action must grow inward too — toward the row, which is to the LEFT
+// of a right-aligned cell. This check used to assert the opposite (`left` set,
+// `right: auto`), on the theory that a control 72px in from the edge had room to
+// grow rightward. It does not: the inline-end of a right-aligned cell is only a
+// button-width from the table's edge, so growing right is what pushes the bubble
+// out of the card. Measured, "Edit Municipal Ordinance No. 2025-02" (~218px) ran
+// ~124px past the border. So the rule must anchor `right: 0` and leave `left`
+// auto, letting the bubble expand leftward over the row.
 const notLastBlock = css.match(
   /td(?:\.text-right|:last-child)\s+\.tip:not\(:last-child\)\s*>\s*\.tip-bubble\s*\{([^}]*)\}/
 );
 const notLastBody = notLastBlock ? notLastBlock[1] : "";
 check(
-  "the first action's bubble is anchored left, so it grows into the row",
-  /left:\s*-?[\d.]+px/.test(notLastBody) && /right:\s*auto/.test(notLastBody),
+  "the first action's bubble is anchored right, so it grows into the row",
+  /right:\s*0/.test(notLastBody) && /left:\s*auto/.test(notLastBody),
   notLastBody.trim().replace(/\s+/g, " ") || "rule missing"
 );
+
+// Every anchored rule above assumes `.tip` is a CHILD of the cell (`td > .tip`).
+// Ordinarances shipped its actions inside a `<div class="inline-flex">`, so every
+// rule was present and dead at the same time — the bubble fell back to "above,
+// centred" and was clipped. Assert the nesting the selectors depend on, so the
+// wrapper cannot quietly reappear.
+const SOURCES = [];
+const walk = (dir) => {
+  for (const entry of readdirSync(`${ROOT}${dir}`, { withFileTypes: true })) {
+    const rel = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) walk(rel);
+    else if (entry.name.endsWith(".tsx")) SOURCES.push(rel.replace(/^\//, ""));
+  }
+};
+walk("components");
+walk("app");
+
+const wrappedCells = [];
+for (const rel of SOURCES) {
+  const raw = readFileSync(`${ROOT}${rel}`, "utf8");
+  // A right-aligned cell whose body opens a wrapper element before any action.
+  for (const m of raw.matchAll(
+    /<td[^>]*className="[^"]*\btext-right\b[^"]*"[^>]*>\s*<(div|span|p)\b/g
+  )) {
+    const line = raw.slice(0, m.index).split("\n").length;
+    wrappedCells.push(`${rel}:${line} wraps its actions in <${m[1]}> (rules are td > .tip)`);
+  }
+}
+check(
+  "row actions render as direct children of the action cell",
+  wrappedCells.length === 0,
+  wrappedCells.join("; ")
+);
+
+// --- Computed: the real CSS engine, resolving the real cascade --------------
+// The static checks above only prove the rules are present and agree with each
+// other. They cannot catch a rule that is present, well-written, and loses the
+// cascade to something later. jsdom parses the actual stylesheet and computes
+// the declarations the browser would apply to a real action cell, so the next
+// override that reverses this direction fails here instead of in a screenshot.
+let jsdom = null;
+try {
+  jsdom = await import("jsdom");
+} catch {
+  /* not installed */
+}
+
+if (!jsdom) {
+  console.log("\nSKIP  computed cascade — jsdom not installed (npm i -D jsdom).");
+} else {
+  const { JSDOM } = jsdom;
+  const dom = new JSDOM(
+    `<!DOCTYPE html><html><head><style>${css}</style></head><body></body></html>`,
+    { pretendToBeVisual: true }
+  );
+  const { document, getComputedStyle } = dom.window;
+
+  // The subtree the table actually renders: td.text-right > .tip + .tip, with
+  // the actions as direct children (which the markup check above enforces).
+  const table = document.createElement("table");
+  table.className = "data-table";
+  table.innerHTML =
+    '<tbody><tr><td class="text-right">' +
+    '<span class="tip"><button aria-label="Edit"></button>' +
+    '<span class="tip-bubble">Edit Municipal Ordinance No. 2025-02</span></span>' +
+    '<span class="tip"><button aria-label="Repeal"></button>' +
+    '<span class="tip-bubble">Repeal Municipal Ordinance No. 2025-02</span></span>' +
+    "</td></tr></tbody>";
+  document.body.appendChild(table);
+
+  const bubbles = table.querySelectorAll(".tip-bubble");
+  const firstCss = getComputedStyle(bubbles[0]);
+  const lastCss = getComputedStyle(bubbles[1]);
+
+  check(
+    "computed: the first action's bubble anchors right (grows into the row)",
+    firstCss.right === "0px" && firstCss.left === "auto",
+    `left: ${firstCss.left}; right: ${firstCss.right}`
+  );
+  check(
+    "computed: the last action's bubble anchors right",
+    lastCss.right === "0px" && lastCss.left === "auto",
+    `left: ${lastCss.left}; right: ${lastCss.right}`
+  );
+  check(
+    "computed: neither action escapes upward-left of its control",
+    firstCss.left === "auto" && lastCss.left === "auto",
+    `first left: ${firstCss.left}, last left: ${lastCss.left}`
+  );
+
+  const secondTip = table.querySelectorAll(".tip")[1];
+  check(
+    "computed: two adjacent actions keep a gap without a wrapper element",
+    getComputedStyle(secondTip).marginLeft === "4px",
+    `margin-left: ${getComputedStyle(secondTip).marginLeft}`
+  );
+}
 
 // --- Measured: only if a browser is actually available ----------------------
 const base = process.argv[2] || "http://localhost:3000";

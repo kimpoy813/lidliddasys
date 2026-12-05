@@ -27,7 +27,9 @@ added.
 - **Quiet chrome, one moment.** Navigation, buttons and labels carry no
   colour of their own. The richness lives in the municipal seal, the record
   docket in the hero, and the charts — the things the system actually
-  produces.
+  produces. One documented exception: the admin sidebar is a flat primary-blue
+  field, the same structural use of that colour as the footer band. It is a
+  field, not a wash — no gradient, no shadow, no per-item colour.
 - **The record is the visual.** This is a records office, not a SaaS product.
   Where another project would put a glossy 3D object, this one shows a real
   tracking number, a real status, a real timeline.

@@ -71,6 +71,15 @@ portals. The 2026-12 pass applies that recommendation.
   inventing one would misrepresent the municipality.
 - No dark mode: the system is used in bright offices and on low-cost mobile
   screens where a light, high-contrast document surface is more legible.
+- The admin sidebar is the primary blue (`--primary`, #2551B8) as a structural
+  field, not as decoration — it is the same treatment the footer already uses
+  for its structural band, and it separates the workspaces from the public
+  site. It is the one place navigation carries colour; the public header and
+  every other nav stay neutral. Because the field is saturated, three things
+  are fixed rather than left to taste: body text never drops below `white/85`
+  (5.64:1) and `white/70` is illegal on it (4.38:1); the global `accent-500`
+  focus ring is 1.54:1 on this field, so the sidebar redraws focus in white
+  (`e2e-harness/contrast.mjs` gates every pair).
 - Ordinance penalties are a table, not a sentence: the ordinance itself is
   written as a schedule of offenses, and a resident checking the third offense
   is scanning that schedule rather than reading prose.

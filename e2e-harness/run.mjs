@@ -58,6 +58,11 @@ async function load(path, { cookie = "" } = {}) {
 
   const { window } = dom;
   window.fetch = (input, init) => globalThis.fetch(new URL(input, url), init);
+  // jsdom parses the document asynchronously when it is also fetching the
+  // page's external resources, so `document.body` can still be null after the
+  // sleep above. That made this harness pass or fail depending on machine
+  // load. Wait for the document itself, then let hydration settle.
+  for (let i = 0; i < 80 && !window.document.body; i += 1) await sleep(25);
   await sleep(180);
   return window;
 }

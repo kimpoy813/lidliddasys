@@ -100,16 +100,25 @@ check(
 
 // 3 --- controls in one row share a height ----------------------------------
 // A flex row that aligns items-end/center and mixes button sizes cannot line up.
+//
+// The check is about `Button` sizes, so it must only read `size=` off a
+// `<Button>` tag. Reading it file-wide flagged `Dialog size="lg"`, which is a
+// dialog *width*, as if it were a large button — a false positive that sat on
+// the ordinances page for two merges and made a green suite look red.
+const buttonSizesIn = (src) =>
+  new Set(
+    [...src.matchAll(/<Button\b[^>]*?\bsize="(sm|md|lg)"/g)].map((m) => m[1])
+  );
+
 for (const f of files) {
   const src = readFileSync(f, "utf8");
   const rows = src.match(/className="[^"]*flex[^"]*(items-end|items-center)[^"]*"/g) ?? [];
-  const hasSmButton = /size="sm"/.test(src);
-  const hasLgButton = /size="lg"/.test(src);
-  if (rows.length && hasSmButton && hasLgButton) {
+  const sizes = buttonSizesIn(src);
+  if (rows.length && sizes.has("sm") && sizes.has("lg")) {
     check(
       "one row does not mix small and large buttons",
       false,
-      `${f.replace(root + "/", "")} uses both size="sm" and size="lg"`
+      `${f.replace(root + "/", "")} renders both a size="sm" and a size="lg" <Button>`
     );
   }
 }

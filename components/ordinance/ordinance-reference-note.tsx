@@ -17,7 +17,7 @@ export function OrdinanceReferenceNote({ className = "" }: { className?: string 
       <span className="flex h-[1.55em] shrink-0 items-center text-text-muted" aria-hidden="true">
         <Info size={14} />
       </span>
-      <p className="text-[12.5px] leading-relaxed text-text-secondary">
+      <p className="text-[14px] leading-relaxed text-text-secondary">
         <span className="font-medium text-text-primary">Reference copies.</span>{" "}
         This directory is maintained by the DILG Municipal Office. The ordinance
         number and the exact penalty in force are those certified by the Office

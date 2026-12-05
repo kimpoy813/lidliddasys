@@ -137,7 +137,7 @@ export default async function OrdinancesPage() {
                 <h3 className="mt-2.5 text-[13.5px] font-semibold text-text-primary">
                   {step.title}
                 </h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-text-muted">{step.body}</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-text-muted">{step.body}</p>
               </li>
             ))}
           </ol>

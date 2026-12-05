@@ -80,14 +80,27 @@ portals. The 2026-12 pass applies that recommendation.
   (5.64:1) and `white/70` is illegal on it (4.38:1); the global `accent-500`
   focus ring is 1.54:1 on this field, so the sidebar redraws focus in white
   (`e2e-harness/contrast.mjs` gates every pair).
-- Ordinance penalties lead with a sentence and keep the table: the first
-  offence is stated as one line ("A first offence is ₱500 fine and 4 hours
-  community service"), the offences follow as plain lines with the money in
-  the lead, and the exact four-column schedule stays on the page behind a
-  disclosure for anyone contesting a citation. The table alone was accurate
-  and slow to read: finding your offence, scanning four columns and
-  interpreting an em dash is three tasks for a question with one answer. Both
-  forms are kept because they answer different questions.
+- The ordinance directory is one table, one row per ordinance, four columns:
+  what it is, where it applies, what a first offence costs, and the highest it
+  can go. The summary, every offence, the exact schedule, the enforcement
+  paragraph and the legal citation are all still written — they sit behind a
+  per-row "Read everything" toggle, with a page-level control to open or close
+  all of them at once.
+  This was the third and final layout. A card per ordinance printed everything
+  the page knew for every ordinance at once: **1472 visible words before the
+  84% reduction**, eight times over, so a reader looking for their own barangay
+  scrolled past eight full schedules to find it. A sentence-first card then put
+  the right answer at the top of each block but kept the blocks, which only
+  moved the volume rather than removing it. A table is the correct form for
+  this data because the reader's real question is comparative — *which of these
+  applies to me, and what does it cost* — and a comparison wants aligned cells,
+  not eight paragraphs. Nothing was cut to get there: 229 words visible, the
+  remaining detail one click away.
+- A row shows fine and community service in one cell ("₱500 · 4 hrs service"),
+  not in separate columns. They are two consequences of the same offence, and
+  splitting them forced the eye to cross an empty dash — or worse, read the
+  dash as a missing value rather than as "this offence carries no
+  imprisonment". A consequence the ordinance does not impose is simply absent.
 - Feedback for an action is a toast, not a line above the table: the inline
   notice sat below the fold on a long directory, never cleared, and was
   overwritten by the next action, so the person who clicked often saw nothing.

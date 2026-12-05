@@ -12,6 +12,7 @@ import {
   FileBarChart,
   Users,
   ScrollText,
+  Scale,
   Bell,
   Settings,
   Search,
@@ -52,6 +53,7 @@ const superAdminNav: NavGroup[] = [
     items: [
       { href: "/admin/complaints", label: "Complaint Management", icon: FileText },
       { href: "/admin/barangays", label: "Participating Barangays", icon: Building2 },
+      { href: "/admin/ordinances", label: "Ordinances", icon: Scale },
     ],
   },
   {

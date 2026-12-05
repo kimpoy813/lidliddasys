@@ -9,6 +9,7 @@ const columns = [
       { href: "/how-to-file", label: "How to file a complaint" },
       { href: "/track", label: "Track a complaint" },
       { href: "/how-to-file#walk-in", label: "Walk-in assistance" },
+      { href: "/ordinances", label: "Ordinances and penalties" },
       { href: "/help", label: "Help and support" },
     ],
   },

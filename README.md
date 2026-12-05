@@ -19,6 +19,7 @@ Three-role access model:
 - Resident portal (my complaints, four-step filing, complaint detail, profile)
 - Barangay administrator workspace (operational dashboard, complaint records, reports)
 - DILG super administrator workspace (municipal overview, analytics, barangay monitoring, user management)
+- Ordinance directory (municipal and barangay ordinances, the barangay each one covers, and the penalty per offense)
 - Complaint management (filterable records, case detail, documented actions, vertical timeline)
 - Personnel assignment and action documentation
 - Notifications and audit trail
@@ -133,7 +134,39 @@ GET /api/health
 ### Schema
 
 `barangays`, `personnel`, `users`, `complaints`, `attachments`,
-`actions_taken`, `timeline_entries`, `notifications`, `audit_trail`.
+`actions_taken`, `timeline_entries`, `notifications`, `audit_trail`,
+`ordinances`.
+
+### Ordinances
+
+`/ordinances` is a public directory of the municipal and barangay ordinances
+residents are held to. For each one it shows the barangay it covers, the
+penalty for the first, second, and third offense (fine, imprisonment, community
+service), how it is enforced, and the legal basis. The page filters by barangay,
+so a resident sees their own barangay's ordinances followed by the municipal
+ones that apply everywhere.
+
+The municipal office records, amends, repeals, and restores ordinances from
+**Admin → Ordinances**. Barangay administrators read the directory but cannot
+edit it.
+
+The rules the form enforces come from the Local Government Code and are
+checked again in `lib/ordinance-validation.ts`:
+
+| Enacting body | Fine cap | Imprisonment cap | Basis |
+| --- | --- | --- | --- |
+| Sangguniang Barangay | ₱1,000 | 30 days | RA 7160 §391(a)(14) |
+| Sangguniang Bayan | ₱2,500 | 180 days | RA 7160 §447(a)(1)(iii) |
+
+A municipal ordinance applies to every barangay and cannot be attached to one;
+a barangay ordinance must name its barangay. Repealed ordinances are kept and
+marked, so a violation that happened earlier can still be checked against the
+penalty that applied at the time.
+
+The reference ordinances shipped with the seed follow the pattern Philippine
+municipalities use but are **not certified texts**. The directory labels them as
+reference copies; the certified number and penalty come from the Office of the
+Sangguniang Bayan, and the admin screen is where those values are entered.
 
 Complaint submissions through the resident and walk-in forms are persisted to
 Neon through `POST /api/complaints`, which also writes the initial timeline

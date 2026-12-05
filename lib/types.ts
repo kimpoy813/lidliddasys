@@ -123,6 +123,74 @@ export interface NotificationItem {
   complaintId?: string;
 }
 
+/* ------------------------------------------------------------------ */
+/* Ordinances                                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Who enacted the ordinance. A municipal ordinance is passed by the
+ * Sangguniang Bayan and binds every barangay; a barangay ordinance is passed by
+ * one Sangguniang Barangay and binds only that barangay.
+ */
+export type OrdinanceEnactingBody = "Sangguniang Bayan" | "Sangguniang Barangay";
+
+/**
+ * Approval state in the workflow the Local Government Code sets: passed by the
+ * sanggunian, then posted and reviewed, then in force. `Repealed` records are
+ * kept rather than deleted, because a repealed ordinance still explains what
+ * applied on the date a violation happened.
+ */
+export type OrdinanceStatus = "Draft" | "Approved" | "In force" | "Repealed";
+
+/**
+ * One penal clause, as most ordinances are actually written: a different
+ * consequence for the first, second, and later offenses.
+ *
+ * Amounts are stored in centavos (integers) so a fine is never a float and the
+ * peso sign is applied at render time. `null` means that consequence is not
+ * imposed at this level — most barangay ordinances, for example, impose no
+ * imprisonment.
+ */
+export interface OrdinancePenalty {
+  /** 1 = first offense, 2 = second, 3 = third and every later offense. */
+  offense: 1 | 2 | 3;
+  fineCentavos: number | null;
+  /** Imprisonment in days, at the court's discretion. */
+  imprisonmentDays: number | null;
+  /** Community service in hours, when the ordinance offers it. */
+  communityServiceHours: number | null;
+  /** Anything that qualifies this level: suspension of a permit, restitution. */
+  additional?: string;
+}
+
+export interface Ordinance {
+  id: string;
+  /** Ordinance number as printed in the record, e.g. "Municipal Ordinance No. 2024-06". */
+  number: string;
+  title: string;
+  /** The subject it governs, in the same vocabulary the complaint form uses. */
+  category: Category;
+  enactingBody: OrdinanceEnactingBody;
+  /**
+   * The barangay that enacted a barangay ordinance. `null` for a municipal
+   * ordinance, which applies to every barangay.
+   */
+  barangayId: string | null;
+  dateEnacted: string;
+  /** Last day of the required posting, or the date fixed in the ordinance. */
+  effectivityDate: string;
+  status: OrdinanceStatus;
+  /** What the ordinance requires or prohibits, in plain language. */
+  summary: string;
+  penalties: OrdinancePenalty[];
+  /** The cap on what the sanggunian may impose, and where it comes from. */
+  legalBasis: string;
+  /** What barangay personnel do when they see a violation. */
+  enforcement: string;
+  /** The municipal office keeps ordinances current; this is the last edit. */
+  updatedAt: string;
+}
+
 export interface AuditEntry {
   id: string;
   timestamp: string;

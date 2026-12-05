@@ -10,6 +10,7 @@ import {
   Building2,
   Tags,
   GitBranch,
+  Scale,
   LifeBuoy,
   type LucideIcon,
 } from "lucide-react";
@@ -74,6 +75,16 @@ const services: ServiceItem[] = [
     keywords: "process timeline validation assignment resolution next steps",
     group: "Guidance",
     icon: GitBranch,
+  },
+  {
+    title: "Ordinances and penalties",
+    description:
+      "What your barangay requires, and what a violation carries.",
+    href: "/ordinances",
+    action: "Open the directory",
+    keywords: "ordinance penalty fine sanction law barangay municipal violation",
+    group: "Guidance",
+    icon: Scale,
   },
   {
     title: "Help and support",

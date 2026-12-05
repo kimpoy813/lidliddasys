@@ -1,6 +1,7 @@
 import { getSql } from "./db";
 import { usableAdministrators } from "./accounts";
 import { barangays } from "./data";
+import { ordinances } from "./ordinances";
 
 /**
  * Reference-data seed.
@@ -34,10 +35,48 @@ export async function seedDatabase(): Promise<{
         VALUES (${b.id}, ${b.name}, ${b.district}, ${b.captain}, ${b.contact}, ${b.address}, ${b.active}, ${b.population})
         ON CONFLICT (id) DO NOTHING`;
     }
+    await seedOrdinances();
     return { seeded: true, counts: await getCounts() };
   }
 
+  // A deployment seeded before the ordinance directory existed gets the
+  // reference set on the next boot. Adding a table must not require a reset.
+  await seedOrdinances();
+
   return { seeded: false, counts: await getCounts() };
+}
+
+/**
+ * The reference ordinances, inserted once.
+ *
+ * Only inserts into an empty table. If the municipal office has already edited
+ * an entry, re-running setup must not put the reference copy back over it — an
+ * ordinance number is a legal fact, and a seed that overwrites it is worse than
+ * no seed at all.
+ */
+async function seedOrdinances(): Promise<void> {
+  const sql = getSql();
+  if (!sql) return;
+  const [{ count }] = (await sql`SELECT COUNT(*)::int AS count FROM ordinances`) as [
+    { count: number },
+  ];
+  if (count > 0) return;
+
+  for (let i = 0; i < ordinances.length; i++) {
+    const o = ordinances[i];
+    await sql`
+      INSERT INTO ordinances (
+        id, number, title, category, enacting_body, barangay_id, date_enacted,
+        effectivity_date, status, summary, penalties, legal_basis, enforcement,
+        sort_order, updated_at
+      ) VALUES (
+        ${o.id}, ${o.number}, ${o.title}, ${o.category}, ${o.enactingBody},
+        ${o.barangayId}, ${o.dateEnacted}, ${o.effectivityDate}, ${o.status},
+        ${o.summary}, ${JSON.stringify(o.penalties)}::jsonb, ${o.legalBasis},
+        ${o.enforcement}, ${i}, ${o.updatedAt}
+      )
+      ON CONFLICT (id) DO NOTHING`;
+  }
 }
 
 /**
@@ -55,6 +94,7 @@ async function getCounts(): Promise<Record<string, number>> {
   if (!sql) throw new Error("DATABASE_URL is not configured");
   const tables = [
     "barangays",
+    "ordinances",
     "personnel",
     "users",
     "complaints",

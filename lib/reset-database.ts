@@ -81,6 +81,7 @@ export async function resetDatabase(input: ResetInput): Promise<ResetOutcome> {
         (SELECT COUNT(*)::int FROM complaints) AS complaints,
         (SELECT COUNT(*)::int FROM users) AS users,
         (SELECT COUNT(*)::int FROM barangays) AS barangays,
+        (SELECT COUNT(*)::int FROM ordinances) AS ordinances,
         (SELECT COUNT(*)::int FROM user_sessions) AS sessions,
         (SELECT COUNT(*)::int FROM audit_trail) AS audit_entries
     `) as Array<Record<string, number>>;

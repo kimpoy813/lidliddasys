@@ -83,7 +83,7 @@ async function post(path, body) {
 
 // ------------------------------------------------------------------ public
 async function publicSite() {
-  for (const path of ["/", "/how-to-file", "/help", "/about", "/privacy", "/track"]) {
+  for (const path of ["/", "/how-to-file", "/help", "/about", "/privacy", "/track", "/ordinances"]) {
     const res = await fetch(`${BASE}${path}`);
     check(`public: ${path} renders`, res.status === 200, `HTTP ${res.status}`);
   }
@@ -93,7 +93,7 @@ async function publicSite() {
 
   // No sample-data or demonstration language anywhere on the public site.
   let demoMentions = 0;
-  for (const path of ["/", "/how-to-file", "/help", "/about", "/privacy", "/track", "/sign-in", "/register"]) {
+  for (const path of ["/", "/how-to-file", "/help", "/about", "/privacy", "/track", "/ordinances", "/sign-in", "/register"]) {
     const body = await (await fetch(`${BASE}${path}`)).text();
     demoMentions += (body.match(/demonstration|sample data|thesis/gi) ?? []).length;
   }
@@ -138,6 +138,7 @@ async function workspaceGuards() {
     "/admin/municipal",
     "/admin/complaints",
     "/admin/users",
+    "/admin/ordinances",
     "/admin/analytics",
     "/admin/reports",
     "/admin/settings",

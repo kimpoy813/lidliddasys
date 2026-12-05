@@ -118,6 +118,29 @@ export const schemaStatements: string[] = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     expires_at TIMESTAMPTZ NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS ordinances (
+    id TEXT PRIMARY KEY,
+    number TEXT NOT NULL,
+    title TEXT NOT NULL,
+    category TEXT NOT NULL,
+    enacting_body TEXT NOT NULL CHECK (enacting_body IN ('Sangguniang Bayan', 'Sangguniang Barangay')),
+    barangay_id TEXT REFERENCES barangays(id),
+    date_enacted DATE NOT NULL,
+    effectivity_date DATE NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('Draft', 'Approved', 'In force', 'Repealed')),
+    summary TEXT NOT NULL,
+    penalties JSONB NOT NULL DEFAULT '[]'::jsonb,
+    legal_basis TEXT NOT NULL,
+    enforcement TEXT NOT NULL,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    updated_at DATE NOT NULL,
+    CHECK (
+      (enacting_body = 'Sangguniang Bayan' AND barangay_id IS NULL) OR
+      (enacting_body = 'Sangguniang Barangay' AND barangay_id IS NOT NULL)
+    )
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_ordinances_barangay ON ordinances(barangay_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_ordinances_status ON ordinances(status)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_user ON user_sessions(user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON user_sessions(expires_at)`,
 ];
@@ -150,6 +173,6 @@ export async function dropSchema(): Promise<void> {
   const sql = getSql();
   if (!sql) throw new Error("DATABASE_URL is not configured");
   await sql.query(`DROP TABLE IF EXISTS
-    user_sessions, audit_trail, notifications, timeline_entries, actions_taken,
-    attachments, complaints, users, personnel, barangays CASCADE`);
+    user_sessions, ordinances, audit_trail, notifications, timeline_entries,
+    actions_taken, attachments, complaints, users, personnel, barangays CASCADE`);
 }

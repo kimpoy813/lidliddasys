@@ -3,15 +3,16 @@
 import { useId, useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
 import { Select } from "@/components/ui/field";
-import { OrdinanceCard } from "@/components/ordinance/ordinance-card";
+import { OrdinanceRow } from "@/components/ordinance/ordinance-card";
 import type { Barangay, Ordinance } from "@/lib/types";
 
 /**
  * The public ordinance directory.
  *
  * Two questions a visitor actually has: "what applies where I live" and "what
- * happens if I break it". The filter answers the first by barangay, and the
- * cards answer the second with the penalty table.
+ * happens if I break it". The filters answer the first by barangay; the table
+ * answers the second in two columns — the cost of a first offense and the
+ * highest the ordinance can go.
  *
  * Filtering happens in the browser because the whole directory is public and a
  * page of ordinances is a few kilobytes — a server round trip per filter would
@@ -27,6 +28,9 @@ export function OrdinanceDirectory({
   const [barangayId, setBarangayId] = useState<string>("all");
   const [subject, setSubject] = useState<string>("all");
   const [showRepealed, setShowRepealed] = useState(false);
+  // A single control for "I want the detail on all of them", so nobody has to
+  // click eight toggles. `null` means each row keeps its own state.
+  const [expandAll, setExpandAll] = useState<boolean | null>(null);
   const subjectId = useId();
   const placeId = useId();
 
@@ -67,7 +71,7 @@ export function OrdinanceDirectory({
 
   const scopeFor = (o: Ordinance) =>
     o.enactingBody === "Sangguniang Bayan"
-      ? "Applies to all barangays"
+      ? "All barangays"
       : `Barangay ${barangays.find((b) => b.id === o.barangayId)?.name ?? "not set"}`;
 
   const selected = barangays.find((b) => b.id === barangayId);
@@ -75,7 +79,7 @@ export function OrdinanceDirectory({
   return (
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="w-full sm:w-[260px]">
+        <div className="w-full sm:w-[240px]">
           <label htmlFor={placeId} className="mb-1.5 block text-[12.5px] font-medium text-text-muted">
             Your barangay
           </label>
@@ -92,7 +96,7 @@ export function OrdinanceDirectory({
             ))}
           </Select>
         </div>
-        <div className="w-full sm:w-[230px]">
+        <div className="w-full sm:w-[220px]">
           <label htmlFor={subjectId} className="mb-1.5 block text-[12.5px] font-medium text-text-muted">
             Subject
           </label>
@@ -116,7 +120,7 @@ export function OrdinanceDirectory({
             onChange={(e) => setShowRepealed(e.target.checked)}
             className="h-4 w-4 rounded-[4px] border-border-strong accent-[#2551B8]"
           />
-          Include repealed ordinances
+          Include repealed
         </label>
         <p className="text-[12.5px] text-text-muted sm:ml-auto sm:pb-2" aria-live="polite">
           {visible.length} {visible.length === 1 ? "ordinance" : "ordinances"}
@@ -125,17 +129,15 @@ export function OrdinanceDirectory({
       </div>
 
       {selected && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-md border border-border-tint bg-tint-50 px-3.5 py-3">
+        <div className="mt-4 flex items-start gap-2.5 rounded-md border border-border-tint bg-tint-50 px-3.5 py-2.5">
           <span className="flex h-[1.55em] shrink-0 items-center text-text-muted" aria-hidden="true">
             <MapPin size={14} />
           </span>
           <p className="text-[14px] leading-relaxed text-text-secondary">
-            These are the ordinances that apply in{" "}
-            <span className="font-medium text-text-primary">Barangay {selected.name}</span>:
-            the barangay&rsquo;s own ordinances first, then the municipal
-            ordinances that cover every barangay in Lidlidda. Where both cover
-            the same act, the barangay ordinance is the more specific rule and
-            the municipal ordinance still applies if the barangay one is silent.
+            In <span className="font-medium text-text-primary">Barangay {selected.name}</span>, the
+            barangay&rsquo;s own ordinances come first, then the municipal ordinances that cover
+            every barangay. Where both cover the same act, the barangay ordinance is the more
+            specific rule.
           </p>
         </div>
       )}
@@ -146,16 +148,61 @@ export function OrdinanceDirectory({
             No ordinance matches this filter
           </p>
           <p className="mx-auto mt-1 max-w-[42ch] text-[14px] leading-relaxed text-text-muted">
-            Try another subject, or choose all barangays. The municipal
-            ordinances apply everywhere in Lidlidda.
+            Try another subject, or choose all barangays. The municipal ordinances apply everywhere
+            in Lidlidda.
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid gap-4">
-          {visible.map((o) => (
-            <OrdinanceCard key={o.id} ordinance={o} scope={scopeFor(o)} />
-          ))}
-        </div>
+        <>
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <p className="text-[12.5px] text-text-muted">
+              Each row shows what a first offense costs. Open one for the full text.
+            </p>
+            <button
+              type="button"
+              onClick={() => setExpandAll(expandAll === true ? false : true)}
+              className="inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
+            >
+              {expandAll === true ? "Hide all" : "Read everything"}
+            </button>
+          </div>
+
+          <div className="mt-2 overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-border bg-[var(--gray-50)]">
+                    <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
+                      Ordinance
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
+                      Applies to
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
+                      First offense
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
+                      Highest
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 text-right text-[12px] font-medium text-text-muted">
+                      <span className="sr-only">Full text</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((o) => (
+                    <OrdinanceRow
+                      key={`${o.id}-${expandAll}`}
+                      ordinance={o}
+                      scope={scopeFor(o)}
+                      defaultOpen={expandAll === true}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

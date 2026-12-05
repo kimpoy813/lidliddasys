@@ -37,7 +37,7 @@ export function RowActionLink({
   icon: Icon,
   download = false,
   tone = "default",
-  tipSide = "start",
+  tipSide = "top",
 }: {
   href: string;
   /** Accessible name and tooltip. Say what it does to what: "View BA-2026-0001". */
@@ -46,7 +46,7 @@ export function RowActionLink({
   download?: boolean;
   tone?: "default" | "primary";
   /** "end" anchors the tooltip to the right, for the last column in a table. */
-  tipSide?: "start" | "end";
+  tipSide?: "top" | "end";
 }) {
   return (
     <Tooltip label={label} side={tipSide}>

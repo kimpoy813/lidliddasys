@@ -293,7 +293,7 @@ export function AdminShell({
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]"}`}>
           {/* Top bar */}
           <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface/90 px-4 backdrop-blur-md sm:px-6">
-            <Tooltip label="Open navigation menu">
+            <Tooltip label="Open navigation menu" side="bottom-start">
               <button
                 type="button"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
@@ -305,7 +305,7 @@ export function AdminShell({
                 <Menu size={18} aria-hidden="true" />
               </button>
             </Tooltip>
-            <Tooltip label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+            <Tooltip label={collapsed ? "Expand sidebar" : "Collapse sidebar"} side="bottom-start">
               <button
                 type="button"
                 className="hidden h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[var(--gray-100)] hover:text-text-secondary lg:inline-flex"
@@ -357,7 +357,7 @@ export function AdminShell({
                     ? `Notifications, ${unreadNotifications} unread`
                     : "Notifications"
                 }
-                side="end"
+                side="bottom-end"
               >
               <Link
                 href="/admin/notifications"

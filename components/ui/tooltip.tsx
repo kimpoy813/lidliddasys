@@ -21,17 +21,41 @@
  */
 export function Tooltip({
   label,
-  side = "start",
+  side = "top",
   children,
 }: {
   /** The same words as the control's `aria-label`. */
   label: string;
-  /** "end" anchors the bubble to the right; use it at a container's right edge. */
-  side?: "start" | "end";
+  /**
+   * Where the bubble goes. The default suits a table row, where the space above
+   * belongs to the header row and the bubble cannot escape the scroll
+   * container. A control in a sticky top bar must use a `bottom*` side: a bubble
+   * above it lands off the top of the window and gets cut off.
+   *
+   * - `top` — above, centred
+   * - `bottom` — below, centred
+   * - `bottom-start` — below, aligned to the control's left edge
+   * - `bottom-end` — below, aligned to the control's right edge
+   * - `end` — above, aligned to the control's right edge (last column)
+   */
+  side?: "top" | "end" | "bottom" | "bottom-start" | "bottom-end";
   children: React.ReactNode;
 }) {
+  const placement =
+    side === "top"
+      ? ""
+      : side === "end"
+        ? "tip-end"
+        : `tip-below ${
+            side === "bottom"
+              ? "tip-below-mid"
+              : side === "bottom-start"
+                ? "tip-below-start"
+                : "tip-below-end"
+          }`;
+
   return (
-    <span className={`tip ${side === "end" ? "tip-end" : ""}`}>
+    <span className={`tip ${placement}`}>
       {children}
       <span className="tip-bubble" aria-hidden="true">
         {label}

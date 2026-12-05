@@ -637,5 +637,50 @@ check(
   untippedIcons.join("; ")
 );
 
+// --- 20. A tooltip above a control in the top bar is off-screen -----------
+// A bubble placed above a control that sits ~14px below the viewport's top edge
+// renders at a negative offset and is cut off by the window: a tooltip you
+// cannot read. Controls inside the sticky header must place their bubble below.
+// This was a real defect — the bell's label was also too wide to centre near
+// the right edge, so it needs the right-aligned variant as well.
+const headerTools = [];
+for (const file of sources) {
+  const raw = readFileSync(file, "utf8");
+  const rel = file.replace(ROOT, "");
+  for (const m of raw.matchAll(/<header\b([\s\S]{0,240}?)>/g)) {
+    if (!m[1].includes("sticky") && !m[1].includes("fixed")) continue;
+    // The tooltips inside this header: up to the header's closing tag.
+    const after = raw.slice(m.index);
+    const end = after.indexOf("</header>");
+    const region = end === -1 ? after.slice(0, 4000) : after.slice(0, end);
+    // Attribute values can contain `>` inside a JSX expression, so a naive
+    // [^>]* stops inside `{unreadNotifications > 0}`. Skip balanced braces
+    // when scanning for the end of the opening tag.
+    for (const open of region.matchAll(/<Tooltip\b/g)) {
+      const startAt = open.index + "<Tooltip".length;
+      let i = startAt;
+      let depth = 0;
+      for (; i < region.length; i++) {
+        const ch = region[i];
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        else if (ch === ">" && depth === 0) break;
+      }
+      const attrs = region.slice(startAt, i);
+      if (region[i - 1] === "/") continue; // self-closing, wraps nothing
+      const label = (attrs.match(/label="([^"]*)"/) || [])[1] || "dynamic label";
+      const line = raw.slice(0, m.index + open.index).split("\n").length;
+      if (!/side="bottom/.test(attrs)) {
+        headerTools.push(`${rel}:${line} "${label}" sits in the header without side="bottom*"`);
+      }
+    }
+  }
+}
+check(
+  "a tooltip inside the sticky top bar opens below, not off-screen",
+  headerTools.length === 0,
+  headerTools.join("; ")
+);
+
 console.log(`\n${pass}/${pass + fail} craft checks passed`);
 process.exit(fail === 0 ? 0 : 1);

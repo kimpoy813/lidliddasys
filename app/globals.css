@@ -711,9 +711,24 @@ button:disabled,
    client boundary just to show a label. (Marking that module "use client" once
    already broke three pages; see audit-014.)
 
-   Shape: a small dark plate above the control, with a caret. It appears on
-   :hover and :focus-visible so it works for a mouse and a keyboard, and it is
-   aria-hidden because the control it belongs to already has the name. */
+   **Placement is not decoration, it is the correctness of the thing.** The
+   bubble defaults to above the control, which is right inside a table: there
+   the space above a row belongs to the header row, and the bubble stays inside
+   the scroll container and is never clipped. It is wrong in a sticky top bar,
+   where the control sits ~14px below the top of the viewport and a bubble
+   placed above it is cut off by the window edge — a tooltip you cannot read is
+   not a tooltip. So the side is chosen per control (`side` on the component):
+
+     top           above, centred        — table rows, dialog close
+     bottom        below, centred        — space above is the viewport edge
+     bottom-start  below, left-aligned   — left edge controls (menu, collapse)
+     bottom-end    below, right-aligned  — right edge controls (bell, avatar)
+
+   The aligned variants exist for the same reason: a centred bubble on a
+   control near the window's right edge runs past it, and "Notifications, 12
+   unread" is wide enough to be cut in half. Aligning to the control's own edge
+   keeps the bubble inside the window no matter how long the label is.
+*/
 .tip {
   position: relative;
   display: inline-flex;
@@ -721,10 +736,7 @@ button:disabled,
 
 .tip-bubble {
   position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
   z-index: 40;
-  translate: -50% 2px;
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
@@ -740,7 +752,12 @@ button:disabled,
   transition: opacity 110ms ease 60ms, translate 110ms ease 60ms;
 }
 
-/* The caret. */
+/* --- default: above, centred ------------------------------------------- */
+.tip-bubble {
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 2px;
+}
 .tip-bubble::after {
   content: "";
   position: absolute;
@@ -750,11 +767,78 @@ button:disabled,
   border: 4px solid transparent;
   border-top-color: var(--gray-900);
 }
-
 .tip:hover > .tip-bubble,
 .tip:focus-within > .tip-bubble {
   opacity: 1;
   translate: -50% 0;
+}
+
+/* --- above, anchored to the control's right edge ----------------------- */
+.tip-end > .tip-bubble {
+  left: auto;
+  right: 0;
+  translate: 0 2px;
+}
+.tip-end > .tip-bubble::after {
+  left: auto;
+  right: 10px;
+  translate: 0 0;
+}
+.tip-end:hover > .tip-bubble,
+.tip-end:focus-within > .tip-bubble {
+  translate: 0 0;
+}
+
+/* --- below the control -------------------------------------------------- */
+.tip-below > .tip-bubble {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
+.tip-below > .tip-bubble::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--gray-900);
+}
+
+/* below, left-aligned to the control */
+.tip-below-start > .tip-bubble {
+  left: 0;
+  translate: -0 2px;
+}
+.tip-below-start > .tip-bubble::after {
+  left: 9px;
+  translate: 0 0;
+}
+.tip-below-start:hover > .tip-bubble,
+.tip-below-start:focus-within > .tip-bubble {
+  translate: 0 0;
+}
+
+/* below, centred */
+.tip-below-mid > .tip-bubble {
+  left: 50%;
+  translate: -50% 2px;
+}
+.tip-below-mid:hover > .tip-bubble,
+.tip-below-mid:focus-within > .tip-bubble {
+  translate: -50% 0;
+}
+
+/* below, right-aligned to the control */
+.tip-below-end > .tip-bubble {
+  left: auto;
+  right: 0;
+  translate: 0 2px;
+}
+.tip-below-end > .tip-bubble::after {
+  left: auto;
+  right: 9px;
+  translate: 0 0;
+}
+.tip-below-end:hover > .tip-bubble,
+.tip-below-end:focus-within > .tip-bubble {
+  translate: 0 0;
 }
 
 /* In a right-aligned action cell the final control sits hard against the table
@@ -777,23 +861,6 @@ button:disabled,
 .data-table td:last-child .tip:last-child:focus-within > .tip-bubble,
 .data-table td.text-right .tip:last-child:hover > .tip-bubble,
 .data-table td.text-right .tip:last-child:focus-within > .tip-bubble {
-  translate: 0 0;
-}
-
-/* A bubble on the last column would run off the right edge of the table, so the
-   right-most actions anchor their tooltip to the right instead of the centre. */
-.tip-end > .tip-bubble {
-  left: auto;
-  right: 0;
-  translate: 0 2px;
-}
-.tip-end > .tip-bubble::after {
-  left: auto;
-  right: 10px;
-  translate: 0 0;
-}
-.tip-end:hover > .tip-bubble,
-.tip-end:focus-within > .tip-bubble {
   translate: 0 0;
 }
 

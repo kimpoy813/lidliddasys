@@ -36,6 +36,19 @@ const pairs = [
   ["footer heading on primary", "#FFFFFF", "#2551B8", 4.5],
   ["footer demo dot on primary", "#FEC84B", "#2551B8", 3],
 
+  // Admin sidebar: the primary blue used as a structural field, matching the
+  // footer. Text here never drops below white/85; white/70 and lighter fall
+  // under 4.5:1 on #2551B8 and must not be used for labels.
+  ["sidebar nav label on field", "#DEE5F4", "#2551B8", 4.5],
+  ["sidebar group label on field", "#D3DCF1", "#2551B8", 4.5],
+  ["sidebar icon on field", "#D3DCF1", "#2551B8", 3.0],
+  ["sidebar workspace label on inset", "#E9EEF8", "#3B62BF", 4.5],
+  ["sidebar workspace value on inset", "#FFFFFF", "#3B62BF", 4.5],
+  ["sidebar avatar initial on chip", "#1C3E90", "#FFFFFF", 4.5],
+  ["sidebar focus ring on field", "#FFFFFF", "#2551B8", 3.0],
+  // The field border only has to read as a hairline, not carry meaning.
+  ["sidebar hairline on field", "#C3D6FD", "#2551B8", 3.0],
+
   // 10% — accent fields and buttons
   ["white on accent-600", "#FFFFFF", "#2551B8", 4.5],
   ["white on accent-700", "#FFFFFF", "#1C3E90", 4.5],

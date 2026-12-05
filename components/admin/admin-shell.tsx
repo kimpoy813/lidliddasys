@@ -143,9 +143,18 @@ export function AdminShell({
   const nav = role === "super_admin" ? superAdminNav : barangayNav;
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-tint-50">
+    <div className="flex h-full flex-col bg-primary text-white">
+      {/* On the blue field the global accent ring is only 1.54:1, so keyboard
+          focus in the sidebar is drawn in white instead. */}
+      <style>{`
+        .admin-sidebar a:focus-visible,
+        .admin-sidebar button:focus-visible {
+          outline: 2px solid #FFFFFF;
+          outline-offset: 2px;
+        }
+      `}</style>
       {/* Seal + identity */}
-      <div className="flex h-16 shrink-0 items-center border-b border-border-tint px-4">
+      <div className="flex h-16 shrink-0 items-center border-b border-white/20 px-4">
         <Link
           href={role === "super_admin" ? "/admin/municipal" : "/admin/barangay"}
           className="flex items-center gap-2.5"
@@ -153,10 +162,10 @@ export function AdminShell({
           <MunicipalSeal size={32} />
           {!collapsed && (
             <div className="min-w-0 leading-none">
-              <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
+              <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-white">
                 BaraAction
               </div>
-              <div className="mt-1 truncate text-[11.5px] font-medium text-text-muted">
+              <div className="mt-1 truncate text-[11.5px] font-medium text-white/80">
                 Lidlidda, Ilocos Sur
               </div>
             </div>
@@ -165,11 +174,11 @@ export function AdminShell({
       </div>
 
       {!collapsed && (
-        <div className="mx-2.5 mt-2.5 rounded-md border border-border-tint bg-surface px-2.5 py-2">
-          <p className="text-[11.5px] font-medium text-text-muted">
+        <div className="mx-2.5 mt-2.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-2">
+          <p className="text-[11.5px] font-medium text-white/90">
             Workspace
           </p>
-          <p className="mt-0.5 truncate text-[12.5px] font-medium leading-snug text-text-primary">
+          <p className="mt-0.5 truncate text-[12.5px] font-medium leading-snug text-white">
             {workspace}
           </p>
         </div>
@@ -180,7 +189,7 @@ export function AdminShell({
         {nav.map((group) => (
           <div key={group.label}>
             {!collapsed && (
-              <p className="mb-1 px-2 text-[11.5px] font-medium text-text-muted">
+              <p className="mb-1 px-2 text-[11.5px] font-medium text-white/80">
                 {group.label}
               </p>
             )}
@@ -196,13 +205,13 @@ export function AdminShell({
                       className={`flex min-h-8 items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] transition-colors duration-100 ${
                         active
                           ? "bg-surface font-semibold text-accent-700 shadow-xs ring-1 ring-border-tint"
-                          : "font-medium text-text-secondary hover:bg-tint-100 hover:text-text-primary"
+                          : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
                       } ${collapsed ? "justify-center" : ""}`}
                     >
                       <item.icon
                         size={16}
                         strokeWidth={active ? 2 : 1.75}
-                        className={`shrink-0 ${active ? "text-accent-600" : "text-text-muted"}`}
+                        className={`shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
                         aria-hidden="true"
                       />
                       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -216,31 +225,31 @@ export function AdminShell({
       </nav>
 
       {/* Account controls */}
-      <div className="border-t border-border-tint p-2.5">
+      <div className="border-t border-white/20 p-2.5">
         <button
           type="button"
           onClick={() => setUserMenuOpen((v) => !v)}
-          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-tint-100 ${collapsed ? "justify-center" : ""}`}
+          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/10 ${collapsed ? "justify-center" : ""}`}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-100 text-[11px] font-semibold text-accent-700">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-[11px] font-semibold text-accent-700">
             {userName.slice(0, 2).toUpperCase()}
           </span>
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-medium text-text-primary">
+                <span className="block truncate text-[12.5px] font-medium text-white">
                   {userName}
                 </span>
-                <span className="block truncate text-[11px] text-text-muted">
+                <span className="block truncate text-[11px] text-white/80">
                   {userRoleLabel}
                 </span>
               </span>
-              <ChevronDown size={14} className="shrink-0 text-text-faint" aria-hidden="true" />
+              <ChevronDown size={14} className="shrink-0 text-white/80" aria-hidden="true" />
             </>
           )}
         </button>
         {userMenuOpen && !collapsed && (
-          <div className="mt-1 overflow-hidden rounded-md border border-border bg-surface py-1 shadow-lg">
+          <div className="mt-1 overflow-hidden rounded-md border border-border bg-surface py-1 text-text-primary shadow-lg">
             <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <Settings size={13} aria-hidden="true" /> Account settings
             </Link>
@@ -264,7 +273,7 @@ export function AdminShell({
 
       {/* Desktop sidebar */}
       <aside
-        className="fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border-tint bg-tint-50 transition-[width] duration-150 lg:flex"
+        className="admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-accent-700 bg-primary text-white transition-[width] duration-150 lg:flex"
         style={{ width: collapsed ? 72 : "var(--sidebar-width)" }}
       >
         {sidebar}
@@ -285,7 +294,7 @@ export function AdminShell({
             aria-modal="true"
             id="admin-mobile-nav"
             aria-label="Navigation menu"
-            className="drawer-in absolute inset-y-0 left-0 w-[280px] border-r border-border-tint bg-tint-50 shadow-xl outline-none"
+            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[280px] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
           >
             {sidebar}
           </aside>

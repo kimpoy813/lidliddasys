@@ -65,20 +65,16 @@ export default function AboutPage() {
               className="mt-4"
               points={[
                 {
-                  title: "One record, two channels",
-                  body: "A complaint filed online and one filed at the hall are the same object, numbered the same way.",
+                  title: "One record",
+                  body: "Online and walk-in complaints are the same object, numbered the same way.",
                 },
                 {
                   title: "A written history",
-                  body: "Each status change records who made it. The timeline cannot be rewritten.",
+                  body: "Each status change records who made it, and cannot be rewritten.",
                 },
                 {
                   title: "Barangay control",
-                  body: "Each barangay works inside its own records, with municipal oversight above it.",
-                },
-                {
-                  title: "Visible to the complainant",
-                  body: "A resident sees the same status the barangay sees, without asking for it.",
+                  body: "Each barangay works inside its own records, under municipal oversight.",
                 },
               ]}
             />

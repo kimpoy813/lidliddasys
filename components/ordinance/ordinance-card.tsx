@@ -9,7 +9,7 @@ import {
   formatImprisonment,
   offenseLabels,
 } from "@/lib/ordinances";
-import { firstOffense, highestFine, PenaltyLadder } from "@/components/ordinance/penalty-summary";
+import { firstOffense, highestFine } from "@/components/ordinance/penalty-summary";
 
 /**
  * Ordinance surfaces shared by the public directory, the complaint record, and
@@ -143,20 +143,12 @@ function FullOrdinance({ ordinance, scope }: { ordinance: Ordinance; scope: stri
       </div>
 
       <div>
-        <dt className="text-[12px] font-medium text-text-muted">Every offense, in full</dt>
-        <dd className="mt-1.5">
-          <PenaltyLadder ordinance={ordinance} />
-        </dd>
-      </div>
-
-      <div>
-        <dt className="text-[12px] font-medium text-text-muted">Exact schedule</dt>
+        <dt className="text-[12px] font-medium text-text-muted">Penalty by offense</dt>
         <dd className="mt-1.5">
           <PenaltyTable ordinance={ordinance} />
         </dd>
         <p className="mt-2 text-[14px] leading-relaxed text-text-muted">
-          Imprisonment is imposed only by the court, upon conviction. Community service is an
-          alternative the court may allow in place of a fine.
+          Only a court imposes imprisonment; community service may replace a fine.
         </p>
       </div>
 

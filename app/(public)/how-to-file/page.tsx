@@ -157,7 +157,7 @@ export default function HowToFilePage() {
 
         {/* Process — one diagram replaces four paragraphs */}
         <section id="after-filing" className="mt-10 scroll-mt-28">
-          <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-7 sm:px-8">
+          <div className="rounded-lg border border-border bg-surface px-5 py-7 shadow-xs sm:px-8">
             <SectionHead
               title="What happens after you file"
               description="Four stages. Each one is written into your record with a date."
@@ -190,7 +190,7 @@ export default function HowToFilePage() {
         </section>
 
         {/* Office hours — a strip, not a card */}
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-border-tint bg-tint-50 px-5 py-4">
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
           <p className="flex items-center gap-2 text-[13px] text-text-secondary">
             <Clock size={15} className="text-text-muted" aria-hidden="true" />
             <span className="font-medium text-text-primary">Mon to Fri</span> 8:00 AM to 5:00 PM

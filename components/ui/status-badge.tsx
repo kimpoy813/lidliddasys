@@ -14,17 +14,20 @@ const statusStyles: Record<
     border: "var(--accent-100)",
     dot: "var(--accent-500)",
   },
+  // Under Review and Assigned used to be purple and teal. They are steps of
+  // the same open-complaint progression the charts draw, so the badge, the
+  // chart and the status diagram now agree: one status, one family.
   "Under Review": {
-    text: "#5925A8",
-    bg: "#F4F0FE",
-    border: "#E3D8FB",
-    dot: "#7A45D4",
+    text: "var(--accent-700)",
+    bg: "var(--accent-100)",
+    border: "var(--accent-200)",
+    dot: "var(--accent-600)",
   },
   Assigned: {
-    text: "#0E5C72",
-    bg: "#EEF8FA",
-    border: "#CBE9F0",
-    dot: "#0E93B5",
+    text: "var(--navy-700)",
+    bg: "var(--tint-100)",
+    border: "var(--tint-300)",
+    dot: "var(--navy-700)",
   },
   "In Progress": {
     text: "var(--warning-700)",
@@ -96,12 +99,25 @@ export function ChannelLabel({ channel }: { channel: "Online" | "Walk-in" }) {
  * keeping private copies, so a status has one colour everywhere.
  */
 export const STATUS_CHART_COLORS: Record<ComplaintStatus, string> = {
-  Submitted: "#2551B8",
-  "Under Review": "#5925A8",
-  Assigned: "#0E5C72",
-  "In Progress": "#B54708",
-  Resolved: "#067647",
-  Closed: "#98A2B3",
-  Rejected: "#B42318",
-  Reopened: "#93370D",
+  // The open half of the lifecycle is one blue family, deepening as the record
+  // moves toward resolution: light = just filed, darkest = being worked. That
+  // reads as progress on a chart without needing a legend, and it keeps the
+  // chart in the product's own palette instead of borrowing a purple and a
+  // teal that appear nowhere else in the interface.
+  //
+  // The four end states keep their semantic colours, because they mean
+  // something the reader already knows: green = done, grey = filed away,
+  // red = refused. Recolouring those blue would make the chart prettier and
+  // less true.
+  //
+  // Every value here is a token (see app/globals.css), and every one clears
+  // 3:1 on white, which is the floor for a chart mark.
+  Submitted: "var(--accent-400)",
+  "Under Review": "var(--accent-600)",
+  Assigned: "var(--navy-700)",
+  "In Progress": "var(--info-600)",
+  Resolved: "var(--success-600)",
+  Closed: "var(--gray-400)",
+  Rejected: "var(--danger-600)",
+  Reopened: "var(--warning-700)",
 };

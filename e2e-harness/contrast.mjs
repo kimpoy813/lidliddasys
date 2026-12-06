@@ -64,6 +64,35 @@ const pairs = [
   ["accent-500 as UI border on tint-100", "#2551B8", "#E2EAF7", 3.0],
   ["gray-300 as UI border on white", "#D0D5DD", "#FFFFFF", 1.0],
   ["gray-500 as UI border on white", "#667085", "#FFFFFF", 3.0],
+
+  // 10% — the second blue: informational, never action.
+  // A separate hue family (cyan-leaning, ~201deg) so "you can press this" and
+  // "here is something to know" are never the same colour. Same contrast bar
+  // as any other text, because a notice is read, not glanced at.
+  ["info-700 on info-50", "#0A5A87", "#E8F4FB", 4.5],
+  ["info-700 on info-100", "#0A5A87", "#D1E9F7", 4.5],
+  ["info-700 on white", "#0A5A87", "#FFFFFF", 4.5],
+  ["info-600 on white", "#0B6FA4", "#FFFFFF", 4.5],
+  ["info-700 on page ground", "#0A5A87", "#F4F7FC", 4.5],
+  ["info-200 border on white", "#A7D3EE", "#FFFFFF", 1.4],
+
+  // Navy — the institutional field. DESIGN.md has specified #10184A from the
+  // start; --color-brand-navy pointed at neutral gray-900 until this pass.
+  ["white on navy-800", "#FFFFFF", "#10184A", 4.5],
+  ["navy-800 on white", "#10184A", "#FFFFFF", 4.5],
+  ["white on navy-700 (sidebar inset)", "#FFFFFF", "#172B5C", 4.5],
+  ["navy-700 on tint-50", "#172B5C", "#EDF2FA", 4.5],
+
+  // Steel — the quiet half of the family, for a chart series that must not
+  // compete with the action colour.
+  ["steel-500 chart mark on white", "#4E7CC9", "#FFFFFF", 3.0],
+  ["steel-600 text on white", "#3A62A8", "#FFFFFF", 4.5],
+
+  // Chart marks — 3:1 against the plot ground is the floor for a data mark.
+  ["accent-400 chart mark on white", "#5E86E0", "#FFFFFF", 3.0],
+  ["accent-600 chart mark on white", "#2551B8", "#FFFFFF", 3.0],
+  ["navy-700 chart mark on white", "#172B5C", "#FFFFFF", 3.0],
+
 ];
 
 function luminance(hex) {

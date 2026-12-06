@@ -103,7 +103,7 @@ export function Checkbox({
       <input
         id={id}
         type="checkbox"
-        className="mt-0.5 h-4 w-4 cursor-pointer rounded-[4px] border-border-strong accent-[#2551B8]"
+        className="mt-0.5 h-4 w-4 cursor-pointer rounded-[4px] border-border-strong accent-[var(--accent-600)]"
         {...props}
       />
       <span>

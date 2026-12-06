@@ -16,25 +16,25 @@ const steps = [
     n: 1,
     title: "Submit",
     line: "Online, or at the barangay hall",
-    color: "#2551B8",
+    color: "var(--accent-600)",
   },
   {
     n: 2,
     title: "Validate",
     line: "Category and details confirmed",
-    color: "#5925A8",
+    color: "var(--accent-700)",
   },
   {
     n: 3,
     title: "Act",
     line: "Assigned, worked, documented",
-    color: "#B54708",
+    color: "var(--warning-600)",
   },
   {
     n: 4,
     title: "Confirm",
     line: "You close it, or reopen it",
-    color: "#067647",
+    color: "var(--success-600)",
   },
 ];
 
@@ -54,19 +54,19 @@ function ProcessRail() {
           {/* Vertical connector, phone only. */}
           {i < steps.length - 1 && (
             <span
-              className="absolute left-[11px] top-7 bottom-0 w-px bg-[#C9D8EE] sm:hidden"
+              className="absolute left-[11px] top-7 bottom-0 w-px bg-[var(--border-tint)] sm:hidden"
               aria-hidden="true"
             />
           )}
           {/* Horizontal connector, sm and up: from this node to the next. */}
           {i < steps.length - 1 && (
             <span
-              className="absolute left-[30px] right-[-16px] top-[11px] hidden h-px bg-[#C9D8EE] sm:block"
+              className="absolute left-[30px] right-[-16px] top-[11px] hidden h-px bg-[var(--border-tint)] sm:block"
               aria-hidden="true"
             />
           )}
           <span
-            className="relative z-10 flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full border border-[#C9D8EE] bg-surface"
+            className="relative z-10 flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full border border-[var(--border-tint)] bg-surface"
             aria-hidden="true"
           >
             <span className="absolute inset-[5px] rounded-full" style={{ background: step.color }} />
@@ -103,7 +103,7 @@ export function ProcessDiagram() {
 export function VolumeBar({
   value,
   max,
-  color = "#2551B8",
+  color = "var(--accent-600)",
   label,
 }: {
   value: number;
@@ -133,7 +133,7 @@ export function FigureRing({
   value,
   total,
   caption,
-  color = "#2551B8",
+  color = "var(--accent-600)",
   size = 76,
 }: {
   value: number;
@@ -148,7 +148,7 @@ export function FigureRing({
   return (
     <div className="flex items-center gap-4">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="shrink-0">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#D3E0F3" strokeWidth="6" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--tint-200)" strokeWidth="6" />
         <circle
           cx={size / 2}
           cy={size / 2}

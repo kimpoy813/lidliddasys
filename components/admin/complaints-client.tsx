@@ -380,7 +380,7 @@ export function ComplaintsClientView({
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleRow(c.id)}
-                          className="h-4.5 w-4.5 cursor-pointer accent-[#2551B8]"
+                          className="h-4.5 w-4.5 cursor-pointer accent-[var(--accent-600)]"
                           aria-label={`Select ${c.trackingNumber}`}
                         />
                       </td>

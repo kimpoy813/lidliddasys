@@ -85,7 +85,7 @@ export default function AboutPage() {
           </div>
 
           <aside className="space-y-4">
-            <div className="rounded-lg border border-border-tint bg-tint-50 p-5">
+            <div className="rounded-lg border border-border bg-surface p-5 shadow-xs">
               <RecordsShieldIllustration className="mx-auto w-full max-w-[190px]" />
               <h2 className="mt-4 text-[14px] font-semibold text-text-primary">
                 Personal data stays with the case
@@ -111,7 +111,7 @@ export default function AboutPage() {
             {roles.map((role) => (
               <div
                 key={role.title}
-                className="flex h-full flex-col rounded-lg border border-border-tint bg-tint-50 p-5"
+                className="flex h-full flex-col rounded-lg border border-border bg-surface p-5 shadow-xs"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-md bg-surface text-accent-700">
                   {role.icon}

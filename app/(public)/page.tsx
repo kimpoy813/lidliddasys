@@ -97,7 +97,7 @@ export default async function HomePage() {
               <h1 className="rise rise-1 mt-5 text-[40px] font-semibold leading-[1.02] tracking-[-0.034em] text-text-primary sm:text-[52px] lg:text-[58px]">
                 Report a concern.
                 <br />
-                <span className="text-[#3A5A98]">Watch it get fixed.</span>
+                <span className="text-[var(--steel-600)]">Watch it get fixed.</span>
               </h1>
               <p className="rise rise-2 on-tint-secondary mt-5 max-w-[46ch] text-[16px] leading-[1.55] text-text-secondary">
                 One record from the first message to the last action. You get a
@@ -277,7 +277,7 @@ export default async function HomePage() {
           </div>
 
           <div className="space-y-3">
-            <div className="rounded-lg border border-border-tint bg-tint-50 p-4">
+            <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-[14px] font-semibold text-text-primary">
                   Online through the resident portal

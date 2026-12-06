@@ -26,9 +26,38 @@ is organized by typography, rules, and tables rather than by floating cards.
 
 ## Palette
 
-Municipal Navy #10184A (core), Institutional Blue #2346A0 (core), Heritage
-Gold #E6B932 (single accent), with neutral surfaces #F5F6F8 / #FFFFFF and
-text #182230. Red and green are reserved for semantic states only.
+One blue family, split into four roles, plus neutrals and four semantic states.
+Every value is a token in `app/globals.css`; no component writes its own colour
+and `e2e-harness/palette.mjs` fails the build if one does.
+
+**The 60-30-10 split, measured.** Neutral ground 60%, tinted civic surfaces
+30%, saturated accent 10%. This is not an intention, it is a gate: `palette.mjs`
+counts the backgrounds actually painted on the public pages and fails outside
+45–70 / 20–40 / 3–16%. When the rule was first checked it read **47.8 / 43.5 /
+8.6** — the tint had quietly swollen to do the accent's job, because every new
+aside reached for `bg-tint-50` until the tint *was* the page. Support panels are
+now neutral cards; tint is reserved for structural bands that organise a page.
+
+**Four roles, one hue arc (219–230deg, with the info family at ~201):**
+
+| Role | Tokens | What it means |
+|---|---|---|
+| Action | `accent-500/600/700` | "You can press this." Buttons, links, the selected nav item. |
+| Structure | `accent-50/100` through `accent-900`, `navy-700/800` | Tinted bands, borders, chart ramps, the sidebar and footer fields. |
+| Information | `info-50/100/700` | "Here is something to know." Notices, help asides, the info toast. Deliberately a second hue so a notice never looks like a button. |
+| Quiet | `steel-500/600` | A chart series that must not compete with the action colour. |
+
+`accent-400` is the lightest step allowed to carry meaning on white (3.52:1).
+`accent-300` and below are surfaces and borders only — they are decorative
+weight, and using one for text would fail contrast.
+
+**Navy #10184A** is the institutional field. It was named here from the first
+pass, but `--color-brand-navy` was aliased to neutral `gray-900`, so the printed
+report header was near-black rather than navy; that is now fixed.
+
+**Red, green and amber are semantic only** — refused, done, needs attention.
+They are never used to mean "section two". A second blue exists precisely so
+they don't have to.
 
 ## Typography
 

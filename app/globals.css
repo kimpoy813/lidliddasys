@@ -24,15 +24,52 @@
   --gray-900: #101828;
   --gray-950: #0C111D;
 
-  /* Identity — a single ink accent, deeper and cooler than before */
+  /* Identity — one blue family, ten steps, no gaps.
+     A ramp with holes forces a component to reach for a raw hex, which is how
+     a palette drifts. Every step below is monotonic in luminance (each next
+     step is darker), and every step is in the same hue arc (219-230deg), so
+     "lighter blue" and "darker blue" never accidentally mean "different blue".
+
+     50-200 are surfaces, 300-400 are borders and chart marks, 500-600 are
+     controls, 700-900 are text on light ground and structural fields.        */
   --accent-50: #EEF4FF;
   --accent-100: #DCE7FE;
   --accent-200: #C3D6FD;
+  --accent-300: #A9C2F2;
+  --accent-400: #5E86E0;
   --accent-500: #3B6FE0;
   --accent-600: #2551B8;
   --accent-700: #1C3E90;
   --accent-800: #162F6E;
   --accent-900: #10224F;
+
+  /* Informational blue — a second voice, not a second accent.
+     The action blue above means "you can press this". It must not also mean
+     "here is some background". This cyan-leaning family (hue ~201deg) carries
+     explanation and reference: a neutral notice, an info toast, a "how this
+     works" aside. It is deliberately 20deg away from the action blue so a
+     reader can tell the two apart, and it is only ever used at 50/100/700. */
+  --info-50: #E8F4FB;
+  --info-100: #D1E9F7;
+  --info-200: #A7D3EE;
+  --info-500: #1384BF;
+  --info-600: #0B6FA4;
+  --info-700: #0A5A87;
+
+  /* Navy — the institutional field, and the darkest step of the same family.
+     DESIGN.md has named #10184A as the municipal navy since the first pass,
+     but --color-brand-navy was aliased to neutral gray-900, so the printed
+     report header was near-black rather than navy. This restores the colour
+     the design document actually specifies, at the same contrast (16.8:1). */
+  --navy-600: #1E3A78;
+  --navy-700: #172B5C;
+  --navy-800: #10184A;
+  --navy-900: #0A1030;
+
+  /* Steel — a desaturated blue for chart series that must read as quiet
+     alongside the saturated action colour. Same hue, half the saturation. */
+  --steel-500: #4E7CC9;
+  --steel-600: #3A62A8;
 
   /* Semantics — matched saturation so no one status shouts */
   --success-50: #ECFDF3;
@@ -89,6 +126,13 @@
   --success: var(--success-600);
   --warning: var(--warning-600);
   --danger: var(--danger-600);
+  --info: var(--info-600);
+
+  /* Structural fields. The sidebar and footer are the same blue on purpose:
+     one field, one meaning ("this is the system's chrome"), not two brands. */
+  --field: var(--accent-600);
+  --field-hover: var(--accent-700);
+  --field-inset: var(--navy-700);
 
   /* Text-on-semantic — the only colours allowed on a filled semantic button.
      The skill's token layer names these `on-primary` / `on-danger`; keeping
@@ -146,7 +190,7 @@
   --color-tint-200: var(--tint-200);
   --color-tint-300: var(--tint-300);
 
-  --color-brand-navy: var(--gray-900);
+  --color-brand-navy: var(--navy-800);
   --color-brand-blue: var(--accent-600);
   --color-brand-gold: var(--warning-600);
   --color-brand-red: var(--danger-600);
@@ -171,9 +215,34 @@
   --color-accent-50: var(--accent-50);
   --color-accent-100: var(--accent-100);
   --color-accent-200: var(--accent-200);
+  --color-accent-300: var(--accent-300);
+  --color-accent-400: var(--accent-400);
   --color-accent-500: var(--accent-500);
   --color-accent-600: var(--accent-600);
   --color-accent-700: var(--accent-700);
+  --color-accent-800: var(--accent-800);
+  --color-accent-900: var(--accent-900);
+
+  --color-info-50: var(--info-50);
+  --color-info-100: var(--info-100);
+  --color-info-200: var(--info-200);
+  --color-info-500: var(--info-500);
+  --color-info-600: var(--info-600);
+  --color-info-700: var(--info-700);
+
+  --color-navy-600: var(--navy-600);
+  --color-navy-700: var(--navy-700);
+  --color-navy-800: var(--navy-800);
+  --color-navy-900: var(--navy-900);
+
+  --color-steel-500: var(--steel-500);
+  --color-steel-600: var(--steel-600);
+
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
+  --color-field-inset: var(--field-inset);
+
+  --color-info: var(--info);
 
   --color-success-50: var(--success-50);
   --color-success-200: var(--success-200);

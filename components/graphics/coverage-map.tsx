@@ -7,7 +7,17 @@
  * Cells step through the tint ramp, so the whole graphic stays in the 30%
  * field colour rather than introducing a new hue.
  */
-const ramp = ["#E2EAF7", "#C9D8EE", "#A9C2E8", "#7EA6DC", "#4E7CC9", "#2551B8"];
+// The accent ramp itself, not a hand-copied scale. Two of these six used to be
+// one-off blues that matched no token, so the map's darkest step and the
+// button beside it were different blues that looked like a mistake.
+const ramp = [
+  "var(--tint-100)",
+  "var(--tint-300)",
+  "var(--accent-300)",
+  "var(--accent-400)",
+  "var(--steel-500)",
+  "var(--accent-600)",
+];
 
 export function CoverageMap({
   barangays,

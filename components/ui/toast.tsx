@@ -81,10 +81,13 @@ const toneStyles: Record<
     color: "var(--danger-700)",
     accent: "var(--danger-600)",
   },
+  // Info is the second blue, not a tint of the action blue. "You can press
+  // this" and "here is something to know" are different messages, and reusing
+  // one colour for both is what made every notice look like a button.
   info: {
     icon: Info,
-    color: "var(--accent-700)",
-    accent: "var(--accent-600)",
+    color: "var(--info-700)",
+    accent: "var(--info-600)",
   },
 };
 

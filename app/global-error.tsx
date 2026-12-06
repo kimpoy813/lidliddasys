@@ -67,7 +67,7 @@ export default function GlobalError({
               padding: "0 18px",
               borderRadius: 8,
               border: "none",
-              background: "#2551B8",
+              background: "var(--accent-600)",
               color: "#FFFFFF",
               fontSize: 14,
               fontWeight: 500,

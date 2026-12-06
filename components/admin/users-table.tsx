@@ -14,7 +14,7 @@ import type { User } from "@/lib/types";
 
 const roleLabels = {
   super_admin: { label: "Super Administrator", color: "#0C111D", bg: "#EEF4FF" },
-  barangay_admin: { label: "Barangay Administrator", color: "#0E5C72", bg: "#EEF8FA" },
+  barangay_admin: { label: "Barangay Administrator", color: "var(--info-600)", bg: "#EEF8FA" },
   resident: { label: "Resident", color: "#526071", bg: "#F2F4F7" },
 };
 

@@ -104,7 +104,7 @@ export default function HelpPage() {
               description="The flow, plus the three states that end or restart a record."
             />
 
-            <div className="mt-5 rounded-lg border border-border-tint bg-tint-50 p-4 sm:p-5">
+            <div className="mt-5 rounded-lg border border-border bg-surface p-4 shadow-xs sm:p-5">
               <StatusFlow />
             </div>
 

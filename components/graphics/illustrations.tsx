@@ -18,13 +18,16 @@
  *   2. A label must fit inside the shape drawn around it. A stamp that
  *      overflows its own border was this file's original defect.
  */
-const ink = "#101828";
-const soft = "#8FAFD6";
-const line = "#C9D8EE";
-const field = "#EDF2FA";
-const accent = "#2551B8";
-const accentDeep = "#1C3E90";
-const paper = "#FFFFFF";
+// Tokens. An illustration sits inside the page, so it has to be able to follow
+// the palette when the palette changes; four raw hexes here were the reason
+// these drawings had a blue that appeared nowhere else.
+const ink = "var(--text-primary)";
+const soft = "var(--tint-400)";
+const line = "var(--border-tint)";
+const field = "var(--tint-50)";
+const accent = "var(--accent-600)";
+const accentDeep = "var(--accent-700)";
+const paper = "var(--surface)";
 
 /**
  * Handing a form across a counter: two people with heads, shoulders and a

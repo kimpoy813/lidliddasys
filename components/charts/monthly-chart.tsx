@@ -79,7 +79,7 @@ export function CategoryBarChart({
             <span className="text-text-secondary truncate">{row.category}</span>
             <span className="tnum font-medium text-text-primary shrink-0">{row.count}</span>
           </div>
-          <div className="mt-1.5 h-2 rounded-md bg-[#EEF1F5] overflow-hidden">
+          <div className="mt-1.5 h-2 rounded-md bg-tint-100 overflow-hidden">
             <div
               className="h-full rounded-md bg-brand-blue"
               style={{ width: `${(row.count / max) * 100}%` }}
@@ -107,7 +107,7 @@ export function BarangayBarChart({
             <span className="w-[104px] shrink-0 text-[13px] text-text-secondary truncate">
               {row.barangay}
             </span>
-            <div className="flex-1 h-2.5 rounded-md bg-[#EEF1F5] overflow-hidden">
+            <div className="flex-1 h-2.5 rounded-md bg-tint-100 overflow-hidden">
               <div
                 className="h-full rounded-md bg-brand-blue"
                 style={{ width: `${(row.total / max) * 100}%` }}
@@ -136,7 +136,7 @@ export function StatusDonut({
     <div className="flex items-center gap-6">
       <div className="relative shrink-0">
         <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true" focusable="false">
-          <circle cx="70" cy="70" r={radius} fill="none" stroke="#EEF1F5" strokeWidth="18" />
+          <circle cx="70" cy="70" r={radius} fill="none" stroke="var(--gray-100)" strokeWidth="18" />
           {data.map((slice, sliceIndex) => {
             const fraction = total === 0 ? 0 : slice.count / total;
             const dash = fraction * circumference;
@@ -200,7 +200,7 @@ export function StatusDonut({
 export function AgeingChart({ data }: { data: Array<{ bucket: string; count: number }> }) {
   const max = Math.max(1, ...data.map((d) => d.count));
   // Oldest last in the array; the chart reads left-to-right from fresh to stale.
-  const colour = ["#2551B8", "#4E7CC9", "#B54708", "#B42318"];
+  const colour = ["var(--accent-600)", "var(--steel-500)", "#B54708", "#B42318"];
 
   return (
     <div className="space-y-3">

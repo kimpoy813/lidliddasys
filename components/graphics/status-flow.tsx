@@ -1,4 +1,5 @@
 import type { ComplaintStatus } from "@/lib/types";
+import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 
 /**
  * Status flow.
@@ -18,16 +19,19 @@ import type { ComplaintStatus } from "@/lib/types";
  * a dashed curve cannot explain itself at any size.
  */
 const tint = {
-  line: "#C9D8EE",
-  rail: "#2551B8",
-  railSoft: "#A9C2E8",
-  node: "#2551B8",
-  nodeSoft: "#8FAFD6",
-  text: "#101828",
-  textMuted: "#59677B",
-  success: "#067647",
-  warning: "#B54708",
-  danger: "#B42318",
+  // Tokens, not raw hexes. `railSoft` and `nodeSoft` were one-off blues
+  // (var(--accent-300), var(--tint-400)) that sat between the accent steps and matched none of
+  // them; they are now the ramp's own light steps.
+  line: "var(--border-tint)",
+  rail: "var(--accent-600)",
+  railSoft: "var(--accent-300)",
+  node: "var(--accent-600)",
+  nodeSoft: "var(--tint-400)",
+  text: "var(--text-primary)",
+  textMuted: "var(--text-muted)",
+  success: "var(--success-600)",
+  warning: "var(--warning-600)",
+  danger: "var(--danger-600)",
 };
 
 type Stage = {
@@ -37,13 +41,22 @@ type Stage = {
   color: string;
 };
 
+/**
+ * The stages of a live complaint, in order.
+ *
+ * The colour of each stage comes from `STATUS_CHART_COLORS`, the same map the
+ * admin charts and the status badge read. Before this, a status had three
+ * different colours depending on where you looked: "Under Review" was royal
+ * blue in a table, purple in a chart and teal in this diagram. One status, one
+ * colour — otherwise the legend is teaching three languages at once.
+ */
 const live: Stage[] = [
-  { status: "Submitted", short: "Submitted", caption: "You filed it", color: tint.rail },
-  { status: "Under Review", short: "Under Review", caption: "Barangay validates", color: "#5925A8" },
-  { status: "Assigned", short: "Assigned", caption: "Personnel named", color: "#0E5C72" },
-  { status: "In Progress", short: "In Progress", caption: "Work is done", color: tint.warning },
-  { status: "Resolved", short: "Resolved", caption: "You are asked", color: tint.success },
-  { status: "Closed", short: "Closed", caption: "You confirmed", color: "#475467" },
+  { status: "Submitted", short: "Submitted", caption: "You filed it", color: STATUS_CHART_COLORS.Submitted },
+  { status: "Under Review", short: "Under Review", caption: "Barangay validates", color: STATUS_CHART_COLORS["Under Review"] },
+  { status: "Assigned", short: "Assigned", caption: "Personnel named", color: STATUS_CHART_COLORS.Assigned },
+  { status: "In Progress", short: "In Progress", caption: "Work is done", color: STATUS_CHART_COLORS["In Progress"] },
+  { status: "Resolved", short: "Resolved", caption: "You are asked", color: STATUS_CHART_COLORS.Resolved },
+  { status: "Closed", short: "Closed", caption: "You confirmed", color: STATUS_CHART_COLORS.Closed },
 ];
 
 export function StatusFlow({
@@ -89,7 +102,7 @@ export function StatusFlow({
                 className="relative z-10 flex h-[19px] w-[19px] shrink-0 items-center justify-center self-start rounded-full border-2 leading-none"
                 style={{
                   borderColor: filled ? stage.color : tint.nodeSoft,
-                  background: filled ? stage.color : "#FFFFFF",
+                  background: filled ? stage.color : "var(--surface)",
                 }}
                 aria-hidden="true"
               >

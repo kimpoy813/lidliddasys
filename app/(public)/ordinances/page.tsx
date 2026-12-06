@@ -42,7 +42,7 @@ export default async function OrdinancesPage() {
       <PageIntro
         eyebrow="Reference"
         title="Ordinances and penalties"
-        description="What each barangay in Lidlidda requires, and what a violation carries. Every entry states its legal basis and the barangay it covers."
+        description="What applies in each barangay, and what a violation carries."
         aside={
           <div className="flex flex-col gap-1.5 text-[12.5px] text-text-muted">
             <span>
@@ -88,7 +88,7 @@ export default async function OrdinancesPage() {
               </span>
             </p>
             <p className="mt-1 text-[12px] leading-snug text-text-muted">
-              The municipal ordinances apply in every barangay regardless
+              Municipal ordinances apply everywhere
             </p>
           </div>
         </div>
@@ -97,7 +97,6 @@ export default async function OrdinancesPage() {
           <SectionHead
             eyebrow="Directory"
             title="What applies in your barangay"
-            description="Choose your barangay to see its own ordinances and the municipal ordinances that cover it."
             action={<ArrowLink href="/how-to-file#categories">Complaint categories</ArrowLink>}
           />
           <div className="mt-6">
@@ -109,25 +108,25 @@ export default async function OrdinancesPage() {
           <SectionHead
             eyebrow="How a local law is made"
             title="From session to enforcement"
-            description="An ordinance is not enforceable the day it is passed. The steps below are the ones that decide which date a violation is judged against."
+            description="Not enforceable the day it is passed. These steps decide which date a violation is judged against."
           />
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 title: "Passed",
-                body: "The sanggunian approves the ordinance and the presiding officer signs it. For a barangay ordinance, the punong barangay signs on behalf of the sangguniang barangay.",
+                body: "The sanggunian approves it and the presiding officer signs.",
               },
               {
                 title: "Posted",
-                body: "The text is posted in a public place for at least three consecutive weeks, in English or Filipino and in the language most residents understand.",
+                body: "Posted publicly for three weeks, in English or Filipino and in the local language.",
               },
               {
                 title: "Reviewed",
-                body: "A barangay ordinance goes to the Sangguniang Bayan within ten days. If no action is taken within thirty days, it is deemed consistent.",
+                body: "A barangay ordinance goes to the Sangguniang Bayan within ten days.",
               },
               {
                 title: "In force",
-                body: "It takes effect on the date it sets, or after posting. Only from that date can a violation be cited.",
+                body: "From its effectivity date, and only then, can a violation be cited.",
               },
             ].map((step, i) => (
               <li key={step.title} className="rounded-lg border border-border bg-surface p-4 shadow-xs">
@@ -154,21 +153,17 @@ export default async function OrdinancesPage() {
               If you are told to pay a fine
             </h2>
             <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
-              The highest fine currently in force in this directory is{" "}
+              Nothing here can demand more than{" "}
               <span className="tnum font-medium text-text-primary">
                 {formatFine(highestMunicipal)}
               </span>{" "}
-              for a municipal ordinance, and{" "}
+              for a municipal ordinance or{" "}
               <span className="tnum font-medium text-text-primary">₱1,000</span>{" "}
-              for a barangay ordinance. A demand above those amounts is outside
-              what the sanggunian that enacted the ordinance could impose, and
-              you can ask for the certified copy before paying.
+              for a barangay one. Above that, ask for the certified copy.
             </p>
             <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
-              A fine is paid to the barangay or municipal treasurer and is
-              receipted. A barangay tanod may issue a citation, but may not
-              collect a fine in cash on the street, and may not detain anyone.
-              Only a court imposes imprisonment.
+              Pay the treasurer and keep the receipt. A tanod may cite you, but
+              may not take cash or detain you. Only a court imposes imprisonment.
             </p>
             <Link
               href="/help"
@@ -182,10 +177,10 @@ export default async function OrdinancesPage() {
             <h2 className="text-[15px] font-semibold text-text-primary">Statuses in this directory</h2>
             <dl className="mt-3.5 space-y-3 text-[13px]">
               {[
-                { status: "In force" as const, text: "Enforceable today. A violation may be cited under it." },
-                { status: "Approved" as const, text: "Passed and posted, but not yet effective. Nothing can be cited under it yet." },
-                { status: "Draft" as const, text: "Proposed. Listed so residents can read it before the session." },
-                { status: "Repealed" as const, text: "No longer enforceable, kept to check violations that happened earlier." },
+                { status: "In force" as const, text: "Can be cited today." },
+                { status: "Approved" as const, text: "Posted, not yet effective." },
+                { status: "Draft" as const, text: "Proposed. Nothing can be cited." },
+                { status: "Repealed" as const, text: "No longer enforceable." },
               ].map((row) => (
                 <div key={row.status} className="flex flex-col gap-1 border-b border-[var(--gray-100)] pb-2.5 last:border-b-0 last:pb-0">
                   <dt>

@@ -48,33 +48,37 @@ export function ChartPanel({
 }
 
 export const chartColors = {
-  blue: "#2551B8",
-  navy: "#0C111D",
-  blueMuted: "#84ADFF",
-  gold: "#B54708",
-  green: "#067647",
-  slate: "#98A2B3",
-  red: "#B42318",
-  grid: "#E2EAF7",
-  axis: "#64748B",
+  // Every series colour is a token, so a chart can never drift from the
+  // interface it sits in. `blueMuted` was a raw #84ADFF that appears nowhere
+  // else in the product; it is now the first structural step of the accent
+  // ramp, which is what "a lighter blue" is supposed to mean here.
+  blue: "var(--accent-600)",
+  navy: "var(--navy-800)",
+  blueMuted: "var(--accent-400)",
+  gold: "var(--warning-600)",
+  green: "var(--success-600)",
+  slate: "var(--gray-400)",
+  red: "var(--danger-600)",
+  grid: "var(--tint-100)",
+  axis: "var(--text-muted)",
 };
 
 export const tooltipStyle = {
   contentStyle: {
-    backgroundColor: "#FFFFFF",
-    border: "1px solid #E4E7EC",
+    backgroundColor: "var(--surface)",
+    border: "1px solid var(--border)",
     borderRadius: "8px",
     fontSize: "13px",
     padding: "8px 12px",
-    boxShadow: "0 8px 24px -8px rgba(16,24,40,0.14)",
+    boxShadow: "var(--shadow-lg)",
   },
   labelStyle: {
-    color: "#182230",
+    color: "var(--text-primary)",
     fontWeight: 600,
     marginBottom: "4px",
   },
   itemStyle: {
-    color: "#526071",
+    color: "var(--text-secondary)",
     padding: 0,
   },
 };

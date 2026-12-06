@@ -118,7 +118,7 @@ export function OrdinanceDirectory({
             type="checkbox"
             checked={showRepealed}
             onChange={(e) => setShowRepealed(e.target.checked)}
-            className="h-4 w-4 rounded-[4px] border-border-strong accent-[#2551B8]"
+            className="h-4 w-4 rounded-[4px] border-border-strong accent-[var(--accent-600)]"
           />
           Include repealed
         </label>

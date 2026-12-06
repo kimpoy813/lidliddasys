@@ -26,9 +26,13 @@ export const metadata: Metadata = {
 const statusColors = STATUS_CHART_COLORS;
 
 function buildChannelData(complaints: Complaint[]) {
+  // Two channels, two blues — the report came in through a screen or through
+  // the door, which is a difference of medium, not of urgency. The old pair
+  // spent the warning amber on "Walk-in" and read as if walk-ins were a
+  // problem. Steel is the quiet half of the blue family, made for exactly this.
   return [
-    { label: "Online", value: complaints.filter((c) => c.channel === "Online").length, color: "#2551B8" },
-    { label: "Walk-in", value: complaints.filter((c) => c.channel === "Walk-in").length, color: "#B54708" },
+    { label: "Online", value: complaints.filter((c) => c.channel === "Online").length, color: "var(--accent-600)" },
+    { label: "Walk-in", value: complaints.filter((c) => c.channel === "Walk-in").length, color: "var(--steel-500)" },
   ];
 }
 

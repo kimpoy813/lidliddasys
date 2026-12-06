@@ -73,7 +73,7 @@ export default function PrivacyPage() {
           </aside>
 
           <div className="max-w-[70ch]">
-            <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-4">
+            <div className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
               <p className="text-[14px] leading-relaxed text-text-primary">
                 This notice explains how personal information is collected, used,
                 and protected when you use BaraAction.

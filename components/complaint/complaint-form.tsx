@@ -662,7 +662,7 @@ function ComplaintFormState({
                         value={option.value}
                         checked={form.priority === option.value}
                         onChange={(e) => update("priority", e.target.value)}
-                        className="mt-0.5 h-5 w-5 accent-[#2551B8]"
+                        className="mt-0.5 h-5 w-5 accent-[var(--accent-600)]"
                       />
                       <span>
                         <span className="block text-[15px] font-semibold text-text-primary">
@@ -744,8 +744,8 @@ function ComplaintFormState({
                 </ul>
               )}
 
-              <div className="flex items-start gap-2.5 rounded-md border border-border bg-[var(--gray-50)] px-3 py-2.5">
-                <span className="flex h-[1.625em] shrink-0 items-center text-brand-blue">
+              <div className="flex items-start gap-2.5 rounded-md border border-[var(--info-200)] bg-info-50 px-3 py-2.5">
+                <span className="flex h-[1.625em] shrink-0 items-center text-info-700">
                   <Info size={18} aria-hidden="true" />
                 </span>
                 <p className="text-[14px] leading-relaxed text-text-secondary">

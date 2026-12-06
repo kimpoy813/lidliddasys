@@ -1,44 +1,11 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  MapPin,
-  Phone,
-  Mail,
-  FileCheck2,
-  Search,
-  Building2,
-  ShieldCheck,
-  Inbox,
-} from "lucide-react";
+import { ArrowRight, MapPin, Phone, Mail, Inbox } from "lucide-react";
 import { ServiceDirectory } from "@/components/public/service-directory";
 import { PointList, IconRow } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { SealCrest } from "@/components/brand/seal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints } from "@/lib/repository";
-
-const points = [
-  {
-    icon: <FileCheck2 size={16} strokeWidth={1.75} aria-hidden="true" />,
-    title: "A number you keep",
-    body: "Every complaint is issued a tracking number the moment it is recorded.",
-  },
-  {
-    icon: <Search size={16} strokeWidth={1.75} aria-hidden="true" />,
-    title: "Every action logged",
-    body: "Status changes record who made them and when, and nothing is deleted.",
-  },
-  {
-    icon: <Building2 size={16} strokeWidth={1.75} aria-hidden="true" />,
-    title: "Two ways in",
-    body: "File online, or have a Barangay Administrator record it at the hall.",
-  },
-  {
-    icon: <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />,
-    title: "Scoped access",
-    body: "A barangay sees its own records. The municipal office sees the whole picture.",
-  },
-];
 
 /**
  * The four answers a first-time visitor actually asks, cut to a sentence each.
@@ -47,19 +14,19 @@ const points = [
 const faqs = [
   {
     q: "Who may file?",
-    a: "Any resident of a participating barangay, online or in person. Anonymous filing is allowed, though a contact number lets the barangay update you.",
+    a: "Any resident of a participating barangay, online or in person. Anonymous filing is allowed.",
   },
   {
     q: "What do I need?",
-    a: "The barangay where it happened, a description, the date and place, and photographs if you have them.",
+    a: "The barangay, a description, the date and place, and photos if you have them.",
   },
   {
     q: "How long does it take?",
-    a: "It depends on the concern. The record shows every step, so you can see where it is without calling.",
+    a: "It depends. The record shows every step, so you never have to call.",
   },
   {
     q: "Who can see it?",
-    a: "The barangay handling it and the DILG Municipal Office. Contact details are handled under the Data Privacy Act.",
+    a: "The barangay handling it and the DILG Municipal Office, under the Data Privacy Act.",
   },
 ];
 
@@ -97,7 +64,7 @@ export default async function HomePage() {
               <h1 className="rise rise-1 mt-5 text-[40px] font-semibold leading-[1.02] tracking-[-0.034em] text-text-primary sm:text-[52px] lg:text-[58px]">
                 Report a concern.
                 <br />
-                <span className="text-[#3A5A98]">Watch it get fixed.</span>
+                <span className="text-[var(--steel-600)]">Watch it get fixed.</span>
               </h1>
               <p className="rise rise-2 on-tint-secondary mt-5 max-w-[46ch] text-[16px] leading-[1.55] text-text-secondary">
                 One record from the first message to the last action. You get a
@@ -212,10 +179,16 @@ export default async function HomePage() {
                 Four stages, one record
               </h2>
               <p className="on-tint-secondary mt-3 max-w-[44ch] text-[14px] leading-relaxed text-text-secondary">
-                Online and walk-in complaints enter the same queue. Each stage is
-                written down, so the history stays auditable.
+                Online and walk-in complaints enter the same queue. Every stage
+                is written down.
               </p>
-              <PointList points={points} tint className="mt-6" />
+              <Link
+                href="/how-to-file"
+                className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
+              >
+                How to file
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </div>
             <div className="rounded-lg border border-border-tint bg-surface p-5 shadow-xs sm:p-7">
               <ProcessDiagram />
@@ -238,31 +211,27 @@ export default async function HomePage() {
       >
         <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:gap-16">
           <div>
-            <p className="section-mark">Accountability</p>
+            <p className="section-mark">Your record</p>
             <h2
               id="accountability-heading"
               className="mt-2.5 max-w-[26ch] text-[30px] font-semibold leading-[1.12] tracking-[-0.026em] text-text-primary"
             >
-              Built for residents, reviewed by the municipality
+              You see what the barangay sees
             </h2>
             <PointList
               className="mt-6"
               points={[
                 {
-                  title: "Who filed, who acted",
-                  body: "Every record names its complainant, its assignment, and the personnel who worked it.",
+                  title: "One tracking number",
+                  body: "The same number online, at the hall, and on every notice.",
                 },
                 {
                   title: "Nothing is erased",
-                  body: "Status history is append-only, which is what makes the audit trail worth reading.",
+                  body: "Status history is append-only, so the audit trail is worth reading.",
                 },
                 {
-                  title: "Barangay-scoped",
-                  body: "Each barangay administrator works only inside their own records.",
-                },
-                {
-                  title: "Data Privacy Act",
-                  body: "Personal details are limited to what processing the complaint requires.",
+                  title: "Your barangay only",
+                  body: "Records stay inside the barangay handling them, with municipal oversight.",
                 },
               ]}
             />
@@ -277,7 +246,7 @@ export default async function HomePage() {
           </div>
 
           <div className="space-y-3">
-            <div className="rounded-lg border border-border-tint bg-tint-50 p-4">
+            <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-[14px] font-semibold text-text-primary">
                   Online through the resident portal

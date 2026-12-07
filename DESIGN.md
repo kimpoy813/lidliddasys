@@ -17,65 +17,105 @@ Residents of participating barangays, barangay administrators, and the DILG
 Municipal Office. Many users have limited digital literacy and use ordinary
 office computers or mobile phones.
 
-## Visual language
+## Visual language — "Ledger" (2026-12)
 
-Civic documentary. The design borrows from official records, ledgers, and
-printed forms rather than from SaaS dashboards. The municipal seal, a heritage
-gold rule, and a disciplined navy field form the identity motif. Information
-is organized by typography, rules, and tables rather than by floating cards.
+The system is named for the thing it is: a records office. The page is a sheet
+of warm paper, the structure is ink, and the only colour that behaves like a
+stamp is vermilion. Nothing floats, nothing lifts, and nothing is rounder than a
+2px corner. Information is organised by rules, rules of type, and numbered
+dockets — not by cards with shadows.
 
-## Palette
+Three things carry the identity:
 
-One blue family, split into four roles, plus neutrals and four semantic states.
-Every value is a token in `app/globals.css`; no component writes its own colour
-and `e2e-harness/palette.mjs` fails the build if one does.
+1. **A paper ground with ink plates.** Warm paper (`--paper-50 #FAF8F3`, ground
+   `#F6F3EC`) with true ink text (`--ink-900 #141310`) rather than the cool
+   navy-grey the previous edition used. The admin sidebar, the footer and the
+   auth statement panel are ink-navy **plates** (`--field #0F1C31`) — the same
+   field on all three, gated by `palette.mjs`.
+2. **One vermilion stamp.** `--stamp-600 #B23A22` is reserved for the thing that
+   needs a person: the current timeline node, an urgent marker, "reopen",
+   the active nav underline, the primary accent in the register. It is never
+   used to mean "section two". Marine (`--accent-*`, hue 205–230) does the
+   structural and action work the stamp must not.
+3. **Gold as a hairline, not a colour.** `--gold-500 #B08430` appears as a 2px
+   top rule on the page shells, a square in a `section-mark` eyebrow, and a left
+   rule on a note that must be read. It is never a fill behind text.
 
-**The 60-30-10 split, measured.** Neutral ground 60%, tinted civic surfaces
-30%, saturated accent 10%. This is not an intention, it is a gate: `palette.mjs`
-counts the backgrounds actually painted on the public pages and fails outside
-45–70 / 20–40 / 3–16%. When the rule was first checked it read **47.8 / 43.5 /
-8.6** — the tint had quietly swollen to do the accent's job, because every new
-aside reached for `bg-tint-50` until the tint *was* the page. Support panels are
-now neutral cards; tint is reserved for structural bands that organise a page.
+### The mark
 
-**Four roles, one hue arc (219–230deg, with the info family at ~201):**
+BaraAction is not the municipality, so it does not wear the municipality's
+seal as its own face. The seal identifies Lidlidda — it belongs on
+letterheads, on print forms, on the About page, and on the credit line at the
+foot of every page. BaraAction is a record system the municipality operates,
+and a system needs a mark it can be recognised by in a browser tab, on a home
+screen, and at the top of a sidebar.
 
-| Role | Tokens | What it means |
-|---|---|---|
-| Action | `accent-500/600/700` | "You can press this." Buttons, links, the selected nav item. |
-| Structure | `accent-50/100` through `accent-900`, `navy-700/800` | Tinted bands, borders, chart ramps, the sidebar and footer fields. |
-| Information | `info-50/100/700` | "Here is something to know." Notices, help asides, the info toast. Deliberately a second hue so a notice never looks like a button. |
-| Quiet | `steel-500/600` | A chart series that must not compete with the action colour. |
+**The mark is a docket row taking an impression**: a vermilion stamp block, the
+ruled lines of the record it landed on, set on the ink field. It is built from
+three tokens already in the system — `--field`, `--paper-50`, `--stamp-500` —
+and from rectangles only, because a mark that needs curves to be read cannot be
+reproduced at 16px or embroidered on a barangay polo.
 
-`accent-400` is the lightest step allowed to carry meaning on white (3.52:1).
-`accent-300` and below are surfaces and borders only — they are decorative
-weight, and using one for text would fail contrast.
+Two levels of detail, because one drawing cannot do both jobs. The full mark
+has five elements and reads from about 40px up. Below that the two faint rules
+are barely a pixel tall and turn to grey mush, so the small variant keeps the
+impression and two solid rules. `BaraActionMark` picks between them from the
+`size` it is given; nothing else chooses.
 
-**Navy #10184A** is the institutional field. It was named here from the first
-pass, but `--color-brand-navy` was aliased to neutral `gray-900`, so the printed
-report header was near-black rather than navy; that is now fixed.
+The artwork lives in three places that cannot drift, all generated from
+`scripts/make-app-mark.mjs`: the SVG masters in `public/images/`
+(`baraaction-mark.svg`, `-small`, `-bare`, `-maskable`), the raster icon set
+(`icon-*`, `favicon-16/32/64`, `apple-touch-icon`), and the `BaraActionMark`
+component that every shell imports. The maskable icon keeps the mark inside the
+launcher safe zone, so any Android mask crops plate and never mark.
 
-**Red, green and amber are semantic only** — refused, done, needs attention.
-They are never used to mean "section two". A second blue exists precisely so
-they don't have to.
+**The seal and the mark sit side by side, never merged.** Public header, footer,
+auth panel, resident shell, About page and the homepage hero all show both: the
+mark is _what the product is_, the seal is _who answers for it_. `brand-assets.mjs`
+enforces the split — every app shell must carry the mark, the seal must still be
+credited where the institution is named, and the tab icon must be the mark (a
+770px engraved seal at 16px is a smudge, and it was never drawn to be one).
 
-## Typography
+### Palette
 
-Inter Tight for headings and Inter for body text, both self-hosted. Earlier
-drafts of this file named Atkinson Hyperlegible and Public Sans; the shipped
-build has never used them, and this section now matches the code
-(`app/globals.css`, `--font-heading` / body). Inter is a neutral working face
-that holds up at the 11–13px sizes a records interface needs for table
-metadata and field hints. Body prose is 14px minimum, long-form copy 15.5px.
-Tabular numerals (`tnum`) are used for tracking numbers, dates, statistics and
-any figure that sits in a column.
+All values are tokens in `app/globals.css`; no component writes its own colour,
+and `e2e-harness/palette.mjs` fails if one does (the single exception is
+`themeColor` in `app/layout.tsx`, because browser-chrome metadata cannot read a
+CSS variable).
+
+| Role      | Tokens                                                                      | Meaning                                                              |
+| --------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Ground    | `paper-25…400`, `--ground`, `--surface`                                     | The sheet. 45–74% of painted area.                                   |
+| Ink plate | `--field`, `--field-hover`, `--field-inset`, `--field-line`, `navy-600…900` | The sidebar, footer, auth panel. 18–40% of painted area.             |
+| Marine    | `accent-50…900`                                                             | Structure and action: links, borders, the resolved/open progression. |
+| Stamp     | `stamp-50…700`                                                              | The one thing needing a person. 2–16% of painted area.               |
+| Gold      | `gold-400/500/600`                                                          | Hairlines and the eyebrow square. Never a fill.                      |
+| Semantic  | `success-*`, `warning-*`, `info-*`                                          | Done, needs attention, here is something to know.                    |
+
+**The 60-30-10 split, now actually measured.** `palette.mjs` used to resolve
+`jsdom` through the app's `package.json`, where it is not installed, so the only
+check that measures the painted mix silently reported SKIP on every run — and
+then crashed on an undefined counter if it ever did resolve. It now loads from
+`e2e-harness/` and reports **71.4 / 26.1 / 2.5** across the six public pages,
+inside its 45–74 / 18–40 / 2–16 bands.
+
+### Typography
+
+Archivo (variable) for headings, IBM Plex Mono for figures, references and field
+captions, both self-hosted through `@fontsource`. Archivo's tight, slightly
+compressed lowercase suits a document heading; Plex Mono makes a tracking number
+look like a tracking number. `.num` / `.ref` / `.figure` set tabular figures.
+Body prose is 13.5–14px, captions 12.5px, and `ux.mjs` fails a paragraph set
+below 12.5px. Heading weights are semibold (600) throughout; `font-bold` is no
+longer used anywhere in the interface.
 
 ## Dials
 
-- ENERGY 2: asserted hierarchy through scale, rules, and full-bleed navy bands,
+- ENERGY 2: asserted hierarchy through scale, rules, and full-bleed ink plates,
   with no illustration, photography, or spectacle
-- RHYTHM 3: strong section alternation between paper, muted, and navy fields
-- MOTION 1: hover and state transitions only, no scroll choreography
+- RHYTHM 3: strong section alternation between paper, tint, and ink field
+- MOTION 1: hover and state transitions only (110/170/300ms), no scroll
+  choreography
 
 ## Design Read
 
@@ -91,8 +131,9 @@ portals. The 2026-12 pass applies that recommendation.
 - Navy: the municipal seal's dominant field color; it carries institutional
   authority without decorative effect.
 - Gold: the seal's accent; used once per view as the identity motif.
-- Inter / Inter Tight: a neutral working face, legible at the small sizes used
-  for table metadata and field hints, with tabular figures for records.
+- Archivo / IBM Plex Mono: Archivo is a compressed, document-like heading face
+  that holds authority at 26–30px; Plex Mono gives tracking numbers, docket
+  refs and figures a typewriter-record texture, with tabular numerals throughout.
 - Tables over cards: comparison wants aligned cells, so every table that is
   read as a comparison (ordinances, barangays, accounts, the audit trail) stays
   a table. The complaint register is the one exception and is a stack of tickets
@@ -104,15 +145,14 @@ portals. The 2026-12 pass applies that recommendation.
   inventing one would misrepresent the municipality.
 - No dark mode: the system is used in bright offices and on low-cost mobile
   screens where a light, high-contrast document surface is more legible.
-- The admin sidebar is the primary blue (`--primary`, #2551B8) as a structural
-  field, not as decoration — it is the same treatment the footer already uses
-  for its structural band, and it separates the workspaces from the public
-  site. It is the one place navigation carries colour; the public header and
-  every other nav stay neutral. Because the field is saturated, three things
-  are fixed rather than left to taste: body text never drops below `white/85`
-  (5.64:1) and `white/70` is illegal on it (4.38:1); the global `accent-500`
-  focus ring is 1.54:1 on this field, so the sidebar redraws focus in white
-  (`e2e-harness/contrast.mjs` gates every pair).
+- The admin sidebar is the ink field (`--field`, #0F1C31), not a colour swatch —
+  it is the same plate the footer and the auth panel use, and it separates the
+  workspaces from the public sheet. It is the one place navigation carries a
+  field; the public header stays paper. Because the plate is dark, three things
+  are fixed rather than left to taste: body text on it never drops below
+  `white/85` (5.64:1), `white/70` is illegal on it (4.38:1), and `accent-500`
+  focus (1.54:1 there) is redrawn in white. `e2e-harness/contrast.mjs` gates
+  all 52 text/background pairs on this build.
 - The ordinance directory is one table, one row per ordinance, four columns:
   what it is, where it applies, what a first offence costs, and the highest it
   can go. The summary, every offence, the exact schedule, the enforcement
@@ -125,8 +165,8 @@ portals. The 2026-12 pass applies that recommendation.
   scrolled past eight full schedules to find it. A sentence-first card then put
   the right answer at the top of each block but kept the blocks, which only
   moved the volume rather than removing it. A table is the correct form for
-  this data because the reader's real question is comparative — *which of these
-  applies to me, and what does it cost* — and a comparison wants aligned cells,
+  this data because the reader's real question is comparative — _which of these
+  applies to me, and what does it cost_ — and a comparison wants aligned cells,
   not eight paragraphs. Nothing was cut to get there: 229 words visible, the
   remaining detail one click away.
 - A row shows fine and community service in one cell ("₱500 · 4 hrs service"),
@@ -137,7 +177,7 @@ portals. The 2026-12 pass applies that recommendation.
 - The complaint register is a stack of tickets, not a table. This was decided
   against the "tables over cards" rule above, deliberately, and the reason is
   what the page is for. A register row answers four questions in one sentence —
-  *what is this, whose is it, where is it, who is acting on it* — and in eight
+  _what is this, whose is it, where is it, who is acting on it_ — and in eight
   columns those answers sat in separate cells with a status chip three columns
   from the title it described. A ticket puts the tracking number, the status and
   the title in one block, the deciding facts (complainant, barangay, filed date,
@@ -165,6 +205,7 @@ portals. The 2026-12 pass applies that recommendation.
   everything else politely, and the live region exists before any toast does —
   a region inserted together with its text is routinely missed by screen
   readers.
+
 ## UI UX Pro Max direction (2026-12)
 
 Applied from the `nextlevelbuilder/ui-ux-pro-max-skill` design-system search
@@ -175,10 +216,10 @@ generated system is recorded verbatim in `ui-ux-pro-max/design-system.md`.
   search over six real services, each linking to an existing route or anchor,
   rather than a marketing hero followed by a card grid.
 - Style: Accessible & Ethical, with Minimalism & Swiss Style support.
-  Squared 2px corners, 1px/2px rules instead of shadows, full-bleed navy
-  process band, left-aligned single-column reading measures.
-- Type: Inter Tight headings, Inter body, 14px base body and 15.5px long-form,
-  1.55–1.65 line height.
+  Square sheet corners (2px on controls only), 1px/2px rules instead of
+  shadows, full-bleed ink process band, left-aligned single-column measures.
+- Type: Archivo headings, IBM Plex Mono figures, 13.5–14px body, 1.55–1.65 line
+  height, 62ch measure.
 - Accessibility: 3px visible focus ring, 44px minimum interactive targets,
   labelled search, live result count, skip link, reduced-motion support,
   and measured contrast of 8:1 or better on body copy.

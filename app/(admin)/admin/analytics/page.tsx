@@ -143,7 +143,8 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Data analytics"
+        eyebrow="Municipal records"
+        title="Analytics"
         description={
           isMunicipal
             ? "Figures from the complaint records of every participating barangay."
@@ -154,19 +155,19 @@ export default async function AnalyticsPage() {
       </PageHeader>
 
       {complaints.length === 0 && (
-        <section className="rounded-lg border border-border bg-surface px-6 py-12 text-center shadow-xs">
-          <EmptyTrayIllustration className="mx-auto w-full max-w-[200px]" />
-          <h2 className="mt-5 font-heading text-[20px] font-semibold text-text-primary">
+        <section className="border border-border bg-surface px-6 py-12 text-center">
+          <EmptyTrayIllustration className="mx-auto w-full max-w-[190px]" />
+          <h2 className="mt-5 font-heading text-[19px] font-semibold tracking-[-0.02em] text-text-primary">
             Nothing to analyse yet
           </h2>
-          <p className="mx-auto mt-2 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
+          <p className="mx-auto mt-2 max-w-[52ch] text-[13.5px] leading-relaxed text-text-secondary">
             These figures are built from complaint records. Once the first one is
             filed — online by a resident, or encoded at the hall — every panel on
             this page fills in on its own.
           </p>
           <Link
             href="/admin/complaints/new"
-            className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-[14px] font-medium text-white transition-colors hover:bg-primary-hover"
+            className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-sm bg-primary px-4 text-[13.5px] font-medium text-[var(--paper-25)] transition-colors hover:bg-primary-hover"
           >
             Encode a walk-in complaint
           </Link>
@@ -188,7 +189,9 @@ export default async function AnalyticsPage() {
             <ChartLegend items={channelData} />
           </div>
           <div className="mt-4 pt-4 border-t border-border-tint">
-            <div className="flex h-3 overflow-hidden rounded-full">
+            {/* A measured bar: each channel's share of the register, drawn as
+                a single rule divided at the real proportion. */}
+            <div className="flex h-2.5 overflow-hidden rounded-[1px]">
               {channelData.map((c) => (
                 <div
                   key={c.label}
@@ -200,7 +203,7 @@ export default async function AnalyticsPage() {
               ))}
             </div>
             <p className="mt-3 text-[12.5px] text-text-muted">
-              <span className="tnum font-semibold text-text-primary">{complaints.length}</span>{" "}
+              <span className="num font-semibold text-text-primary">{complaints.length}</span>{" "}
               records in total.
             </p>
           </div>
@@ -255,11 +258,11 @@ export default async function AnalyticsPage() {
                 {barangayRows.map((row) => (
                   <tr key={row.barangay}>
                     <td className="font-medium">{row.barangay}</td>
-                    <td className="tnum text-right">{row.total}</td>
-                    <td className="tnum text-right text-text-secondary">{row.pending}</td>
-                    <td className="tnum text-right text-text-secondary">{row.inProgress}</td>
-                    <td className="tnum text-right text-text-secondary">{row.resolved}</td>
-                    <td className="tnum text-right text-text-secondary">{row.closed}</td>
+                    <td className="num text-right">{row.total}</td>
+                    <td className="num text-right text-text-secondary">{row.pending}</td>
+                    <td className="num text-right text-text-secondary">{row.inProgress}</td>
+                    <td className="num text-right text-text-secondary">{row.resolved}</td>
+                    <td className="num text-right text-text-secondary">{row.closed}</td>
                   </tr>
                 ))}
               </tbody>
@@ -268,7 +271,7 @@ export default async function AnalyticsPage() {
         </ChartPanel>
       </div>
 
-      <p className="border-t border-border pt-4 text-[12px] text-text-muted">
+      <p className="border-t border-border pt-4 text-[12.5px] text-text-muted">
         Descriptive figures only, drawn from recorded complaints. No predictive or
         automated assessments are generated.
       </p>

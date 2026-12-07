@@ -29,7 +29,7 @@ export function AddBarangayButton() {
         Add Barangay
       </Button>
       {saved && (
-        <p className="mt-1 text-[13px] text-brand-green" role="status">
+        <p className="mt-1 text-[13.5px] text-[var(--success-700)]" role="status">
           {saved}
         </p>
       )}

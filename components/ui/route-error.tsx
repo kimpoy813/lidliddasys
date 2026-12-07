@@ -28,7 +28,7 @@ export function RouteError({
 
   return (
     <div className="mx-auto max-w-[560px] px-5 py-16 sm:px-8">
-      <div className="rise rounded-lg border border-border bg-surface p-6 shadow-xs sm:p-8">
+      <div className="rise border border-border bg-surface p-6 sm:p-8">
         <p className="section-mark">Something went wrong</p>
         <h1 className="mt-3 text-[24px] font-semibold leading-tight tracking-[-0.025em] text-text-primary">
           This page could not load

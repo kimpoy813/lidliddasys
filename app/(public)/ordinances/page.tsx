@@ -44,15 +44,18 @@ export default async function OrdinancesPage() {
         title="Ordinances and penalties"
         description="What applies in each barangay, and what a violation carries."
         aside={
-          <div className="flex flex-col gap-1.5 text-[12.5px] text-text-muted">
+          <div className="flex flex-col gap-2 border-l border-field-line pl-5 text-[12px] text-[var(--paper-200)]">
+            <span className="font-mono text-[10px] tracking-[0.04em] text-[var(--accent-200)]">
+              on file
+            </span>
             <span>
-              <span className="tnum text-[20px] font-semibold text-text-primary">
+              <span className="docket-figure text-[26px] text-[var(--paper-50)]">
                 {live.length}
               </span>{" "}
               in force or approved
             </span>
-            <span>
-              {municipal.length} municipal · {barangayLaws.length} barangay
+            <span className="num text-[11.5px]">
+              {municipal.length} municipal / {barangayLaws.length} barangay
             </span>
           </div>
         }
@@ -64,30 +67,30 @@ export default async function OrdinancesPage() {
           cannot fine more than ₱1,000, and a municipal ordinance cannot fine
           more than ₱2,500. Stated as a strip, not as prose.
         */}
-        <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
-          <div className="bg-surface px-4 py-4">
-            <p className="text-[12px] font-medium text-text-muted">Barangay ordinance cap</p>
-            <p className="figure mt-1.5 text-[20px] text-text-primary">₱1,000</p>
-            <p className="mt-1 text-[12px] leading-snug text-text-muted">
+        <div className="docket grid-cols-1 rounded-sm sm:grid-cols-3">
+          <div>
+            <p className="docket-head">Barangay ordinance cap</p>
+            <p className="docket-figure mt-2 text-[24px]">₱1,000</p>
+            <p className="mt-1.5 text-[12px] leading-snug text-text-muted">
               RA 7160 §391(a)(14), plus not more than 30 days
             </p>
           </div>
-          <div className="bg-surface px-4 py-4">
-            <p className="text-[12px] font-medium text-text-muted">Municipal ordinance cap</p>
-            <p className="figure mt-1.5 text-[20px] text-text-primary">₱2,500</p>
-            <p className="mt-1 text-[12px] leading-snug text-text-muted">
+          <div>
+            <p className="docket-head">Municipal ordinance cap</p>
+            <p className="docket-figure mt-2 text-[24px]">₱2,500</p>
+            <p className="mt-1.5 text-[12px] leading-snug text-text-muted">
               RA 7160 §447(a)(1)(iii), or up to six months, or both
             </p>
           </div>
-          <div className="bg-surface px-4 py-4">
-            <p className="text-[12px] font-medium text-text-muted">Barangays with their own ordinances on file</p>
-            <p className="figure mt-1.5 text-[20px] text-text-primary">
+          <div>
+            <p className="docket-head">Barangays with their own ordinances</p>
+            <p className="docket-figure mt-2 text-[24px]">
               {covering.size}
-              <span className="ml-1 text-[13px] font-medium text-text-muted">
+              <span className="ml-1 font-sans text-[13.5px] font-medium text-text-muted">
                 of {barangays.filter((b) => b.active).length}
               </span>
             </p>
-            <p className="mt-1 text-[12px] leading-snug text-text-muted">
+            <p className="mt-1.5 text-[12px] leading-snug text-text-muted">
               Municipal ordinances apply everywhere
             </p>
           </div>
@@ -129,14 +132,14 @@ export default async function OrdinancesPage() {
                 body: "From its effectivity date, and only then, can a violation be cited.",
               },
             ].map((step, i) => (
-              <li key={step.title} className="rounded-lg border border-border bg-surface p-4 shadow-xs">
-                <span className="tnum flex h-6 w-6 items-center justify-center rounded-full bg-tint-200 text-[11.5px] font-semibold text-accent-700">
-                  {i + 1}
+              <li key={step.title} className="border border-border border-t-2 border-t-[var(--accent-600)] bg-surface p-4">
+                <span className="docket-no">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-2.5 text-[13.5px] font-semibold text-text-primary">
+                <h3 className="mt-3 text-[13.5px] font-semibold text-text-primary">
                   {step.title}
                 </h3>
-                <p className="mt-1 text-[14px] leading-relaxed text-text-muted">{step.body}</p>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-text-secondary">{step.body}</p>
               </li>
             ))}
           </ol>
@@ -148,17 +151,17 @@ export default async function OrdinancesPage() {
           before paying anything.
         */}
         <section className="mt-12 grid gap-5 lg:grid-cols-[1.4fr_1fr]" aria-labelledby="ordinance-limits">
-          <div className="rounded-lg border border-border-tint bg-tint-50 p-5 sm:p-6">
-            <h2 id="ordinance-limits" className="text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
+          <div className="border border-border-tint border-l-2 border-l-[var(--gold-500)] bg-tint-25 p-5 sm:p-6">
+            <h2 id="ordinance-limits" className="font-mono text-[11px] tracking-[0.04em] text-text-muted">
               If you are told to pay a fine
             </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
+            <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
               Nothing here can demand more than{" "}
-              <span className="tnum font-medium text-text-primary">
+              <span className="num font-semibold text-text-primary">
                 {formatFine(highestMunicipal)}
               </span>{" "}
               for a municipal ordinance or{" "}
-              <span className="tnum font-medium text-text-primary">₱1,000</span>{" "}
+              <span className="num font-semibold text-text-primary">₱1,000</span>{" "}
               for a barangay one. Above that, ask for the certified copy.
             </p>
             <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
@@ -167,22 +170,24 @@ export default async function OrdinancesPage() {
             </p>
             <Link
               href="/help"
-              className="mt-4 inline-flex text-[13px] font-medium text-brand-blue hover:underline"
+              className="mt-4 inline-flex text-[13.5px] font-medium text-accent-700 hover:underline"
             >
               Where to raise a concern about enforcement
             </Link>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-5 shadow-xs">
-            <h2 className="text-[15px] font-semibold text-text-primary">Statuses in this directory</h2>
-            <dl className="mt-3.5 space-y-3 text-[13px]">
+          <div className="border border-border bg-surface p-5">
+            <h2 className="font-mono text-[11px] tracking-[0.04em] text-text-muted">
+              Statuses in this directory
+            </h2>
+            <dl className="mt-3.5 space-y-3 text-[13.5px]">
               {[
                 { status: "In force" as const, text: "Can be cited today." },
                 { status: "Approved" as const, text: "Posted, not yet effective." },
                 { status: "Draft" as const, text: "Proposed. Nothing can be cited." },
                 { status: "Repealed" as const, text: "No longer enforceable." },
               ].map((row) => (
-                <div key={row.status} className="flex flex-col gap-1 border-b border-[var(--gray-100)] pb-2.5 last:border-b-0 last:pb-0">
+                <div key={row.status} className="flex flex-col gap-1 border-b border-border pb-2.5 last:border-b-0 last:pb-0">
                   <dt>
                     <OrdinanceStatusBadge status={row.status} />
                   </dt>

@@ -34,7 +34,7 @@ export default async function ResidentProfilePage() {
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <div>
-        <h1 className="font-heading text-[24px] font-bold tracking-tight text-text-primary">
+        <h1 className="font-heading text-[23px] font-semibold tracking-tight text-text-primary">
           My Profile
         </h1>
         <p className="mt-1 text-[14px] text-text-secondary">
@@ -44,7 +44,7 @@ export default async function ResidentProfilePage() {
 
       <ProfileForm user={account} barangays={barangays} />
 
-      <section className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
+      <section className="border border-border bg-surface px-5 py-4">
         <h2 className="text-[15px] font-semibold text-text-primary">Complaint updates</h2>
         <p className="mt-1 text-[14px] text-text-secondary">
           In-system notifications appear when staff update a complaint linked to your account. Email notifications are not available.

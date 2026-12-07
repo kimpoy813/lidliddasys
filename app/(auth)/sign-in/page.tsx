@@ -94,7 +94,7 @@ function SignInForm() {
         </p>
       </div>
 
-      <h2 className="hidden font-heading text-[28px] font-bold text-brand-navy lg:block">
+      <h2 className="hidden font-heading text-[27px] font-semibold text-text-primary lg:block">
         Welcome back
       </h2>
       <p className="mt-1 hidden text-[15px] text-text-secondary lg:block">
@@ -104,10 +104,10 @@ function SignInForm() {
       <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
         {error && (
           <div
-            className="flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
+            className="flex items-start gap-2 border border-border border-l-2 border-l-[var(--stamp-600)] bg-stamp-50 px-3 py-2.5"
             role="alert"
           >
-            <span className="flex h-5 shrink-0 items-center text-brand-red">
+            <span className="flex h-5 shrink-0 items-center text-[var(--stamp-600)]">
               <AlertCircle size={15} aria-hidden="true" />
             </span>
             <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
@@ -136,7 +136,7 @@ function SignInForm() {
             </Label>
             <Link
               href="/forgot-password"
-              className="text-[12.5px] font-medium text-brand-blue hover:underline"
+              className="text-[12.5px] font-medium text-accent-700 hover:underline"
             >
               Forgot password?
             </Link>
@@ -155,7 +155,7 @@ function SignInForm() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center text-text-secondary hover:text-brand-navy"
+              className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center text-text-secondary hover:text-text-primary"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -172,7 +172,7 @@ function SignInForm() {
 
       <p className="mt-6 text-center text-[15px] text-text-secondary">
         New resident user?{" "}
-        <Link href="/register" className="font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover">
+        <Link href="/register" className="font-semibold text-accent-700 underline underline-offset-4 hover:text-primary-hover">
           Create an account
         </Link>
       </p>

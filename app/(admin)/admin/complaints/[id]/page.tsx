@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Marker } from "@/components/ui/page";
 import { complaintsReadFaulty, getBarangays, getComplaintById } from "@/lib/repository";
 import { Evidence } from "@/components/complaint/evidence";
 import { LegacyAccess } from "@/components/admin/legacy-access";
@@ -23,47 +22,56 @@ export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
 };
 
-
 export const dynamic = "force-dynamic";
 
 /**
  * One block of the case file.
  *
- * The sections had vertical padding only, inside a card with no horizontal
- * padding of its own, so every heading, label and value was flush against the
- * card's left rule and every divider ran edge to edge underneath text that had
- * no gutter. The padding now lives on the section, which is where the divider
- * is drawn, so the rule and the text start in the same place on every block.
+ * A case file is a stack of labelled blocks separated by rules, not a column of
+ * floating cards: the heading sits on a tinted strip with the section number,
+ * and the block's own border carries the divider. Reading the left edge from
+ * top to bottom gives the order of the file.
  */
 function Section({
+  index,
   title,
   description,
   children,
 }: {
+  index: string;
   title: string;
   description?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="px-5 py-5">
-      <h2 className="text-[15px] font-semibold leading-snug text-text-primary">{title}</h2>
-      {description && (
-        <p className="mt-0.5 text-[14px] leading-relaxed text-text-muted">{description}</p>
-      )}
-      <div className="mt-3.5">{children}</div>
+    <section>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-border bg-tint-25 px-4 py-2.5">
+        <span className="num text-[12.5px] text-text-faint">{index}</span>
+        <h2 className="text-[13px] font-semibold tracking-[-0.005em] text-text-primary">{title}</h2>
+        {description && (
+          <p className="w-full text-[12.5px] text-text-muted sm:w-auto">{description}</p>
+        )}
+      </div>
+      <div className="px-4 py-4">{children}</div>
     </section>
   );
 }
 
-function Field({ label, value, mono }: { label: string; value: React.ReactNode; mono?: boolean }) {
+function Field({
+  label,
+  value,
+  mono,
+}: {
+  label: string;
+  value: React.ReactNode;
+  mono?: boolean;
+}) {
   return (
     <div className="min-w-0">
-      <dt className="text-[12.5px] font-medium leading-snug text-text-muted">
-        {label}
-      </dt>
+      <dt className="text-[12.5px] leading-snug text-text-muted">{label}</dt>
       <dd
-        className={`mt-1 text-[14px] leading-relaxed text-text-primary [overflow-wrap:anywhere] ${
-          mono ? "tnum" : ""
+        className={`mt-1 text-[13.5px] leading-relaxed text-text-primary [overflow-wrap:anywhere] ${
+          mono ? "num" : ""
         }`}
       >
         {value}
@@ -86,18 +94,17 @@ export default async function ComplaintDetailsPage({
 
   // "Not found" must mean the record does not exist. When the read itself
   // failed, showing 404 told the person their complaint had disappeared — the
-  // record was there, the query was not answering. Fail loudly instead, so the
-  // error boundary reports a storage fault rather than a missing page.
-  if (!complaint && complaintsReadFaulty()) {
-    throw new Error(
-      "The complaint records could not be read. Check /api/health and the database connection."
-    );
+  // office then filed it again and the register held two copies.
+  if (!complaint) {
+    if (complaintsReadFaulty()) {
+      throw new Error("The complaint register could not be read.");
+    }
+    notFound();
   }
-  if (!complaint) notFound();
 
-  // A barangay administrator's workspace is one barangay. The register and the
-  // API already enforced that; this page did not, so guessing a complaint id in
-  // the URL showed another barangay's complainant, address, and contact number.
+  // A barangay administrator may only open their own barangay's case. Without
+  // this check the URL alone was enough to read another barangay's complainant,
+  // address, and contact number.
   if (
     session?.role === "barangay_admin" &&
     session.barangayId !== complaint.barangayId
@@ -107,361 +114,344 @@ export default async function ComplaintDetailsPage({
 
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
-  return (
-    <div className="space-y-5">
-      <Link
-        href="/admin/complaints"
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
-      >
-        <ArrowLeft size={15} aria-hidden="true" />
-        Back to complaint records
-      </Link>
+  const caseState = ["Resolved", "Closed", "Rejected"].includes(complaint.status)
+    ? "Settled"
+    : "Open";
 
-      {/*
-        Case header, read in the order a person needs it: what case this is, what
-        it is about, what can be done to it, then when and where it was filed.
-        The controls sit on the title's row and are centred against it, so the
-        three buttons line up with the heading instead of floating against a
-        three-line text column.
-      */}
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-        <div className="px-5 py-4">
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <Link
+          href="/admin/complaints"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-text-secondary transition-colors hover:text-text-primary"
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          Complaint register
+        </Link>
+        <ComplaintActions complaintId={complaint.id} />
+      </div>
+
+      {/* Case plate: reference, subject, controls, then the four facts that
+          identify the record. The controls sit on the reference row so the
+          title is never squeezed by a button group. */}
+      <header className="border border-border bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="tnum text-[14px] font-semibold text-brand-blue">
+            <span className="ref text-[12.5px] font-medium text-accent-700">
               {complaint.trackingNumber}
             </span>
             <StatusBadge status={complaint.status} />
             {complaint.priority === "Urgent" && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3F2] px-2 py-[3px] text-[12.5px] font-medium text-brand-red">
-                <AlertTriangle size={12} aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 bg-stamp-50 px-1.5 py-[2px] text-[12.5px] font-semibold text-[var(--stamp-700)]">
+                <AlertTriangle size={11} aria-hidden="true" />
                 Urgent
               </span>
             )}
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <h1 className="min-w-0 font-heading text-[20px] font-bold leading-snug tracking-tight text-text-primary">
-              {complaint.title}
-            </h1>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <ComplaintActions complaintId={complaint.id} />
-              <Link href={`/print/complaint?id=${complaint.id}`}>
-                <Button variant="secondary" size="sm">
-                  <Printer size={14} aria-hidden="true" />
-                  Print record
-                </Button>
-              </Link>
-            </div>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-text-secondary">
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar size={14} className="text-text-muted" aria-hidden="true" />
-              Filed <span className="tnum">{complaint.dateFiled}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin size={14} className="text-text-muted" aria-hidden="true" />
-              Barangay {barangay?.name}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <FileText size={14} className="text-text-muted" aria-hidden="true" />
-              {complaint.channel} submission
-            </span>
-          </div>
+          <Link href={`/print/complaint?id=${complaint.id}`}>
+            <Button variant="secondary" size="sm">
+              <Printer size={14} aria-hidden="true" />
+              Print record
+            </Button>
+          </Link>
         </div>
-      </div>
+
+        <div className="px-4 py-4">
+          <h1 className="max-w-[62ch] font-heading text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-text-primary">
+            {complaint.title}
+          </h1>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-px border-t border-border-tint bg-border-tint sm:grid-cols-4">
+          {[
+            { dt: "Filed", dd: complaint.dateFiled, icon: Calendar, mono: true },
+            { dt: "Barangay", dd: barangay?.name ?? "—", icon: MapPin, mono: false },
+            { dt: "Channel", dd: complaint.channel, icon: FileText, mono: false },
+            { dt: "Case state", dd: caseState, icon: null, mono: false },
+          ].map((cell) => (
+            <div key={cell.dt} className="bg-surface px-4 py-2.5">
+              <dt className="docket-head">{cell.dt}</dt>
+              <dd
+                className={`mt-1 flex items-center gap-1.5 text-[13px] font-medium text-text-primary ${
+                  cell.mono ? "num" : ""
+                }`}
+              >
+                {cell.icon &&
+                  (() => {
+                    const Icon = cell.icon;
+                    return <Icon size={12} className="shrink-0 text-text-faint" aria-hidden="true" />;
+                  })()}
+                {cell.dd}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </header>
 
       <LegacyAccess complaintId={complaint.id} />
-      <div className="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
-        {/* Left content area */}
-        <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs divide-y divide-border">
-          <Section title="Complaint description">
-            <p className="text-[14px] leading-relaxed text-text-secondary">
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        {/* The file itself ------------------------------------------------- */}
+        <div className="divide-y divide-border border border-border bg-surface">
+          <Section index="01" title="What was reported">
+            <p className="text-[13.5px] leading-relaxed text-text-secondary">
               {complaint.description}
             </p>
           </Section>
 
-          <Section title="Complainant information" description="Visible to authorized personnel only">
-            {/* Name, contact and address are not equal-width facts: a name and
-                a phone number are short, an address is a sentence. An equal
-                three-way split left the address wrapping under a column sized
-                for a number. */}
+          <Section index="02" title="Complainant" description="Restricted to authorised staff">
+            {/* A name and a phone number are short; an address is a sentence.
+                An equal three-way split wrapped the address under a column
+                sized for a number. */}
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-[1.1fr_0.8fr_1.4fr]">
-              <Field label="Name" value={complaint.isAnonymous ? "Anonymous" : complaint.complainantName} />
+              <Field
+                label="Name"
+                value={complaint.isAnonymous ? "Anonymous" : complaint.complainantName}
+              />
               <Field label="Contact" value={complaint.complainantContact} mono />
               <Field label="Address" value={complaint.complainantAddress} />
             </dl>
           </Section>
 
-          <Section title="Incident information">
-            {/*
-              Fixed pairs. A single wrapping grid put Landmark beside Location
-              and Category under them depending on which fields a record had,
-              so two records with the same facts could read in two different
-              orders. Pairing them means the eye always travels the same way.
-            */}
+          <Section index="03" title="Where and when">
+            {/* Fixed pairs: a single wrapping grid reordered the same facts
+                differently depending on which fields a record happened to
+                have, so two identical cases could read in two orders. */}
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <Field label="Date of incident" value={complaint.incidentDate} mono />
               <Field label="Category" value={complaint.category} />
               <Field label="Location" value={complaint.incidentLocation} />
               <Field label="Landmark" value={complaint.landmark ?? "—"} />
             </dl>
-            {/*
-              Its own block, not another cell in the grid above: these are
-              people, and an investigation starts by reading this list. Left
-              out entirely when nobody was named, rather than printing "None
-              provided" on every street-lighting record.
-            */}
             {complaint.personsInvolved && (
-              <div className="mt-4 rounded-md border border-border bg-[#F9FAFB] px-4 py-3">
-                <p className="text-[12.5px] font-medium text-text-muted">
-                  Persons involved
-                </p>
-                <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-text-primary">
+              <div className="mt-4 border-l-2 border-l-[var(--gold-500)] bg-tint-25 px-3.5 py-3">
+                <p className="text-[12.5px] font-medium text-text-muted">Persons involved</p>
+                <p className="mt-1 whitespace-pre-wrap text-[13.5px] leading-relaxed text-text-primary">
                   {complaint.personsInvolved}
                 </p>
               </div>
             )}
           </Section>
 
-          {/*
-            The hearing is the only stage where the office is waiting on other
-            people rather than working, so it gets its own block instead of a
-            line in the case sidebar. The date is the thing both parties need;
-            it should not be something a clerk reads out of a timeline entry.
-          */}
           {complaint.status === "Hearing Scheduled" && complaint.hearingAt && (
-            <Section
-              title="Hearing called"
-              description="Both parties are asked to appear before the barangay"
-            >
-              <div className="rounded-md border border-[var(--tint-300)] bg-tint-25 px-4 py-3.5">
-                <dl className="grid gap-4 sm:grid-cols-[1fr_1fr_auto]">
-                  <Field label="Date and time" value={complaint.hearingAt} mono />
-                  <Field label="Venue" value={complaint.hearingWhere ?? "Barangay Hall"} />
-                  <div>
-                    <dt className="text-[12.5px] font-medium text-text-muted">
-                      Parties
-                    </dt>
-                    <dd className="mt-1 text-[14px] text-text-primary">
-                      Complainant
-                      {complaint.personsInvolved ? ", and the persons named above" : ""}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-3 border-t border-border-tint pt-3 text-[14px] leading-relaxed text-text-secondary">
-                  Record what happened at the hearing in Documented actions, then
-                  set the outcome: Resolved if the parties agreed, or In Progress
-                  if the barangay has to act on the settlement.
-                </p>
-              </div>
+            <Section index="04" title="Hearing called" description="Both parties appear before the barangay">
+              <dl className="grid gap-4 sm:grid-cols-[1fr_1fr_auto]">
+                <Field label="Date and time" value={complaint.hearingAt} mono />
+                <Field label="Venue" value={complaint.hearingWhere ?? "Barangay Hall"} />
+                <Field
+                  label="Parties"
+                  value={`Complainant${
+                    complaint.personsInvolved ? ", and the persons named above" : ""
+                  }`}
+                />
+              </dl>
+              <p className="mt-3 border-t border-border-tint pt-3 text-[13px] leading-relaxed text-text-secondary">
+                Record what happened at the hearing in documented actions, then set the
+                outcome: Resolved if the parties agreed, In Progress if the barangay still
+                has work to do.
+              </p>
             </Section>
           )}
 
           <div id="supporting-evidence" tabIndex={-1} className="scroll-mt-6">
-            <Section title="Evidence attachments" description="Files related to this complaint">
+            <Section index="05" title="Evidence on file">
               <Evidence complaintId={complaint.id} files={complaint.evidence} />
             </Section>
           </div>
 
-          <Section title="Documented actions" description="Work recorded against this complaint">
+          <Section index="06" title="Documented actions" description="Work recorded against this case">
             {complaint.actions.length === 0 ? (
-              <p className="text-[14px] text-text-muted">
-                No actions have been documented yet.
+              <p className="text-[13px] text-text-muted">
+                No actions have been documented yet. Each status change and remark is
+                recorded here with who made it and when.
               </p>
             ) : (
-              <ul className="space-y-4">
+              <ol className="space-y-3.5">
                 {complaint.actions.map((action) => (
-                  <li key={action.id} className="flex gap-3">
-                    <Marker>
-                      <span className="h-2 w-2 rounded-full bg-brand-blue" aria-hidden="true" />
-                    </Marker>
+                  <li key={action.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+                    <span
+                      className="mt-[7px] h-[7px] w-[7px] shrink-0 rounded-[1px] bg-accent-600"
+                      aria-hidden="true"
+                    />
                     <div>
-                      <p className="text-[14px] text-text-primary leading-relaxed">
+                      <p className="text-[13.5px] leading-relaxed text-text-primary">
                         {action.description}
                       </p>
-                      <p className="mt-1 text-[13px] text-text-muted">
+                      <p className="mt-1 text-[12.5px] text-text-muted">
                         <span className="font-medium text-text-secondary">{action.personnel}</span>
-                        <span className="mx-1.5">·</span>
-                        <span className="tnum">{action.date}</span>
+                        <span className="mx-1.5 text-border-strong">·</span>
+                        <span className="num">{action.date}</span>
                       </p>
                       {action.remarks && (
-                        <p className="mt-1 text-[13px] text-text-secondary">
+                        <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">
                           Remarks: {action.remarks}
                         </p>
                       )}
                     </div>
                   </li>
                 ))}
-              </ul>
+              </ol>
             )}
           </Section>
 
-          <Section title="Resolution details">
+          <Section index="07" title="Outcome">
             {complaint.resolution ? (
-              <div className="rounded-md border border-[#ABEFC6] bg-[#ECFDF3] px-4 py-3.5">
+              <div className="border border-[var(--success-200)] bg-success-50 px-3.5 py-3">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={17} className="text-brand-green" aria-hidden="true" />
-                  <p className="text-[14px] font-semibold text-brand-green">
-                    Resolved on <span className="tnum">{complaint.resolutionDate}</span>
+                  <CheckCircle2 size={15} className="shrink-0 text-[var(--success-700)]" aria-hidden="true" />
+                  <p className="text-[13px] font-semibold text-[var(--success-700)]">
+                    Resolved on <span className="num">{complaint.resolutionDate}</span>
                   </p>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#067647]">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-text-primary">
                   {complaint.resolution}
                 </p>
               </div>
             ) : complaint.rejectionReason ? (
-              <div className="rounded-md border border-[#FECDCA] bg-[#FEF3F2] px-4 py-3.5">
+              <div className="border border-[var(--stamp-200)] bg-stamp-50 px-3.5 py-3">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle size={17} className="text-brand-red" aria-hidden="true" />
-                  <p className="text-[14px] font-semibold text-brand-red">
-                    Complaint rejected
+                  <AlertTriangle size={15} className="shrink-0 text-[var(--stamp-600)]" aria-hidden="true" />
+                  <p className="text-[13px] font-semibold text-[var(--stamp-700)]">
+                    Not accepted
                   </p>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#912018]">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-text-primary">
                   {complaint.rejectionReason}
                 </p>
               </div>
             ) : (
-              <p className="text-[14px] text-text-muted">
-                This complaint has not been resolved yet. Resolution details will
-                appear here once documented.
+              <p className="text-[13px] text-text-muted">
+                No outcome is recorded yet. It appears here once staff document the
+                resolution or the reason for not accepting the case.
               </p>
             )}
           </Section>
         </div>
 
-        {/* Right content area: metadata and timeline */}
-        <div className="space-y-5">
-          {/*
-            The sidebar cards carried no padding at all, so their headings sat on
-            the card's top-left corner and every label touched the left border.
-            They now use the same 20px gutter as the case-file sections beside
-            them and one heading size across all four cards, so the two columns
-            share a left edge and a rhythm instead of each card inventing one.
-          */}
-          {/*
-            No sticky positioning here. This card was pinned to the top of the
-            viewport while the two cards under it kept scrolling, so the timeline
-            slid underneath and its first entries printed straight over the last
-            fields of this card. A card only behaves when the whole column is one
-            scrolling surface; the sidebar is short enough that pinning it bought
-            nothing but that collision.
-          */}
-          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
-            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
+        {/* The register margin --------------------------------------------- */}
+        <aside className="space-y-4">
+          <div className="border border-border bg-surface">
+            <h2 className="border-b border-border bg-tint-25 px-4 py-2.5 text-[13px] font-semibold text-text-primary">
               Case information
             </h2>
-            <dl className="mt-3.5 space-y-4 px-5 pb-4">
-              <Field label="Current status" value={<StatusBadge status={complaint.status} />} />
-              <Field label="Category" value={complaint.category} />
-              <Field label="Submission channel" value={complaint.channel} />
-              <Field
-                label="Priority"
-                value={
-                  complaint.priority === "Urgent" ? (
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-brand-red">
-                      <AlertTriangle size={14} aria-hidden="true" />
+            <dl className="meta-list px-4 py-3">
+              <div>
+                <dt>Current status</dt>
+                <dd>
+                  <StatusBadge status={complaint.status} />
+                </dd>
+              </div>
+              <div>
+                <dt>Category</dt>
+                <dd>{complaint.category}</dd>
+              </div>
+              <div>
+                <dt>Priority</dt>
+                <dd>
+                  {complaint.priority === "Urgent" ? (
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--stamp-600)]">
+                      <AlertTriangle size={13} aria-hidden="true" />
                       Urgent
                     </span>
                   ) : (
                     "Normal"
-                  )
-                }
-              />
-              <Field
-                label="Case stage"
-                value={
-                  ["Resolved", "Closed", "Rejected"].includes(complaint.status)
-                    ? "Closed"
-                    : "Open"
-                }
-              />
-              <Field label="Barangay" value={barangay?.name} />
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Barangay</dt>
+                <dd>{barangay?.name}</dd>
+              </div>
             </dl>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
+          <div className="border border-border bg-surface">
+            <h2 className="border-b border-border bg-tint-25 px-4 py-2.5 text-[13px] font-semibold text-text-primary">
               Important dates
             </h2>
-            <dl className="mt-3.5 space-y-3.5 px-5 pb-4">
-              <Field label="Date filed" value={complaint.dateFiled} mono />
-              <Field label="Last updated" value={complaint.updatedAt} mono />
+            <dl className="meta-list px-4 py-3">
+              <div>
+                <dt>Date filed</dt>
+                <dd className="num">{complaint.dateFiled}</dd>
+              </div>
+              <div>
+                <dt>Last updated</dt>
+                <dd className="num">{complaint.updatedAt}</dd>
+              </div>
               {complaint.resolutionDate && (
-                <Field label="Resolution date" value={complaint.resolutionDate} mono />
+                <div>
+                  <dt>Resolution date</dt>
+                  <dd className="num">{complaint.resolutionDate}</dd>
+                </div>
               )}
             </dl>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              Complaint timeline
+          <div className="border border-border bg-surface">
+            <h2 className="border-b border-border bg-tint-25 px-4 py-2.5 text-[13px] font-semibold text-text-primary">
+              Record history
             </h2>
-            <ol className="mt-3.5 space-y-0 px-5 pb-4">
-              {complaint.timeline.map((entry, i) => (
-                <li key={entry.id} className="relative flex gap-3 pb-5 last:pb-0">
-                  {i < complaint.timeline.length - 1 && (
+            <ol className="px-4 py-4">
+              {complaint.timeline.map((entry, i) => {
+                const latest = i === complaint.timeline.length - 1;
+                return (
+                  <li key={entry.id} className="relative flex gap-3 pb-4 last:pb-0">
+                    {!latest && (
+                      <span
+                        className="absolute top-3 bottom-0 left-[4px] w-px bg-border-strong"
+                        aria-hidden="true"
+                      />
+                    )}
                     <span
-                      className="absolute left-[5px] top-3.5 bottom-0 w-px bg-border"
+                      className={`relative z-10 mt-1.5 h-[9px] w-[9px] shrink-0 rounded-[1px] border ${
+                        latest
+                          ? "border-[var(--stamp-600)] bg-[var(--stamp-600)]"
+                          : "border-border-strong bg-surface"
+                      }`}
                       aria-hidden="true"
                     />
-                  )}
-                  <span
-                    className={`relative mt-1.5 h-[11px] w-[11px] rounded-full border-2 shrink-0 ${
-                      i === complaint.timeline.length - 1
-                        ? "border-brand-blue bg-brand-blue"
-                        : "border-[#D0D5DD] bg-surface"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {/* The current stage keeps a slow halo. Only the newest
-                        entry gets it, so the timeline reads as "here, now". */}
-                    {i === complaint.timeline.length - 1 && (
-                      <span className="stage-halo absolute inset-0 rounded-full" />
-                    )}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-text-primary leading-snug">
-                      {entry.title}
-                    </p>
-                    <p className="mt-0.5 text-[14px] text-text-secondary leading-relaxed">
-                      {entry.description}
-                    </p>
-                    <p className="mt-1 tnum text-[12.5px] text-text-muted">
-                      {entry.date}
-                    </p>
-                    <p className="text-[12.5px] text-text-muted">
-                      {entry.actor} · {entry.actorRole}
-                    </p>
-                  </div>
-                </li>
-              ))}
+                    <div className="min-w-0">
+                      <p className="text-[12.5px] font-semibold leading-snug text-text-primary">
+                        {entry.title}
+                      </p>
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-text-secondary">
+                        {entry.description}
+                      </p>
+                      <p className="num mt-1 text-[12.5px] text-text-faint">{entry.date}</p>
+                      <p className="text-[12.5px] text-text-faint">
+                        {entry.actor} · {entry.actorRole}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
+          <div className="border border-border bg-surface">
+            <h2 className="border-b border-border bg-tint-25 px-4 py-2.5 text-[13px] font-semibold text-text-primary">
               Administrative metadata
             </h2>
-            <dl className="mt-3.5 space-y-3 px-5 pb-4 text-[13px]">
-              <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
-                <dt className="text-text-muted">Record ID</dt>
-                <dd className="tnum min-w-0 text-right text-text-secondary [overflow-wrap:anywhere]">
+            <dl className="meta-list px-4 py-3">
+              <div>
+                <dt>Record ID</dt>
+                <dd className="num text-right text-[12.5px] [overflow-wrap:anywhere]">
                   {complaint.id}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
-                <dt className="text-text-muted">Encoding</dt>
-                <dd className="text-text-secondary">
+              <div>
+                <dt>Encoding</dt>
+                <dd className="font-normal">
                   {complaint.channel === "Walk-in" ? "Barangay encoded" : "Resident submitted"}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-text-muted">Confidentiality</dt>
-                <dd className="text-text-secondary">Restricted</dd>
+              <div>
+                <dt>Confidentiality</dt>
+                <dd className="font-normal">Restricted</dd>
               </div>
             </dl>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

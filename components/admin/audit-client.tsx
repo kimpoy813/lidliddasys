@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ShieldCheck, Inbox, Copy, Check, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ShieldCheck, Inbox, Copy, Check } from "lucide-react";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { RowActions } from "@/components/admin/row-actions";
 import { RowActionButton } from "@/components/admin/row-action-button";
@@ -66,16 +65,6 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-semibold text-text-primary">Audit trail</p>
-        <a href="/api/export/audit" download>
-          <Button variant="secondary" size="sm">
-            <Download size={15} aria-hidden="true" />
-            Export CSV
-          </Button>
-        </a>
-      </div>
-
       <FilterBar
         noun="entries"
         resultCount={filtered.length}
@@ -117,36 +106,39 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
         ]}
       />
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <div className="overflow-hidden border border-border bg-surface">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border bg-tint-25 px-4 py-2.5">
+          <h2 className="text-[13px] font-semibold text-text-primary">Entry log</h2>
+          <p className="num text-[12.5px] text-text-muted">
+            {filtered.length} shown of {entries.length}
+          </p>
+        </div>
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
               <tr>
                 <th>Timestamp</th>
                 <th>User</th>
-                <th>Role</th>
                 <th>Action</th>
-                <th>Target Record</th>
-                <th>IP Address</th>
+                <th>Target record</th>
                 <th>Details</th>
+                <th>IP address</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="settle-group">
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-14 text-center">
+                  <td colSpan={6} className="px-4 py-14 text-center">
                     {entries.length === 0 ? (
                       <>
-                        <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-tint-100 text-accent-700">
-                          <Inbox size={17} aria-hidden="true" />
-                        </span>
-                        <p className="mt-3 text-[13.5px] font-medium text-text-primary">
+                        <Inbox size={18} className="mx-auto text-text-faint" aria-hidden="true" />
+                        <p className="mt-3 text-[13.5px] font-semibold text-text-primary">
                           No audit entries yet
                         </p>
                         <p className="mx-auto mt-1 max-w-[46ch] text-[12.5px] leading-relaxed text-text-muted">
-                          Sign-ins, status changes, and exports are written here
-                          as staff begin using the system.
+                          Sign-ins, status changes and exports are written here the
+                          first time staff use the system.
                         </p>
                       </>
                     ) : (
@@ -164,20 +156,24 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
               )}
               {filtered.map((entry) => (
                 <tr key={entry.id}>
-                  <td className="tnum whitespace-nowrap text-text-secondary">
+                  <td className="num whitespace-nowrap text-[12.5px] text-text-secondary">
                     {entry.timestamp}
                   </td>
-                  <td className="whitespace-nowrap font-medium">{entry.actor}</td>
-                  <td className="whitespace-nowrap text-text-secondary">{entry.role}</td>
-                  <td className="whitespace-nowrap">{entry.action}</td>
-                  <td className="whitespace-nowrap font-medium text-brand-blue">
+                  <td className="whitespace-nowrap">
+                    <span className="block font-medium text-text-primary">{entry.actor}</span>
+                    <span className="block text-[12.5px] text-text-muted">{entry.role}</span>
+                  </td>
+                  <td className="whitespace-nowrap text-text-primary">{entry.action}</td>
+                  <td className="ref whitespace-nowrap text-[12.5px] text-accent-700">
                     {entry.target}
                   </td>
-                  <td className="tnum text-text-muted">{entry.ipAddress}</td>
-                  <td className="max-w-[240px] text-text-secondary">
+                  <td className="max-w-[260px] text-text-secondary">
                     <span className="block truncate" title={entry.details}>
                       {entry.details}
                     </span>
+                  </td>
+                  <td className="num whitespace-nowrap text-[12.5px] text-text-faint">
+                    {entry.ipAddress}
                   </td>
                   <td className="text-right">
                     <RowActions>
@@ -203,14 +199,12 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
             className="text-[var(--success-600)]"
             aria-hidden="true"
           />
-          <p className="text-[13px] text-text-muted">
+          <p className="text-[12.5px] text-text-muted">
             Showing{" "}
-            <span className="tnum font-medium text-text-secondary">
-              {filtered.length}
-            </span>{" "}
-            of <span className="tnum">{entries.length}</span> most recent entries.
-            Audit records are retained in accordance with records management
-            policies.
+            <span className="num font-medium text-text-secondary">{filtered.length}</span> of{" "}
+            <span className="num">{entries.length}</span> most recent entries. Audit records
+            are retained under the municipal records management policy and cannot be
+            edited or deleted from this screen.
           </p>
         </div>
       </div>

@@ -11,10 +11,10 @@ export default function PublicLoading() {
       aria-live="polite"
     >
       <span className="sr-only">Loading page</span>
-      <div className="h-3 w-40 rounded bg-[#F2F4F7] animate-pulse" />
-      <div className="h-9 w-[420px] max-w-full rounded-md bg-[#E4E7EC] animate-pulse" />
-      <div className="h-4 w-[560px] max-w-full rounded bg-[#F2F4F7] animate-pulse" />
-      <div className="h-[180px] rounded-lg border border-border-tint bg-tint-25 animate-pulse" />
+      <div className="h-3 w-40 rounded bg-tint-100 animate-pulse" />
+      <div className="h-9 w-[420px] max-w-full rounded-sm bg-tint-100 animate-pulse" />
+      <div className="h-4 w-[560px] max-w-full rounded bg-tint-100 animate-pulse" />
+      <div className="h-[180px] border border-border-tint bg-tint-25 animate-pulse" />
     </div>
   );
 }

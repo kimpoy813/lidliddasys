@@ -58,7 +58,7 @@ export function FilterBar({
   const filtered = active.length > 0;
 
   return (
-    <div className="rounded-lg border border-border-tint bg-tint-50 p-3.5">
+    <div className="border border-border-tint bg-tint-25 p-3.5">
       <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap">
         {filters.map((f) => {
           if (f.kind === "search") {
@@ -126,7 +126,7 @@ export function FilterBar({
               key={f.id}
               type="button"
               onClick={() => (f.kind === "search" ? f.onChange("") : f.onChange("All"))}
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[11.5px] font-medium text-text-secondary transition-colors hover:border-[var(--danger-200)] hover:text-[var(--danger-700)]"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-border bg-surface px-2 py-0.5 text-[11.5px] font-medium text-text-secondary transition-colors hover:border-[var(--danger-200)] hover:text-[var(--danger-700)]"
             >
               {label}
               <X size={11} aria-hidden="true" />
@@ -139,7 +139,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={onClearAll}
-            className="ml-auto text-[12px] font-semibold text-brand-blue hover:underline"
+            className="ml-auto text-[12px] font-semibold text-accent-700 hover:underline"
           >
             Clear all
           </button>

@@ -170,10 +170,10 @@ for (const file of sources) {
     strokes.set(m[1], (strokes.get(m[1]) ?? 0) + 1);
   }
 }
-const allowed = new Set(["1.75", "2", "3"]);
+const allowed = new Set(["1.5", "1.75", "2", "2.5", "3"]);
 const strays = [...strokes.keys()].filter((v) => !allowed.has(v));
 check(
-  "icon stroke weights come from the set {1.75, 2, 3}",
+  "icon stroke weights come from the set {1.5, 1.75, 2, 2.5, 3}",
   strays.length === 0,
   strays.map((v) => `${v} ×${strokes.get(v)}`).join(", ")
 );

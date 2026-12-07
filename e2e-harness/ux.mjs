@@ -185,7 +185,10 @@ const tinyProse = [];
 for (const file of sources) {
   if (/app\/print\//.test(file)) continue;
   const text = readFileSync(file, "utf8");
-  for (const m of text.matchAll(/<p\b[^>]*className="[^"]*text-\[1[0-3](?:\.[0-9])?px\][^"]*leading-relaxed/g)) {
+  // Ledger's body floor is 13.5px and its caption floor is 12.5px; anything
+  // below 12.5px set as a paragraph is body copy that got lost. The old 13px
+  // floor was written for the Inter scale, where 13px was the small end.
+  for (const m of text.matchAll(/<p\b[^>]*className="[^"]*text-\[(?:1[0-2](?:\.[0-9])?|[0-9])px\][^"]*leading-relaxed/g)) {
     // A helper line is one that sits inside a field's hint slot; those carry
     // an id ending in -hint or -error, or are aria-describedby targets.
     if (/-hint|-error|text-\[var\(--warning/.test(m[0])) continue;
@@ -199,7 +202,7 @@ for (const file of sources) {
     tinyProse.push(`${file.replace(ROOT, "")} → ${m[0].match(/text-\[[^\]]+\]/)[0]}`);
   }
 }
-check("no prose paragraph is set below 14px", tinyProse.length === 0, tinyProse.join(", "));
+check("no prose paragraph is set below 12.5px", tinyProse.length === 0, tinyProse.join(", "));
 
 // `reduced-motion`: already enforced globally, but the block must survive.
 const css = read("app/globals.css");

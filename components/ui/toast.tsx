@@ -198,7 +198,7 @@ function ToastCard({
     <div
       // Only errors interrupt. "Saved" is not worth cutting off a screen reader.
       role={toast.tone === "error" ? "alert" : "status"}
-      className="toast-in pointer-events-auto flex w-full max-w-[380px] items-start gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-3 shadow-lg"
+      className="toast-in pointer-events-auto flex w-full max-w-[380px] items-start gap-2.5 border border-border bg-surface px-3.5 py-3"
     >
       {/*
         The icon is aligned to the first line by line-height (the IconRow
@@ -213,7 +213,7 @@ function ToastCard({
           {toast.title}
         </p>
         {toast.description && (
-          <p className="mt-1 text-[13px] leading-snug text-text-secondary">
+          <p className="mt-1 text-[13.5px] leading-snug text-text-secondary">
             {toast.description}
           </p>
         )}
@@ -222,7 +222,7 @@ function ToastCard({
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
-        className="-mr-1 inline-flex h-10 w-10 shrink-0 items-center sm:h-7 sm:w-7 justify-center rounded text-text-faint transition-colors hover:bg-[var(--gray-100)] hover:text-text-secondary"
+        className="-mr-1 inline-flex h-10 w-10 shrink-0 items-center sm:h-7 sm:w-7 justify-center rounded text-text-faint transition-colors hover:bg-tint-50 hover:text-text-secondary"
       >
         <X size={13} aria-hidden="true" />
       </button>

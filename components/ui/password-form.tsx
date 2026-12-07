@@ -65,7 +65,7 @@ export function PasswordForm({
 
   return (
     <form
-      className="rounded-lg border border-border bg-surface shadow-xs"
+      className="border border-border bg-surface"
       onSubmit={handleSubmit}
       noValidate
     >
@@ -101,7 +101,7 @@ export function PasswordForm({
           </span>
         )}
         <span
-          className={`text-[13px] text-brand-green ${state === "saved" ? "visible" : "invisible"}`}
+          className={`text-[13.5px] text-[var(--success-700)] ${state === "saved" ? "visible" : "invisible"}`}
           role="status"
           aria-live="polite"
         >

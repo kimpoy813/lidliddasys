@@ -5,7 +5,7 @@ import {
   lockoutRemainingSeconds,
   verifyAndGrant,
 } from "@/lib/complaint-access";
-import { isValidTrackingNumber, normalizeTrackingNumber } from "@/lib/tracking";
+import { isValidAnyTrackingNumber, normalizeTrackingNumber } from "@/lib/tracking";
 
 export const dynamic = "force-dynamic";
 
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
   }
 
   const trackingNumber = normalizeTrackingNumber(raw);
-  if (!isValidTrackingNumber(trackingNumber)) {
+  if (!isValidAnyTrackingNumber(trackingNumber)) {
     // A malformed number is still recorded as a failed attempt, so guessing at
     // the shape of the format costs the same budget as guessing values.
     await verifyAndGrant(session, sessionHash, trackingNumber);

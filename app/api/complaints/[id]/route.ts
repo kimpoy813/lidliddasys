@@ -8,6 +8,7 @@ import {
   requireSuperAdmin,
 } from "@/lib/api-guard";
 import { COMPLAINT_STATUSES, type ComplaintStatus } from "@/lib/types";
+import { trackingKey } from "@/lib/tracking-format";
 
 export const dynamic = "force-dynamic";
 
@@ -194,7 +195,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const confirmed = (body.confirmTrackingNumber ?? "").trim().toUpperCase();
+  const confirmed = (body.confirmTrackingNumber ?? "").trim();
   if (!confirmed) {
     return NextResponse.json(
       { error: "Enter the tracking number to confirm the deletion." },
@@ -228,7 +229,9 @@ export async function DELETE(
       return NextResponse.json({ error: "Complaint not found" }, { status: 404 });
     }
 
-    if (record.tracking_number.toUpperCase() !== confirmed) {
+    // Compared through `trackingKey`: case and spacing are not meaning, and a
+    // legacy number must be confirmable in the shape it is printed in.
+    if (trackingKey(record.tracking_number) !== trackingKey(confirmed)) {
       return NextResponse.json(
         {
           ok: false,

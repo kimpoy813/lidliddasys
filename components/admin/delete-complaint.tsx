@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/field";
+import { trackingKey } from "@/lib/tracking-format";
 
 /**
  * Delete a complaint record.
@@ -18,8 +19,19 @@ import { Input, Label } from "@/components/ui/field";
  * the record is not deletable; the page decides.
  *
  * The confirmation asks for the tracking number rather than a yes/no. "Are you
- * sure?" is a reflex; typing BA-XXXX-XXXX from the record in front of you is a
+ * sure?" is a reflex; typing the number from the record in front of you is a
  * decision.
+ *
+ * The typed value is compared through `trackingKey`, not by raw string
+ * equality. Numbers issued before the current format (`BA-2026-0001`) contain
+ * characters the new alphabet excludes, and an office copy may be transcribed
+ * without the dashes — neither of those is a mismatch a person can see, so
+ * neither may block the deletion.
+ *
+ * There is also a direct "Use the number above" action. The requirement is that
+ * the operator confirms deliberately, not that they prove they can retype; when
+ * the number on screen cannot be reproduced — a printout, a screenshot, a phone
+ * keyboard that case-folds — the dialog must still be completable.
  */
 export function DeleteComplaint({
   complaintId,
@@ -49,7 +61,7 @@ export function DeleteComplaint({
       const res = await fetch(`/api/complaints/${complaintId}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmTrackingNumber: typed.trim() }),
+        body: JSON.stringify({ confirmTrackingNumber: trackingNumber }),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
@@ -66,7 +78,7 @@ export function DeleteComplaint({
     }
   }
 
-  const matches = typed.trim().toUpperCase() === trackingNumber.toUpperCase();
+  const matches = trackingKey(typed) === trackingKey(trackingNumber);
 
   return (
     <>
@@ -101,8 +113,23 @@ export function DeleteComplaint({
               className="tnum"
               placeholder={trackingNumber}
               autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="characters"
               aria-invalid={Boolean(typed) && !matches}
+              aria-describedby="confirm-tracking-help"
             />
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+              <p id="confirm-tracking-help" className="text-[12.5px] text-text-muted">
+                Dashes and capitals are optional.
+              </p>
+              <button
+                type="button"
+                onClick={() => setTyped(trackingNumber)}
+                className="text-[12.5px] font-medium text-accent-700 underline decoration-accent-300 underline-offset-2 hover:decoration-accent-600"
+              >
+                Use the number above
+              </button>
+            </div>
           </div>
           {error && (
             <p role="alert" className="text-[14px] text-[var(--danger-700)]">

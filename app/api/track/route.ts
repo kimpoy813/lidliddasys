@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/lib/bootstrap";
 import { getSql } from "@/lib/db";
 import type { ComplaintStatus } from "@/lib/types";
-import { isValidTrackingNumber, normalizeTrackingNumber } from "@/lib/tracking";
+import { isValidAnyTrackingNumber, normalizeTrackingNumber } from "@/lib/tracking";
 import { COMPLAINT_STATUSES } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +50,9 @@ export async function POST(request: Request) {
     return reply({ found: false, error: "Enter a valid tracking number." }, 400);
   }
   const canonical = normalizeTrackingNumber(number);
-  if (!isValidTrackingNumber(canonical)) {
+  // Legacy numbers (`BA-2026-0001`) are still live records that a resident may
+  // hold on paper, so they resolve here as well as current ones.
+  if (!isValidAnyTrackingNumber(canonical)) {
     return reply({ found: false });
   }
   try {

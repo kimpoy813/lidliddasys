@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { TRACKING_ALPHABET } from "./tracking-format";
 
 /**
  * Complaint tracking numbers.
@@ -22,13 +23,23 @@ import { randomInt } from "node:crypto";
  * possibilities. Collisions are still checked against the database and the
  * number is regenerated, because "extremely unlikely" is not "impossible" and
  * a duplicate would be a silent cross-barangay disclosure.
+ *
+ * The format rules live in `./tracking-format`, which has no Node imports so
+ * the browser can use them. This file adds the part that needs `node:crypto`.
  */
 
-/** No O, 0, I, or 1. Exactly 32 symbols, so each character carries 5 bits. */
-export const TRACKING_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-/** `BA-XXXX-XXXX` — the shape every other module validates against. */
-export const TRACKING_PATTERN = /^BA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+// The format rules, re-exported so a caller that already imports this module
+// keeps working. Anything that runs in the browser must import
+// `@/lib/tracking-format` directly — importing this file drags in node:crypto.
+export {
+  TRACKING_ALPHABET,
+  TRACKING_PATTERN,
+  LEGACY_TRACKING_PATTERN,
+  isValidAnyTrackingNumber,
+  isValidTrackingNumber,
+  normalizeTrackingNumber,
+  trackingKey,
+} from "./tracking-format";
 
 const GROUP_LENGTH = 4;
 
@@ -43,21 +54,6 @@ function randomGroup(): string {
 /** A fresh number. Uniqueness is the caller's job — see `allocateTrackingNumber`. */
 export function generateTrackingNumber(): string {
   return `BA-${randomGroup()}-${randomGroup()}`;
-}
-
-export function isValidTrackingNumber(value: string): boolean {
-  return TRACKING_PATTERN.test(value.trim().toUpperCase());
-}
-
-/** Normalises user input: trims, uppercases, and accepts a missing dash pair. */
-export function normalizeTrackingNumber(value: string): string {
-  const cleaned = value.trim().toUpperCase().replace(/\s+/g, "");
-  // Accept "BA7K9MX4R2" and "BA-7K9MX4R2" as well as the canonical form, so a
-  // resident who retypes the number without dashes is not turned away.
-  const stripped = cleaned.startsWith("BA-") ? cleaned.slice(3) : cleaned.replace(/^BA/, "");
-  const body = stripped.replace(/-/g, "");
-  if (body.length !== GROUP_LENGTH * 2) return cleaned;
-  return `BA-${body.slice(0, GROUP_LENGTH)}-${body.slice(GROUP_LENGTH)}`;
 }
 
 /**

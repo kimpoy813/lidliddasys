@@ -3,7 +3,7 @@
 import { RefreshRecords } from "@/components/ui/refresh-records";
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Download, Eye, FilePlus2, Printer, SlidersHorizontal } from "lucide-react";
+import { CheckCircle2, ChevronDown, Download, Eye, FilePlus2, Printer, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
@@ -14,8 +14,10 @@ const statuses = ["Submitted", "Under Review", "Assigned", "Hearing Scheduled", 
 const sorts = [["dateFiled:desc", "Newest filed first"], ["dateFiled:asc", "Oldest filed first"], ["status:asc", "Status"], ["trackingNumber:asc", "Tracking number"], ["title:asc", "Complaint title"], ["category:asc", "Category"], ["barangay:asc", "Barangay"]];
 type Filters = { q: string; barangay: string; category: string; status: string; channel: string; sort: string };
 
-export function ComplaintsClientView({ complaints, barangays, categories, filters, total, matched, page, hasLegacyAssigned }: {
+export function ComplaintsClientView({ complaints, barangays, categories, filters, total, matched, page, hasLegacyAssigned, notice }: {
   complaints: Complaint[]; barangays: Barangay[]; categories: string[]; filters: Filters; total: number; matched: number; page: number; hasLegacyAssigned: boolean;
+  /** One-off confirmation shown above the list, e.g. after a deletion. */
+  notice?: string;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [selectionPage, setSelectionPage] = useState(`${JSON.stringify(filters)}:${page}`);
@@ -32,6 +34,15 @@ export function ComplaintsClientView({ complaints, barangays, categories, filter
   const control = "space-y-1 text-[13px] font-medium text-text-secondary";
   const activeFilters = [filters.q, ...[filters.barangay, filters.category, filters.status, filters.channel].filter(v => v !== "All"), filters.sort !== "dateFiled:desc" ? filters.sort : ""].filter(Boolean).length;
   return <div className="space-y-5">
+    {notice && (
+      <p
+        role="status"
+        className="flex items-center gap-2 rounded-md border border-[var(--success-200)] bg-[var(--success-50)] px-3.5 py-2.5 text-[14px] text-text-primary"
+      >
+        <CheckCircle2 size={16} className="shrink-0 text-brand-green" aria-hidden="true" />
+        {notice}
+      </p>
+    )}
     <div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-[24px] font-semibold text-text-primary">Complaints</h1><p className="mt-1 text-[14px] text-text-muted">Review and monitor records from every submission channel.</p></div>
       <div className="flex flex-wrap gap-2"><RefreshRecords /><Link href="/admin/complaints/new" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold shadow-xs transition-colors hover:bg-tint-50"><FilePlus2 size={15} />Record walk-in</Link><a href="/api/export/complaints" download className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold shadow-xs transition-colors hover:bg-tint-50"><Download size={15} />Export all CSV</a></div></div>
     <details className="group rounded-xl border border-border-tint bg-tint-50">

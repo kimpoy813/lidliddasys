@@ -20,6 +20,7 @@ import { HearingPanel } from "@/components/complaint/hearing-panel";
 import { Evidence } from "@/components/complaint/evidence";
 import { LegacyAccess } from "@/components/admin/legacy-access";
 import { ComplaintActions } from "@/components/complaint/complaint-actions";
+import { DeleteComplaint } from "@/components/admin/delete-complaint";
 import { currentSessionHash, getSession } from "@/lib/session-server";
 import { hasGrant } from "@/lib/complaint-access";
 
@@ -128,6 +129,30 @@ export default async function ComplaintDetailsPage({
 
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
+  /**
+   * Whether this record may be deleted, decided here so the button only appears
+   * where the API would actually allow it.
+   *
+   * The API is still the authority — it re-checks all of this — but a control
+   * that is offered and then refused teaches people the system is unreliable.
+   * A complaint an office has worked on keeps its history.
+   *
+   * Settled records are excluded separately, and `Resolved` covers the legacy
+   * `Closed`, `Rejected` and `Reopened` values through `normalizeStatus` — the
+   * stored status is no longer in the four-stage model, so it cannot be
+   * compared against `"Closed"` here. A filed-and-forgotten record is deletable;
+   * one the office has concluded is the record of what happened.
+   */
+  const workedOn =
+    Boolean(complaint.hearingAt) ||
+    complaint.actions.length > 0 ||
+    complaint.evidence.length > 0;
+  const canDelete =
+    session?.role === "super_admin" &&
+    !["Resolved", "Closed", "Rejected"].includes(complaint.status) &&
+    !complaint.hearingAt &&
+    !workedOn;
+
   return (
     <div className="space-y-5">
       <Link
@@ -165,6 +190,12 @@ export default async function ComplaintDetailsPage({
             </h1>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <ComplaintActions complaintId={complaint.id} />
+              {canDelete && (
+                <DeleteComplaint
+                  complaintId={complaint.id}
+                  trackingNumber={complaint.trackingNumber}
+                />
+              )}
               <Link href={`/print/complaint?id=${complaint.id}`}>
                 <Button variant="secondary" size="sm">
                   <Printer size={14} aria-hidden="true" />

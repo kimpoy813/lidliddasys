@@ -367,7 +367,15 @@ export default async function ComplaintDetailsPage({
             them and one heading size across all four cards, so the two columns
             share a left edge and a rhythm instead of each card inventing one.
           */}
-          <div className="xl:sticky xl:top-20 overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+          {/*
+            No sticky positioning here. This card was pinned to the top of the
+            viewport while the two cards under it kept scrolling, so the timeline
+            slid underneath and its first entries printed straight over the last
+            fields of this card. A card only behaves when the whole column is one
+            scrolling surface; the sidebar is short enough that pinning it bought
+            nothing but that collision.
+          */}
+          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               Case information
             </h2>

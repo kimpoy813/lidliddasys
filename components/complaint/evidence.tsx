@@ -31,19 +31,19 @@ export function Evidence({ complaintId, files }: { complaintId: string; files: A
     <div className="space-y-4">
       {files.length === 0 ? <p className="text-[14px] text-text-muted">No evidence has been uploaded.</p> : (
         <ul className="space-y-2">
-          {files.map((file) => <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3 text-[14px]">
+          {files.map((file) => <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border p-3 text-[14px]">
             <span className="min-w-0 break-all">{file.name} <span className="text-text-muted">· {file.size}</span></span>
-            {file.available ? <a className="font-semibold text-brand-blue underline" href={`/api/complaints/${complaintId}/evidence/${file.id}`}>Download</a> : <span className="text-text-muted">File unavailable (older record)</span>}
+            {file.available ? <a className="font-semibold text-accent-700 underline" href={`/api/complaints/${complaintId}/evidence/${file.id}`}>Download</a> : <span className="text-text-muted">File unavailable (older record)</span>}
           </li>)}
         </ul>
       )}
       <form onSubmit={upload} className="space-y-2">
         <Label htmlFor="evidence-file">Add evidence</Label>
-        <p className="text-[13px] text-text-secondary">JPEG, PNG or PDF, up to 2 MB per file and five files per complaint. Files are not virus-scanned; only open files you trust.</p>
+        <p className="text-[13.5px] text-text-secondary">JPEG, PNG or PDF, up to 2 MB per file and five files per complaint. Files are not virus-scanned; only open files you trust.</p>
         <input ref={input} id="evidence-file" type="file" accept=".jpg,.jpeg,.png,.pdf" className="block max-w-full text-[14px]" required />
         <Button type="submit" variant="secondary" disabled={pending}>{pending ? "Uploading..." : "Upload file"}</Button>
-        {message && <p role="status" className="text-[13px] text-brand-green">{message}</p>}
-        {error && <p role="alert" className="text-[13px] text-brand-red">{error}</p>}
+        {message && <p role="status" className="text-[13.5px] text-[var(--success-700)]">{message}</p>}
+        {error && <p role="alert" className="text-[13.5px] text-[var(--stamp-600)]">{error}</p>}
       </form>
     </div>
   );

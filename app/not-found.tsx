@@ -46,9 +46,9 @@ export default function NotFound() {
           <div className="mt-9 grid gap-3 sm:grid-cols-2">
             <Link
               href="/track"
-              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm"
+              className="group flex items-start gap-3 rounded-sm border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-150 hover:border-border-strong"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-accent-50">
                 <Search
                   size={15}
                   className="text-accent-700"
@@ -56,7 +56,7 @@ export default function NotFound() {
                 />
               </span>
               <span>
-                <span className="block text-[14px] font-semibold text-text-primary group-hover:text-brand-blue">
+                <span className="block text-[14px] font-semibold text-text-primary group-hover:text-accent-700">
                   Track a complaint
                 </span>
                 <span className="mt-0.5 block text-[12.5px] leading-relaxed text-text-muted">
@@ -66,9 +66,9 @@ export default function NotFound() {
             </Link>
             <Link
               href="/help"
-              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm"
+              className="group flex items-start gap-3 rounded-sm border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-150 hover:border-border-strong"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-accent-50">
                 <LifeBuoy
                   size={15}
                   className="text-accent-700"
@@ -76,7 +76,7 @@ export default function NotFound() {
                 />
               </span>
               <span>
-                <span className="block text-[14px] font-semibold text-text-primary group-hover:text-brand-blue">
+                <span className="block text-[14px] font-semibold text-text-primary group-hover:text-accent-700">
                   Get help
                 </span>
                 <span className="mt-0.5 block text-[12.5px] leading-relaxed text-text-muted">
@@ -95,7 +95,7 @@ export default function NotFound() {
                 <li key={route.href}>
                   <Link
                     href={route.href}
-                    className="text-[13px] font-medium text-text-secondary transition-colors hover:text-brand-blue"
+                    className="text-[13.5px] font-medium text-text-secondary transition-colors hover:text-accent-700"
                   >
                     {route.label}
                   </Link>
@@ -107,7 +107,7 @@ export default function NotFound() {
           <div className="mt-8">
             <Link
               href="/"
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
+              className="inline-flex h-10 items-center gap-2 rounded-sm bg-primary px-4 text-[13.5px] font-medium text-[var(--paper-25)] transition-colors hover:bg-primary-hover"
             >
               <Home size={15} aria-hidden="true" />
               Go to the homepage

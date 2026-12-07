@@ -53,7 +53,7 @@ export function ProfileForm({
   return (
     <form
       onSubmit={save}
-      className="rounded-lg border border-border bg-surface shadow-xs"
+      className="rounded-sm border border-border bg-surface"
       noValidate
     >
       <div className="border-b border-border px-5 py-4">
@@ -133,7 +133,7 @@ export function ProfileForm({
           </span>
         )}
         <span
-          className={`text-[13px] text-brand-green ${saved ? "visible" : "invisible"}`}
+          className={`text-[13.5px] text-[var(--success-700)] ${saved ? "visible" : "invisible"}`}
           role="status"
           aria-live="polite"
         >

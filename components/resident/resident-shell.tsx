@@ -46,7 +46,8 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
       <a href="#resident-main" className="skip-link">
         Skip to main content
       </a>
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-strong bg-surface/95 backdrop-blur-sm">
+        <span className="block h-[2px] w-full bg-[var(--gold-500)]" aria-hidden="true" />
         <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
           <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
             <Link href="/resident" aria-label="BaraAction resident home" className="min-w-0">
@@ -61,12 +62,18 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                    className={`relative rounded-sm px-2.5 py-1.5 text-[13.5px] font-medium transition-colors ${
                       active
-                        ? "bg-tint-100 text-accent-700"
-                        : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
+                        ? "text-text-primary"
+                        : "text-text-secondary hover:bg-tint-25 hover:text-text-primary"
                     }`}
                   >
+                    {active && (
+                      <span
+                        className="absolute inset-x-2.5 -bottom-px h-[2px] bg-[var(--stamp-600)]"
+                        aria-hidden="true"
+                      />
+                    )}
                     {item.label}
                   </Link>
                 );
@@ -75,9 +82,9 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
 
             <div className="flex items-center gap-2">
               <Tooltip label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : "Notifications"} side="bottom-end">
-                <Link href="/resident/notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]" aria-label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : "Notifications"}>
+                <Link href="/resident/notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary hover:bg-tint-25" aria-label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : "Notifications"}>
                   <Bell size={16} aria-hidden="true" />
-                  {unreadNotifications > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand-red" aria-hidden="true" />}
+                  {unreadNotifications > 0 && <span className="absolute right-1 top-1 h-2 w-2 bg-[var(--stamp-600)]" aria-hidden="true" />}
                 </Link>
               </Tooltip>
               <div ref={userRef} className="relative hidden sm:block">
@@ -85,10 +92,10 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                   ref={userTriggerRef}
                   type="button"
                   onClick={() => setUserOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 hover:bg-[#F9FAFB]"
+                  className="flex items-center gap-2 rounded-sm border border-border px-2.5 py-1.5 hover:bg-tint-25"
                   aria-expanded={userOpen}
                 >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-100 text-[10.5px] font-semibold text-accent-700">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-tint-25 font-mono text-[10px] font-semibold text-accent-700">
                     {initials(session.name)}
                   </span>
                   <span className="max-w-[140px] truncate text-[12.5px] font-medium text-text-primary">
@@ -99,18 +106,18 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                 {userOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={closeUser} aria-hidden="true" />
-                    <div className="absolute right-0 z-20 mt-1.5 w-52 overflow-hidden rounded-md border border-border bg-surface py-1 shadow-lg">
+                    <div className="absolute right-0 z-20 mt-1.5 w-52 overflow-hidden rounded-sm border border-border bg-surface py-1">
                       <div className="px-3 py-2 border-b border-border">
                         <p className="text-[12.5px] font-medium text-text-primary">{session.name}</p>
                         <p className="truncate text-[11px] text-text-muted">{session.email}</p>
                       </div>
-                      <Link href="/resident/profile" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
+                      <Link href="/resident/profile" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-tint-50">
                         <UserCircle2 size={14} aria-hidden="true" /> My profile
                       </Link>
-                      <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
+                      <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-tint-50">
                         <HelpCircle size={14} aria-hidden="true" /> Help and support
                       </Link>
-                      <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)] pt-2">
+                      <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-[12.5px] text-text-secondary hover:bg-tint-50 pt-2">
                         <LogOut size={14} aria-hidden="true" /> Sign out
                       </SignOutButton>
                     </div>
@@ -120,7 +127,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
               <Tooltip label={menuOpen ? "Close menu" : "Open menu"} side="bottom-end">
                 <button
                   type="button"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-text-secondary hover:bg-tint-50 lg:hidden"
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-expanded={menuOpen}
                   aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -138,16 +145,16 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`flex min-h-11 items-center rounded-md px-2 py-2 text-[14px] ${
+                className={`flex min-h-11 items-center rounded-sm px-2 py-2 text-[14px] ${
                   pathname === item.href
-                    ? "bg-[var(--gray-100)] font-semibold text-text-primary"
+                    ? "border-l-2 border-[var(--stamp-600)] bg-tint-25 pl-3 font-semibold text-text-primary"
                     : "text-text-secondary"
                 }`}
               >
                 {item.label}
               </Link>
             ))}
-            <Link href="/install" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-md px-2 text-[14px] text-text-secondary hover:bg-tint-50">Install BaraAction</Link>
+            <Link href="/install" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-sm px-2 text-[14px] text-text-secondary hover:bg-tint-25">Install BaraAction</Link>
             <SignOutButton className="mt-2 flex w-full items-center gap-2 border-t border-border px-3 py-2.5 pt-3 text-left text-[14px] text-text-secondary">
               <LogOut size={16} aria-hidden="true" /> Sign out
             </SignOutButton>
@@ -155,20 +162,21 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
         )}
       </header>
 
-      <main id="resident-main" className="mx-auto max-w-[1120px] px-5 py-6 sm:px-8 sm:py-7">
+      <main id="resident-main" className="mx-auto max-w-[1120px] px-5 py-7 sm:px-8 sm:py-8">
         <RouteFocus targetId="resident-main" />
         {children}
       </main>
 
-      <footer className="mt-8 bg-primary text-white">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <footer className="on-field mt-10 bg-field text-[var(--paper-50)]">
+        <span className="block h-[2px] w-full bg-[var(--gold-500)]" aria-hidden="true" />
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-[var(--paper-200)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>BaraAction · Municipality of Lidlidda, Ilocos Sur</p>
           <p className="flex items-center gap-1.5">
             <FileText size={13} aria-hidden="true" />
             For assistance, call{" "}
             <a
               href="tel:+63776330100"
-              className="tnum text-white/90 underline decoration-white/40 underline-offset-2 transition-colors hover:text-white hover:decoration-white"
+              className="num text-[var(--paper-50)] underline decoration-[var(--accent-300)] underline-offset-2 transition-colors hover:decoration-[var(--paper-50)]"
             >
               (077) 633-0100
             </a>

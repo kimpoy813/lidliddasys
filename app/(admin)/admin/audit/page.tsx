@@ -22,8 +22,9 @@ export default async function AuditTrailPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Audit Trail"
-        description="Record of significant actions performed by authorized users within the system."
+        eyebrow="Accountability"
+        title="Audit trail"
+        description="Every sign-in, status change, account edit and export, in the order it happened. Entries are written once and never rewritten."
       >
         <a href="/api/export/audit" download>
           <Button variant="secondary">

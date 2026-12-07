@@ -12,8 +12,8 @@ import { Tooltip } from "@/components/ui/tooltip";
  * it is `"use client"`, and it is only imported from client tables.
  */
 const base =
-  "inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary transition-colors " +
-  "hover:bg-surface-muted hover:text-brand-navy focus-visible:outline-none focus-visible:ring-2 " +
+  "inline-flex h-9 w-9 items-center justify-center rounded-sm text-text-secondary transition-colors " +
+  "hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 " +
   "focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40";
 
 export function RowActionButton({
@@ -34,7 +34,7 @@ export function RowActionButton({
 }) {
   const toneClass =
     tone === "primary"
-      ? "text-brand-blue"
+      ? "text-accent-700"
       : tone === "danger"
         ? "hover:bg-danger-50 hover:text-[var(--danger-700)]"
         : "";

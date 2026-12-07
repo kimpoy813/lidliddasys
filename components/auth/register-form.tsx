@@ -62,7 +62,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
         subtitle="Create an account to file complaints and monitor their progress."
       >
         <div className="text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--success-50)] ring-1 ring-[var(--success-200)]">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[2px] bg-[var(--success-50)] ring-1 ring-[var(--success-200)]">
             <CheckCircle2 size={20} className="text-[var(--success-600)]" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
@@ -95,7 +95,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
         Create an account
       </h2>
-      <p className="mt-1 text-[13px] text-text-muted">
+      <p className="mt-1 text-[13.5px] text-text-muted">
         For residents of participating barangays in Lidlidda.
       </p>
 
@@ -106,9 +106,9 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
+            className="flex items-start gap-2 rounded-sm border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
           >
-            <AlertCircle size={15} className="mt-0.5 shrink-0 text-brand-red" aria-hidden="true" />
+            <AlertCircle size={15} className="mt-0.5 shrink-0 text-[var(--stamp-600)]" aria-hidden="true" />
             <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
           </div>
         )}
@@ -205,9 +205,9 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
                 }`}
               >
                 <span
-                  className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                  className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[2px] border transition-colors ${
                     rule.met
-                      ? "border-[var(--success-600)] bg-[var(--success-600)] text-white"
+                      ? "border-[var(--success-600)] bg-[var(--success-600)] text-[var(--paper-25)]"
                       : "border-border-strong"
                   }`}
                   aria-hidden="true"
@@ -227,7 +227,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
           label={
             <span className="text-[12.5px]">
               I have read and agree to the{" "}
-              <Link href="/privacy" className="text-brand-blue hover:underline">
+              <Link href="/privacy" className="text-accent-700 hover:underline">
                 Privacy Notice
               </Link>
               .
@@ -240,9 +240,9 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[13px] text-text-secondary">
+      <p className="mt-6 text-center text-[13.5px] text-text-secondary">
         Already have an account?{" "}
-        <Link href="/sign-in" className="font-medium text-brand-blue hover:underline">
+        <Link href="/sign-in" className="font-medium text-accent-700 hover:underline">
           Sign in
         </Link>
       </p>

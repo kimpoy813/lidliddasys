@@ -143,18 +143,18 @@ export function AdminShell({
   const nav = role === "super_admin" ? superAdminNav : barangayNav;
 
   const sidebar = (isCollapsed: boolean) => (
-    <div className="flex h-full flex-col bg-primary text-white">
+    <div className="flex h-full flex-col bg-field text-[var(--paper-50)]">
       {/* On the blue field the global accent ring is only 1.54:1, so keyboard
           focus in the sidebar is drawn in white instead. */}
       <style>{`
         .admin-sidebar a:focus-visible,
         .admin-sidebar button:focus-visible {
-          outline: 2px solid #FFFFFF;
+          outline: 2px solid var(--paper-50);
           outline-offset: 2px;
         }
       `}</style>
       {/* Seal + identity */}
-      <div className="flex h-16 shrink-0 items-center border-b border-white/20 px-4">
+      <div className="flex h-16 shrink-0 items-center border-b border-field-line px-4">
         <Link
           href={role === "super_admin" ? "/admin/municipal" : "/admin/barangay"}
           className="flex items-center gap-2.5"
@@ -162,10 +162,10 @@ export function AdminShell({
           <MunicipalSeal size={32} />
           {!isCollapsed && (
             <div className="min-w-0 leading-none">
-              <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-white">
+              <div className="font-heading text-[15px] font-semibold tracking-[-0.015em] text-[var(--paper-50)]">
                 BaraAction
               </div>
-              <div className="mt-1 truncate text-[11.5px] font-medium text-white/80">
+              <div className="mt-1 truncate font-mono text-[10px] tracking-[0.02em] text-[var(--accent-200)]">
                 Lidlidda, Ilocos Sur
               </div>
             </div>
@@ -174,11 +174,11 @@ export function AdminShell({
       </div>
 
       {!isCollapsed && (
-        <div className="mx-2.5 mt-2.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-2">
-          <p className="text-[11.5px] font-medium text-white/90">
+        <div className="mx-2.5 mt-2.5 rounded-sm border border-field-line bg-field-inset px-2.5 py-2">
+          <p className="font-mono text-[9.5px] tracking-[0.06em] text-[var(--accent-200)]">
             Workspace
           </p>
-          <p className="mt-0.5 truncate text-[12.5px] font-medium leading-snug text-white">
+          <p className="mt-1 truncate text-[12.5px] font-semibold leading-snug text-[var(--paper-50)]">
             {workspace}
           </p>
         </div>
@@ -189,7 +189,7 @@ export function AdminShell({
         {nav.map((group) => (
           <div key={group.label}>
             {!isCollapsed && (
-              <p className="mb-1 px-2 text-[11.5px] font-medium text-white/80">
+              <p className="mb-1.5 px-2 font-mono text-[9.5px] tracking-[0.06em] text-[var(--accent-200)]">
                 {group.label}
               </p>
             )}
@@ -203,16 +203,22 @@ export function AdminShell({
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       title={isCollapsed ? item.label : undefined}
-                      className={`flex min-h-8 items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] transition-colors duration-100 ${
+                      className={`relative flex min-h-8 items-center gap-2.5 rounded-sm px-2 py-[6px] text-[13.5px] transition-colors duration-100 ${
                         active
-                          ? "bg-surface font-semibold text-accent-700 shadow-xs ring-1 ring-border-tint"
-                          : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
+                          ? "bg-field-inset font-semibold text-[var(--paper-50)]"
+                          : "font-medium text-[var(--paper-200)] hover:bg-field-hover hover:text-[var(--paper-50)]"
                       } ${isCollapsed ? "justify-center" : ""}`}
                     >
+                      {active && (
+                        <span
+                          className="absolute inset-y-1 left-0 w-[2px] bg-[var(--gold-500)]"
+                          aria-hidden="true"
+                        />
+                      )}
                       <item.icon
                         size={16}
                         strokeWidth={active ? 2 : 1.75}
-                        className={`shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
+                        className={`shrink-0 ${active ? "text-[var(--gold-400)]" : "text-[var(--accent-200)]"}`}
                         aria-hidden="true"
                       />
                       {!isCollapsed && <span className="truncate">{item.label}</span>}
@@ -226,7 +232,7 @@ export function AdminShell({
       </nav>
 
       {/* Account controls */}
-      <div className="border-t border-white/20 p-2.5">
+      <div className="border-t border-field-line p-2.5">
         <button
           type="button"
           onClick={() => {
@@ -235,34 +241,34 @@ export function AdminShell({
           }}
           aria-label={isCollapsed ? "Expand sidebar to open account menu" : "Account menu"}
           aria-expanded={!isCollapsed && userMenuOpen}
-          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/10 ${isCollapsed ? "justify-center" : ""}`}
+          className={`flex w-full items-center gap-2.5 rounded-sm px-2 py-1.5 text-left transition-colors hover:bg-field-hover ${isCollapsed ? "justify-center" : ""}`}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-[11px] font-semibold text-accent-700">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-field-line bg-field-inset font-mono text-[10px] font-semibold text-[var(--paper-50)]">
             {userName.slice(0, 2).toUpperCase()}
           </span>
           {!isCollapsed && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-medium text-white">
+                <span className="block truncate text-[12.5px] font-semibold text-[var(--paper-50)]">
                   {userName}
                 </span>
-                <span className="block truncate text-[11px] text-white/80">
+                <span className="block truncate font-mono text-[9.5px] text-[var(--accent-200)]">
                   {userRoleLabel}
                 </span>
               </span>
-              <ChevronDown size={14} className="shrink-0 text-white/80" aria-hidden="true" />
+              <ChevronDown size={14} className="shrink-0 text-[var(--accent-200)]" aria-hidden="true" />
             </>
           )}
         </button>
         {userMenuOpen && !isCollapsed && (
-          <div className="mt-1 overflow-hidden rounded-md border border-border bg-surface py-1 text-text-primary shadow-lg">
-            <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
+          <div className="mt-1 overflow-hidden rounded-sm border border-border bg-surface py-1 text-text-primary">
+            <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-tint-25">
               <Settings size={13} aria-hidden="true" /> Account settings
             </Link>
-            <Link href="/help" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
+            <Link href="/help" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-tint-25">
               <HelpCircle size={13} aria-hidden="true" /> Help and support
             </Link>
-            <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-2.5 pb-1 pt-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
+            <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-2.5 pb-1 pt-2 text-left text-[12.5px] text-text-secondary hover:bg-tint-25">
               <LogOut size={14} aria-hidden="true" /> Sign out
             </SignOutButton>
           </div>
@@ -279,7 +285,7 @@ export function AdminShell({
 
       {/* Desktop sidebar */}
       <aside
-        className="admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-accent-700 bg-primary text-white transition-[width] duration-150 lg:flex"
+        className="admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-field-line bg-field text-[var(--paper-50)] transition-[width] duration-150 lg:flex"
         style={{ width: collapsed ? 72 : "var(--sidebar-width)" }}
       >
         {sidebar(collapsed)}
@@ -300,7 +306,7 @@ export function AdminShell({
             aria-modal="true"
             id="admin-mobile-nav"
             aria-label="Navigation menu"
-            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(280px,85vw)] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
+            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(280px,85vw)] border-r border-field-line bg-field text-[var(--paper-50)] shadow-xl outline-none"
           >
             {sidebar(false)}
           </aside>
@@ -309,11 +315,11 @@ export function AdminShell({
 
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]"}`}>
           {/* Top bar */}
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface/90 px-4 backdrop-blur-md sm:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-strong bg-surface/95 px-4 backdrop-blur-sm sm:px-6">
             <Tooltip label="Open navigation menu" side="bottom-start">
               <button
                 type="button"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-text-secondary hover:bg-tint-25 lg:hidden"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation menu"
                 aria-expanded={mobileOpen}
@@ -325,7 +331,7 @@ export function AdminShell({
             <Tooltip label={collapsed ? "Expand sidebar" : "Collapse sidebar"} side="bottom-start">
               <button
                 type="button"
-                className="hidden h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[var(--gray-100)] hover:text-text-secondary lg:inline-flex"
+                className="hidden h-8 w-8 items-center justify-center rounded-sm border border-transparent text-text-muted hover:border-border hover:bg-tint-25 hover:text-text-primary lg:inline-flex"
                 onClick={() => setCollapsed((v) => !v)}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
@@ -333,7 +339,7 @@ export function AdminShell({
               </button>
             </Tooltip>
 
-            <p className="min-w-0 truncate text-[14px] font-semibold text-brand-navy md:hidden">
+            <p className="min-w-0 truncate text-[14px] font-semibold text-text-primary md:hidden">
               {nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace"}
             </p>
             <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label="Breadcrumb">
@@ -369,7 +375,7 @@ export function AdminShell({
                   type="search"
                   placeholder="Search tracking number or title"
                   aria-label="Search complaints"
-                  className="h-9 w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] shadow-xs placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
+                  className="h-9 w-[230px] rounded-sm border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-[3px] focus:ring-[var(--accent-500)]/18 xl:w-[270px]"
                 />
               </form>
               <Tooltip
@@ -382,7 +388,7 @@ export function AdminShell({
               >
               <Link
                 href="/admin/notifications"
-                className="relative inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-secondary transition-colors hover:border-border-strong hover:bg-tint-25 sm:h-9 sm:w-9"
                 aria-label={
                   unreadNotifications > 0
                     ? `Notifications, ${unreadNotifications} unread`
@@ -392,7 +398,7 @@ export function AdminShell({
                 <Bell size={16} aria-hidden="true" />
                 {unreadNotifications > 0 && (
                   <span
-                    className="absolute right-1 top-1 h-3.5 min-w-3.5 rounded-full bg-brand-red px-0.5 text-center text-[9.5px] font-semibold leading-3.5 text-white ring-2 ring-white"
+                    className="absolute right-0.5 top-0.5 min-w-4 rounded-sm bg-[var(--stamp-600)] px-1 text-center font-mono text-[9.5px] font-semibold leading-4 text-[var(--paper-25)]"
                     aria-hidden="true"
                   >
                     {unreadNotifications > 9 ? "9+" : unreadNotifications}
@@ -401,7 +407,7 @@ export function AdminShell({
               </Link>
               </Tooltip>
               <div className="ml-1 hidden items-center gap-2 border-l border-border pl-3 sm:flex">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-100 text-[11px] font-semibold text-accent-700">
+                <span className="flex h-7 w-7 items-center justify-center rounded-sm border border-border-strong bg-tint-25 font-mono text-[10px] font-semibold text-accent-700">
                   {userName.slice(0, 2).toUpperCase()}
                 </span>
                 <div className="leading-tight">
@@ -414,7 +420,7 @@ export function AdminShell({
             </div>
           </header>
 
-          <main id="admin-main" className="px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+          <main id="admin-main" className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
           <RouteFocus targetId="admin-main" />
             {children}
           </main>

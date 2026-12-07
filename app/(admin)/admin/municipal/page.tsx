@@ -141,7 +141,7 @@ export default async function MunicipalOverviewPage({
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title="Municipal Overview"
         description="Monitor complaint handling activities across participating barangays."
@@ -166,17 +166,17 @@ export default async function MunicipalOverviewPage({
       {/* A filter that matches nothing is not an empty register: say so, and
           offer the way out, instead of showing six zeroes and blank charts. */}
       {!isEmptyRegister && complaints.length === 0 && (
-        <section className="rounded-lg border border-border-tint bg-tint-25 px-5 py-8 text-center">
-          <p className="text-[13.5px] font-medium text-text-primary">
+        <section className="border border-border bg-tint-25 px-5 py-10 text-center">
+          <p className="text-[14px] font-semibold text-text-primary">
             Nothing filed in this view
           </p>
-          <p className="mx-auto mt-1 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
+          <p className="mx-auto mt-1 max-w-[52ch] text-[13.5px] leading-relaxed text-text-secondary">
             No complaint matches the current date range and barangay. The
             register itself is not empty.
           </p>
           <Link
             href="/admin/municipal?range=all"
-            className="mt-2.5 inline-flex text-[13px] font-medium text-brand-blue hover:underline"
+            className="mt-2.5 inline-flex text-[13.5px] font-medium text-accent-700 hover:underline"
           >
             Clear the filters
           </Link>
@@ -198,6 +198,7 @@ export default async function MunicipalOverviewPage({
         <ChartPanel
           title="Monthly complaint frequency"
           description="Complaints received by submission channel"
+          summary={`${complaints.length} records across the months shown; the two series are online filings and walk-in records.`}
         >
           <MonthlyFrequencyChart data={monthlyFrequency(complaints)} />
         </ChartPanel>
@@ -205,6 +206,7 @@ export default async function MunicipalOverviewPage({
         <ChartPanel
           title="Complaint status distribution"
           description="Current status of all recorded complaints"
+          summary={`${openCount} of ${complaints.length} records are still open; ${resolved} are resolved and ${closed} are closed.`}
         >
           <StatusDonut data={statusData.filter((s) => s.count > 0)} />
         </ChartPanel>
@@ -221,6 +223,7 @@ export default async function MunicipalOverviewPage({
         <ChartPanel
           title="Complaint distribution by barangay"
           description="Total complaints per participating barangay"
+          summary={`${barangayRows.length} barangays have records on file; the tallest bar is the one handling the most.`}
         >
           <BarangayBarChart data={barangayRows.map((r) => ({ barangay: r.barangay, total: r.total }))} />
         </ChartPanel>
@@ -229,6 +232,11 @@ export default async function MunicipalOverviewPage({
       <ChartPanel
         title="Most frequently reported categories"
         description="Complaint volume by category"
+        summary={
+          categoryData.length > 0
+            ? `${categoryData[0].category} is the most reported subject, with ${categoryData[0].count} of ${complaints.length} records.`
+            : "No categories to compare yet."
+        }
       >
         <CategoryBarChart data={categoryData} />
       </ChartPanel>
@@ -237,19 +245,19 @@ export default async function MunicipalOverviewPage({
 
 
       {/* Barangay monitoring table: central element */}
-      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
+      <section className="overflow-hidden border border-border bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-tint-25 px-4 py-3">
           <div>
-            <h2 className="text-[15px] font-semibold text-text-primary">
+            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-text-primary">
               Barangay monitoring
             </h2>
-            <p className="mt-0.5 text-[13px] text-text-muted">
+            <p className="mt-0.5 text-[12px] text-text-muted">
               Complaint handling summary by participating barangay
             </p>
           </div>
           <Link
             href="/admin/barangays"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-accent-700 hover:underline"
           >
             Manage barangays
           </Link>
@@ -272,12 +280,12 @@ export default async function MunicipalOverviewPage({
               {barangayRows.map((row) => (
                 <tr key={row.barangay}>
                   <td className="font-medium">{row.barangay}</td>
-                  <td className="tnum text-right">{row.total}</td>
-                  <td className="tnum text-right text-text-secondary">{row.pending}</td>
-                  <td className="tnum text-right text-text-secondary">{row.inProgress}</td>
-                  <td className="tnum text-right text-text-secondary">{row.resolved}</td>
-                  <td className="tnum text-right text-text-secondary">{row.closed}</td>
-                  <td className="tnum text-text-secondary">{row.latest}</td>
+                  <td className="num text-right">{row.total}</td>
+                  <td className="num text-right text-text-secondary">{row.pending}</td>
+                  <td className="num text-right text-text-secondary">{row.inProgress}</td>
+                  <td className="num text-right text-text-secondary">{row.resolved}</td>
+                  <td className="num text-right text-text-secondary">{row.closed}</td>
+                  <td className="num text-text-secondary">{row.latest}</td>
                   <td className="text-right">
                     <RowActions>
                       <RowActionLink
@@ -300,11 +308,17 @@ export default async function MunicipalOverviewPage({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-        <div className="px-4 py-3 border-b border-border">
-          <h2 className="text-[15px] font-semibold text-text-primary">
+      <section className="overflow-hidden border border-border bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-tint-25 px-4 py-3">
+          <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-text-primary">
             Recent complaint records
           </h2>
+          <Link
+            href="/admin/complaints"
+            className="text-[12.5px] font-semibold text-accent-700 hover:underline"
+          >
+            Open the register
+          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="data-table">
@@ -322,7 +336,7 @@ export default async function MunicipalOverviewPage({
               {complaints.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center">
-                    <p className="text-[13px] font-medium text-text-secondary">
+                    <p className="text-[13.5px] font-medium text-text-secondary">
                       No complaint records yet
                     </p>
                     <p className="mx-auto mt-1 max-w-[46ch] text-[12.5px] leading-relaxed text-text-muted">
@@ -331,7 +345,7 @@ export default async function MunicipalOverviewPage({
                     </p>
                     <Link
                       href="/admin/complaints/new"
-                      className="group mt-2.5 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+                      className="group mt-2.5 inline-flex items-center gap-1 text-[13.5px] font-medium text-accent-700 hover:underline"
                     >
                       Encode the first filing
                       <span className="nudge-arrow" aria-hidden="true">→</span>
@@ -341,7 +355,7 @@ export default async function MunicipalOverviewPage({
               )}
               {complaints.slice(0, 6).map((c) => (
                 <tr key={c.id}>
-                  <td className="tnum font-medium text-brand-blue">
+                  <td className="ref font-medium text-accent-700">
                     <Link href={`/admin/complaints/${c.id}`} className="hover:underline">
                       {c.trackingNumber}
                     </Link>
@@ -350,7 +364,7 @@ export default async function MunicipalOverviewPage({
                   <td className="text-text-secondary">
                     {barangays.find((b) => b.id === c.barangayId)?.name}
                   </td>
-                  <td className="tnum text-text-secondary">{c.dateFiled}</td>
+                  <td className="num text-text-secondary">{c.dateFiled}</td>
                   <td>
                     <StatusBadge status={c.status} />
                   </td>

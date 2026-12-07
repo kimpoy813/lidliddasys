@@ -40,7 +40,14 @@ if (!PGlite) throw new Error("PGlite is not installed; run npm install in e2e-ha
 // empty database — setup would create the schema in one place and sign-in would
 // query another. The global keeps a single engine across all of them.
 const g = globalThis;
-const db = (g.__BARA_PGLITE ??= new PGlite());
+// The engine can also live on disk. Without this the database is created in
+// memory, and Next's dev server restarts itself when it crosses its memory
+// threshold — which silently emptied the office, its accounts and its records
+// mid-review. `npm run dev:pg` leaves it in memory (every harness expects a
+// fresh database); BARA_PGLITE_DATA lives on disk for a standing preview.
+const db = (g.__BARA_PGLITE ??= process.env.BARA_PGLITE_DATA
+  ? new PGlite(process.env.BARA_PGLITE_DATA, { relaxedDurability: true })
+  : new PGlite());
 
 // BARA_PGLITE_LEGACY=1 mimics a deployment created by an earlier release: the
 // record tables exist, but without the columns added since. Used by

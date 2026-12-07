@@ -12,7 +12,7 @@ import { Info } from "lucide-react";
 export function OrdinanceReferenceNote({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex items-start gap-2.5 rounded-md border border-[var(--info-200)] bg-info-50 px-3.5 py-3 ${className}`}
+      className={`flex items-start gap-2.5 rounded-sm border border-[var(--info-200)] bg-info-50 px-3.5 py-3 ${className}`}
     >
       <span className="flex h-[1.55em] shrink-0 items-center text-info-700" aria-hidden="true">
         <Info size={14} />

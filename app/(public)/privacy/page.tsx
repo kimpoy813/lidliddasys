@@ -44,53 +44,55 @@ export default function PrivacyPage() {
         title="Privacy notice"
         description="How personal information is collected, used, and protected when you use BaraAction."
         aside={
-          <p className="text-[12px] text-text-muted">Last updated March 2026</p>
+          <p className="text-[12.5px] text-text-muted">Last updated March 2026</p>
         }
       />
 
       <PageBody>
         <div className="grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-14">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-[12px] font-medium text-text-muted">
-              On this page
+            <p className="section-mark">
+              <span className="inline-block h-1.5 w-1.5 bg-[var(--gold-500)]" aria-hidden="true" />
+              Contents
             </p>
-            <ul className="mt-3 space-y-2 border-l border-border-tint pl-3">
+            <ul className="mt-3 border-t border-border-tint">
               {sections.map((section) => (
                 <li key={section.title}>
                   <a
                     href={`#${section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                    className="text-[12.5px] leading-snug text-text-secondary transition-colors hover:text-brand-blue"
+                    className="block border-b border-border-tint py-2 text-[12.5px] leading-snug text-text-secondary transition-colors hover:text-accent-700"
                   >
                     {section.title}
                   </a>
                 </li>
               ))}
             </ul>
-            <p className="on-tint-muted mt-6 border-t border-border-tint pt-4 text-[12px] leading-relaxed">
+            <p className="on-tint-muted mt-6 border-t border-border-tint pt-4 text-[12.5px] leading-relaxed">
               Issued in accordance with the Data Privacy Act of 2012 and its
               implementing rules and regulations.
             </p>
           </aside>
 
           <div className="max-w-[70ch]">
-            <div className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
-              <p className="text-[14px] leading-relaxed text-text-primary">
+            <div className="border-l-2 border-l-[var(--gold-500)] bg-tint-25 px-4 py-3">
+              <p className="text-[13px] leading-relaxed text-text-primary">
                 This notice explains how personal information is collected, used,
-                and protected when you use BaraAction.
+                and protected when you use BaraAction. It forms part of the public
+                record of the Municipal Government of Lidlidda.
               </p>
             </div>
 
-            <div className="mt-8 divide-y divide-border border-t border-border">
+            <div className="mt-7 divide-y divide-border-tint border-t border-border-strong">
               {sections.map((section) => (
                 <section
                   key={section.title}
                   id={section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
-                  className="scroll-mt-28 py-5"
+                  className="scroll-mt-28 py-4"
                 >
-                  <h2 className="text-[15px] font-semibold text-text-primary">
+                  <h2 className="text-[13.5px] font-semibold text-text-primary">
                     {section.title}
                   </h2>
-                  <p className="mt-1.5 text-[13.5px] leading-[1.72] text-text-secondary">
+                  <p className="mt-1.5 text-[13px] leading-[1.72] text-text-secondary">
                     {section.body}
                   </p>
                 </section>

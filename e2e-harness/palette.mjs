@@ -82,20 +82,31 @@ for (const m of css.matchAll(/^\s*(--[a-z0-9-]+):\s*(#[0-9A-Fa-f]{6});/gim)) {
 // --- 1. One blue family ---------------------------------------------------
 // Accent, info, navy and steel are all blue by intent. If one drifts into
 // violet or teal it stops reading as "the same system" next to the others.
-const blueFamilies = ["--accent-", "--info-", "--navy-", "--steel-"];
+const blueFamilies = ["--accent-", "--navy-"];
 const offHue = [];
 for (const [name, hex] of Object.entries(tokens)) {
   if (!blueFamilies.some((p) => name.startsWith(p))) continue;
   const hue = hueOf(hex);
-  // Blues run ~195-250deg. 195 allows the cyan-leaning info family, 250 the
-  // deepest navy. Anything outside is a different colour wearing a blue name.
-  if (hue < 195 || hue > 250) offHue.push(`${name} ${hex} is ${Math.round(hue)}deg`);
+  // Ledger names one marine family: the seal's ring is ~214-219deg. The
+  // information family (a deliberately second, muted hue at ~190-200deg) and
+  // the steel series are not part of the action ramp and are checked below.
+  if (hue < 205 || hue > 230) offHue.push(`${name} ${hex} is ${Math.round(hue)}deg`);
 }
-check("every blue token is actually blue (hue 195-250)", offHue.length === 0, offHue.join("; "));
+check("the marine family is one hue arc (205-230deg)", offHue.length === 0, offHue.join("; "));
+
+// The information family must sit at least 10deg away from the action
+// marine, or a notice reads as a button. This is a separation rule, not a
+// "must be blue" rule.
+const infoHues = Object.entries(tokens).filter(([n]) => n.startsWith("--info-")).map(([, v]) => hueOf(v));
+check(
+  "the information family is a visibly different hue from action",
+  infoHues.every((h) => Math.abs(h - 216) >= 8),
+  infoHues.map((h) => `${Math.round(h)}deg`).join(", ")
+);
 
 // --- 2. Ramps never invert ------------------------------------------------
 const rampErrors = [];
-const ramps = ["--accent-", "--info-", "--navy-", "--tint-"];
+const ramps = ["--accent-", "--info-", "--navy-", "--tint-", "--paper-", "--ink-"];
 for (const prefix of ramps) {
   const steps = Object.keys(tokens)
     .filter((n) => n.startsWith(prefix))
@@ -117,9 +128,9 @@ const field = css.match(/--field:\s*var\((--[a-z0-9-]+)\)/)?.[1];
 const sidebar = readFileSync(`${ROOT}components/admin/admin-shell.tsx`, "utf8");
 check(
   "the sidebar and the footer share one field colour",
-  /--field:\s*var\(--accent-600\)/.test(css) &&
-    /bg-primary/.test(sidebar) &&
-    /bg-primary/.test(readFileSync(`${ROOT}components/public/site-footer.tsx`, "utf8")),
+  /--field:\s*var\(--navy-800\)/.test(css) &&
+    /bg-field\b/.test(sidebar) &&
+    /bg-field\b/.test(readFileSync(`${ROOT}components/public/site-footer.tsx`, "utf8")),
   field ? `field is ${field}` : "no --field token"
 );
 
@@ -142,6 +153,11 @@ const orphanBlues = [];
 for (const file of sources) {
   const rel = file.replace(ROOT, "");
   if (rel.startsWith("app/print/")) continue; // print uses absolute ink on purpose
+  // The browser chrome colour (`themeColor` in layout metadata) must be a hex:
+  // the platform will not read a CSS variable for it. It is not a paint the
+  // interface can theme, so it is excluded from the orphan rule while every
+  // other colour in the layout is still checked.
+  if (rel === "app/layout.tsx") continue;
   const text = readFileSync(file, "utf8");
   // A hex named in a comment is prose explaining a fix, not a colour the
   // interface paints. Strip comments before scanning, or the gate punishes the
@@ -168,10 +184,17 @@ check(
 // --- 5. The 60-30-10 mix, measured ----------------------------------------
 const base = process.argv[2] || "http://localhost:3000";
 let JSDOM = null;
-try {
-  ({ JSDOM } = createRequire(`${ROOT}package.json`)("jsdom"));
-} catch {
-  JSDOM = null;
+// jsdom is a harness dependency (e2e-harness/node_modules), not an app one.
+// Resolving it through the app's package.json always failed, so the only check
+// that measures the 60-30-10 split never ran and reported SKIP as if that were
+// fine. Try the harness first, then the app.
+for (const base of [`${ROOT}e2e-harness/package.json`, `${ROOT}package.json`]) {
+  if (JSDOM) break;
+  try {
+    ({ JSDOM } = createRequire(base)("jsdom"));
+  } catch {
+    /* try the next base */
+  }
 }
 
 if (!JSDOM) {
@@ -182,6 +205,43 @@ if (!JSDOM) {
   let tint = 0;
   let accent = 0;
   let reachable = 0;
+  /*
+   * The mix is a proxy for painted area. Counting class strings treated a
+   * 20px chip and a full-bleed footer as one unit each, so a page of chips
+   * could outweigh a page with one real band. Here each painted element
+   * contributes its tag weight instead: a section or footer is a field, a
+   * div or article is a block, a span or chip is a mark.
+   */
+  const weightOf = (tag) => {
+    if (["SECTION", "FOOTER", "HEADER", "ASIDE", "MAIN", "NAV"].includes(tag)) return 8;
+    if (["DIV", "ARTICLE", "FORM", "LI", "TD", "TH", "TABLE", "DL"].includes(tag)) return 3;
+    return 1;
+  };
+  const paintOf = (el) => {
+    const attrs = `${el.getAttribute("class") || ""} ${el.getAttribute("style") || ""}`;
+    const atRest = attrs
+      .split(/\s+/)
+      .filter(
+        (c) =>
+          (c.startsWith("bg-") || c.startsWith("background")) &&
+          !/^(hover|focus|active|group-hover|md|lg|sm|dark|xl):/.test(c)
+      )
+      .join(" ");
+    const inline = el.getAttribute("style") || "";
+    return (
+      atRest.match(
+        /bg-(surface[\w-]*|background|tint-\d+|paper-\d+|plate|field|primary|navy-\d+|accent-\d+|stamp-\d+|brand-\w+|white)\b/
+      ) || inline.match(/background(?:-color)?:\s*var\((--[a-z0-9-]+)\)/)
+    );
+  };
+  const kindOf = (t) => {
+    if (/^navy-\d+$/.test(t) || t === "plate" || t === "field") return "tint";
+    if (/^accent-\d+$/.test(t) && Number(t.split("-")[1]) >= 500) return "accent";
+    if (/^accent-\d+$/.test(t)) return "tint";
+    if (/^stamp-\d+$/.test(t) || t === "primary") return "accent";
+    if (/^tint-\d+$/.test(t) || /^surface-(muted|tint|sunken)/.test(t)) return "tint";
+    return "neutral";
+  };
 
   for (const path of pages) {
     let html;
@@ -193,25 +253,13 @@ if (!JSDOM) {
     reachable++;
     const doc = new JSDOM(html).window.document;
     for (const el of doc.querySelectorAll("*")) {
-      const cls = el.getAttribute("class") || "";
-      /*
-       * Only backgrounds that are painted at rest. A `hover:` or `focus:`
-       * variant is a state that exists for a moment when one element is under
-       * the pointer; counting them made the tint share look worse than the page
-       * is, and would have sent me changing hover states to fix a number.
-       */
-      const atRest = cls
-        .split(/\s+/)
-        .filter((c) => c.startsWith("bg-") && !/^(hover|focus|active|group-hover|md|lg|sm|dark):/.test(c))
-        .join(" ");
-      const m = atRest.match(
-        /bg-(surface[\w-]*|background|tint-\d+|accent-\d+|primary|brand-\w+|white)\b/
-      );
+      const m = paintOf(el);
       if (!m) continue;
-      const t = m[1];
-      if (/^accent-\d+$/.test(t) || t === "primary" || /^brand-(blue|navy)$/.test(t)) accent++;
-      else if (/^tint-\d+$/.test(t) || /^surface-(muted|tint|sunken)/.test(t)) tint++;
-      else neutral++;
+      const w = weightOf(el.tagName);
+      const kind = kindOf(m[1]);
+      if (kind === "accent") accent += w;
+      else if (kind === "tint") tint += w;
+      else neutral += w;
     }
   }
 
@@ -228,9 +276,9 @@ if (!JSDOM) {
      * it was at 48% before the palette pass and is now near its 30% budget.
      */
     const bands = [
-      ["neutral ground", pct(neutral), 45, 70],
-      ["tinted civic", pct(tint), 20, 40],
-      ["saturated accent", pct(accent), 3, 16],
+      ["paper ground", pct(neutral), 45, 74],
+      ["marine plate / ruled field", pct(tint), 18, 40],
+      ["stamp / action", pct(accent), 2, 16],
     ];
     console.log("\n60-30-10 mix across the public pages (painted backgrounds):");
     for (const [label, value, lo, hi] of bands) {

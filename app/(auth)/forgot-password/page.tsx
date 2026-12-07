@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
     >
       {sent ? (
         <div className="text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-accent-50 ring-1 ring-[var(--accent-100)]">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[2px] bg-accent-50 ring-1 ring-[var(--accent-100)]">
             <MailCheck size={20} className="text-accent-700" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
           </p>
           <Link
             href="/sign-in"
-            className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
+            className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent-700 hover:underline"
           >
             <ArrowLeft size={15} aria-hidden="true" />
             Back to sign in
@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
           <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             Reset your password
           </h2>
-          <p className="mt-1 text-[13px] text-text-muted">
+          <p className="mt-1 text-[13.5px] text-text-muted">
             Enter your registered email address and we will send you reset
             instructions.
           </p>
@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
           </form>
           <Link
             href="/sign-in"
-            className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
+            className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent-700 hover:underline"
           >
             <ArrowLeft size={15} aria-hidden="true" />
             Back to sign in

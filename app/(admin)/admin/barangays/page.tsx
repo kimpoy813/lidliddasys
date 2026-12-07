@@ -2,9 +2,8 @@ import { getSession } from "@/lib/session-server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Users, Phone, MapPin, CheckCircle2, FolderOpen, FilePlus2 } from "lucide-react";
+import { FolderOpen, FilePlus2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
-import { IconRow } from "@/components/ui/page";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { AddBarangayButton } from "@/components/admin/add-barangay";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
@@ -27,50 +26,60 @@ export default async function BarangaysPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Participating Barangays"
-        description="Manage barangays participating in the centralized complaint handling system."
+        title="Participating barangays"
+        description="The municipalities that file into this register, and the office accountable for each."
       >
         <AddBarangayButton />
       </PageHeader>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      {/* One ruled register: every barangay, its captain, its load. The three
+          cards under it used to repeat the first three rows back as decoration;
+          the register itself is what the page is for. */}
+      <div className="overflow-hidden border border-border bg-surface">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border bg-tint-25 px-4 py-2.5">
+          <h2 className="text-[13px] font-semibold text-text-primary">Register of barangays</h2>
+          <p className="num text-[11.5px] text-text-muted">
+            {barangays.length} active · {barangays.reduce((s, b) => s + b.population, 0).toLocaleString()} residents
+          </p>
+        </div>
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
               <tr>
+                <th className="w-10 text-right">#</th>
                 <th>Barangay</th>
                 <th>District</th>
-                <th>Barangay Captain</th>
+                <th>Barangay captain</th>
                 <th>Contact</th>
                 <th className="text-right">Population</th>
-                <th className="text-right">Complaints</th>
-                <th>Status</th>
+                <th className="text-right">Records</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {barangays.map((b) => {
+              {barangays.map((b, i) => {
                 const count = complaints.filter((c) => c.barangayId === b.id).length;
                 return (
                   <tr key={b.id}>
+                    <td className="num text-right text-[11.5px] text-text-faint">
+                      {String(i + 1).padStart(2, "0")}
+                    </td>
                     <td>
-                      <div className="flex items-center gap-2.5">
-                        <Building2 size={16} className="text-text-muted shrink-0" aria-hidden="true" />
-                        <span className="font-medium">{b.name}</span>
-                      </div>
+                      <Link
+                        href={`/admin/complaints?barangay=${b.id}`}
+                        className="font-medium text-text-primary hover:underline"
+                      >
+                        {b.name}
+                      </Link>
                     </td>
                     <td className="text-text-secondary">{b.district}</td>
                     <td className="text-text-secondary">{b.captain}</td>
-                    <td className="tnum text-text-secondary">{b.contact}</td>
-                    <td className="tnum text-right text-text-secondary">
+                    <td className="num text-text-secondary">{b.contact}</td>
+                    <td className="num text-right text-text-secondary">
                       {b.population.toLocaleString()}
                     </td>
-                    <td className="tnum text-right font-medium">{count}</td>
-                    <td>
-                      <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-green">
-                        <CheckCircle2 size={14} aria-hidden="true" />
-                        Active
-                      </span>
+                    <td className="num text-right font-medium">
+                      {count === 0 ? <span className="text-text-faint">0</span> : count}
                     </td>
                     <td className="text-right">
                       <RowActions>
@@ -93,53 +102,12 @@ export default async function BarangaysPage() {
             </tbody>
           </table>
         </div>
-        <div className="px-5 py-3.5 border-t border-border">
-          <p className="text-[13px] text-text-muted">
-            <span className="tnum font-medium text-text-secondary">{barangays.length}</span> participating
-            barangays · Total population:{" "}
-            <span className="tnum">{barangays.reduce((s, b) => s + b.population, 0).toLocaleString()}</span>
+        <div className="border-t border-border px-4 py-2.5">
+          <p className="text-[11.5px] text-text-muted">
+            A record count of zero means the barangay has joined but nothing has been
+            filed under it yet.
           </p>
         </div>
-      </div>
-
-      <div className="grid md:grid-cols-3 gap-5">
-        {barangays.slice(0, 3).map((b) => (
-          <div key={b.id} className="rounded-lg border border-border-tint bg-tint-50 p-5">
-            <h2 className="text-[15px] font-semibold text-text-primary">Barangay {b.name}</h2>
-            <dl className="mt-3 space-y-2.5 text-[13px]">
-              <div>
-                <dt className="sr-only">Address</dt>
-                <dd>
-                  <IconRow icon={<MapPin size={14} aria-hidden="true" className="text-text-muted" />}>
-                    <span className="on-tint-secondary text-text-secondary">{b.address}</span>
-                  </IconRow>
-                </dd>
-              </div>
-              <div>
-                <dt className="sr-only">Barangay captain</dt>
-                <dd>
-                  <IconRow icon={<Users size={14} aria-hidden="true" className="text-text-muted" />}>
-                    <span className="on-tint-secondary text-text-secondary">{b.captain}</span>
-                  </IconRow>
-                </dd>
-              </div>
-              <div>
-                <dt className="sr-only">Contact number</dt>
-                <dd>
-                  <IconRow icon={<Phone size={14} aria-hidden="true" className="text-text-muted" />}>
-                    <span className="on-tint-secondary tnum text-text-secondary">{b.contact}</span>
-                  </IconRow>
-                </dd>
-              </div>
-            </dl>
-            <Link
-              href="/admin/complaints"
-              className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
-            >
-              View complaint records
-            </Link>
-          </div>
-        ))}
       </div>
     </div>
   );

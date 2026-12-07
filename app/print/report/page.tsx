@@ -93,37 +93,37 @@ export default async function PrintReportPage({
   ).length;
 
   return (
-    <div className="min-h-screen bg-[#ECEEF2] py-8 print:bg-white print:py-0">
+    <div className="min-h-screen bg-tint-100 py-8 print:bg-white print:py-0">
       <ReportControls />
 
-      <article className="mx-auto max-w-[794px] bg-white px-12 py-10 shadow-md print:shadow-none print:max-w-none print:px-0 print:py-0">
+      <article className="mx-auto max-w-[794px] bg-white px-12 py-10 print:shadow-none print:max-w-none print:px-0 print:py-0">
         <header>
           <div className="flex items-center gap-4">
-            <MunicipalSeal size={62} className="shrink-0 rounded-full bg-white" />
+            <MunicipalSeal size={62} className="shrink-0 rounded-[2px] bg-white" />
             <div>
-              <p className="text-[11px] text-[#526071]">Republic of the Philippines</p>
-              <p className="text-[13px] font-semibold text-brand-navy">
+              <p className="text-[11px] text-text-secondary">Republic of the Philippines</p>
+              <p className="text-[13px] font-semibold text-field">
                 Municipality of Lidlidda, Ilocos Sur
               </p>
-              <p className="text-[11px] text-[#526071]">
+              <p className="text-[11px] text-text-secondary">
                 DILG Municipal Office · BaraAction Community Complaint Handling System
               </p>
             </div>
           </div>
-          <div className="mt-4 h-[2px] bg-brand-gold" aria-hidden="true" />
+          <div className="mt-4 h-[2px] bg-[var(--gold-500)]" aria-hidden="true" />
           <div className="mt-5 flex items-end justify-between gap-4">
             <div>
-              <h1 className="text-[18px] font-bold text-brand-navy uppercase tracking-wide">
+              <h1 className="text-[18px] font-bold text-field uppercase tracking-wide">
                 {reportTitles[report] ?? "Municipal Complaint Summary"}
               </h1>
-              <p className="mt-1 text-[12.5px] text-[#526071]">
+              <p className="mt-1 text-[12.5px] text-text-secondary">
                 Reporting period: {periodLabel}
                 {scopedBarangay ? ` · ${scopedBarangay.name}` : ""}
               </p>
             </div>
-            <div className="text-right text-[11px] text-[#64748B]">
+            <div className="text-right text-[11px] text-text-muted">
               <p>Report generated</p>
-              <p className="tnum font-medium text-[#182230]">
+              <p className="tnum font-medium text-text-primary">
                 {new Date().toISOString().slice(0, 10)}
               </p>
             </div>
@@ -131,14 +131,14 @@ export default async function PrintReportPage({
         </header>
 
         <section className="mt-6">
-          <h2 className="text-[13px] font-bold uppercase tracking-wide text-brand-navy">
+          <h2 className="text-[13px] font-bold uppercase tracking-wide text-field">
             I. Summary Statistics
           </h2>
           <table className="mt-2.5 w-full border-collapse text-[11px]">
             <thead>
-              <tr className="bg-brand-navy text-white">
-                <th className="border border-brand-navy px-3 py-2 text-left font-semibold">Indicator</th>
-                <th className="border border-brand-navy px-3 py-2 text-right font-semibold">Value</th>
+              <tr className="bg-field text-[var(--paper-25)]">
+                <th className="border border-field px-3 py-2 text-left font-semibold">Indicator</th>
+                <th className="border border-field px-3 py-2 text-right font-semibold">Value</th>
               </tr>
             </thead>
             <tbody>
@@ -150,9 +150,9 @@ export default async function PrintReportPage({
                 ["Resolved Complaints", resolved],
                 ["Closed Complaints", closed],
               ].map(([label, value], i) => (
-                <tr key={label} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
-                  <td className="border border-[#E4E7EC] px-3 py-2 text-[#182230]">{label}</td>
-                  <td className="tnum border border-[#E4E7EC] px-3 py-2 text-right font-semibold text-[#182230]">
+                <tr key={label} className={i % 2 === 0 ? "bg-tint-25" : ""}>
+                  <td className="border border-[var(--border)] px-3 py-2 text-text-primary">{label}</td>
+                  <td className="tnum border border-[var(--border)] px-3 py-2 text-right font-semibold text-text-primary">
                     {value}
                   </td>
                 </tr>
@@ -162,29 +162,29 @@ export default async function PrintReportPage({
         </section>
 
         <section className="mt-7">
-          <h2 className="text-[13px] font-bold uppercase tracking-wide text-brand-navy">
+          <h2 className="text-[13px] font-bold uppercase tracking-wide text-field">
             II. Complaint Distribution by Barangay
           </h2>
           <table className="mt-2.5 w-full border-collapse text-[11px]">
             <thead>
-              <tr className="bg-[#EEF4FF] text-brand-navy">
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Barangay</th>
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">Total</th>
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">Pending</th>
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">In Progress</th>
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">Resolved</th>
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">Closed</th>
+              <tr className="bg-accent-50 text-field">
+                <th className="border border-[var(--border)] px-2.5 py-2 text-left font-semibold">Barangay</th>
+                <th className="border border-[var(--border)] px-2.5 py-2 text-right font-semibold">Total</th>
+                <th className="border border-[var(--border)] px-2.5 py-2 text-right font-semibold">Pending</th>
+                <th className="border border-[var(--border)] px-2.5 py-2 text-right font-semibold">In Progress</th>
+                <th className="border border-[var(--border)] px-2.5 py-2 text-right font-semibold">Resolved</th>
+                <th className="border border-[var(--border)] px-2.5 py-2 text-right font-semibold">Closed</th>
               </tr>
             </thead>
             <tbody>
               {barangayRows.map((row, i) => (
-                <tr key={row.barangay} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
-                  <td className="border border-[#E4E7EC] px-2.5 py-1.5 text-[#182230]">{row.barangay}</td>
-                  <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">{row.total}</td>
-                  <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">{row.pending}</td>
-                  <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">{row.inProgress}</td>
-                  <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">{row.resolved}</td>
-                  <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">{row.closed}</td>
+                <tr key={row.barangay} className={i % 2 === 0 ? "bg-tint-25" : ""}>
+                  <td className="border border-[var(--border)] px-2.5 py-1.5 text-text-primary">{row.barangay}</td>
+                  <td className="tnum border border-[var(--border)] px-2.5 py-1.5 text-right">{row.total}</td>
+                  <td className="tnum border border-[var(--border)] px-2.5 py-1.5 text-right">{row.pending}</td>
+                  <td className="tnum border border-[var(--border)] px-2.5 py-1.5 text-right">{row.inProgress}</td>
+                  <td className="tnum border border-[var(--border)] px-2.5 py-1.5 text-right">{row.resolved}</td>
+                  <td className="tnum border border-[var(--border)] px-2.5 py-1.5 text-right">{row.closed}</td>
                 </tr>
               ))}
             </tbody>
@@ -192,23 +192,23 @@ export default async function PrintReportPage({
         </section>
 
         <section className="mt-7">
-          <h2 className="text-[13px] font-bold uppercase tracking-wide text-brand-navy">
+          <h2 className="text-[13px] font-bold uppercase tracking-wide text-field">
             III. Complaint Categories
           </h2>
           <table className="mt-2.5 w-full border-collapse text-[11px]">
             <thead>
-              <tr className="bg-[#EEF4FF] text-brand-navy">
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Category</th>
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">Complaints</th>
-                <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">Percentage</th>
+              <tr className="bg-accent-50 text-field">
+                <th className="border border-[var(--border)] px-2.5 py-2 text-left font-semibold">Category</th>
+                <th className="border border-[var(--border)] px-2.5 py-2 text-right font-semibold">Complaints</th>
+                <th className="border border-[var(--border)] px-2.5 py-2 text-right font-semibold">Percentage</th>
               </tr>
             </thead>
             <tbody>
               {categoryData.map((row, i) => (
-                <tr key={row.category} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
-                  <td className="border border-[#E4E7EC] px-2.5 py-1.5 text-[#182230]">{row.category}</td>
-                  <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">{row.count}</td>
-                  <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">
+                <tr key={row.category} className={i % 2 === 0 ? "bg-tint-25" : ""}>
+                  <td className="border border-[var(--border)] px-2.5 py-1.5 text-text-primary">{row.category}</td>
+                  <td className="tnum border border-[var(--border)] px-2.5 py-1.5 text-right">{row.count}</td>
+                  <td className="tnum border border-[var(--border)] px-2.5 py-1.5 text-right">
                     {total > 0 ? ((row.count / total) * 100).toFixed(1) : "0.0"}%
                   </td>
                 </tr>
@@ -219,25 +219,25 @@ export default async function PrintReportPage({
 
         {report === "audit-trail" && (
           <section className="mt-7">
-            <h2 className="text-[13px] font-bold uppercase tracking-wide text-brand-navy">
+            <h2 className="text-[13px] font-bold uppercase tracking-wide text-field">
               IV. Audit Trail Extract
             </h2>
             <table className="mt-2.5 w-full border-collapse text-[11px]">
               <thead>
-                <tr className="bg-[#EEF4FF] text-brand-navy">
-                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Timestamp</th>
-                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Actor</th>
-                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Action</th>
-                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Target</th>
+                <tr className="bg-accent-50 text-field">
+                  <th className="border border-[var(--border)] px-2.5 py-2 text-left font-semibold">Timestamp</th>
+                  <th className="border border-[var(--border)] px-2.5 py-2 text-left font-semibold">Actor</th>
+                  <th className="border border-[var(--border)] px-2.5 py-2 text-left font-semibold">Action</th>
+                  <th className="border border-[var(--border)] px-2.5 py-2 text-left font-semibold">Target</th>
                 </tr>
               </thead>
               <tbody>
                 {audit.slice(0, 10).map((entry, i) => (
-                  <tr key={entry.id} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
-                    <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5">{entry.timestamp}</td>
-                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">{entry.actor}</td>
-                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">{entry.action}</td>
-                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">{entry.target}</td>
+                  <tr key={entry.id} className={i % 2 === 0 ? "bg-tint-25" : ""}>
+                    <td className="tnum border border-[var(--border)] px-2.5 py-1.5">{entry.timestamp}</td>
+                    <td className="border border-[var(--border)] px-2.5 py-1.5">{entry.actor}</td>
+                    <td className="border border-[var(--border)] px-2.5 py-1.5">{entry.action}</td>
+                    <td className="border border-[var(--border)] px-2.5 py-1.5">{entry.target}</td>
                   </tr>
                 ))}
               </tbody>
@@ -247,22 +247,22 @@ export default async function PrintReportPage({
 
         <section className="mt-9 grid grid-cols-2 gap-10 text-[11px]">
           <div>
-            <p className="text-[#526071]">Prepared by:</p>
-            <div className="mt-9 border-t border-[#182230] pt-1.5">
-              <p className="font-semibold text-[#182230]">Municipal Records Officer</p>
-              <p className="text-[#64748B]">DILG Municipal Office</p>
+            <p className="text-text-secondary">Prepared by:</p>
+            <div className="mt-9 border-t border-ink-800 pt-1.5">
+              <p className="font-semibold text-text-primary">Municipal Records Officer</p>
+              <p className="text-text-muted">DILG Municipal Office</p>
             </div>
           </div>
           <div>
-            <p className="text-[#526071]">Noted by:</p>
-            <div className="mt-9 border-t border-[#182230] pt-1.5">
-              <p className="font-semibold text-[#182230]">Municipal Local Government Operations Officer</p>
-              <p className="text-[#64748B]">DILG Municipal Office</p>
+            <p className="text-text-secondary">Noted by:</p>
+            <div className="mt-9 border-t border-ink-800 pt-1.5">
+              <p className="font-semibold text-text-primary">Municipal Local Government Operations Officer</p>
+              <p className="text-text-muted">DILG Municipal Office</p>
             </div>
           </div>
         </section>
 
-        <footer className="mt-8 border-t border-[#E4E7EC] pt-3 text-[10.5px] text-[#64748B]">
+        <footer className="mt-8 border-t border-[var(--border)] pt-3 text-[10.5px] text-text-muted">
           <div className="flex justify-between">
             <span>
               BaraAction v1.0 · This report is generated from authorized system

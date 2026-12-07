@@ -92,7 +92,7 @@ export function ReportsPicker({
 
   return (
     <>
-      <div className="rounded-lg border border-border-tint bg-tint-50 p-4">
+      <div className="rounded-sm border border-border-tint bg-tint-25 p-4">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-end">
           <div className="flex-1">
             <label
@@ -162,13 +162,13 @@ export function ReportsPicker({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <div className="overflow-hidden rounded-sm border border-border bg-surface">
         <div className="px-4 py-3 border-b border-border">
           <h2 className="text-[15px] font-semibold text-text-primary">
             Available reports
           </h2>
         </div>
-        <ul className="divide-y divide-[#F2F4F7]">
+        <ul className="divide-y divide-[var(--border)]">
           {reports.map((report) => (
             <li
               key={report.slug}
@@ -176,7 +176,7 @@ export function ReportsPicker({
             >
               <FileBarChart
                 size={20}
-                className="text-brand-blue shrink-0"
+                className="text-accent-700 shrink-0"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -185,16 +185,16 @@ export function ReportsPicker({
                   <h3 className="text-[14px] font-semibold text-text-primary">
                     {report.title}
                   </h3>
-                  <span className="rounded-md bg-[#F2F4F7] px-1.5 py-0.5 text-[12.5px] font-medium text-text-secondary">
+                  <span className="rounded-sm bg-tint-100 px-1.5 py-0.5 text-[12.5px] font-medium text-text-secondary">
                     {report.type}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[13px] text-text-secondary">
+                <p className="mt-0.5 text-[13.5px] text-text-secondary">
                   {report.description}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <span className="inline-flex items-center gap-1.5 text-[13px] text-text-muted">
+                <span className="inline-flex items-center gap-1.5 text-[13.5px] text-text-muted">
                   <Calendar size={13} aria-hidden="true" />
                   {report.covers} · {periodLabel}
                 </span>

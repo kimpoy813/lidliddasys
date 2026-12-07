@@ -92,7 +92,7 @@ export function ReportsPicker({
 
   return (
     <>
-      <div className="rounded-sm border border-border-tint bg-tint-25 p-4">
+      <div className="border border-border-tint bg-tint-25 p-4">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-end">
           <div className="flex-1">
             <label
@@ -162,7 +162,7 @@ export function ReportsPicker({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-sm border border-border bg-surface">
+      <div className="overflow-hidden border border-border bg-surface">
         <div className="px-4 py-3 border-b border-border">
           <h2 className="text-[15px] font-semibold text-text-primary">
             Available reports

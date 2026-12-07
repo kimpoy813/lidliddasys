@@ -189,7 +189,7 @@ export function TrackClientView() {
 
             {searched && !result && (
               <div
-                className="mt-4 rounded-sm border border-[var(--danger-200)] bg-danger-50 p-4"
+                className="mt-4 border border-[var(--danger-200)] bg-danger-50 p-4"
                 role="status"
               >
                 <div className="flex items-start gap-2.5">

@@ -198,7 +198,7 @@ function ToastCard({
     <div
       // Only errors interrupt. "Saved" is not worth cutting off a screen reader.
       role={toast.tone === "error" ? "alert" : "status"}
-      className="toast-in pointer-events-auto flex w-full max-w-[380px] items-start gap-2.5 rounded-sm border border-border bg-surface px-3.5 py-3"
+      className="toast-in pointer-events-auto flex w-full max-w-[380px] items-start gap-2.5 border border-border bg-surface px-3.5 py-3"
     >
       {/*
         The icon is aligned to the first line by line-height (the IconRow

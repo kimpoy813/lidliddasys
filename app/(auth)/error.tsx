@@ -14,7 +14,7 @@ export default function AuthError({
 }) {
   return (
     <div className="mx-auto max-w-[460px] px-5 py-16">
-      <div className="rise rounded-sm border border-border bg-surface p-6">
+      <div className="rise border border-border bg-surface p-6">
         <p className="section-mark">Sign-in unavailable</p>
         <h1 className="mt-3 text-[22px] font-semibold leading-tight tracking-[-0.025em] text-text-primary">
           Accounts cannot be checked right now

@@ -13,8 +13,8 @@ export default function AuthLoading() {
       <div className="space-y-4" role="status" aria-live="polite">
         <span className="sr-only">Loading form</span>
         <div className="h-6 w-36 rounded bg-tint-100 animate-pulse" />
-        <div className="h-11 rounded-sm border border-border bg-surface animate-pulse" />
-        <div className="h-11 rounded-sm border border-border bg-surface animate-pulse" />
+        <div className="h-11 border border-border bg-surface animate-pulse" />
+        <div className="h-11 border border-border bg-surface animate-pulse" />
         <div className="h-10 w-32 rounded-sm bg-tint-100 animate-pulse" />
       </div>
     </div>

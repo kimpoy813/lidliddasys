@@ -261,7 +261,7 @@ export function AdminShell({
           )}
         </button>
         {userMenuOpen && !isCollapsed && (
-          <div className="mt-1 overflow-hidden rounded-sm border border-border bg-surface py-1 text-text-primary">
+          <div className="mt-1 overflow-hidden border border-border bg-surface py-1 text-text-primary">
             <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-tint-25">
               <Settings size={13} aria-hidden="true" /> Account settings
             </Link>

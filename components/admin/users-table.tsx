@@ -275,7 +275,7 @@ export function UsersTable({
       )}
 
       {inviteLink && (
-        <div className="rounded-sm border border-border bg-surface px-4 py-3.5">
+        <div className="border border-border bg-surface px-4 py-3.5">
           <p className="text-[13.5px] font-medium text-text-primary">
             Invitation link (valid 72 hours, shown once)
           </p>

@@ -106,7 +106,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                 {userOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={closeUser} aria-hidden="true" />
-                    <div className="absolute right-0 z-20 mt-1.5 w-52 overflow-hidden rounded-sm border border-border bg-surface py-1">
+                    <div className="absolute right-0 z-20 mt-1.5 w-52 overflow-hidden border border-border bg-surface py-1">
                       <div className="px-3 py-2 border-b border-border">
                         <p className="text-[12.5px] font-medium text-text-primary">{session.name}</p>
                         <p className="truncate text-[11px] text-text-muted">{session.email}</p>

@@ -76,7 +76,7 @@ export function OrdinanceStatusBadge({ status }: { status: OrdinanceStatus }) {
  */
 export function PenaltyTable({ ordinance }: { ordinance: Ordinance }) {
   return (
-    <div className="overflow-x-auto rounded-sm border border-border-tint">
+    <div className="overflow-x-auto border border-border-tint">
       <table className="w-full border-collapse text-left text-[13.5px]">
         <caption className="sr-only">Penalties for {ordinance.number}, by offense</caption>
         <thead>
@@ -177,7 +177,7 @@ function FullOrdinance({ ordinance, scope }: { ordinance: Ordinance; scope: stri
         </p>
       )}
       {ordinance.status === "Draft" && (
-        <p className="rounded-sm border border-border-tint bg-tint-25 px-3.5 py-2.5 text-[14px] leading-relaxed text-text-secondary">
+        <p className="border border-border-tint bg-tint-25 px-3.5 py-2.5 text-[14px] leading-relaxed text-text-secondary">
           Draft. Listed for reference only; it has no effect until the sanggunian passes it.
         </p>
       )}

@@ -65,7 +65,7 @@ export function FirstRunPanel({
   return (
     <section
       aria-labelledby="first-run-heading"
-      className="rise overflow-hidden rounded-sm border border-border bg-surface"
+      className="rise overflow-hidden border border-border bg-surface"
     >
       <div className="flex flex-col gap-5 border-b border-border-tint bg-tint-25 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">

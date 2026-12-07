@@ -38,7 +38,7 @@ export function StorageNotice({
 
   return (
     <div
-      className={`flex items-start gap-2 rounded-sm border border-[var(--danger-200)] bg-danger-50 px-3 py-2 text-[12.5px] text-[var(--danger-700)] ${className}`}
+      className={`flex items-start gap-2 border border-[var(--danger-200)] bg-danger-50 px-3 py-2 text-[12.5px] text-[var(--danger-700)] ${className}`}
       role="alert"
     >
       <span className="flex h-[1.55em] shrink-0 items-center" aria-hidden="true">

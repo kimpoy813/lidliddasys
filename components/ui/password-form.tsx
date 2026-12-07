@@ -65,7 +65,7 @@ export function PasswordForm({
 
   return (
     <form
-      className="rounded-sm border border-border bg-surface"
+      className="border border-border bg-surface"
       onSubmit={handleSubmit}
       noValidate
     >

@@ -14,7 +14,7 @@ export default function PublicLoading() {
       <div className="h-3 w-40 rounded bg-tint-100 animate-pulse" />
       <div className="h-9 w-[420px] max-w-full rounded-sm bg-tint-100 animate-pulse" />
       <div className="h-4 w-[560px] max-w-full rounded bg-tint-100 animate-pulse" />
-      <div className="h-[180px] rounded-sm border border-border-tint bg-tint-25 animate-pulse" />
+      <div className="h-[180px] border border-border-tint bg-tint-25 animate-pulse" />
     </div>
   );
 }

@@ -158,7 +158,7 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
             </Select>
           </div>
           {callingHearing && (
-            <div className="space-y-4 rounded-sm border border-[var(--tint-300)] bg-tint-25 px-3.5 py-3">
+            <div className="space-y-4 border border-[var(--tint-300)] bg-tint-25 px-3.5 py-3">
               <p className="text-[14px] leading-relaxed text-text-secondary">
                 Both the complainant and the persons named in the complaint are
                 asked to appear. The date shows on the complainant&apos;s

@@ -28,7 +28,7 @@ export function Card({
   void flat;
   return (
     <div
-      className={`rounded-sm border border-border bg-surface ${
+      className={`border border-border bg-surface ${
         padded ? "p-4" : ""
       } ${className}`}
       {...props}

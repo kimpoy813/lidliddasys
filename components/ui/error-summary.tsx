@@ -37,7 +37,7 @@ export function ErrorSummary({
       tabIndex={-1}
       role="alert"
       aria-labelledby="error-summary-title"
-      className="rounded-sm border border-[var(--danger-200)] bg-danger-50 px-3.5 py-3"
+      className="border border-[var(--danger-200)] bg-danger-50 px-3.5 py-3"
     >
       <div className="flex items-start gap-2.5">
         <span className="flex h-[1.35em] shrink-0 items-center text-[var(--stamp-600)]">

@@ -46,7 +46,7 @@ export function CoverageMap({
           return (
             <li
               key={b.id}
-              className="rounded-sm border border-border-tint px-3 py-2.5"
+              className="border border-border-tint px-3 py-2.5"
               style={{ background: ramp[step] }}
             >
               <p

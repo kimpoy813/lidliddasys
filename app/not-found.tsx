@@ -46,7 +46,7 @@ export default function NotFound() {
           <div className="mt-9 grid gap-3 sm:grid-cols-2">
             <Link
               href="/track"
-              className="group flex items-start gap-3 rounded-sm border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-150 hover:border-border-strong"
+              className="group flex items-start gap-3 border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-150 hover:border-border-strong"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-accent-50">
                 <Search
@@ -66,7 +66,7 @@ export default function NotFound() {
             </Link>
             <Link
               href="/help"
-              className="group flex items-start gap-3 rounded-sm border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-150 hover:border-border-strong"
+              className="group flex items-start gap-3 border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-150 hover:border-border-strong"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-accent-50">
                 <LifeBuoy

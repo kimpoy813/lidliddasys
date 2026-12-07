@@ -79,7 +79,7 @@ export function StatusBadge({ status }: { status: ComplaintStatus }) {
   const style = statusStyles[status];
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-[2px] text-[11.5px] font-semibold leading-4 whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 border px-1.5 py-[2px] text-[11.5px] font-semibold leading-4 whitespace-nowrap"
       style={{
         color: style.text,
         backgroundColor: style.bg,

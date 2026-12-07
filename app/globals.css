@@ -193,9 +193,12 @@
   --container-resident: 1120px;
 
   /* Radius — near-square. A records office stamps a rectangle. ----- */
+  /* Ledger has two corners: 0 for a sheet (a record is square-edged, the way a
+     ruled form is), and 2px for a control that is pressed. Nothing is rounder
+     than that, so the radii scale is deliberately this small. */
   --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
 
   /* Elevation — a sheet on a desk, nothing more */
   --shadow-xs: 0 1px 1px 0 rgb(20 19 16 / 0.04);
@@ -309,9 +312,12 @@
   --font-mono:
     "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  /* Ledger has two corners: 0 for a sheet (a record is square-edged, the way a
+     ruled form is), and 2px for a control that is pressed. Nothing is rounder
+     than that, so the radii scale is deliberately this small. */
   --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
 
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);

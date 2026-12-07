@@ -71,7 +71,7 @@ export default async function ResidentDashboardPage() {
 
       {/* Action prompt: only shown when the resident actually has to do something */}
       {needsYou.length > 0 && (
-        <section className="rounded-sm border border-[var(--warning-200)] bg-warning-50 px-3.5 py-3">
+        <section className="border border-[var(--warning-200)] bg-warning-50 px-3.5 py-3">
           <div className="flex items-start gap-2.5">
             <span className="flex h-5 shrink-0 items-center text-[var(--warning-600)]">
               <AlertCircle size={16} aria-hidden="true" />
@@ -182,7 +182,7 @@ export default async function ResidentDashboardPage() {
         </div>
 
         {myComplaints.length === 0 ? (
-          <div className="rounded-sm border border-border-tint bg-tint-25 px-6 py-14 text-center">
+          <div className="border border-border-tint bg-tint-25 px-6 py-14 text-center">
             <EmptyTrayIllustration className="mx-auto w-full max-w-[170px]" />
             <p className="mt-3 text-[15px] font-semibold text-text-primary">
               No complaints filed yet
@@ -197,7 +197,7 @@ export default async function ResidentDashboardPage() {
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto rounded-sm border border-border bg-surface xl:block">
+            <div className="hidden overflow-x-auto border border-border bg-surface xl:block">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -272,7 +272,7 @@ export default async function ResidentDashboardPage() {
             </div>
 
             {/* Mobile cards */}
-            <ul className="overflow-hidden rounded-sm border border-border bg-surface xl:hidden">
+            <ul className="overflow-hidden border border-border bg-surface xl:hidden">
               {myComplaints.map((c) => {
                 const latest = c.timeline[c.timeline.length - 1];
                 return (

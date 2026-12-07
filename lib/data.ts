@@ -507,6 +507,7 @@ export const statusOrder: Complaint["status"][] = [
   "Submitted",
   "Under Review",
   "Assigned",
+  "Hearing Scheduled",
   "In Progress",
   "Resolved",
   "Closed",

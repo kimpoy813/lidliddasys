@@ -97,7 +97,14 @@ export default async function MunicipalOverviewPage({
   const staffCount = users.filter((u) => u.role !== "resident").length;
   // Ageing: how long the still-open records have been open. One bucket per
   // record, so the bars sum to the open count rather than double-counting.
-  const OPEN_STATUSES = ["Submitted", "Under Review", "Reopened", "Assigned", "In Progress"];
+  const OPEN_STATUSES = [
+    "Submitted",
+    "Under Review",
+    "Reopened",
+    "Assigned",
+    "Hearing Scheduled",
+    "In Progress",
+  ];
   const today = new Date();
   const ageing = [
     { bucket: "0–7 days", count: 0 },

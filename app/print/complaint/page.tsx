@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { PrintControls } from "./print-controls";
+import { getSession } from "@/lib/session-server";
+import { notFound, redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Complaint Acknowledgment | BaraAction",
@@ -15,11 +17,30 @@ export default async function PrintComplaintPage({
   searchParams: Promise<{ id?: string }>;
 }) {
   const { id } = await searchParams;
+
+  // This page prints a complainant's name, address, and contact number, so it
+  // sits behind the same session as the workspace. It used to render for an
+  // anonymous visitor who knew a complaint id.
+  const session = await getSession();
+  if (!session) redirect("/sign-in?next=/admin/complaints");
+  if (session.role === "resident") redirect("/resident");
+
   const [complaints, barangays] = await Promise.all([
     getComplaints(),
     getBarangays(),
   ]);
-  const complaint = complaints.find((c) => c.id === id) ?? complaints[0];
+
+  // Scoped to the office that owns the complaint, like the register and the
+  // detail page.
+  const visible = complaints.filter(
+    (c) =>
+      session.role === "super_admin" || c.barangayId === session.barangayId
+  );
+
+  // Never fall back to an arbitrary record: printing somebody else's complaint
+  // because the id was wrong is worse than printing nothing.
+  const complaint = id ? visible.find((c) => c.id === id) : undefined;
+  if (!complaint) notFound();
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   return (
@@ -88,7 +109,19 @@ export default async function PrintComplaintPage({
                 ["Barangay", barangay?.name ?? "Not set"],
                 ["Date of Incident", complaint.incidentDate],
                 ["Incident Location", complaint.incidentLocation],
+                // Printed only when somebody was named. An acknowledgment for
+                // a broken street lamp should not carry an empty row that says
+                // the complainant failed to fill something in.
+                ...(complaint.personsInvolved
+                  ? [["Persons Involved", complaint.personsInvolved]]
+                  : []),
                 ["Current Status", complaint.status],
+                ...(complaint.status === "Hearing Scheduled" && complaint.hearingAt
+                  ? [
+                      ["Hearing", complaint.hearingAt],
+                      ["Venue", complaint.hearingWhere ?? "Barangay Hall"],
+                    ]
+                  : []),
               ].map(([label, value], i) => (
                 <tr key={label} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
                   <th className="w-[170px] border border-[#E4E7EC] px-3 py-2 text-left font-semibold text-[#526071] align-top">

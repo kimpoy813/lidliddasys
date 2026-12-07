@@ -1,12 +1,38 @@
 import { NextResponse } from "next/server";
-import { createSchema, dropSchema } from "@/lib/schema";
+import {
+  createSchema,
+  dropSchema,
+  missingColumns,
+  SchemaUpgradeError,
+} from "@/lib/schema";
 import { seedDatabase } from "@/lib/seed";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { hashPassword, passwordProblem } from "@/lib/password";
 import { usableAdministrators } from "@/lib/accounts";
 import { retireSampleData } from "@/lib/retire-sample-data";
+import { resetBootstrapCheck, schemaUpgradeFailure } from "@/lib/bootstrap";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * The upgrade failure to report, preferring what this request just saw.
+ *
+ * `resetBootstrapCheck()` at the top of the GET clears the remembered failure,
+ * and the upgrade it runs is `createSchema()` — not the bootstrap — so nothing
+ * records the failure again. Reading only the remembered value therefore
+ * reported a bare error for the one request that actually re-ran the upgrade.
+ * The thrown error carries the statement, so it is read from there first.
+ */
+function reportedUpgradeFailure(error: unknown) {
+  return schemaUpgradeFailure() ?? statementFrom(error);
+}
+
+function statementFrom(error: unknown): { statement: string; message: string } | null {
+  if (error instanceof SchemaUpgradeError) {
+    return { statement: error.statement, message: error.message };
+  }
+  return null;
+}
 
 /**
  * First-run setup.
@@ -56,6 +82,10 @@ export async function GET(request: Request) {
 
     const reset = searchParams.get("reset") === "1";
     if (reset) await dropSchema();
+    // This endpoint is also the documented way to complete an interrupted or
+    // out-of-date upgrade, so it must re-check the schema rather than trust a
+    // cached answer from an earlier boot.
+    resetBootstrapCheck();
     await createSchema();
     const result = await seedDatabase();
 
@@ -74,10 +104,28 @@ export async function GET(request: Request) {
           ? "POST this endpoint with name, email and password to create the first administrator."
           : "An administrator exists. Create further accounts from Admin → Users.",
       database: version[0]?.version?.split(" ").slice(0, 2).join(" "),
+      // Empty means the upgrade finished. Anything listed here is a column that
+      // could not be added, and the reason complaints would still be refused.
+      missingColumns: await missingColumns(),
+      // Present only when an upgrade statement itself failed, which retrying
+      // cannot fix — the statement and the driver's message are what a
+      // deployment's owner needs to see.
+      upgradeError: schemaUpgradeFailure()?.message,
     });
   } catch (error) {
+    // A failed upgrade has a state of its own in the health report; the setup
+    // endpoint has to agree, or the two pages describe two different problems.
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Setup failed" },
+      {
+        ok: false,
+        ...(() => {
+          const failure = reportedUpgradeFailure(error);
+          return failure
+            ? { status: "schema_upgrade_failed", failedStatement: failure.statement }
+            : {};
+        })(),
+        error: error instanceof Error ? error.message : "Setup failed",
+      },
       { status: 500 }
     );
   }
@@ -132,6 +180,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    resetBootstrapCheck();
     await createSchema();
     await seedDatabase();
     const sql = getSql()!;

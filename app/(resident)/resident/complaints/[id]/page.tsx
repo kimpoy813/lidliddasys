@@ -80,14 +80,21 @@ export default async function ResidentComplaintDetailPage({
             Last updated <span className="tnum">{complaint.updatedAt}</span>
           </span>
         </div>
-        <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-4">
+        <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-3 lg:grid-cols-5">
           {[
             "Submitted",
             "Under review",
             "Assigned",
+            "Hearing",
             "In progress",
           ].map((label, index) => {
-            const stageOrder = ["Submitted", "Under Review", "Assigned", "In Progress"];
+            const stageOrder = [
+              "Submitted",
+              "Under Review",
+              "Assigned",
+              "Hearing Scheduled",
+              "In Progress",
+            ];
             const settled = ["Resolved", "Closed"].includes(complaint.status);
             const stageIndex = settled
               ? stageOrder.length
@@ -144,8 +151,10 @@ export default async function ResidentComplaintDetailPage({
                     : complaint.status === "Under Review"
                       ? "Personnel will be assigned once the details are validated."
                       : complaint.status === "Assigned"
-                        ? "The assigned personnel will start work and record each action taken."
-                        : "Work is underway. A resolution will be recorded once the concern is addressed."}
+                        ? "Personnel are named. If this complaint is about a person, a hearing may be called so both sides can be heard."
+                        : complaint.status === "Hearing Scheduled"
+                          ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
+                          : "Work is underway. A resolution will be recorded once the concern is addressed."}
           </p>
         </div>
       </section>
@@ -203,6 +212,28 @@ export default async function ResidentComplaintDetailPage({
               {complaint.updatedAt}
             </dd>
           </div>
+          {complaint.personsInvolved && (
+            <div className="sm:col-span-2">
+              <dt className="text-[12.5px] font-medium text-text-muted">
+                Persons involved
+              </dt>
+              <dd className="mt-1 whitespace-pre-wrap text-[14px] text-text-primary">
+                {complaint.personsInvolved}
+              </dd>
+            </div>
+          )}
+          {complaint.status === "Hearing Scheduled" && complaint.hearingAt && (
+            <div className="sm:col-span-2">
+              <dt className="text-[12.5px] font-medium text-text-muted">
+                Hearing
+              </dt>
+              <dd className="mt-1 text-[14px] text-text-primary">
+                <span className="tnum font-semibold">{complaint.hearingAt}</span>
+                {" · "}
+                {complaint.hearingWhere ?? "Barangay Hall"}
+              </dd>
+            </div>
+          )}
         </dl>
       </div>
 

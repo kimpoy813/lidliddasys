@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { ComplaintsClientView } from "@/components/admin/complaints-client";
-import { getBarangays, getComplaints } from "@/lib/repository";
+import {
+  complaintsReadFaulty,
+  getBarangays,
+  getComplaints,
+} from "@/lib/repository";
 
 export const metadata: Metadata = {
   title: "Complaint Management | BaraAction",
@@ -32,6 +36,14 @@ export default async function ComplaintManagementPage({
   const { q, barangay } = await searchParams;
   const initialBarangay =
     barangay && barangays.some((b) => b.id === barangay) ? barangay : "All";
+
+  // An empty list is only good news if the read worked. Otherwise the register
+  // said "No complaint records found" over records that were simply not read.
+  if (complaints.length === 0 && complaintsReadFaulty()) {
+    throw new Error(
+      "The complaint records could not be read. Check /api/health and the database connection."
+    );
+  }
 
   return (
     <ComplaintsClientView

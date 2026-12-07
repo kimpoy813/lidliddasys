@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session-server";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { countByCategory, countByBarangay } from "@/lib/dataset";
 import {
@@ -50,15 +52,32 @@ export default async function PrintReportPage({
         : toDate
           ? `Up to ${formatPeriod(toDate)}`
           : "All records to date";
-  const [allComplaints, barangays, personnel, audit] = await Promise.all([
+  // Municipal reports carry every barangay's records, so they are staff-only.
+  // An anonymous visitor could previously print the whole register.
+  const session = await getSession();
+  if (!session) redirect("/sign-in?next=/admin/reports");
+  if (session.role === "resident") redirect("/resident");
+
+  const [allComplaints, allBarangays, personnel, audit] = await Promise.all([
     getComplaints(),
     getBarangays(),
     getPersonnel(),
     getAuditTrail(),
   ]);
 
+  // A barangay administrator prints their own barangay's report, whoever asks
+  // for what: the scope comes from the session, not the URL.
+  const barangays =
+    session.role === "barangay_admin"
+      ? allBarangays.filter((b) => b.id === session.barangayId)
+      : allBarangays;
+  const allComplaintsScoped =
+    session.role === "barangay_admin"
+      ? allComplaints.filter((c) => c.barangayId === session.barangayId)
+      : allComplaints;
+
   const scopedBarangay = barangays.find((b) => b.id === barangayId);
-  const complaints = allComplaints.filter((c) => {
+  const complaints = allComplaintsScoped.filter((c) => {
     if (scopedBarangay && c.barangayId !== scopedBarangay.id) return false;
     const filed = new Date(c.dateFiled);
     if (Number.isNaN(filed.getTime())) return true;
@@ -76,7 +95,7 @@ export default async function PrintReportPage({
     ["Submitted", "Under Review", "Reopened"].includes(c.status)
   ).length;
   const inProgress = complaints.filter((c) =>
-    ["Assigned", "In Progress"].includes(c.status)
+    ["Assigned", "Hearing Scheduled", "In Progress"].includes(c.status)
   ).length;
 
   return (

@@ -1,0 +1,153 @@
+/**
+ * Local stand-in for the Neon HTTP driver, backed by PGlite.
+ *
+ * Enabled only by `npm run dev:pg`, which sets BARAACTION_PG_STUB=1; that
+ * variable makes next.config.ts alias `@neondatabase/serverless` to this file.
+ * Everything above the driver — lib/db.ts, lib/bootstrap.ts, lib/schema.ts, the
+ * repository, and every route handler — is the shipped code, running unmodified
+ * against a real PostgreSQL engine. That is what lets the whole complaint flow
+ * (sign in, POST, redirect, detail page) be exercised in an environment with no
+ * hosted database.
+ *
+ * It deliberately mirrors the real client's surface:
+ *   - `neon()` returns a tagged template that resolves to an array of rows;
+ *   - `sql.query(text, values)` takes positional parameters;
+ *   - `sql.transaction([...])` runs the batch atomically.
+ *
+ * Never imported by application code, and never active in a normal build.
+ */
+// Resolved at runtime through Node's loader rather than webpack's, so PGlite
+// loads its own WASM and data bundle from node_modules instead of being
+// rewritten into .next/server.
+const { createRequire } = require("node:module");
+// PGlite lives in e2e-harness/node_modules (it is a harness dependency, not an
+// application one), so resolve from the harness first, then the project.
+const resolutionBases = [process.cwd() + "/e2e-harness/package.json", process.cwd() + "/package.json"];
+let PGlite;
+for (const base of resolutionBases) {
+  try {
+    // Built from parts so webpack leaves it alone as a runtime require.
+    PGlite = createRequire(base)(["@electric-sql", "pglite"].join("/")).PGlite;
+    break;
+  } catch {
+    /* try the next base */
+  }
+}
+if (!PGlite) throw new Error("PGlite is not installed; run npm install in e2e-harness/");
+
+// One database for the whole server process. Webpack bundles this module into
+// each route chunk, so a module-level instance would give every route its own
+// empty database — setup would create the schema in one place and sign-in would
+// query another. The global keeps a single engine across all of them.
+const g = globalThis;
+const db = (g.__BARA_PGLITE ??= new PGlite());
+
+// BARA_PGLITE_LEGACY=1 mimics a deployment created by an earlier release: the
+// record tables exist, but without the columns added since. Used by
+// e2e-harness/legacy-schema.mjs to test that an upgrade path exists.
+// BARA_PGLITE_NO_AUTOHEAL=1 keeps the legacy shape in place even after the
+// schema statements run, so the "deployment is broken" state can be inspected
+// and the documented recovery path (re-running setup) can be tested.
+if (process.env.BARA_PGLITE_NO_AUTOHEAL === "1") {
+  const realQuery = db.query.bind(db);
+  db.query = async (text, values) => {
+    if (
+      /ADD COLUMN IF NOT EXISTS (landmark|priority|is_anonymous)/.test(text) ||
+      /ADD COLUMN IF NOT EXISTS (persons_involved|hearing_at|hearing_where)/.test(text)
+    ) {
+      return { rows: [] };
+    }
+    return realQuery(text, values);
+  };
+}
+
+// BARA_PGLITE_FAIL_MIGRATION=1 makes one upgrade statement fail outright — the
+// state a deployment reaches when the database rejects a statement it cannot
+// apply (an unsupported type, a lock, a role without the privilege). Retrying
+// setup can never fix it, so the health report has to name the statement rather
+// than only the column it left missing.
+if (process.env.BARA_PGLITE_FAIL_MIGRATION === "1") {
+  const realQuery = db.query.bind(db);
+  db.query = async (text, values) => {
+    if (/ADD COLUMN IF NOT EXISTS persons_involved/.test(text)) {
+      const error = new Error(
+        'permission denied for table complaints (simulated)'
+      );
+      error.code = "42501";
+      throw error;
+    }
+    return realQuery(text, values);
+  };
+}
+
+if (process.env.BARA_PGLITE_LEGACY === "1" && !g.__BARA_PGLITE_LEGACY_DONE) {
+  g.__BARA_PGLITE_LEGACY_DONE = true;
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+      role TEXT NOT NULL, barangay_id TEXT, contact TEXT, address TEXT,
+      created_at DATE NOT NULL DEFAULT CURRENT_DATE, active BOOLEAN NOT NULL DEFAULT TRUE);
+    CREATE TABLE IF NOT EXISTS barangays (id TEXT PRIMARY KEY, name TEXT NOT NULL, district TEXT NOT NULL,
+      captain TEXT NOT NULL, contact TEXT NOT NULL, address TEXT NOT NULL,
+      active BOOLEAN NOT NULL DEFAULT TRUE, population INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS complaints (
+      id TEXT PRIMARY KEY, tracking_number TEXT NOT NULL UNIQUE, title TEXT NOT NULL,
+      category TEXT NOT NULL, status TEXT NOT NULL, channel TEXT NOT NULL,
+      date_filed DATE NOT NULL, updated_at DATE NOT NULL, barangay_id TEXT NOT NULL,
+      complainant_name TEXT NOT NULL, complainant_contact TEXT NOT NULL,
+      complainant_address TEXT NOT NULL, description TEXT NOT NULL,
+      incident_date DATE, incident_location TEXT NOT NULL);
+  `);
+}
+
+// PGlite serialises statements; concurrent Next.js requests must not interleave
+// a transaction, so every batch funnels through one queue.
+const queueState = (g.__BARA_PGLITE_QUEUE ??= { tail: Promise.resolve() });
+let queue = queueState.tail;
+function serialise(fn) {
+  const run = queueState.tail.then(fn, fn);
+  queueState.tail = run.then(
+    () => undefined,
+    () => undefined
+  );
+  queue = queueState.tail;
+  return run;
+}
+
+function query(text, values = []) {
+  return serialise(() => db.query(text, values)).then((r) => r.rows);
+}
+
+function tagged(strings, ...values) {
+  if (typeof strings === "string") return query(strings, values[0] || []);
+  let text = "";
+  for (let i = 0; i < strings.length; i++) {
+    text += strings[i];
+    if (i < values.length) text += `$${i + 1}`;
+  }
+  return query(text, values);
+}
+
+tagged.query = (text, values) => query(text, values || []);
+tagged.unsafe = (text, values) => query(text, values || []);
+tagged.transaction = (batch) =>
+  serialise(async () => {
+    await db.exec("BEGIN");
+    try {
+      const results = [];
+      for (const item of batch) {
+        const q = typeof item === "function" ? item(tagged) : item;
+        results.push(typeof q === "string" ? await db.query(q) : await q);
+      }
+      await db.exec("COMMIT");
+      return results;
+    } catch (error) {
+      await db.exec("ROLLBACK");
+      throw error;
+    }
+  });
+
+function neon() {
+  return tagged;
+}
+
+module.exports = { neon, neonConfig: {} };

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { usableAdministrators } from "@/lib/accounts";
+import { missingColumns } from "@/lib/schema";
+import { ensureDatabaseReady, schemaUpgradeFailure } from "@/lib/bootstrap";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +22,42 @@ export async function GET() {
     );
   }
 
+  // The upgrade is driven by the bootstrap, which is what setup and every page
+  // call. Reading `missingColumns()` without touching it reported a deployment
+  // that had never attempted an upgrade as if it had run one and failed, and
+  // never attempted one at all on a server whose first request was this check.
+  await ensureDatabaseReady();
+
   try {
     const sql = getSql()!;
+
+    // An out-of-date schema is its own condition: the connection is fine and the
+    // tables are there, but writes naming the newer columns fail. Reporting
+    // "ok" here is what let a broken deployment look healthy while every
+    // complaint submission was rejected.
+    const outdated = await missingColumns();
+    if (outdated.length) {
+      // A column is missing either because the upgrade has not been run, or
+      // because it ran and one statement failed. Those need different answers:
+      // the first is fixed by running setup again, the second never is.
+      const failure = schemaUpgradeFailure();
+      return NextResponse.json(
+        {
+          status: failure ? "schema_upgrade_failed" : "schema_outdated",
+          database: "connected",
+          ready: false,
+          missing: outdated,
+          ...(failure ? { failedStatement: failure.statement } : {}),
+          setup: failure
+            ? "An upgrade statement failed on this database, so the missing fields cannot be added by retrying setup. The failed statement and the driver's message are in failedStatement and upgradeError."
+            : "The database is missing fields this build writes, so complaints cannot be recorded. Run the setup endpoint again (/api/setup?token=…) to finish the upgrade.",
+          ...(failure ? { upgradeError: failure.message } : {}),
+          timestamp: new Date().toISOString(),
+        },
+        { status: 503 }
+      );
+    }
+
     const rows = (await sql`
       SELECT
         (SELECT COUNT(*)::int FROM complaints) AS complaints,

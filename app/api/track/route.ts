@@ -16,6 +16,12 @@ export interface TrackedComplaint {
   updatedAt: string;
   barangayName: string;
   latestUpdate?: { title: string; description: string; date: string };
+  /**
+   * The hearing notice. Safe to publish: it is the appointment the complainant
+   * was summoned to, and the record's own party is the one holding the tracking
+   * number. No name, contact, or address travels with it.
+   */
+  hearing?: { at: string; where: string };
 }
 
 const squash = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -63,6 +69,10 @@ export async function GET(request: Request) {
     latestUpdate: latest
       ? { title: latest.title, description: latest.description, date: latest.date }
       : undefined,
+    hearing:
+      match.status === "Hearing Scheduled" && match.hearingAt
+        ? { at: match.hearingAt, where: match.hearingWhere ?? "Barangay Hall" }
+        : undefined,
   };
 
   return NextResponse.json({ found: true, complaint: payload });

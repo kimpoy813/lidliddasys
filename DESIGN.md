@@ -93,8 +93,12 @@ portals. The 2026-12 pass applies that recommendation.
 - Gold: the seal's accent; used once per view as the identity motif.
 - Inter / Inter Tight: a neutral working face, legible at the small sizes used
   for table metadata and field hints, with tabular figures for records.
-- Tables over cards: complaint records are compared and scanned, which is what
-  tables are for; cards would add containers without adding meaning.
+- Tables over cards: comparison wants aligned cells, so every table that is
+  read as a comparison (ordinances, barangays, accounts, the audit trail) stays
+  a table. The complaint register is the one exception and is a stack of tickets
+  (see "The complaint register is a stack of tickets" below): a register row was
+  not being compared with its neighbours, it was being read record by record,
+  and eight columns made the reader reassemble each record.
 - Seal lockup: identifies the operating institution on every page.
 - No photography: no authentic municipal photograph has been supplied, and
   inventing one would misrepresent the municipality.
@@ -130,6 +134,29 @@ portals. The 2026-12 pass applies that recommendation.
   splitting them forced the eye to cross an empty dash — or worse, read the
   dash as a missing value rather than as "this offence carries no
   imprisonment". A consequence the ordinance does not impose is simply absent.
+- The complaint register is a stack of tickets, not a table. This was decided
+  against the "tables over cards" rule above, deliberately, and the reason is
+  what the page is for. A register row answers four questions in one sentence —
+  *what is this, whose is it, where is it, who is acting on it* — and in eight
+  columns those answers sat in separate cells with a status chip three columns
+  from the title it described. A ticket puts the tracking number, the status and
+  the title in one block, the deciding facts (complainant, barangay, filed date,
+  assignment) in a single wrapping line under it, and the action cluster in the
+  same corner of every card. What a table was good at is kept: identical shape
+  per record, one sort control in the toolbar standing in for the column
+  headers, and the same bulk-select bar. The comparison tables that genuinely
+  are comparisons did not move.
+- The hearing is the one status with a bare-white chip and a steel rule. Every
+  other open stage is a step of the same blue progression, because each is work
+  the office is doing; a hearing is a date on which the office waits for two
+  other people. Giving it the steel family (already the walk-in series on the
+  analytics page) keeps it out of that progression without inventing a sixth
+  hue, and the date itself is printed on the case page and on the complainant's
+  tracking page rather than left inside a timeline entry.
+- Persons involved is its own block on the case page, printed only when somebody
+  was named. It is the first thing an investigation reads, and "None provided"
+  on every street-lighting record would be noise in the one place a person looks
+  for names.
 - Feedback for an action is a toast, not a line above the table: the inline
   notice sat below the fold on a long directory, never cleared, and was
   overwritten by the next action, so the person who clicked often saw nothing.

@@ -14,7 +14,7 @@ import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
  * off at the edge of the drawing. HTML cannot do that — every label keeps its
  * real size, wraps, and no longer has an edge to run past.
  *
- * Two layouts: one rail from `lg` up, where six stages fit side by side; a
+ * Two layouts: one rail from `lg` up, where the seven stages fit side by side; a
  * vertical list below that. The branching outcomes are stated in words, since
  * a dashed curve cannot explain itself at any size.
  */
@@ -54,6 +54,7 @@ const live: Stage[] = [
   { status: "Submitted", short: "Submitted", caption: "You filed it", color: STATUS_CHART_COLORS.Submitted },
   { status: "Under Review", short: "Under Review", caption: "Barangay validates", color: STATUS_CHART_COLORS["Under Review"] },
   { status: "Assigned", short: "Assigned", caption: "Personnel named", color: STATUS_CHART_COLORS.Assigned },
+  { status: "Hearing Scheduled", short: "Hearing", caption: "Both sides heard", color: STATUS_CHART_COLORS["Hearing Scheduled"] },
   { status: "In Progress", short: "In Progress", caption: "Work is done", color: STATUS_CHART_COLORS["In Progress"] },
   { status: "Resolved", short: "Resolved", caption: "You are asked", color: STATUS_CHART_COLORS.Resolved },
   { status: "Closed", short: "Closed", caption: "You confirmed", color: STATUS_CHART_COLORS.Closed },
@@ -71,7 +72,7 @@ export function StatusFlow({
 
   return (
     <figure className={`w-full ${className}`}>
-      <ol className="grid gap-0 lg:grid-cols-6 lg:gap-3">
+      <ol className="grid gap-0 lg:grid-cols-7 lg:gap-3">
         {live.map((stage, i) => {
           const isCurrent = i === currentIndex;
           const isPast = currentIndex >= 0 && i < currentIndex;

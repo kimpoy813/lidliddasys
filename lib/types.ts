@@ -2,10 +2,20 @@
 
 export type Role = "super_admin" | "barangay_admin" | "resident";
 
+/**
+ * The life cycle of a complaint. The order is the order they happen in, apart
+ * from the three end states and `Reopened`.
+ *
+ * `Hearing Scheduled` is the meeting stage: the barangay has called both
+ * parties to appear so the complaint can be settled in person. It sits after
+ * assignment because the assigned personnel is who convenes the parties, and a
+ * hearing that produces a settlement is what usually leads to `Resolved`.
+ */
 export type ComplaintStatus =
   | "Submitted"
   | "Under Review"
   | "Assigned"
+  | "Hearing Scheduled"
   | "In Progress"
   | "Resolved"
   | "Closed"
@@ -101,6 +111,18 @@ export interface Complaint {
   incidentDate: string;
   incidentLocation: string;
   landmark?: string;
+  /**
+   * The other people named in the complaint: the person complained about, and
+   * any witnesses. Optional everywhere, because most infrastructure complaints
+   * (a clogged canal, a broken lamp) involve nobody but the complainant, while
+   * an investigation of a person needs to know who is being complained about.
+   * A single free-text field rather than a list of people, because the office
+   * records names as written on the blotter, not as structured identities.
+   */
+  personsInvolved?: string;
+  /** Set when a hearing is called: the date, time, and place on the notice. */
+  hearingAt?: string;
+  hearingWhere?: string;
   assignedTo?: string;
   assignedPersonnelId?: string;
   priority: "Normal" | "Urgent";

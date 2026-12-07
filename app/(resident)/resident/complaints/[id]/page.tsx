@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PersonsList } from "@/components/complaint/persons-list";
 import { getBarangays, getComplaintById, getResidentComplaintIds } from "@/lib/repository";
+import { getHearingsForComplaint } from "@/lib/hearings";
+import { formatHearingDate } from "@/lib/hearing-format";
 import { currentSessionHash, getSession } from "@/lib/session-server";
 import { hasGrant } from "@/lib/complaint-access";
 import { Evidence } from "@/components/complaint/evidence";
@@ -50,6 +52,15 @@ export default async function ResidentComplaintDetailPage({
     redirect(`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${id}`)}`);
   }
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
+
+  // The resident sees the date of the next sitting, and nothing else about it:
+  // internal remarks and attendance notes are working notes, not a notice. The
+  // complaint row's hearing_at is kept in step by the hearings route; this read
+  // makes the line survive a rescheduled hearing.
+  const hearings = await getHearingsForComplaint(complaint.id);
+  const nextHearing = hearings.find(
+    (h) => h.status === "Scheduled" || h.status === "Rescheduled"
+  );
 
   return (
     <div className="max-w-3xl mx-auto space-y-5">
@@ -225,6 +236,12 @@ export default async function ResidentComplaintDetailPage({
                 {" · "}
                 {complaint.hearingWhere ?? "Barangay Hall"}
               </dd>
+              {nextHearing && (
+                <p className="mt-1 text-[13px] text-text-secondary">
+                  Scheduled for {formatHearingDate(nextHearing.hearingAt)}. Bring
+                  the acknowledgment slip with the tracking number.
+                </p>
+              )}
             </div>
           )}
         </dl>

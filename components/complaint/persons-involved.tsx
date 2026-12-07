@@ -80,7 +80,7 @@ export function PersonsInvolved({
         <legend className="block text-[14px] font-semibold text-text-primary">
           Does this complaint involve another person or group of individuals?
         </legend>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-text-muted">
+        <p className="mt-1 text-[14px] leading-relaxed text-text-muted">
           Answer honestly. &ldquo;Unknown&rdquo; is a valid answer when you do not
           know who was involved.
         </p>
@@ -122,7 +122,7 @@ export function PersonsInvolved({
           </div>
 
           {people.length === 0 && (
-            <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
+            <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
               You can add a person now, or leave this blank and let the barangay
               record who was involved during review.
             </p>
@@ -205,7 +205,7 @@ export function PersonsInvolved({
                     />
                   </div>
                 </div>
-                <p className="mt-2.5 text-[12.5px] leading-relaxed text-text-muted">
+                <p className="mt-2.5 text-[14px] leading-relaxed text-text-muted">
                   Allegations are treated as unverified until the barangay
                   reviews them. Personal information is not published.
                 </p>

@@ -133,12 +133,14 @@
   --danger: var(--danger-600);
   --info: var(--info-600);
 
-  /* Structural fields. Navy is the institution's field; blue is its action
-     colour. Sidebar and footer share one field so the chrome reads as one. */
-  --field: var(--navy-800);
-  --field-hover: var(--navy-700);
+  /* Structural fields. The sidebar and the footer are the only large saturated
+     surfaces, and they are the same blue as the action colour so the chrome
+     reads as one product rather than an app with a separate frame. Navy stays
+     available for headings and the deepest step of the ramp. */
+  --field: var(--accent-600);
+  --field-hover: var(--accent-700);
   --field-inset: var(--navy-900);
-  --field-line: #2A3568;
+  --field-line: var(--navy-800);
 
   /* Text-on-semantic — the only colours allowed on a filled semantic button.
      The skill's token layer names these `on-primary` / `on-danger`; keeping

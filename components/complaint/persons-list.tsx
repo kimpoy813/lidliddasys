@@ -59,7 +59,7 @@ export function PersonsList({
                 <p className="mt-0.5 text-[13px] text-text-secondary">{person.address}</p>
               )}
               {person.details && (
-                <p className="mt-0.5 text-[13px] leading-relaxed text-text-secondary">
+                <p className="mt-0.5 text-[14px] leading-relaxed text-text-secondary">
                   {person.details}
                 </p>
               )}

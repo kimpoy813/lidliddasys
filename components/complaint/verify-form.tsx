@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { IconRow } from "@/components/ui/page";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -89,7 +90,7 @@ export function VerifyForm({
         </div>
 
         <div className="px-5 py-5">
-          <p className="text-[13.5px] leading-relaxed text-text-secondary">
+          <p className="text-[14px] leading-relaxed text-text-secondary">
             {description ??
               "Enter the tracking number printed on the acknowledgment. It has the form BA-XXXX-XXXX."}
           </p>
@@ -118,7 +119,7 @@ export function VerifyForm({
             placeholder="BA-XXXX-XXXX"
             className="mt-1.5 h-11 w-full rounded-sm border border-border-strong bg-surface px-3 font-mono text-[16px] tracking-[0.08em] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
           />
-          <p id="tracking-help" className="mt-2 text-[12.5px] leading-relaxed text-text-muted">
+          <p id="tracking-help" className="mt-2 text-[14px] leading-relaxed text-text-muted">
             The dashes are optional. Letters and numbers only.
           </p>
 
@@ -128,11 +129,12 @@ export function VerifyForm({
               role="alert"
               className="mt-3 flex items-start gap-2 border-l-2 border-l-danger-600 bg-danger-50 px-3 py-2 text-[13px] text-danger-700"
             >
-              <Lock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>
-                {error}
-                {attempts >= 3 && " Check the acknowledgment, or contact the barangay office."}
-              </span>
+              <IconRow icon={<Lock size={14} aria-hidden="true" />}>
+                <span>
+                  {error}
+                  {attempts >= 3 && " Check the acknowledgment, or contact the barangay office."}
+                </span>
+              </IconRow>
             </div>
           )}
 
@@ -141,13 +143,14 @@ export function VerifyForm({
           </Button>
         </div>
 
-        <div className="flex items-start gap-2 border-t border-border bg-tint-25 px-5 py-3.5">
-          <ShieldCheck size={14} className="mt-0.5 shrink-0 text-accent-600" aria-hidden="true" />
-          <p className="text-[12.5px] leading-relaxed text-text-muted">
-            Every complaint is opened with its tracking number, for residents and
-            staff alike. Keep the number private: without it this record cannot be
-            displayed.
-          </p>
+        <div className="border-t border-border bg-tint-25 px-5 py-3.5">
+          <IconRow icon={<ShieldCheck size={14} aria-hidden="true" className="text-accent-600" />}>
+            <p className="text-[14px] leading-relaxed text-text-muted">
+              Every complaint is opened with its tracking number, for residents and
+              staff alike. Keep the number private: without it this record cannot be
+              displayed.
+            </p>
+          </IconRow>
         </div>
       </div>
     </form>

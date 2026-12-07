@@ -121,6 +121,39 @@ export const schemaStatements: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_actions_complaint ON actions_taken(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_attachments_complaint ON attachments(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_trail(timestamp DESC)`,
+  // --- Hearings (spec §7) -----------------------------------------------
+  //
+  // A hearing is an event, not a status. The complaint's status still moves
+  // through the four spec stages; a hearing has its own life (Scheduled →
+  // Rescheduled / Conducted / Cancelled) and a complaint may hold several over
+  // time. Keeping them in their own table is what makes "additional hearings"
+  // and the calendar possible without inventing a fifth complaint status.
+  //
+  // `hearing_at` is a real timestamp so the conflict check can compare ranges;
+  // the legacy TEXT column on `complaints` remains for the one-line summary the
+  // register prints.
+  `CREATE TABLE IF NOT EXISTS hearings (
+    id TEXT PRIMARY KEY,
+    complaint_id TEXT NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    barangay_id TEXT NOT NULL REFERENCES barangays(id),
+    status TEXT NOT NULL DEFAULT 'Scheduled',
+    hearing_at TIMESTAMPTZ NOT NULL,
+    duration_minutes INTEGER NOT NULL DEFAULT 60,
+    venue TEXT NOT NULL,
+    purpose TEXT NOT NULL,
+    attendees TEXT,
+    remarks TEXT,
+    outcome TEXT,
+    attendance_note TEXT,
+    rescheduled_from_id TEXT,
+    cancellation_reason TEXT,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_hearings_complaint ON hearings(complaint_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_hearings_schedule ON hearings(barangay_id, hearing_at)`,
+
   // --- Persons involved (spec §3) --------------------------------------
   //
   // A complaint may name several people, each with a name, an address, an
@@ -413,6 +446,6 @@ export async function dropSchema(): Promise<void> {
   if (!sql) throw new Error("DATABASE_URL is not configured");
   await sql.query(`DROP TABLE IF EXISTS
     user_sessions, ordinances, audit_trail, notifications, timeline_entries,
-    complaint_persons, complaint_access_grants, complaint_verification_attempts,
+    hearings, complaint_persons, complaint_access_grants, complaint_verification_attempts,
     actions_taken, attachments, complaints, users, personnel, barangays CASCADE`);
 }

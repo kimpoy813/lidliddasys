@@ -1,5 +1,6 @@
 "use client";
 
+import { IconRow } from "@/components/ui/page";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -234,7 +235,7 @@ export function TrackClientView() {
                   </div>
                   <div className="mt-5 border-t border-white/20 pt-4">
                     <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-white/70">Tracking number</p>
-                    <p className="tnum mt-1 break-all text-[13px] font-semibold leading-relaxed">{result.trackingNumber}</p>
+                    <p className="tnum mt-1 break-all text-[14px] font-semibold leading-relaxed">{result.trackingNumber}</p>
                   </div>
                 </div>
 
@@ -257,7 +258,7 @@ export function TrackClientView() {
                       <h3 className="text-[16px] font-semibold text-text-primary">Status updates</h3>
                       <p className="mt-1 text-[13px] text-text-secondary">Recorded updates, newest timestamp first. Updates in the same minute may appear in any order.</p>
                     </div>
-                    <Clock3 size={18} className="mt-0.5 shrink-0 text-text-muted" aria-hidden="true" />
+                    <Clock3 size={18} className="shrink-0 text-text-muted" aria-hidden="true" />
                   </div>
                   {result.updates.length > 0 ? (
                     <ol className="mt-5" aria-label="Recorded complaint status updates">
@@ -269,16 +270,20 @@ export function TrackClientView() {
                           </span>
                           <div className="min-w-0 pt-0.5">
                             <p className="text-[14px] font-semibold leading-snug text-text-primary">{update.status === "Under Review" ? "Assigned (legacy)" : update.status}</p>
-                            <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">{eventMeaning[update.status]}</p>
+                            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">{eventMeaning[update.status]}</p>
                             <p className="tnum mt-1.5 text-[12px] text-text-muted">Recorded {update.date}</p>
                           </div>
                         </li>
                       ))}
                     </ol>
                   ) : (
-                    <p className="mt-4 rounded-lg bg-tint-25 p-4 text-[13px] leading-relaxed text-text-secondary">No status updates are available yet. The current status is shown above.</p>
+                    <p className="mt-4 rounded-lg bg-tint-25 p-4 text-[14px] leading-relaxed text-text-secondary">No status updates are available yet. The current status is shown above.</p>
                   )}
-                  <p className="mt-5 flex items-start gap-2 border-t border-border-tint pt-4 text-[12px] leading-relaxed text-text-muted"><ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />Only status updates are shown here. Sign in for full complaint details.</p>
+                  <div className="mt-5 border-t border-border-tint pt-4">
+                    <IconRow icon={<ShieldCheck size={15} aria-hidden="true" />}>
+                      <p className="text-[14px] leading-relaxed text-text-muted">Only status updates are shown here. Sign in for full complaint details.</p>
+                    </IconRow>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-tint px-5 py-3 sm:px-6">

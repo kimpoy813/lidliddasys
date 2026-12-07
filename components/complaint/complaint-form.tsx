@@ -14,6 +14,7 @@ import {
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconRow } from "@/components/ui/page";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
 import type { Barangay } from "@/lib/types";
@@ -849,14 +850,13 @@ function ComplaintFormState({
 
           {step === 3 && (
             <>
-              <div className="flex items-start gap-3 rounded-md border border-[var(--info-200)] bg-info-50 p-4">
-                <Info size={20} className="mt-0.5 shrink-0 text-info-700" aria-hidden="true" />
-                <div>
+              <div className="rounded-md border border-[var(--info-200)] bg-info-50 p-4">
+                <IconRow icon={<Info size={18} aria-hidden="true" className="text-info-700" />}>
                   <h3 className="font-semibold text-text-primary">Share evidence with your barangay</h3>
                   <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
                     After submitting, open the complaint to add optional JPEG, PNG, or PDF files (up to 2 MB each). You can also bring evidence to your barangay office.
                   </p>
-                </div>
+                </IconRow>
               </div>
 
               {outstanding.length > 0 && (

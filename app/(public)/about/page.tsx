@@ -32,7 +32,7 @@ const roles = [
     icon: <FileText size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "Resident",
     tag: "Self-service",
-    body: "Files online, attaches evidence, tracks progress, confirms the fix.",
+    body: "Files online, tracks progress, and confirms the fix.",
   },
 ];
 

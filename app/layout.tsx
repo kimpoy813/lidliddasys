@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/inter-tight";
 import "./globals.css";
+import { InstallProvider } from "@/components/pwa/install-provider";
 
 export const metadata: Metadata = {
   title: {
@@ -18,6 +19,8 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   applicationName: "BaraAction",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "BaraAction", statusBarStyle: "default" },
   authors: [{ name: "Municipality of Lidlidda" }],
 };
 
@@ -30,7 +33,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><InstallProvider>{children}</InstallProvider></body>
     </html>
   );
 }

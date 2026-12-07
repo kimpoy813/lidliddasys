@@ -11,6 +11,7 @@ const columns = [
       { href: "/how-to-file#walk-in", label: "Walk-in assistance" },
       { href: "/ordinances", label: "Ordinances and penalties" },
       { href: "/help", label: "Help and support" },
+      { href: "/install", label: "Install BaraAction" },
     ],
   },
   {

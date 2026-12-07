@@ -33,6 +33,8 @@ function SignInForm() {
   useEffect(() => {
     const handover = new URLSearchParams(window.location.search).get("email");
     if (handover) {
+      // Hydrate the optional handover only after the browser URL is available.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEmail((current) => current || handover);
     }
   }, []);

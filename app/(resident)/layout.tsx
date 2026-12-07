@@ -4,6 +4,7 @@ import { SessionProvider } from "@/lib/session";
 import { ResidentShell } from "@/components/resident/resident-shell";
 import { StorageNotice } from "@/components/ui/storage-notice";
 import { getSession, roleAllowed } from "@/lib/session-server";
+import { getUnreadNotificationCount } from "@/lib/repository";
 import { isDatabaseConfigured } from "@/lib/db";
 
 export const metadata: Metadata = {
@@ -22,6 +23,8 @@ export default async function ResidentLayout({ children }: { children: React.Rea
   if (!session) redirect("/sign-in?next=/resident");
   if (!roleAllowed(session.role, "resident")) redirect("/admin/municipal");
 
+  const unreadNotifications = await getUnreadNotificationCount(session.userId);
+
   return (
     <SessionProvider
       initialSession={{
@@ -31,7 +34,7 @@ export default async function ResidentLayout({ children }: { children: React.Rea
         barangayId: session.barangayId,
       }}
     >
-      <ResidentShell>
+      <ResidentShell unreadNotifications={unreadNotifications}>
         {/* Resolved on the server; see components/ui/storage-notice.tsx. */}
         <StorageNotice configured={isDatabaseConfigured()} className="mb-5" />
         {children}

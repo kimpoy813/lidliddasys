@@ -52,11 +52,12 @@ export default async function PrintReportPage({
   const session = await getSession();
   if (!session) redirect("/sign-in?next=/admin/reports");
   if (session.role === "resident") redirect("/resident");
+  if (report === "audit-trail" && session.role !== "super_admin") redirect("/admin/reports");
 
   const [allComplaints, allBarangays, audit] = await Promise.all([
-    getComplaints(),
+    getComplaints(session.role === "barangay_admin" ? { barangayId: session.barangayId ?? "" } : {}),
     getBarangays(),
-    getAuditTrail(),
+    session.role === "super_admin" && report === "audit-trail" ? getAuditTrail() : Promise.resolve([]),
   ]);
 
   // A barangay administrator prints their own barangay's report, whoever asks

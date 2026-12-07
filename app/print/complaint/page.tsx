@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getBarangays, getComplaints } from "@/lib/repository";
+import { getBarangays, getComplaints, getResidentComplaintIds } from "@/lib/repository";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { PrintControls } from "./print-controls";
 import { getSession } from "@/lib/session-server";
@@ -23,18 +23,21 @@ export default async function PrintComplaintPage({
   // anonymous visitor who knew a complaint id.
   const session = await getSession();
   if (!session) redirect("/sign-in?next=/admin/complaints");
-  if (session.role === "resident") redirect("/resident");
 
   const [complaints, barangays] = await Promise.all([
     getComplaints(),
     getBarangays(),
   ]);
 
+  const ownedIds = session.role === "resident" ? await getResidentComplaintIds(session.userId) : new Set<string>();
+
   // Scoped to the office that owns the complaint, like the register and the
   // detail page.
   const visible = complaints.filter(
     (c) =>
-      session.role === "super_admin" || c.barangayId === session.barangayId
+      session.role === "super_admin" ||
+      (session.role === "barangay_admin" && c.barangayId === session.barangayId) ||
+      (session.role === "resident" && ownedIds.has(c.id))
   );
 
   // Never fall back to an arbitrary record: printing somebody else's complaint
@@ -77,7 +80,7 @@ export default async function PrintComplaintPage({
               <p className="text-[10.5px] uppercase tracking-wider text-[#64748B]">
                 Tracking Number
               </p>
-              <p className="tnum text-[16px] font-bold text-brand-blue">
+              <p className="tnum break-all text-[16px] font-bold text-brand-blue">
                 {complaint.trackingNumber}
               </p>
             </div>

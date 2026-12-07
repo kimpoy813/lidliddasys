@@ -14,14 +14,15 @@ const requirements = [
   "The barangay where it happened",
   "A description of the concern",
   "The date and the place",
-  "Photographs, if you have them",
+  "Photographs or other evidence, if you have them (upload after filing)",
 ];
 
 const onlineSteps = [
   "Sign in, or create an account.",
-  "Fill in the four-step form.",
+  "Fill in the three-step form.",
   "Check the summary, then submit.",
-  "Keep the tracking number it gives you.",
+  "Save the tracking number privately; anyone with it can check the status.",
+  "Open the complaint details to upload supporting evidence, if needed.",
 ];
 
 const categories: [string, string][] = [

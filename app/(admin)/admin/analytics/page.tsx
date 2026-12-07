@@ -120,12 +120,12 @@ export default async function AnalyticsPage() {
   // every barangay in the municipality for a barangay administrator — the
   // coverage grid, the barangay table and the totals all leaked the other
   // eleven barangays. One scope, applied first, so every panel agrees.
-  const [session, allComplaints, allBarangays] = await Promise.all([
-    getSession(),
-    getComplaints(),
+  const session = await getSession();
+  const scope = scopeFor(session);
+  const [allComplaints, allBarangays] = await Promise.all([
+    getComplaints(scope.kind === "barangay" ? { barangayId: scope.barangayId ?? "" } : {}),
     getBarangays(),
   ]);
-  const scope = scopeFor(session);
   const complaints = scopeComplaints(scope, allComplaints);
   const barangays = scopeBarangays(scope, allBarangays);
   const isMunicipal = scope.kind === "municipal";

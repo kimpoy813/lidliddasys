@@ -15,7 +15,7 @@ export async function GET() {
         status: "not_ready",
         database: "not_configured",
         ready: false,
-        setup: "Set DATABASE_URL, then run first-run setup at /api/setup?token=…",
+        setup: "Set DATABASE_URL, then run first-run setup at /api/setup with the X-Setup-Token header",
         timestamp: new Date().toISOString(),
       },
       { status: 503 }
@@ -50,7 +50,7 @@ export async function GET() {
           ...(failure ? { failedStatement: failure.statement } : {}),
           setup: failure
             ? "An upgrade statement failed on this database, so the missing fields cannot be added by retrying setup. The failed statement and the driver's message are in failedStatement and upgradeError."
-            : "The database is missing fields this build writes, so complaints cannot be recorded. Run the setup endpoint again (/api/setup?token=…) to finish the upgrade.",
+            : "The database is missing fields this build writes, so complaints cannot be recorded. Run the setup endpoint again (/api/setup with the X-Setup-Token header) to finish the upgrade.",
           ...(failure ? { upgradeError: failure.message } : {}),
           timestamp: new Date().toISOString(),
         },

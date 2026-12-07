@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, MapPin, Phone, Mail, Inbox } from "lucide-react";
+import { ArrowRight, MapPin, Phone, Mail, ShieldCheck } from "lucide-react";
 import { ServiceDirectory } from "@/components/public/service-directory";
 import { PointList, IconRow } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { SealCrest } from "@/components/brand/seal";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints } from "@/lib/repository";
 
 /**
@@ -22,7 +21,7 @@ const faqs = [
   },
   {
     q: "How long does it take?",
-    a: "It depends. The record shows every step, so you never have to call.",
+    a: "It depends. Sign in or check your status online. Your barangay office can also help.",
   },
   {
     q: "Who can see it?",
@@ -41,11 +40,6 @@ export default async function HomePage() {
   const filedRecords = complaints.length;
   const resolved = complaints.filter((c) => ["Resolved", "Closed"].includes(c.status)).length;
   const resolvedShare = filedRecords > 0 ? Math.round((resolved / filedRecords) * 100) : 0;
-  // Newest record for the hero docket. Undefined on an empty register, which the
-  // card shows honestly rather than filling with a placeholder complaint.
-  const latestComplaint = [...complaints].sort((a, b) =>
-    b.dateFiled.localeCompare(a.dateFiled)
-  )[0];
 
   return (
     <>
@@ -110,38 +104,17 @@ export default async function HomePage() {
               </dl>
             </div>
 
-            {/*
-              One object, not a fake browser window: the municipal seal over a
-              record docket. The seal is the anchor; the docket behind it shows
-              what the system actually produces.
-            */}
+            {/* Never expose an actual filing or its tracking secret here. */}
             <div className="relative flex flex-col items-center">
               <SealCrest size={150} />
-              <div className="rise rise-2 mt-6 w-full max-w-[330px] rounded-xl border border-border-tint bg-surface p-3.5 shadow-sm">
-                <div className="flex items-center justify-between gap-3 border-b border-border-tint pb-2.5">
-                  <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-text-muted">
-                    <Inbox size={12} aria-hidden="true" />
-                    Latest filing
-                  </span>
-                  <span className="tnum text-[11px] font-medium text-brand-blue">
-                    {latestComplaint?.trackingNumber ?? "No records yet"}
-                  </span>
+              <div className="rise rise-2 mt-6 w-full max-w-[330px] rounded-xl border border-border-tint bg-surface p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-text-primary">
+                  <ShieldCheck size={18} className="text-accent-700" aria-hidden="true" />
+                  Your complaint stays private
                 </div>
-                <p className="mt-2.5 truncate text-[13px] font-medium text-text-primary">
-                  {latestComplaint?.title ?? "Your first complaint will appear here."}
+                <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
+                  Keep your tracking number private. Anyone with it can check the complaint’s status.
                 </p>
-                <div className="mt-2.5 flex items-center justify-between gap-3">
-                  {latestComplaint ? (
-                    <StatusBadge status={latestComplaint.status} />
-                  ) : (
-                    <span className="text-[11.5px] text-text-muted">
-                      The register starts empty.
-                    </span>
-                  )}
-                  <span className="text-[11px] text-text-faint">
-                    {latestComplaint ? latestComplaint.dateFiled : "—"}
-                  </span>
-                </div>
               </div>
             </div>
           </div>
@@ -257,7 +230,7 @@ export default async function HomePage() {
                 </span>
               </div>
               <p className="on-tint-muted mt-1.5 text-[14px] leading-relaxed">
-                Register once, then file with evidence attached and follow the status.
+                Register once, file your complaint, and follow its status.
               </p>
               <Link
                 href="/register"
@@ -319,7 +292,7 @@ export default async function HomePage() {
                       +
                     </span>
                   </summary>
-                  <p className="max-w-[70ch] px-4 pb-4 text-[13px] leading-[1.7] text-text-secondary">
+                  <p className="max-w-[70ch] px-4 pb-4 text-[14px] leading-[1.7] text-text-secondary">
                     {faq.a}
                   </p>
                 </details>

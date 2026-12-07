@@ -56,7 +56,7 @@ const reports = [
       "Log of significant system actions performed by authorized users.",
     covers: "Actions recorded in the selected period",
     type: "Compliance",
-    municipalOnly: false,
+    municipalOnly: true,
   },
 ];
 

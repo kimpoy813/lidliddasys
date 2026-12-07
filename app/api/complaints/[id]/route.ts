@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { maySeeBarangay, requireStaff } from "@/lib/api-guard";
@@ -107,71 +108,45 @@ export async function POST(
     if (existing.length === 0) {
       return NextResponse.json({ error: "Complaint not found" }, { status: 404 });
     }
-    const tracking = existing[0].tracking_number;
 
-    if (body.action === "hearing") {
-      const when = body.hearingAt!.trim();
-      const where = body.hearingWhere?.trim() || "Barangay Hall";
-      await sql`
-        UPDATE complaints
-        SET status = 'Hearing Scheduled',
-            hearing_at = ${when},
-            hearing_where = ${where},
-            updated_at = ${today}
-        WHERE id = ${id}`;
-      await sql`
+    const isHearing = body.action === "hearing";
+    const status = isHearing ? "Hearing Scheduled" : body.status!;
+    const when = isHearing ? body.hearingAt!.trim() : null;
+    const where = isHearing ? body.hearingWhere?.trim() || "Barangay Hall" : null;
+    const details = isHearing
+      ? `Both parties are asked to appear on ${when} at ${where}.`
+      : body.remarks ?? `Complaint status changed to ${status}.`;
+    const rows = await sql`
+      WITH changed AS (
+        UPDATE complaints SET status = ${status}, updated_at = ${today},
+          hearing_at = CASE WHEN ${isHearing} THEN ${when} ELSE hearing_at END,
+          hearing_where = CASE WHEN ${isHearing} THEN ${where} ELSE hearing_where END
+        WHERE id = ${id} AND (${guarded.session.role} = 'super_admin' OR barangay_id = ${guarded.session.barangayId ?? null})
+        RETURNING id, tracking_number, resident_user_id
+      ), timeline AS (
         INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-        VALUES (
-          ${`${id}-tl-${Date.now().toString(36)}`}, ${id}, ${timestamp}, 'Hearing Scheduled',
-          'Hearing scheduled',
-          ${`Both parties are asked to appear on ${when} at ${where}.`},
-          'Barangay Administrator', 'Barangay Administrator'
-        )`;
-      await sql`
+        SELECT ${`${id}-tl-${randomUUID()}`}, id, ${timestamp}, ${status},
+          ${isHearing ? "Hearing scheduled" : `Status updated to ${status}`}, ${details},
+          ${guarded.session.name}, ${guarded.session.role} FROM changed RETURNING id
+      ), audit AS (
         INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
-        VALUES (
-          ${`aud-${Date.now().toString(36)}`}, ${timestamp}, 'Barangay Administrator',
-          'Barangay Administrator', 'Schedule hearing', ${tracking}, 'server',
-          ${`Hearing on ${when} at ${where}`}
-        )`;
-      return NextResponse.json({
-        ok: true,
-        persisted: true,
-        status: "Hearing Scheduled",
-        hearingAt: when,
-        hearingWhere: where,
-      });
-    }
-
-    if (body.action === "status") {
-      if (!body.status) {
-        return NextResponse.json({ error: "Status is required" }, { status: 400 });
-      }
-      await sql`
-        UPDATE complaints SET status = ${body.status}, updated_at = ${today}
-        WHERE id = ${id}`;
-      await sql`
-        INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-        VALUES (
-          ${`${id}-tl-${Date.now().toString(36)}`}, ${id}, ${timestamp}, ${body.status},
-          ${`Status updated to ${body.status}`},
-          ${body.remarks ?? `Complaint status changed to ${body.status}.`},
-          'Barangay Administrator', 'Barangay Administrator'
-        )`;
-      await sql`
-        INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
-        VALUES (
-          ${`aud-${Date.now().toString(36)}`}, ${timestamp}, 'Barangay Administrator',
-          'Barangay Administrator', 'Update status', ${tracking}, 'server',
-          ${`Status changed to ${body.status}`}
-        )`;
-      return NextResponse.json({ ok: true, persisted: true, status: body.status });
-    }
+        SELECT ${`aud-${randomUUID()}`}, ${timestamp}, ${guarded.session.name}, ${guarded.session.role},
+          ${isHearing ? "Schedule hearing" : "Update status"}, tracking_number, 'server', ${details}
+        FROM changed RETURNING id
+      ), notices AS (
+        INSERT INTO notifications (id, recipient_user_id, title, message, date, read, type, complaint_id)
+        SELECT ${`ntf-${randomUUID()}`}, resident_user_id, 'Complaint updated',
+          ${`Your complaint status is now ${status}.`}, ${timestamp}, FALSE, 'status', id
+        FROM changed WHERE resident_user_id IS NOT NULL RETURNING id
+      ) SELECT id FROM changed`;
+    if (!rows.length) return NextResponse.json({ error: "Complaint not found" }, { status: 404 });
+    return NextResponse.json({ ok: true, persisted: true, status, ...(isHearing ? { hearingAt: when, hearingWhere: where } : {}) });
 
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (error) {
+    console.error("Complaint update failed:", error);
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Update failed" },
+      { ok: false, error: "The update could not be saved. Please try again." },
       { status: 500 }
     );
   }

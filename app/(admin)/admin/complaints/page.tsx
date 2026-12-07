@@ -1,69 +1,32 @@
 import type { Metadata } from "next";
 import { ComplaintsClientView } from "@/components/admin/complaints-client";
-import {
-  complaintsReadFaulty,
-  getBarangays,
-  getComplaints,
-} from "@/lib/repository";
+import { getBarangays, getComplaintRegister } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
-import { scopeComplaintsAndBarangays, scopeFor } from "@/lib/scope";
+import { scopeBarangays, scopeFor } from "@/lib/scope";
 
-export const metadata: Metadata = {
-  title: "Complaint Management | BaraAction",
-};
-
+export const metadata: Metadata = { title: "Complaint Management | BaraAction" };
 export const dynamic = "force-dynamic";
 
-/**
- * Server wrapper. Loads live records so a newly filed complaint appears here
- * immediately, then hands them to the interactive table.
- */
-export default async function ComplaintManagementPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; barangay?: string }>;
-}) {
-  // One session, one scope, applied to every list on the page. A barangay
-  // administrator opens this register to work their own records; the unscoped
-  // list showed them other barangays' complaints, which they can neither open
-  // nor act on.
-  const session = await getSession();
-  const scope = scopeFor(session);
-  const [allComplaints, allBarangays] = await Promise.all([
-    getComplaints(),
-    getBarangays(),
-  ]);
-  const { complaints, barangays } = scopeComplaintsAndBarangays(
-    scope,
-    allComplaints,
-    allBarangays,
-  );
-
-  // The workspace header search lands here as ?q=…, so the table opens
-  // pre-filtered rather than making the user type the same thing twice.
-  //
-  // The barangay table links here as ?barangay=<id>. That link used to arrive
-  // and be ignored, so "View records" opened the unfiltered register — the
-  // table now honours the parameter, and the FilterBar shows it as a removable
-  // chip so the arrived-at state is visible.
-  const { q, barangay } = await searchParams;
-  const initialBarangay =
-    barangay && barangays.some((b) => b.id === barangay) ? barangay : "All";
-
-  // An empty list is only good news if the read worked. Otherwise the register
-  // said "No complaint records found" over records that were simply not read.
-  if (complaints.length === 0 && complaintsReadFaulty()) {
-    throw new Error(
-      "The complaint records could not be read. Check /api/health and the database connection."
-    );
-  }
-
-  return (
-    <ComplaintsClientView
-      complaints={complaints}
-      barangays={barangays}
-      initialQuery={q ?? ""}
-      initialBarangay={initialBarangay}
-    />
-  );
+type Params = { q?: string; barangay?: string; category?: string; status?: string; channel?: string; sort?: string; page?: string };
+export default async function ComplaintManagementPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const scope = scopeFor(await getSession());
+  const params = await searchParams;
+  const barangays = scopeBarangays(scope, await getBarangays());
+  const sortOptions = ["dateFiled:desc", "dateFiled:asc", "status:asc", "trackingNumber:asc", "title:asc", "category:asc", "barangay:asc"];
+  const filters = {
+    q: typeof params.q === "string" ? params.q.slice(0, 200) : "",
+    barangay: barangays.some(b => b.id === params.barangay) ? params.barangay! : "All",
+    category: typeof params.category === "string" ? params.category.slice(0, 100) : "All",
+    status: typeof params.status === "string" ? params.status.slice(0, 100) : "All",
+    channel: typeof params.channel === "string" ? params.channel.slice(0, 100) : "All",
+    sort: sortOptions.includes(params.sort ?? "") ? params.sort! : "dateFiled:desc",
+  };
+  const parsedPage = Number(params.page);
+  const result = await getComplaintRegister({
+    scopeBarangayId: scope.kind === "barangay" ? scope.barangayId ?? "" : undefined,
+    query: filters.q, category: filters.category, status: filters.status, channel: filters.channel,
+    barangay: filters.barangay, sort: filters.sort,
+    page: Number.isSafeInteger(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, 1000000) : 1,
+  });
+  return <ComplaintsClientView key={JSON.stringify({ filters, page: result.page })} {...result} barangays={barangays} filters={filters} />;
 }

@@ -804,11 +804,14 @@ button:disabled,
 }
 
 .tip-bubble {
+  display: none;
+  max-width: min(240px, 85vw);
+  overflow-wrap: anywhere;
   position: absolute;
   z-index: 40;
   opacity: 0;
   pointer-events: none;
-  white-space: nowrap;
+  white-space: normal;
   border-radius: 5px;
   background: var(--gray-900);
   color: #fff;
@@ -838,6 +841,7 @@ button:disabled,
 }
 .tip:hover > .tip-bubble,
 .tip:focus-within > .tip-bubble {
+  display: block;
   opacity: 1;
   translate: -50% 0;
 }

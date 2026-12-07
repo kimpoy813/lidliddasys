@@ -37,6 +37,8 @@ export const schemaStatements: string[] = [
   `CREATE TABLE IF NOT EXISTS complaints (
     id TEXT PRIMARY KEY,
     tracking_number TEXT NOT NULL UNIQUE,
+    previous_tracking_number TEXT,
+    public_tracking_enabled BOOLEAN NOT NULL DEFAULT FALSE,
     title TEXT NOT NULL,
     category TEXT NOT NULL,
     status TEXT NOT NULL,
@@ -44,6 +46,7 @@ export const schemaStatements: string[] = [
     date_filed DATE NOT NULL,
     updated_at DATE NOT NULL,
     barangay_id TEXT NOT NULL REFERENCES barangays(id),
+    resident_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
     complainant_name TEXT NOT NULL,
     complainant_contact TEXT NOT NULL,
     complainant_address TEXT NOT NULL,
@@ -68,6 +71,8 @@ export const schemaStatements: string[] = [
     name TEXT NOT NULL,
     type TEXT NOT NULL,
     size TEXT NOT NULL,
+    content BYTEA,
+    slot INTEGER,
     uploaded_at DATE NOT NULL
   )`,
   `CREATE TABLE IF NOT EXISTS actions_taken (
@@ -90,6 +95,7 @@ export const schemaStatements: string[] = [
   )`,
   `CREATE TABLE IF NOT EXISTS notifications (
     id TEXT PRIMARY KEY,
+    recipient_user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     message TEXT NOT NULL,
     date TEXT NOT NULL,
@@ -179,6 +185,15 @@ const migrations = [
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token_hash TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_expires_at TIMESTAMPTZ`,
 
+  // Preserve the historical reference when an operator reissues access.
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS previous_tracking_number TEXT`,
+
+  // Existing numbers may be predictable; they cannot be used as public secrets.
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS public_tracking_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+
+  // Old records remain unlinked: names cannot establish account ownership.
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS resident_user_id TEXT REFERENCES users(id) ON DELETE SET NULL`,
+
   // Complaint intake. Without these three the POST fails outright.
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS landmark TEXT`,
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'Normal'`,
@@ -198,6 +213,14 @@ const migrations = [
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS resolution_date DATE`,
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS rejection_reason TEXT`,
 
+  // Legacy attachment rows may contain names only; NULL means no file exists.
+  `ALTER TABLE attachments ADD COLUMN IF NOT EXISTS content BYTEA`,
+  `ALTER TABLE attachments ADD COLUMN IF NOT EXISTS slot INTEGER`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_attachments_slot ON attachments(complaint_id, slot) WHERE slot IS NOT NULL`,
+
+  // Older shared notifications have no trustworthy recipient and stay hidden.
+  `ALTER TABLE notifications ADD COLUMN IF NOT EXISTS recipient_user_id TEXT REFERENCES users(id) ON DELETE CASCADE`,
+
   // The timeline a complaint is followed through.
   `ALTER TABLE timeline_entries ADD COLUMN IF NOT EXISTS actor_role TEXT NOT NULL DEFAULT 'Resident'`,
 
@@ -214,6 +237,9 @@ const migrations = [
  * can name a real problem instead of letting records fail one at a time.
  */
 const requiredColumns: Array<{ table: string; column: string }> = [
+  { table: "complaints", column: "previous_tracking_number" },
+  { table: "complaints", column: "public_tracking_enabled" },
+  { table: "complaints", column: "resident_user_id" },
   { table: "complaints", column: "landmark" },
   { table: "complaints", column: "priority" },
   { table: "complaints", column: "is_anonymous" },
@@ -223,6 +249,9 @@ const requiredColumns: Array<{ table: string; column: string }> = [
   { table: "complaints", column: "persons_involved" },
   { table: "complaints", column: "hearing_at" },
   { table: "complaints", column: "hearing_where" },
+  { table: "attachments", column: "content" },
+  { table: "attachments", column: "slot" },
+  { table: "notifications", column: "recipient_user_id" },
   { table: "timeline_entries", column: "actor_role" },
   { table: "users", column: "password_hash" },
   { table: "users", column: "invite_token_hash" },

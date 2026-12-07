@@ -1,3 +1,5 @@
+import { getSession } from "@/lib/session-server";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Users, Phone, MapPin, CheckCircle2, FolderOpen, FilePlus2 } from "lucide-react";
@@ -14,6 +16,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function BarangaysPage() {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  if (session.role !== "super_admin") redirect("/admin/barangay");
   const [barangays, complaints] = await Promise.all([
     getBarangays(),
     getComplaints(),

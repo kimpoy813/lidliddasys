@@ -141,10 +141,10 @@ async function trackPagePrivacy() {
   );
   check("track: no sample-data shortcuts remain", !/Try a sample/i.test(html));
 
-  const empty = await fetch(BASE + "/api/track?number=");
+  const empty = await fetch(BASE + "/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ number: "" }) });
   check("track: an empty lookup is refused", empty.status === 400, `HTTP ${empty.status}`);
 
-  const missing = await fetch(BASE + "/api/track?number=BA-2099-9999");
+  const missing = await fetch(BASE + "/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ number: "BA-2099-9999" }) });
   const json = await missing.json();
   check("track: an unknown number returns found:false", json.found === false);
 }

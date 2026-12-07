@@ -145,6 +145,22 @@ const readBack = await db.query("SELECT tracking_number,status FROM complaints W
 check("a filed complaint persists", readBack.rows[0]?.tracking_number === "BA-2026-0001");
 const scoped = await db.query("SELECT COUNT(*)::int c FROM complaints WHERE complainant_name=$1", ["Maria Santos"]);
 check("complaints are attributable to a resident", scoped.rows[0].c === 1);
+const legacyTracking = await db.query("SELECT public_tracking_enabled FROM complaints WHERE id='cmp-t1'");
+check("legacy complaint tracking is disabled by default", legacyTracking.rows[0]?.public_tracking_enabled === false);
+// Exercise the real additive migration on a pre-existing record, including a
+// legacy number that happens to look like the new random format.
+const oldDb = new PGlite();
+await oldDb.exec("CREATE TABLE complaints (id TEXT PRIMARY KEY, tracking_number TEXT NOT NULL)");
+const oldNumber = `BA-2026-${"A".repeat(32)}`;
+await oldDb.query("INSERT INTO complaints (id, tracking_number) VALUES ($1, $2)", ["old", oldNumber]);
+const trackingMigration = stmts.find((s) => s.startsWith("ALTER TABLE complaints ADD COLUMN IF NOT EXISTS public_tracking_enabled"));
+if (!trackingMigration) throw new Error("public tracking migration missing");
+await oldDb.exec(trackingMigration);
+const oldRecord = await oldDb.query("SELECT tracking_number, public_tracking_enabled FROM complaints WHERE id = 'old'");
+check("migration preserves old numbers and keeps them private", oldRecord.rows[0]?.tracking_number === oldNumber && oldRecord.rows[0]?.public_tracking_enabled === false);
+await oldDb.close();
+
+
 
 // --- session resolution and workspace roles
 async function resolve(token) {

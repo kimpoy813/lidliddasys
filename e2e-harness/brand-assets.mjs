@@ -221,7 +221,7 @@ check("the primary nav links to the homepage", hasHome, hasHome ? "" : "no Home 
 // A "/" entry must not light up on every page: it matches exactly, unlike the
 // other hrefs which also match their children.
 const homeActiveOk =
-  /item\.href !== "\/" && pathname\.startsWith\(item\.href\)/.test(headerSrc);
+  /item\.href !== "\/" && pathname\.startsWith\(item\.href \+ "\/"\)/.test(headerSrc);
 check(
   "the Home item is active only on the homepage",
   hasHome ? homeActiveOk : true,

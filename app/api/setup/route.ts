@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import {
   createSchema,
-  dropSchema,
   missingColumns,
   SchemaUpgradeError,
 } from "@/lib/schema";
@@ -9,7 +8,6 @@ import { seedDatabase } from "@/lib/seed";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { hashPassword, passwordProblem } from "@/lib/password";
 import { usableAdministrators } from "@/lib/accounts";
-import { retireSampleData } from "@/lib/retire-sample-data";
 import { resetBootstrapCheck, schemaUpgradeFailure } from "@/lib/bootstrap";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +35,7 @@ function statementFrom(error: unknown): { statement: string; message: string } |
 /**
  * First-run setup.
  *
- * GET  /api/setup?token=…                     → creates schema, seeds barangays
+ * GET  /api/setup with X-Setup-Token header → creates schema, seeds barangays
  * POST /api/setup  { token, name, email, password } → creates the first
  *                                                Super Administrator
  *
@@ -50,7 +48,7 @@ function statementFrom(error: unknown): { statement: string; message: string } |
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const token = searchParams.get("token");
+  const token = request.headers.get("x-setup-token");
   const expected = process.env.SETUP_TOKEN;
 
   if (!expected || token !== expected) {
@@ -65,23 +63,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    // Removes the pre-pass-9 sample dataset without touching anything real.
-    // Same SETUP_TOKEN gate as the rest of this endpoint, and it refuses on its
-    // own once an administrator can sign in.
-    if (searchParams.get("retireSamples") === "1") {
-      const outcome = await retireSampleData();
-      if (!outcome.ok) {
-        return NextResponse.json({ ok: false, error: outcome.reason }, { status: 409 });
-      }
-      return NextResponse.json({
-        ok: true,
-        removed: outcome.removed,
-        next: "Sample data removed. Complete first-run setup at /setup.",
-      });
+    if (searchParams.has("reset") || searchParams.has("retireSamples")) {
+      return NextResponse.json({ ok: false, error: "Destructive operations are not available by GET." }, { status: 405 });
     }
-
-    const reset = searchParams.get("reset") === "1";
-    if (reset) await dropSchema();
     // This endpoint is also the documented way to complete an interrupted or
     // out-of-date upgrade, so it must re-check the schema rather than trust a
     // cached answer from an earlier boot.
@@ -95,7 +79,6 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      reset,
       seeded: result.seeded,
       counts: result.counts,
       administrators: admins,

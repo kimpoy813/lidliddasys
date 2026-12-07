@@ -142,7 +142,7 @@ export function AdminShell({
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const nav = role === "super_admin" ? superAdminNav : barangayNav;
 
-  const sidebar = (
+  const sidebar = (isCollapsed: boolean) => (
     <div className="flex h-full flex-col bg-primary text-white">
       {/* On the blue field the global accent ring is only 1.54:1, so keyboard
           focus in the sidebar is drawn in white instead. */}
@@ -160,7 +160,7 @@ export function AdminShell({
           className="flex items-center gap-2.5"
         >
           <MunicipalSeal size={32} />
-          {!collapsed && (
+          {!isCollapsed && (
             <div className="min-w-0 leading-none">
               <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-white">
                 BaraAction
@@ -173,7 +173,7 @@ export function AdminShell({
         </Link>
       </div>
 
-      {!collapsed && (
+      {!isCollapsed && (
         <div className="mx-2.5 mt-2.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-2">
           <p className="text-[11.5px] font-medium text-white/90">
             Workspace
@@ -188,7 +188,7 @@ export function AdminShell({
       <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3" aria-label="Administrative navigation">
         {nav.map((group) => (
           <div key={group.label}>
-            {!collapsed && (
+            {!isCollapsed && (
               <p className="mb-1 px-2 text-[11.5px] font-medium text-white/80">
                 {group.label}
               </p>
@@ -200,13 +200,14 @@ export function AdminShell({
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
-                      title={collapsed ? item.label : undefined}
+                      title={isCollapsed ? item.label : undefined}
                       className={`flex min-h-8 items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] transition-colors duration-100 ${
                         active
                           ? "bg-surface font-semibold text-accent-700 shadow-xs ring-1 ring-border-tint"
                           : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
-                      } ${collapsed ? "justify-center" : ""}`}
+                      } ${isCollapsed ? "justify-center" : ""}`}
                     >
                       <item.icon
                         size={16}
@@ -214,7 +215,7 @@ export function AdminShell({
                         className={`shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
                         aria-hidden="true"
                       />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
+                      {!isCollapsed && <span className="truncate">{item.label}</span>}
                     </Link>
                   </li>
                 );
@@ -228,13 +229,18 @@ export function AdminShell({
       <div className="border-t border-white/20 p-2.5">
         <button
           type="button"
-          onClick={() => setUserMenuOpen((v) => !v)}
-          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/10 ${collapsed ? "justify-center" : ""}`}
+          onClick={() => {
+            if (isCollapsed) setCollapsed(false);
+            else setUserMenuOpen((v) => !v);
+          }}
+          aria-label={isCollapsed ? "Expand sidebar to open account menu" : "Account menu"}
+          aria-expanded={!isCollapsed && userMenuOpen}
+          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/10 ${isCollapsed ? "justify-center" : ""}`}
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-[11px] font-semibold text-accent-700">
             {userName.slice(0, 2).toUpperCase()}
           </span>
-          {!collapsed && (
+          {!isCollapsed && (
             <>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[12.5px] font-medium text-white">
@@ -248,7 +254,7 @@ export function AdminShell({
             </>
           )}
         </button>
-        {userMenuOpen && !collapsed && (
+        {userMenuOpen && !isCollapsed && (
           <div className="mt-1 overflow-hidden rounded-md border border-border bg-surface py-1 text-text-primary shadow-lg">
             <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <Settings size={13} aria-hidden="true" /> Account settings
@@ -276,7 +282,7 @@ export function AdminShell({
         className="admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-accent-700 bg-primary text-white transition-[width] duration-150 lg:flex"
         style={{ width: collapsed ? 72 : "var(--sidebar-width)" }}
       >
-        {sidebar}
+        {sidebar(collapsed)}
       </aside>
 
       {/* Mobile sidebar */}
@@ -296,7 +302,7 @@ export function AdminShell({
             aria-label="Navigation menu"
             className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[280px] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
           >
-            {sidebar}
+            {sidebar(false)}
           </aside>
         </div>
       )}

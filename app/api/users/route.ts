@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { getBarangays, getUsers } from "@/lib/repository";
-import { requireStaff } from "@/lib/api-guard";
+import { requireSuperAdmin } from "@/lib/api-guard";
 import { hashPassword, passwordProblem } from "@/lib/password";
 import { issueInvite } from "@/lib/accounts";
 import { getSession } from "@/lib/session-server";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 /** GET /api/users — list registered accounts (used by Admin → Users). */
 /** Staff only: the account list contains personal contact details. */
 export async function GET() {
-  const guarded = await requireStaff();
+  const guarded = await requireSuperAdmin();
   if ("response" in guarded) return guarded.response;
 
   const users = await getUsers();

@@ -37,12 +37,12 @@ export default async function BarangayOverviewPage() {
   // to filter against a hard-coded `brgy-poblacion`: a barangay administrator
   // at Labut opened their own overview and read Poblacion's totals, so the
   // register below it (correctly scoped) and this page disagreed.
-  const [session, allComplaints, barangays] = await Promise.all([
-    getSession(),
-    getComplaints(),
+  const session = await getSession();
+  const scope = scopeFor(session);
+  const [allComplaints, barangays] = await Promise.all([
+    getComplaints(scope.kind === "barangay" ? { barangayId: scope.barangayId ?? "" } : {}),
     getBarangays(),
   ]);
-  const scope = scopeFor(session);
   const local = scopeComplaints(scope, allComplaints);
   const barangay = scope.barangayId
     ? barangays.find((b) => b.id === scope.barangayId)

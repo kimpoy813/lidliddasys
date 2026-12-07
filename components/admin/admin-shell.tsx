@@ -22,6 +22,7 @@ import {
   Search,
   ChevronDown,
   Menu,
+  X,
   LogOut,
   HelpCircle,
   ChevronsLeft,
@@ -44,6 +45,17 @@ interface NavGroup {
   items: NavItem[];
 }
 
+/**
+ * The municipal workspace menu.
+ *
+ * Five groups, in the order a municipal officer works: look at the situation,
+ * act on records, produce something for a meeting, administer the system. It
+ * used to be one flat list of fourteen links, which on a phone in a drawer is a
+ * scroll with no shape to it.
+ *
+ * Barangay setup moved under Administration rather than sitting beside
+ * Complaint Records: adding a barangay is a system decision, not a daily one.
+ */
 const superAdminNav: NavGroup[] = [
   {
     label: "Overview",
@@ -53,16 +65,15 @@ const superAdminNav: NavGroup[] = [
     ],
   },
   {
-    label: "Complaint Records",
+    label: "Records",
     items: [
-      { href: "/admin/complaints", label: "Complaint Management", icon: FileText },
+      { href: "/admin/complaints", label: "Complaints", icon: FileText },
       { href: "/admin/hearings", label: "Hearing Calendar", icon: CalendarClock },
-      { href: "/admin/barangays", label: "Participating Barangays", icon: Building2 },
-      { href: "/admin/ordinances", label: "Ordinances", icon: Scale },
+      { href: "/admin/residents", label: "Resident Records", icon: UserRound },
     ],
   },
   {
-    label: "Reports and Monitoring",
+    label: "Reports",
     items: [
       { href: "/admin/reports", label: "Reports", icon: FileBarChart },
       { href: "/admin/audit", label: "Audit Trail", icon: ScrollText },
@@ -72,15 +83,23 @@ const superAdminNav: NavGroup[] = [
     label: "Administration",
     items: [
       { href: "/admin/users", label: "User Management", icon: Users },
-      { href: "/admin/residents", label: "Resident Records", icon: UserRound },
+      { href: "/admin/barangays", label: "Barangays", icon: Building2 },
       { href: "/admin/permissions", label: "Access Permissions", icon: ShieldCheck },
-      { href: "/admin/categories", label: "Complaint Categories", icon: Tags },
-      { href: "/admin/notifications", label: "Notifications", icon: Bell },
-      { href: "/admin/settings", label: "System Settings", icon: Settings },
+      { href: "/admin/categories", label: "Categories", icon: Tags },
+      { href: "/admin/ordinances", label: "Ordinances", icon: Scale },
+      { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },
 ];
 
+/**
+ * The barangay workspace menu.
+ *
+ * Three groups and five links. A barangay administrator does three things:
+ * look at their own register, work a case, and print a report. Everything else
+ * — permissions, categories, barangay setup — is a municipal decision and does
+ * not appear here at all.
+ */
 const barangayNav: NavGroup[] = [
   {
     label: "Workspace",
@@ -94,14 +113,14 @@ const barangayNav: NavGroup[] = [
     label: "Reports",
     items: [
       { href: "/admin/reports", label: "Barangay Reports", icon: FileBarChart },
-      { href: "/admin/analytics", label: "Descriptive Analytics", icon: BarChart3 },
+      { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
     ],
   },
   {
     label: "Account",
     items: [
       { href: "/admin/notifications", label: "Notifications", icon: Bell },
-      { href: "/admin/settings", label: "Account Settings", icon: Settings },
+      { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },
 ];
@@ -280,6 +299,110 @@ export function AdminShell({
     </div>
   );
 
+  /**
+   * The phone menu.
+   *
+   * Deliberately not the desktop sidebar. Reusing `sidebar()` here drew a
+   * collapse toggle, a collapsed-width layout, a workspace card and a nested
+   * account submenu into a 280px drawer on a 390px screen — every affordance
+   * sized for a mouse, none of it reachable by thumb.
+   *
+   * This version is the menu and nothing else: where you are, the links, a way
+   * out. Groups are labelled because a flat list of fourteen rows is a scroll
+   * with no shape; nothing here is hidden behind a second tap.
+   */
+  const mobileNav = (
+    <div className="flex h-full flex-col bg-primary text-white">
+      <style>{`
+        #admin-mobile-nav a:focus-visible,
+        #admin-mobile-nav button:focus-visible {
+          outline: 2px solid #FFFFFF;
+          outline-offset: 2px;
+        }
+      `}</style>
+
+      <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/20 pl-4 pr-2">
+        <MunicipalSeal size={26} />
+        <div className="min-w-0 flex-1 leading-none">
+          <p className="font-heading text-[14px] font-semibold tracking-[-0.02em] text-white">
+            BaraAction
+          </p>
+          <p className="mt-1 truncate text-[11.5px] font-medium text-white/80">
+            {workspace}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-white/90 hover:bg-white/10"
+          aria-label="Close navigation menu"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+
+      <nav
+        className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-2.5 py-3"
+        aria-label="Administrative navigation"
+      >
+        {nav.map((group) => (
+          <div key={group.label}>
+            <p className="mb-1 px-2 text-[11.5px] font-medium text-white/70">
+              {group.label}
+            </p>
+            <ul>
+              {group.items.map((item) => {
+                const active =
+                  pathname === item.href || pathname.startsWith(item.href + "/");
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex min-h-11 items-center gap-3 rounded-md px-2.5 text-[14px] transition-colors ${
+                        active
+                          ? "bg-surface font-semibold text-accent-700"
+                          : "font-medium text-white/85 hover:bg-white/10"
+                      }`}
+                    >
+                      <item.icon
+                        size={17}
+                        strokeWidth={active ? 2 : 1.75}
+                        className={`shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="shrink-0 border-t border-white/20 px-2.5 py-2">
+        <div className="flex items-center gap-2.5 px-1.5 py-1.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-[11px] font-semibold text-accent-700">
+            {userName.slice(0, 2).toUpperCase()}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[13px] font-medium text-white">
+              {userName}
+            </span>
+            <span className="block truncate text-[11.5px] text-white/80">
+              {userRoleLabel}
+            </span>
+          </span>
+        </div>
+        <SignOutButton className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-md px-2.5 text-left text-[14px] font-medium text-white/85 hover:bg-white/10">
+          <LogOut size={17} aria-hidden="true" /> Sign out
+        </SignOutButton>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-background">
       <a href="#admin-main" className="skip-link">
@@ -309,9 +432,9 @@ export function AdminShell({
             aria-modal="true"
             id="admin-mobile-nav"
             aria-label="Navigation menu"
-            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(280px,85vw)] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
+            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(300px,84vw)] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
           >
-            {sidebar(false)}
+            {mobileNav}
           </aside>
         </div>
       )}

@@ -95,6 +95,19 @@ export function ComplaintForm(props: {
    * rendering an empty select.
    */
   categories?: string[];
+  /**
+   * The signed-in resident's own details, so the form starts filled in.
+   *
+   * Only ever passed in resident mode: a walk-in is somebody standing at the
+   * counter, and pre-filling the clerk's own number into a resident's record
+   * would be worse than an empty field.
+   */
+  resident?: {
+    name: string;
+    contact: string;
+    address: string;
+    barangayId: string;
+  };
 }) {
   const pathname = usePathname();
   return <ComplaintFormState key={pathname} {...props} />;
@@ -108,6 +121,7 @@ function ComplaintFormState({
   walkInBarangayId,
   defaultBarangayId,
   categories: configuredCategories,
+  resident,
 }: {
   /** Participating barangays, loaded live by the page that renders the form. */
   barangays: Barangay[];
@@ -117,6 +131,12 @@ function ComplaintFormState({
   walkInBarangayId?: string;
   defaultBarangayId?: string;
   categories?: string[];
+  resident?: {
+    name: string;
+    contact: string;
+    address: string;
+    barangayId: string;
+  };
 }) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
@@ -131,9 +151,14 @@ function ComplaintFormState({
   const [errors, setErrors] = useState<SummaryError[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState<FormState>({
-    complainantName: mode === "walk-in" ? "" : (session.name ?? ""),
-    contact: mode === "walk-in" ? "" : "",
-    address: mode === "walk-in" ? "" : "",
+    // A signed-in resident should not retype what the system already knows:
+    // their name, contact number and address come from their profile, and the
+    // barangay defaults to their home barangay (still changeable, because the
+    // incident itself can be anywhere).
+    complainantName:
+      mode === "walk-in" ? "" : (resident?.name || session.name || ""),
+    contact: mode === "walk-in" ? "" : (resident?.contact ?? ""),
+    address: mode === "walk-in" ? "" : (resident?.address ?? ""),
     anonymous: false,
     category: "",
     title: "",
@@ -141,7 +166,8 @@ function ComplaintFormState({
     incidentDate: "",
     // A locked barangay (barangay administrator) or none until chosen (municipal
     // staff, resident). Never a guessed default.
-    barangayId: walkInBarangayId ?? defaultBarangayId ?? "",
+    barangayId:
+      walkInBarangayId ?? defaultBarangayId ?? (mode === "walk-in" ? "" : (resident?.barangayId ?? "")),
     location: "",
     landmark: "",
     priority: "Normal",
@@ -167,6 +193,21 @@ function ComplaintFormState({
   const lockedBarangay = walkInBarangayId
     ? barangays.find((b) => b.id === walkInBarangayId)
     : undefined;
+
+  /**
+   * Whether the form actually opened with details from the resident's profile.
+   * Drives the "filled in from your profile" note — which is withheld when
+   * there was nothing to fill in, rather than promising a convenience the
+   * resident did not get.
+   */
+  const prefilledFields = (
+    [
+      resident?.contact ? "contact number" : "",
+      resident?.address ? "address" : "",
+      resident?.barangayId ? "barangay" : "",
+    ].filter(Boolean) as string[]
+  );
+  const prefilledAny = prefilledFields.length > 0;
 
   /** What is stored as the incident location: the barangay, then the place. */
   const composedLocation = lockedBarangay
@@ -326,6 +367,7 @@ function ComplaintFormState({
       // Remember the record we just created so "View complaint status" and
       // "Print acknowledgment" open THIS complaint instead of a fixed sample.
       if (data.id) setSavedId(data.id);
+
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
@@ -548,6 +590,29 @@ function ComplaintFormState({
                   label="File this complaint anonymously"
                   description="Your name, contact number, and address are not included in the complaint shown to staff. This complaint remains linked to your account so you can view it and receive in-system updates. Details you enter may still identify you."
                 />
+              )}
+
+              {/* Say where the details came from. A form that arrives already
+                  filled in is confusing unless it explains itself, and it also
+                  has to be clear that the fields are editable. */}
+              {!form.anonymous && mode === "resident" && prefilledAny && (
+                <p className="rounded-md border border-[var(--info-200)] bg-[var(--info-50)] px-3 py-2.5 text-[14px] leading-relaxed text-text-secondary">
+                  Your{" "}
+                  {prefilledFields.length === 1
+                    ? prefilledFields[0]
+                    : `${prefilledFields.slice(0, -1).join(", ")} and ${
+                        prefilledFields[prefilledFields.length - 1]
+                      }`}{" "}
+                  came from your profile. Change anything that is different for
+                  this complaint — it is saved back to your profile when you
+                  submit.{" "}
+                  <Link
+                    href="/resident/profile"
+                    className="font-medium text-brand-blue hover:underline"
+                  >
+                    Edit profile
+                  </Link>
+                </p>
               )}
 
               {!form.anonymous && (

@@ -8,8 +8,9 @@ import { Home, FileText, PlusCircle, Bell, UserRound } from "lucide-react";
  * The resident bottom navigation (spec §12).
  *
  * Five destinations, reachable with a thumb: Home, My Complaints, File,
- * Notifications, Profile. It replaces nothing — the header menu still exists —
- * but on a phone it is where the hand goes, and the spec asks for it by name.
+ * Notifications, Profile. On a phone this bar IS the menu — there is no
+ * hamburger drawer competing with it (see resident-shell) — and the spec asks
+ * for it by name.
  *
  * Rules this follows:
  *  - icons are 22px line icons from the same set as the rest of the product,

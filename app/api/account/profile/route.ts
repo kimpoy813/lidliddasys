@@ -12,6 +12,16 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * The row is chosen from the session, never from the request body, so a caller
  * can only ever edit themselves. Email addresses are unique, so a clash is
  * reported rather than silently overwriting another account.
+ *
+ * Contact, address and home barangay are part of this because they are what the
+ * file-a-complaint form pre-fills. They used to be read-only and refused by
+ * this endpoint, so a resident who signed up themselves had no way to tell the
+ * system their number — which meant the complaint form asked for it every
+ * single time. A resident owns these about themselves.
+ *
+ * `barangayId` is accepted only for residents. For staff it decides which
+ * workspace and which records they may see, so it stays an administrative
+ * assignment and cannot be changed from one's own profile.
  */
 export async function POST(request: Request) {
   const session = await getSession();
@@ -19,15 +29,37 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   }
 
-  let body: { name?: string; email?: string };
+  let body: { name?: string; email?: string; contact?: string; address?: string; barangayId?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const name = (body.name ?? "").trim();
-  const email = (body.email ?? "").trim().toLowerCase();
+  /**
+   * Name and email are optional in the request, because this endpoint is called
+   * from two places: the profile page edits the whole record, while the
+   * complaint form saves back only the contact details a resident corrected
+   * mid-filing. Whichever fields are absent keep their stored value.
+   */
+  const sql = getSql();
+  if (!sql) {
+    return NextResponse.json({ error: "No database is configured." }, { status: 503 });
+  }
+
+  let current: { name: string; email: string } | undefined;
+  if (body.name === undefined || body.email === undefined) {
+    const rows = (await sql`
+      SELECT name, email FROM users WHERE id = ${session.userId} LIMIT 1
+    `) as Array<{ name: string; email: string }>;
+    current = rows[0];
+    if (!current) {
+      return NextResponse.json({ error: "Account not found." }, { status: 404 });
+    }
+  }
+
+  const name = (body.name ?? current!.name).trim();
+  const email = (body.email ?? current!.email).trim().toLowerCase();
 
   if (name.length < 2) {
     return NextResponse.json({ error: "Enter your full name." }, { status: 400 });
@@ -36,8 +68,39 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
 
+  // Optional, but if given they are the resident's own contact details, so
+  // their shape is checked rather than stored blindly.
+  const contact = body.contact === undefined ? undefined : String(body.contact).trim();
+  const address = body.address === undefined ? undefined : String(body.address).trim();
+  if (contact !== undefined && contact.length > 40) {
+    return NextResponse.json({ error: "That contact number is too long." }, { status: 400 });
+  }
+  if (address !== undefined && address.length > 200) {
+    return NextResponse.json({ error: "That address is too long." }, { status: 400 });
+  }
+
+  /**
+   * A resident's home barangay.
+   *
+   * `undefined` means "not in this request, leave it alone". Empty string means
+   * "clear it". Staff never reach this: for them the barangay decides which
+   * workspace and which records they may see, so it stays an administrative
+   * assignment.
+   */
+  let barangayId: string | null | undefined;
+  if (body.barangayId !== undefined) {
+    if (session.role !== "resident") {
+      return NextResponse.json(
+        { error: "Only a resident sets a home barangay from this page." },
+        { status: 403 },
+      );
+    }
+    const chosen = String(body.barangayId).trim();
+    barangayId = chosen || null;
+  }
+
+
   try {
-    const sql = getSql()!;
     const clash = (await sql`
       SELECT id FROM users WHERE LOWER(email) = ${email} AND id <> ${session.userId} LIMIT 1
     `) as Array<{ id: string }>;
@@ -48,8 +111,25 @@ export async function POST(request: Request) {
       );
     }
 
+    if (barangayId) {
+      const known = (await sql`
+        SELECT id FROM barangays WHERE id = ${barangayId} LIMIT 1
+      `) as Array<{ id: string }>;
+      if (known.length === 0) {
+        return NextResponse.json({ error: "That barangay does not exist." }, { status: 400 });
+      }
+    }
+
+    // Each optional field is written only when the request carried it. The
+    // statement is built from a fixed set of templates, never from user text,
+    // so nothing here can be injected.
     await sql`
-      UPDATE users SET name = ${name}, email = ${email}
+      UPDATE users SET
+        name = ${name},
+        email = ${email},
+        contact = COALESCE(${contact ?? null}, contact),
+        address = COALESCE(${address ?? null}, address),
+        barangay_id = COALESCE(${barangayId ?? null}, barangay_id)
       WHERE id = ${session.userId}
     `;
 

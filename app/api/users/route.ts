@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { getUsers } from "@/lib/repository";
+import { getBarangays, getUsers } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
 import { hashPassword, passwordProblem } from "@/lib/password";
 import { issueInvite } from "@/lib/accounts";
@@ -93,6 +93,43 @@ export async function POST(request: Request) {
     );
   }
 
+  // A barangay administrator exists to run one barangay. Without an explicit
+  // assignment the account would sign in to a workspace that can see nothing,
+  // so the choice is required here rather than silently defaulted.
+  const barangayId = (body.barangayId ?? "").trim();
+  if (role === "barangay_admin" && !barangayId) {
+    return NextResponse.json(
+      { ok: false, error: "Choose the barangay this administrator will manage." },
+      { status: 400 }
+    );
+  }
+  if (barangayId) {
+    const known = await getBarangays();
+    if (!known.some((b) => b.id === barangayId)) {
+      return NextResponse.json(
+        { ok: false, error: "That barangay does not exist." },
+        { status: 400 }
+      );
+    }
+    // One administrator per barangay keeps responsibility unambiguous: a
+    // complaint has exactly one office accountable for it.
+    if (role === "barangay_admin") {
+      const taken = await getUsers();
+      const existingAdmin = taken.find(
+        (u) => u.role === "barangay_admin" && u.barangayId === barangayId
+      );
+      if (existingAdmin) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: `${existingAdmin.name} already administers that barangay. Reassign or remove that account first.`,
+          },
+          { status: 409 }
+        );
+      }
+    }
+  }
+
   // A resident picking their own password must meet the policy up front; a
   // staff account sets its password later through an invitation.
   if (role === "resident") {
@@ -124,7 +161,7 @@ export async function POST(request: Request) {
         ${`${firstName} ${lastName}`.trim()},
         ${email},
         ${role},
-        ${body.barangayId || null},
+        ${barangayId || null},
         ${body.contact || null},
         ${body.address || null},
         ${hash}
@@ -146,6 +183,7 @@ export async function POST(request: Request) {
       id,
       email,
       role,
+      barangayId: barangayId || null,
       invite,
     });
   } catch (error) {

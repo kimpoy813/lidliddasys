@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { getUsers } from "@/lib/repository";
+import { getBarangays, getUsers } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 import type { User } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 /**
- * PATCH /api/users/[id] — update an account's name, email, or role.
+ * PATCH /api/users/[id] — update an account's name, email, role, or barangay.
  *
  * Administrators may edit any account. A resident may edit only their own name
  * and email, and may never change a role — otherwise anyone could promote
@@ -35,7 +35,13 @@ export async function PATCH(
     );
   }
 
-  let body: { name?: string; email?: string; role?: User["role"] };
+  let body: {
+    name?: string;
+    email?: string;
+    role?: User["role"];
+    /** `null` or "" clears the assignment. */
+    barangayId?: string | null;
+  };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -58,6 +64,16 @@ export async function PATCH(
     return NextResponse.json({ ok: false, error: "Unknown role" }, { status: 400 });
   }
 
+  // Only the municipal office decides which barangay an account belongs to;
+  // a barangay administrator must not be able to move an account (or
+  // themselves) into somebody else's barangay.
+  if (body.barangayId !== undefined && session.role !== "super_admin") {
+    return NextResponse.json(
+      { ok: false, error: "Only the DILG Municipal Office can change a barangay assignment." },
+      { status: 403 }
+    );
+  }
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { ok: false, error: "Storage is not configured." },
@@ -73,12 +89,52 @@ export async function PATCH(
   const name = (body.name ?? existing.name).trim();
   const email = (body.email ?? existing.email).trim().toLowerCase();
   const nextRole = role ?? existing.role;
+  const nextBarangay =
+    body.barangayId === undefined
+      ? existing.barangayId ?? ""
+      : (body.barangayId ?? "").trim();
 
   if (name.length < 2) {
     return NextResponse.json({ ok: false, error: "Enter a full name" }, { status: 400 });
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ ok: false, error: "Enter a valid email address" }, { status: 400 });
+  }
+
+  if (nextRole === "barangay_admin" && !nextBarangay) {
+    return NextResponse.json(
+      { ok: false, error: "Choose the barangay this administrator will manage." },
+      { status: 400 }
+    );
+  }
+  if (nextRole === "super_admin" && nextBarangay) {
+    return NextResponse.json(
+      { ok: false, error: "A super administrator oversees the whole municipality, not one barangay." },
+      { status: 400 }
+    );
+  }
+  if (nextBarangay) {
+    const known = await getBarangays();
+    if (!known.some((b) => b.id === nextBarangay)) {
+      return NextResponse.json(
+        { ok: false, error: "That barangay does not exist." },
+        { status: 400 }
+      );
+    }
+    if (nextRole === "barangay_admin") {
+      const holder = (await getUsers()).find(
+        (u) => u.role === "barangay_admin" && u.barangayId === nextBarangay && u.id !== id
+      );
+      if (holder) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: `${holder.name} already administers that barangay. Reassign or remove that account first.`,
+          },
+          { status: 409 }
+        );
+      }
+    }
   }
 
   // Never let the last super administrator be demoted, or the workspace would
@@ -108,11 +164,22 @@ export async function PATCH(
 
     await sql`
       UPDATE users
-      SET name = ${name}, email = ${email}, role = ${nextRole}
+      SET name = ${name},
+          email = ${email},
+          role = ${nextRole},
+          barangay_id = ${nextBarangay || null}
       WHERE id = ${id}
     `;
 
-    return NextResponse.json({ ok: true, persisted: true, id, name, email, role: nextRole });
+    return NextResponse.json({
+      ok: true,
+      persisted: true,
+      id,
+      name,
+      email,
+      role: nextRole,
+      barangayId: nextBarangay || null,
+    });
   } catch (error) {
     console.error("Account update failed:", error);
     return NextResponse.json({ ok: false, error: "Could not save the account" }, { status: 500 });

@@ -172,6 +172,23 @@ Complaint submissions through the resident and walk-in forms are persisted to
 Neon through `POST /api/complaints`, which also writes the initial timeline
 entry and audit record.
 
+### User accounts and barangay assignment
+
+**Admin → Users** creates resident, barangay administrator, and super
+administrator accounts. Each barangay administrator is tied to the one barangay
+they manage: the form requires the assignment, and `POST /api/users` and
+`PATCH /api/users/[id]` enforce the same rule so a direct call cannot skip it.
+A barangay has one administrator at a time, and only the municipal office may
+change a barangay assignment. Super administrators are municipality-wide and
+carry no barangay.
+
+New staff accounts receive a one-time invitation link (valid 72 hours, shown
+once, copyable from the page) rather than a password chosen by whoever created
+them; the account holder sets their own password.
+
+`e2e-harness/user-accounts.mjs` guards these rules together with the dialog
+focus behaviour described in `components/ui/dialog.tsx`.
+
 ## Deployment (Vercel)
 
 The project is imported into Vercel and connected to the GitHub repository.

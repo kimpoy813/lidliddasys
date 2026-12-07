@@ -1,12 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { UserPlus, Pencil, Mail, ShieldCheck, Building2, UserCircle2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import {
+  UserPlus,
+  Pencil,
+  Mail,
+  ShieldCheck,
+  Building2,
+  UserCircle2,
+  Check,
+  Copy,
+} from "lucide-react";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { RowActionButton } from "@/components/admin/row-action-button";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/field";
+import { FieldHint, Input, Select } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/field";
 import type { Barangay } from "@/lib/types";
@@ -17,6 +26,36 @@ const roleLabels = {
   barangay_admin: { label: "Barangay Administrator", color: "var(--info-600)", bg: "#EEF8FA" },
   resident: { label: "Resident", color: "#526071", bg: "#F2F4F7" },
 };
+
+interface UserForm {
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: User["role"];
+  barangayId: string;
+}
+
+const emptyForm: UserForm = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  role: "resident",
+  barangayId: "",
+};
+
+/**
+ * Barangay name lookup. Written here rather than imported from `lib/dataset`,
+ * which reaches the database module: a client component must not import the
+ * server environment (see e2e-harness/craft.mjs, check 13).
+ */
+function barangayLabel(barangays: Barangay[], id: string): string {
+  return barangays.find((b) => b.id === id)?.name ?? "Unknown barangay";
+}
+
+/** A role that only works when it is tied to one barangay. */
+function barangayRequired(role: User["role"]) {
+  return role === "barangay_admin";
+}
 
 export function UsersTable({
   initial,
@@ -32,7 +71,14 @@ export function UsersTable({
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", role: "resident" as User["role"] });
+  const [form, setForm] = useState<UserForm>(emptyForm);
+  const [error, setError] = useState("");
+  const [inviteLink, setInviteLink] = useState("");
+  const [copied, setCopied] = useState(false);
+  // Distinguishes the server having no database from "nothing to show yet",
+  // so the table does not claim a save that did not happen.
+  const [live, setLive] = useState<boolean | null>(null);
+  const inviteRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
     return users.filter((u) => {
@@ -45,30 +91,72 @@ export function UsersTable({
     });
   }, [users, query, role]);
 
+  function openAdd() {
+    setForm(emptyForm);
+    setError("");
+    setInviteLink("");
+    setCopied(false);
+    setAdding(true);
+  }
+
+  function openEdit(user: User) {
+    setEditing(user);
+    setError("");
+    setInviteLink("");
+    setCopied(false);
+    // Split on the first space only: "Maria Clara de la Cruz" keeps the rest.
+    const [firstName, ...rest] = user.name.split(" ");
+    setForm({
+      firstName: firstName ?? "",
+      lastName: rest.join(" "),
+      email: user.email,
+      role: user.role,
+      barangayId: user.barangayId ?? "",
+    });
+  }
+
   async function saveEdit(event: React.FormEvent) {
     event.preventDefault();
     if (!editing) return;
+    if (barangayRequired(form.role) && !form.barangayId) {
+      setError("Choose the barangay this administrator will manage.");
+      return;
+    }
     setSaving(true);
+    setError("");
     try {
       const res = await fetch(`/api/users/${editing.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: form.name, email: form.email, role: form.role }),
+        body: JSON.stringify({
+          name: `${form.firstName} ${form.lastName}`.trim(),
+          email: form.email,
+          role: form.role,
+          barangayId: form.barangayId,
+        }),
       });
       const json = (await res.json()) as { ok?: boolean; persisted?: boolean; error?: string };
       if (!res.ok || !json.ok) {
-        setNotice(json.error ?? "Could not save the account.");
+        setError(json.error ?? "Could not save the account.");
         return;
       }
       setUsers((prev) =>
         prev.map((u) =>
-          u.id === editing.id ? { ...u, name: form.name, email: form.email, role: form.role } : u
+          u.id === editing.id
+            ? {
+                ...u,
+                name: `${form.firstName} ${form.lastName}`.trim(),
+                email: form.email,
+                role: form.role,
+                barangayId: form.barangayId || undefined,
+              }
+            : u
         )
       );
       setEditing(null);
       setNotice("Account updated.");
     } catch {
-      setNotice("Could not reach the server. Try again.");
+      setError("Could not reach the server. Try again.");
     } finally {
       setSaving(false);
     }
@@ -76,16 +164,23 @@ export function UsersTable({
 
   async function addUser(event: React.FormEvent) {
     event.preventDefault();
+    if (barangayRequired(form.role) && !form.barangayId) {
+      setError("Choose the barangay this administrator will manage.");
+      return;
+    }
     setSaving(true);
+    setError("");
+    setInviteLink("");
     try {
       const res = await fetch("/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          firstName: form.name.split(" ")[0] || form.name,
-          lastName: form.name.split(" ").slice(1).join(" "),
+          firstName: form.firstName,
+          lastName: form.lastName,
           email: form.email,
           role: form.role,
+          barangayId: form.barangayId || undefined,
         }),
       });
       const json = (await res.json()) as {
@@ -96,34 +191,56 @@ export function UsersTable({
         invite?: { path: string; expiresAt: string } | null;
       };
       if (!res.ok || !json.ok) {
-        setNotice(json.error ?? "Could not add the account.");
+        setError(json.error ?? "Could not add the account.");
         return;
       }
+
       const newUser: User = {
         id: json.id ?? `usr-${Date.now().toString(36)}`,
-        name: form.name,
+        name: `${form.firstName} ${form.lastName}`.trim(),
         email: form.email,
         role: form.role,
+        barangayId: form.barangayId || undefined,
         createdAt: new Date().toISOString().slice(0, 10),
         active: true,
       };
       setUsers((prev) => [...prev, newUser]);
+      setLive(json.persisted === true);
       setAdding(false);
-      setForm({ name: "", email: "", role: "resident" });
+      setForm(emptyForm);
 
       // A staff account has no password yet, so the invitation link is the
       // deliverable. It is shown once and expires in 72 hours.
       if (json.invite) {
+        setInviteLink(`${window.location.origin}${json.invite.path}`);
         setNotice(
-          `Account added. Invitation link (valid 72 hours, shown once): ${window.location.origin}${json.invite.path}`
+          `${newUser.name} added as ${roleLabels[newUser.role].label}${
+            newUser.barangayId ? ` for ${barangayLabel(barangays, newUser.barangayId)}` : ""
+          }. Copy the invitation link below and hand it to them.`
         );
       } else {
-        setNotice("Account added.");
+        setNotice(
+          `${newUser.name} added as ${roleLabels[newUser.role].label}${
+            newUser.barangayId ? ` for ${barangayLabel(barangays, newUser.barangayId)}` : ""
+          }.`
+        );
       }
     } catch {
-      setNotice("Could not reach the server. Try again.");
+      setError("Could not reach the server. Try again.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function copyInvite() {
+    if (!inviteLink) return;
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard access can be blocked; the field is selectable as a fallback.
+      inviteRef.current?.select();
     }
   }
 
@@ -137,10 +254,11 @@ export function UsersTable({
               User Management
             </h1>
             <p className="on-tint-secondary mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-              Accounts and role assignments across the system.
+              Accounts and role assignments across the system. Each barangay
+              administrator is tied to the one barangay they manage.
             </p>
           </div>
-          <Button onClick={() => setAdding(true)}>
+          <Button onClick={openAdd}>
             <UserPlus size={15} aria-hidden="true" />
             Add User
           </Button>
@@ -151,6 +269,28 @@ export function UsersTable({
         <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
           {notice}
         </p>
+      )}
+
+      {inviteLink && (
+        <div className="rounded-lg border border-border bg-surface px-4 py-3.5 shadow-xs">
+          <p className="text-[13px] font-medium text-text-primary">
+            Invitation link (valid 72 hours, shown once)
+          </p>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <Input
+              ref={inviteRef}
+              readOnly
+              value={inviteLink}
+              onFocus={(e) => e.currentTarget.select()}
+              aria-label="Invitation link"
+              className="font-mono text-[12.5px]"
+            />
+            <Button type="button" variant="secondary" onClick={copyInvite} className="shrink-0">
+              {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              {copied ? "Copied" : "Copy"}
+            </Button>
+          </div>
+        </div>
       )}
 
       <FilterBar
@@ -232,9 +372,11 @@ export function UsersTable({
                         </span>
                       </td>
                       <td className="text-text-secondary">
-                        {user.barangayId
-                          ? barangays.find((b) => b.id === user.barangayId)?.name ?? "Not set"
-                          : "Not set"}
+                        {user.role === "super_admin"
+                          ? "Municipality-wide"
+                          : user.barangayId
+                            ? barangayLabel(barangays, user.barangayId)
+                            : "Not set"}
                       </td>
                       <td className="tnum text-text-secondary">{user.contact ?? "Not set"}</td>
                       <td className="tnum text-text-secondary">{user.createdAt}</td>
@@ -247,10 +389,7 @@ export function UsersTable({
                       <td className="text-right">
                         <RowActions>
                           <RowActionButton
-                            onClick={() => {
-                              setEditing(user);
-                              setForm({ name: user.name, email: user.email, role: user.role });
-                            }}
+                            onClick={() => openEdit(user)}
                             label={`Edit ${user.name}`}
                             icon={Pencil}
                             tone="primary"
@@ -272,24 +411,38 @@ export function UsersTable({
         <div className="px-5 py-3.5 border-t border-border">
           <p className="text-[13px] text-text-muted">
             Showing <span className="tnum">{filtered.length}</span> of{" "}
-            <span className="tnum">{users.length}</span> accounts. New and edited
-            accounts are saved to the database.
+            <span className="tnum">{users.length}</span> accounts.{" "}
+            {live === false
+              ? "This deployment has no database configured, so the accounts above were not saved."
+              : "New and edited accounts are saved to the database."}
           </p>
         </div>
       </div>
 
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add user account">
         <form className="space-y-4" onSubmit={addUser}>
-          <div>
-            <Label htmlFor="add-name" required>
-              Full name
-            </Label>
-            <Input
-              id="add-name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              required
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="add-first" required>
+                First name
+              </Label>
+              <Input
+                id="add-first"
+                autoComplete="off"
+                value={form.firstName}
+                onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="add-last">Last name</Label>
+              <Input
+                id="add-last"
+                autoComplete="off"
+                value={form.lastName}
+                onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+              />
+            </div>
           </div>
           <div>
             <Label htmlFor="add-email" required>
@@ -298,10 +451,14 @@ export function UsersTable({
             <Input
               id="add-email"
               type="email"
+              autoComplete="off"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               required
             />
+            <FieldHint>
+              The invitation link is sent here; the account holder chooses their own password.
+            </FieldHint>
           </div>
           <div>
             <Label htmlFor="add-role" required>
@@ -310,13 +467,52 @@ export function UsersTable({
             <Select
               id="add-role"
               value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value as User["role"] })}
+              onChange={(e) => {
+                const nextRole = e.target.value as User["role"];
+                // Clear the barangay when the new role no longer uses one, so a
+                // leftover choice cannot be saved against a super administrator.
+                setForm({
+                  ...form,
+                  role: nextRole,
+                  barangayId: nextRole === "super_admin" ? "" : form.barangayId,
+                });
+              }}
             >
               <option value="resident">Resident</option>
               <option value="barangay_admin">Barangay Administrator</option>
               <option value="super_admin">Super Administrator</option>
             </Select>
           </div>
+          {form.role !== "super_admin" && (
+            <div>
+              <Label htmlFor="add-barangay" required={barangayRequired(form.role)}>
+                Assigned barangay
+              </Label>
+              <Select
+                id="add-barangay"
+                value={form.barangayId}
+                required={barangayRequired(form.role)}
+                onChange={(e) => setForm({ ...form, barangayId: e.target.value })}
+              >
+                <option value="">{barangayRequired(form.role) ? "Select a barangay" : "No barangay"}</option>
+                {barangays.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
+              <FieldHint>
+                {barangayRequired(form.role)
+                  ? "This administrator sees and acts on complaints for this barangay only."
+                  : "The barangay whose complaints this resident may file. Can be set later."}
+              </FieldHint>
+            </div>
+          )}
+          {error && (
+            <p className="text-[12.5px] font-medium leading-5 text-brand-red" role="alert">
+              {error}
+            </p>
+          )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setAdding(false)}>
               Cancel
@@ -330,16 +526,28 @@ export function UsersTable({
 
       <Dialog open={Boolean(editing)} onClose={() => setEditing(null)} title="Edit user account">
         <form className="space-y-4" onSubmit={saveEdit}>
-          <div>
-            <Label htmlFor="edit-name" required>
-              Full name
-            </Label>
-            <Input
-              id="edit-name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              required
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="edit-first" required>
+                First name
+              </Label>
+              <Input
+                id="edit-first"
+                autoComplete="off"
+                value={form.firstName}
+                onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-last">Last name</Label>
+              <Input
+                id="edit-last"
+                autoComplete="off"
+                value={form.lastName}
+                onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+              />
+            </div>
           </div>
           <div>
             <Label htmlFor="edit-email" required>
@@ -348,6 +556,7 @@ export function UsersTable({
             <Input
               id="edit-email"
               type="email"
+              autoComplete="off"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               required
@@ -360,13 +569,50 @@ export function UsersTable({
             <Select
               id="edit-role"
               value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value as User["role"] })}
+              onChange={(e) => {
+                const nextRole = e.target.value as User["role"];
+                setForm({
+                  ...form,
+                  role: nextRole,
+                  barangayId: nextRole === "super_admin" ? "" : form.barangayId,
+                });
+              }}
             >
               <option value="resident">Resident</option>
               <option value="barangay_admin">Barangay Administrator</option>
               <option value="super_admin">Super Administrator</option>
             </Select>
           </div>
+          {form.role !== "super_admin" && (
+            <div>
+              <Label htmlFor="edit-barangay" required={barangayRequired(form.role)}>
+                Assigned barangay
+              </Label>
+              <Select
+                id="edit-barangay"
+                value={form.barangayId}
+                required={barangayRequired(form.role)}
+                onChange={(e) => setForm({ ...form, barangayId: e.target.value })}
+              >
+                <option value="">{barangayRequired(form.role) ? "Select a barangay" : "No barangay"}</option>
+                {barangays.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
+              <FieldHint>
+                {barangayRequired(form.role)
+                  ? "This administrator sees and acts on complaints for this barangay only."
+                  : "The barangay whose complaints this resident may file."}
+              </FieldHint>
+            </div>
+          )}
+          {error && (
+            <p className="text-[12.5px] font-medium leading-5 text-brand-red" role="alert">
+              {error}
+            </p>
+          )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(null)}>
               Cancel

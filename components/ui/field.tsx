@@ -1,8 +1,8 @@
+import { forwardRef, type ReactNode, type Ref } from "react";
 import type {
   InputHTMLAttributes,
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
-  ReactNode,
 } from "react";
 
 const baseInput =
@@ -52,25 +52,40 @@ export function FieldError({ children }: { children: ReactNode }) {
   );
 }
 
-export function Input({ className = "", ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={`${baseInput} h-9 ${className}`} {...props} />;
-}
+/**
+ * `ref` is passed through: a dialog moves focus to the first field by querying
+ * the panel, but a page that needs to select or scroll a specific input (the
+ * one-time invitation link, for instance) should not have to reach for
+ * `document.getElementById`.
+ */
+export const Input = forwardRef<
+  HTMLInputElement,
+  InputHTMLAttributes<HTMLInputElement>
+>(function Input({ className = "", ...props }, ref: Ref<HTMLInputElement>) {
+  return <input ref={ref} className={`${baseInput} h-9 ${className}`} {...props} />;
+});
 
-export function Textarea({
-  className = "",
-  ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={`${baseInput} py-2.5 min-h-[110px] resize-y ${className}`} {...props} />;
-}
+export const Textarea = forwardRef<
+  HTMLTextAreaElement,
+  TextareaHTMLAttributes<HTMLTextAreaElement>
+>(function Textarea({ className = "", ...props }, ref: Ref<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      ref={ref}
+      className={`${baseInput} py-2.5 min-h-[110px] resize-y ${className}`}
+      {...props}
+    />
+  );
+});
 
-export function Select({
-  className = "",
-  children,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
+export const Select = forwardRef<
+  HTMLSelectElement,
+  SelectHTMLAttributes<HTMLSelectElement>
+>(function Select({ className = "", children, ...props }, ref: Ref<HTMLSelectElement>) {
   return (
     <div className="relative">
       <select
+        ref={ref}
         className={`${baseInput} h-9 cursor-pointer appearance-none pr-9 ${className}`}
         {...props}
       >
@@ -90,7 +105,7 @@ export function Select({
       </svg>
     </div>
   );
-}
+});
 
 export function Checkbox({
   label,

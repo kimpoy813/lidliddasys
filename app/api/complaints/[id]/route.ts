@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { maySeeBarangay, requireComplaintAccess, requireStaff } from "@/lib/api-guard";
+import {
+  maySeeBarangay,
+  requireComplaintAccess,
+  requireStaff,
+  requireSuperAdmin,
+} from "@/lib/api-guard";
 import { COMPLAINT_STATUSES, type ComplaintStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -144,6 +149,177 @@ export async function POST(
     console.error("Complaint update failed:", error);
     return NextResponse.json(
       { ok: false, error: "The update could not be saved. Please try again." },
+      { status: 500 }
+    );
+  }
+}
+/**
+ * DELETE /api/complaints/[id] — remove a complaint record entirely.
+ *
+ * Deleting is the only operation in this system that destroys history, so it is
+ * deliberately narrow:
+ *
+ *  - **Municipal office only.** A barangay administrator can work a case but
+ *    cannot erase one; a record that offends someone in the barangay has to be
+ *    escalated to the municipality, where a second pair of eyes decides.
+ *  - **The record must be confirmed first.** The caller states the tracking
+ *    number it believes it is deleting, and a mismatch is refused. A stale tab
+ *    or a misread row cannot therefore delete the wrong case.
+ *  - **Only records with no work done on them, and not already settled.** A
+ *    filing made in error, a duplicate, or a test entry is deletable. A case
+ *    that has been heard, acted on, or concluded is not: conclusion is the
+ *    point at which a record becomes the office's account of what happened, and
+ *    this system does not quietly rewrite that.
+ *  - **The deletion is audited before it happens.** The audit row carries the
+ *    tracking number, title and barangay of what went, written first so the
+ *    trail survives even if the delete itself fails.
+ *
+ * Child rows (timeline, hearings, actions, attachments, persons, access grants)
+ * go with the complaint through ON DELETE CASCADE. Notifications keep their
+ * text and lose the dead link, because the notice was still sent.
+ */
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const guarded = await requireSuperAdmin();
+  if ("response" in guarded) return guarded.response;
+
+  const { id } = await params;
+
+  let body: { confirmTrackingNumber?: string };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  const confirmed = (body.confirmTrackingNumber ?? "").trim().toUpperCase();
+  if (!confirmed) {
+    return NextResponse.json(
+      { error: "Enter the tracking number to confirm the deletion." },
+      { status: 400 }
+    );
+  }
+
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "This deployment cannot store records because no database is configured." },
+      { status: 503 }
+    );
+  }
+
+  try {
+    const sql = getSql()!;
+
+    const rows = (await sql`
+      SELECT tracking_number, title, barangay_id, status, hearing_at
+      FROM complaints WHERE id = ${id}
+    `) as Array<{
+      tracking_number: string;
+      title: string;
+      barangay_id: string;
+      status: string;
+      hearing_at: string | null;
+    }>;
+
+    const record = rows[0];
+    if (!record) {
+      return NextResponse.json({ error: "Complaint not found" }, { status: 404 });
+    }
+
+    if (record.tracking_number.toUpperCase() !== confirmed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `That is not the tracking number for this record. It is ${record.tracking_number}.`,
+        },
+        { status: 409 }
+      );
+    }
+
+    // Anything that shows the office actually worked the case blocks deletion.
+    // Deliberately not "has a timeline": every filing has one, including the
+    // entry that says it was submitted.
+    const worked = (await sql`
+      SELECT
+        (SELECT COUNT(*) FROM hearings WHERE complaint_id = ${id}) AS hearings,
+        (SELECT COUNT(*) FROM actions_taken WHERE complaint_id = ${id}) AS actions,
+        (SELECT COUNT(*) FROM attachments WHERE complaint_id = ${id}) AS attachments
+    `) as Array<{ hearings: number | string; actions: number | string; attachments: number | string }>;
+
+    const counts = {
+      hearings: Number(worked[0]?.hearings ?? 0),
+      actions: Number(worked[0]?.actions ?? 0),
+      attachments: Number(worked[0]?.attachments ?? 0),
+    };
+
+    // A concluded record is the office's account of what happened.
+    //
+    // Checked against the stored status rather than `normalizeStatus`, and
+    // against the whole legacy set rather than the four current stages. The API
+    // still writes `Hearing Scheduled` for a called hearing, so normalising
+    // first would turn a case with parties summoned into plain `Submitted` —
+    // the one state that looks safe to delete.
+    const CONCLUDED = ["Resolved", "Closed", "Rejected"];
+    if (CONCLUDED.includes(record.status)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "This complaint has been concluded, and a concluded record is the office's account of the case. It cannot be deleted.",
+        },
+        { status: 409 }
+      );
+    }
+
+    if (record.hearing_at) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Parties have been summoned to a hearing on this complaint, so it is part of the office's record. Reject or close it instead of deleting it.",
+        },
+        { status: 409 }
+      );
+    }
+
+    if (counts.hearings > 0 || counts.actions > 0 || counts.attachments > 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "This complaint has hearings, recorded actions or evidence against it, so it is part of the office's record. Reject or close it instead of deleting it.",
+        },
+        { status: 409 }
+      );
+    }
+
+    // Written before the delete, so the trail survives a failed delete.
+    await sql`
+      INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
+      VALUES (
+        ${`aud-${randomUUID()}`},
+        ${new Date().toISOString().slice(0, 16).replace("T", " ")},
+        ${guarded.session.name},
+        ${guarded.session.role},
+        'Delete complaint',
+        ${record.tracking_number},
+        'server',
+        ${`Deleted "${record.title}" (${record.tracking_number}) filed in barangay ${record.barangay_id}. Status at deletion: ${record.status}.`}
+      )
+    `;
+
+    await sql`DELETE FROM complaints WHERE id = ${id}`;
+
+    return NextResponse.json(
+      { ok: true, deleted: record.tracking_number },
+      { headers: { "Cache-Control": "no-store, private" } }
+    );
+  } catch (error) {
+    console.error("Deleting a complaint failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "The complaint could not be deleted. Please try again." },
       { status: 500 }
     );
   }

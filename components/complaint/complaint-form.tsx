@@ -89,6 +89,12 @@ export function ComplaintForm(props: {
   walkInBarangayId?: string;
   /** Pre-selected but still editable (the municipal office). */
   defaultBarangayId?: string;
+  /**
+   * The category names currently offered, read from the configuration table by
+   * the page. Optional so an older caller keeps the built-in list rather than
+   * rendering an empty select.
+   */
+  categories?: string[];
 }) {
   const pathname = usePathname();
   return <ComplaintFormState key={pathname} {...props} />;
@@ -101,6 +107,7 @@ function ComplaintFormState({
   backLabel = "Back to My Complaints",
   walkInBarangayId,
   defaultBarangayId,
+  categories: configuredCategories,
 }: {
   /** Participating barangays, loaded live by the page that renders the form. */
   barangays: Barangay[];
@@ -109,6 +116,7 @@ function ComplaintFormState({
   backLabel?: string;
   walkInBarangayId?: string;
   defaultBarangayId?: string;
+  categories?: string[];
 }) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
@@ -607,7 +615,7 @@ function ComplaintFormState({
                   aria-invalid={errors.some((e) => e.field === "category")}
                 >
                   <option value="">Select a category</option>
-                  {categories.map((c) => (
+                  {(configuredCategories?.length ? configuredCategories : categories).map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { allocateTrackingNumber } from "@/lib/tracking";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { getCategoryNames } from "@/lib/config";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
 import { getSession } from "@/lib/session-server";
@@ -108,6 +109,20 @@ export async function POST(request: Request) {
   if (missing.length) {
     return NextResponse.json(
       { ok: false, error: `Missing required fields: ${missing.join(", ")}` },
+      { status: 400 }
+    );
+  }
+
+  // The category must be one the municipal office currently offers. A form left
+  // open overnight after a category was switched off would otherwise file a
+  // record the reports cannot group.
+  const knownCategories = await getCategoryNames();
+  if (!knownCategories.includes(String(body.category))) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "That category is not available. Reload the form and choose again.",
+      },
       { status: 400 }
     );
   }

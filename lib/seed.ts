@@ -2,6 +2,7 @@ import { getSql } from "./db";
 import { usableAdministrators } from "./accounts";
 import { barangays } from "./data";
 import { ordinances } from "./ordinances";
+import { seedCategories } from "./config";
 
 /**
  * Reference-data seed.
@@ -36,12 +37,16 @@ export async function seedDatabase(): Promise<{
         ON CONFLICT (id) DO NOTHING`;
     }
     await seedOrdinances();
+    await seedCategories();
     return { seeded: true, counts: await getCounts() };
   }
 
-  // A deployment seeded before the ordinance directory existed gets the
-  // reference set on the next boot. Adding a table must not require a reset.
+  // A deployment seeded before the ordinance directory or the category list
+  // existed gets the reference set on the next boot. Adding a table must not
+  // require a reset, and the inserts are ON CONFLICT DO NOTHING so a rename or a
+  // deactivation by an administrator survives.
   await seedOrdinances();
+  await seedCategories();
 
   return { seeded: false, counts: await getCounts() };
 }

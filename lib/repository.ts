@@ -461,6 +461,34 @@ export async function getResidentComplaintIds(userId: string): Promise<Set<strin
   }
 }
 
+/**
+ * How many complaints each resident account has filed.
+ *
+ * One grouped query rather than one per resident: the resident records page
+ * lists every account, and a query per row is the classic way to make a page
+ * that is fine with five residents and unusable with five hundred.
+ */
+export async function getResidentComplaintCounts(): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if ((await readState()) !== "live") return counts;
+  try {
+    const sql = getSql()!;
+    const rows = await sql`
+      SELECT resident_user_id, COUNT(*)::int AS n
+        FROM complaints
+       WHERE resident_user_id IS NOT NULL
+       GROUP BY resident_user_id`;
+    for (const row of rows) {
+      counts.set(String(row.resident_user_id), Number(row.n) || 0);
+    }
+  } catch (error) {
+    // A count that cannot be read is not a reason to hide the accounts: the
+    // page shows them with no figure rather than failing.
+    console.error("Reading resident complaint counts failed:", error);
+  }
+  return counts;
+}
+
 /** A bounded, scoped register read. Search, counts, sorting, and paging happen in PostgreSQL. */
 export async function getComplaintRegister(options: {
   scopeBarangayId?: string; query: string; category: string; status: string;

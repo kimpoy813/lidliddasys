@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ComplaintForm } from "@/components/complaint/complaint-form";
+import { getCategoryNames } from "@/lib/config";
 import { getBarangays } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 
@@ -23,10 +24,11 @@ export default async function RecordWalkInPage({
 }: {
   searchParams: Promise<{ barangay?: string }>;
 }) {
-  const [barangays, session, params] = await Promise.all([
+  const [barangays, session, params, categories] = await Promise.all([
     getBarangays(),
     getSession(),
     searchParams,
+    getCategoryNames(),
   ]);
 
   const lockedBarangay =
@@ -42,6 +44,7 @@ export default async function RecordWalkInPage({
   return (
     <ComplaintForm
       barangays={barangays}
+      categories={categories}
       mode="walk-in"
       backHref="/admin/complaints"
       backLabel="Back to complaint records"

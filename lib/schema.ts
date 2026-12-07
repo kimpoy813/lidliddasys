@@ -121,6 +121,37 @@ export const schemaStatements: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_actions_complaint ON actions_taken(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_attachments_complaint ON attachments(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_trail(timestamp DESC)`,
+  // --- Configuration (spec §8, §9) ---------------------------------------
+  //
+  // Two tables an administrator edits, so the municipality can add a category
+  // or narrow a role's reach without a deployment.
+  //
+  // `complaint_categories` is deliberately *not* a foreign key target from
+  // complaints: a record keeps the category name it was filed under, so renaming
+  // a category in 2027 does not rewrite what 400 complaints said in 2026. The
+  // table governs what can be *chosen*, and the register groups by the stored
+  // text.
+  //
+  // `access_permissions` is a role capability matrix, not per-person grants:
+  // the spec forbids extra roles and departmental routing, so the only sensible
+  // thing to configure is what each of the three roles may do.
+  `CREATE TABLE IF NOT EXISTS complaint_categories (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    description TEXT,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS access_permissions (
+    role TEXT NOT NULL,
+    capability TEXT NOT NULL,
+    allowed BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_by TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (role, capability)
+  )`,
+
   // --- Hearings (spec §7) -----------------------------------------------
   //
   // A hearing is an event, not a status. The complaint's status still moves
@@ -446,6 +477,6 @@ export async function dropSchema(): Promise<void> {
   if (!sql) throw new Error("DATABASE_URL is not configured");
   await sql.query(`DROP TABLE IF EXISTS
     user_sessions, ordinances, audit_trail, notifications, timeline_entries,
-    hearings, complaint_persons, complaint_access_grants, complaint_verification_attempts,
+    access_permissions, complaint_categories, hearings, complaint_persons, complaint_access_grants, complaint_verification_attempts,
     actions_taken, attachments, complaints, users, personnel, barangays CASCADE`);
 }

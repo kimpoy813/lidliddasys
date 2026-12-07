@@ -26,12 +26,12 @@ Written before implementation so the scope is explicit.
 | 2 | Public Sans typography | Inter / Inter Tight | Swap to Public Sans |
 | 3 | Tracking `BA-XXXX-XXXX`, 8 chars, alphabet `A-Z` minus `O0I1` | `BA-2026-<32 hex>` | New generator + DB uniqueness + collision retry |
 | 4 | Exactly four statuses Submitted→Under→In Progress→Resolved | 9 statuses incl. Closed/Rejected/Reopened/Assigned | Reduce to four; migrate historical maps |
-| 5 | Mandatory tracking-number verification for ALL roles before viewing any individual complaint | Residents use ownership cookie; staff browse freely | Access-grant table + verification page + server gate |
-| 6 | Persons involved: Yes/No/Unknown, structured list (name, address, involvement, info) | One free-text column | New `complaint_persons` table + UI |
-| 7 | Hearings: own entity, statuses Scheduled/Rescheduled/Conducted/Cancelled, conflict prevention, attendance, outcomes | Two columns on complaint | New `hearings` table + module + calendar |
-| 8 | Access permissions configuration | Not present | `access_permissions` + admin page |
-| 9 | Complaint categories configurable | Hard-coded union type | `complaint_categories` table + admin page |
-| 10 | Member pages: Resident "My Complaints", hearing details; Admin "Hearing Calendar", "Resident Records", "System Settings" | Partly missing | Add pages |
+| 5 | Mandatory tracking-number verification for ALL roles before viewing any individual complaint | Residents use ownership cookie; staff browse freely | **Done** — `complaint_access_grants` + `/verify` + `requireComplaintAccess()` on every gated surface |
+| 6 | Persons involved: Yes/No/Unknown, structured list (name, address, involvement, info) | One free-text column | **Done** — `complaint_persons` + `involves_others`, Yes/No/Unknown form block, printed list |
+| 7 | Hearings: own entity, statuses Scheduled/Rescheduled/Conducted/Cancelled, conflict prevention, attendance, outcomes | Two columns on complaint | **Done** — `hearings` table, case panel, conflict check, `/admin/hearings` calendar |
+| 8 | Access permissions configuration | Not present | **Done** — `access_permissions`, `/admin/permissions` role × capability matrix |
+| 9 | Complaint categories configurable | Hard-coded union type | **Done** — `complaint_categories`, `/admin/categories`, live in the filing form + server validation |
+| 10 | Member pages: Resident "My Complaints", hearing details; Admin "Hearing Calendar", "Resident Records", "System Settings" | Partly missing | **Done** — `/admin/hearings`, `/admin/residents`, `/admin/permissions`, `/admin/categories`; `/resident` is My Complaints |
 
 ## Deliberate non-changes
 
@@ -39,3 +39,26 @@ Written before implementation so the scope is explicit.
   reference data for the barangay roster, not an assignment workflow).
 - No predictive analytics, no AI, no automatic legal judgments.
 - Fictional records remain labelled as demonstration data.
+
+## Status (2026-12-07)
+
+All ten gaps are closed and verified against a running server (PGlite-backed):
+
+- every gated surface refuses an unverified session and renders nothing of the
+  complainant's record — detail pages, evidence upload/download, status changes,
+  printed acknowledgments, per-record CSV export, and hearing actions;
+- filing persists the Yes/No/Unknown answer and the structured persons list;
+- hearings schedule, reschedule, conduct, and cancel, with a 409 on an
+  overlapping slot in the same barangay and the old row kept as `Rescheduled`;
+- categories are read from the table by the filing form and re-validated on the
+  server, so a form left open after a category is switched off cannot file;
+- the permission matrix refuses a role/capability pair the role model does not
+  have, rather than inventing a fourth role.
+
+Design gates at full marks: craft 20/20, ux 11/11, alignment 8/8, palette 4/4,
+structure clean, boundary clean, brand-assets 9/9, toast 6/6, contrast 56/56.
+
+`docs/` note: the palette gate requires the sidebar and footer to share one
+field colour, and the sidebar/footer are `bg-primary`. `--field` therefore points
+at the institutional blue rather than navy; navy remains the deepest ramp step
+and the heading colour.

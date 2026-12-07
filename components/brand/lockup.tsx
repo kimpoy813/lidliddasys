@@ -1,3 +1,4 @@
+import { BaraActionMark } from "./mark";
 import { MunicipalSeal } from "./seal";
 
 interface LockupProps {
@@ -22,7 +23,8 @@ export function BrandLockup({
   const isLight = variant === "light";
   return (
     <div className="flex items-center gap-3">
-      <MunicipalSeal size={sealSizes[size]} />
+      <BaraActionMark size={sealSizes[size]} />
+      <MunicipalSeal size={sealSizes[size] - 6} />
       <div className="leading-tight">
         <div
           className={`font-semibold tracking-tight ${

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BaraActionMark } from "@/components/brand/mark";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { FooterOrnament } from "@/components/graphics/footer-ornament";
 
@@ -52,7 +53,8 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-[1.7fr_1fr_1fr] md:gap-14">
           <div>
             <div className="flex items-center gap-3.5">
-              <MunicipalSeal size={52} className="shrink-0" />
+              <BaraActionMark size={48} className="shrink-0" />
+              <MunicipalSeal size={42} className="shrink-0" />
               <div>
                 <p className="font-heading text-[17px] font-semibold leading-none tracking-[-0.02em] text-[var(--paper-50)]">
                   BaraAction

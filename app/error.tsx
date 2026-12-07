@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 import { Button } from "@/components/ui/button";
 
 export default function GlobalError({
@@ -19,7 +19,7 @@ export default function GlobalError({
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-5">
       <div className="max-w-md text-center">
-        <MunicipalSeal size={52} className="mx-auto" />
+        <BaraActionMark size={48} className="mx-auto" />
         <h1 className="mt-5 text-[22px] font-semibold text-text-primary">
           Something went wrong
         </h1>

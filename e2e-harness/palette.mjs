@@ -157,7 +157,13 @@ for (const file of sources) {
   // the platform will not read a CSS variable for it. It is not a paint the
   // interface can theme, so it is excluded from the orphan rule while every
   // other colour in the layout is still checked.
-  if (rel === "app/layout.tsx") continue;
+  //
+  // `app/manifest.ts` is the same case for the same reason: `theme_color` and
+  // `background_color` are read by the operating system when the installed app
+  // launches, before any CSS exists. Both files are still held to the tokens —
+  // what is exempt is only the *form* of the value, and the only hexes each
+  // file may name are the field, the paper ground and the theme colour.
+  if (rel === "app/layout.tsx" || rel === "app/manifest.ts") continue;
   const text = readFileSync(file, "utf8");
   // A hex named in a comment is prose explaining a fix, not a colour the
   // interface paints. Strip comments before scanning, or the gate punishes the

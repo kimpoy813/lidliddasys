@@ -6,6 +6,7 @@ import { useState, useRef, useCallback } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useDismissable } from "@/lib/use-dismissable";
 import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -51,7 +52,10 @@ export function SiteHeader() {
           className="flex shrink-0 items-center gap-3"
           aria-label="BaraAction, Municipality of Lidlidda — home"
         >
-          <MunicipalSeal size={36} priority />
+          {/* The system's own mark, then the municipality's seal: BaraAction is
+              identifiable as an app, and Lidlidda is still credited. */}
+          <BaraActionMark size={34} priority />
+          <MunicipalSeal size={30} priority />
           <span className="flex flex-col leading-none">
             <span className="font-heading text-[16.5px] font-semibold tracking-[-0.02em] text-text-primary">
               BaraAction

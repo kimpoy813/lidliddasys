@@ -41,6 +41,41 @@ Three things carry the identity:
    top rule on the page shells, a square in a `section-mark` eyebrow, and a left
    rule on a note that must be read. It is never a fill behind text.
 
+### The mark
+
+BaraAction is not the municipality, so it does not wear the municipality's
+seal as its own face. The seal identifies Lidlidda — it belongs on
+letterheads, on print forms, on the About page, and on the credit line at the
+foot of every page. BaraAction is a record system the municipality operates,
+and a system needs a mark it can be recognised by in a browser tab, on a home
+screen, and at the top of a sidebar.
+
+**The mark is a docket row taking an impression**: a vermilion stamp block, the
+ruled lines of the record it landed on, set on the ink field. It is built from
+three tokens already in the system — `--field`, `--paper-50`, `--stamp-500` —
+and from rectangles only, because a mark that needs curves to be read cannot be
+reproduced at 16px or embroidered on a barangay polo.
+
+Two levels of detail, because one drawing cannot do both jobs. The full mark
+has five elements and reads from about 40px up. Below that the two faint rules
+are barely a pixel tall and turn to grey mush, so the small variant keeps the
+impression and two solid rules. `BaraActionMark` picks between them from the
+`size` it is given; nothing else chooses.
+
+The artwork lives in three places that cannot drift, all generated from
+`scripts/make-app-mark.mjs`: the SVG masters in `public/images/`
+(`baraaction-mark.svg`, `-small`, `-bare`, `-maskable`), the raster icon set
+(`icon-*`, `favicon-16/32/64`, `apple-touch-icon`), and the `BaraActionMark`
+component that every shell imports. The maskable icon keeps the mark inside the
+launcher safe zone, so any Android mask crops plate and never mark.
+
+**The seal and the mark sit side by side, never merged.** Public header, footer,
+auth panel, resident shell, About page and the homepage hero all show both: the
+mark is _what the product is_, the seal is _who answers for it_. `brand-assets.mjs`
+enforces the split — every app shell must carry the mark, the seal must still be
+credited where the institution is named, and the tab icon must be the mark (a
+770px engraved seal at 16px is a smudge, and it was never drawn to be one).
+
 ### Palette
 
 All values are tokens in `app/globals.css`; no component writes its own colour,

@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Check,
 } from "lucide-react";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 import { Marker } from "@/components/ui/page";
 
 /**
@@ -69,7 +69,7 @@ export function FirstRunPanel({
     >
       <div className="flex flex-col gap-5 border-b border-border-tint bg-tint-25 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <MunicipalSeal size={52} />
+          <BaraActionMark size={46} />
           <div>
             <h2
               id="first-run-heading"

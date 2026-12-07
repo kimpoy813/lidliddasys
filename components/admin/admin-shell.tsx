@@ -23,7 +23,7 @@ import {
   ChevronsLeft,
   ChevronRight,
 } from "lucide-react";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { Tooltip } from "@/components/ui/tooltip";
 
@@ -159,7 +159,7 @@ export function AdminShell({
           href={role === "super_admin" ? "/admin/municipal" : "/admin/barangay"}
           className="flex items-center gap-2.5"
         >
-          <MunicipalSeal size={32} />
+          <BaraActionMark size={30} />
           {!isCollapsed && (
             <div className="min-w-0 leading-none">
               <div className="font-heading text-[15px] font-semibold tracking-[-0.015em] text-[var(--paper-50)]">

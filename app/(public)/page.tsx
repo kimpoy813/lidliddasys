@@ -3,7 +3,8 @@ import { ArrowRight, MapPin, Phone, Mail, ShieldCheck } from "lucide-react";
 import { ServiceDirectory } from "@/components/public/service-directory";
 import { PointList, IconRow } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
-import { SealCrest } from "@/components/brand/seal";
+import { MarkCrest } from "@/components/brand/mark";
+import { MunicipalSeal } from "@/components/brand/seal";
 import { getBarangays, getComplaints } from "@/lib/repository";
 
 /**
@@ -124,7 +125,11 @@ export default async function HomePage() {
 
             {/* Never expose an actual filing or its tracking secret here. */}
             <div className="relative flex flex-col items-center">
-              <SealCrest size={168} />
+              <MarkCrest size={152} />
+              <p className="mt-5 flex items-center gap-2 font-mono text-[10px] tracking-[0.04em] text-[var(--accent-200)]">
+                <MunicipalSeal size={20} className="bg-white/95" />
+                <span>Operated by the Municipality of Lidlidda</span>
+              </p>
               <div className="mt-7 w-full max-w-[330px] border border-field-line bg-field-inset p-4">
                 <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--paper-50)]">
                   <ShieldCheck size={17} strokeWidth={1.75} className="text-[var(--gold-400)]" aria-hidden="true" />

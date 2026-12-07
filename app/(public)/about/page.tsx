@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Landmark, Users, FileText } from "lucide-react";
+import { BaraActionMark } from "@/components/brand/mark";
 import { MunicipalSeal } from "@/components/brand/seal";
 import {
   PageIntro,
@@ -43,7 +44,15 @@ export default function AboutPage() {
         eyebrow="The system"
         title="About BaraAction"
         description="The complaint system of the Municipality of Lidlidda, Ilocos Sur. One record per concern, from filing to resolution."
-        aside={<MunicipalSeal size={76} />}
+        aside={
+          <div className="flex items-center gap-5">
+            {/* The two marks side by side: the system, and the institution that
+                operates it. The mark is what the tab and the home screen show;
+                the seal is who is accountable for it. */}
+            <BaraActionMark size={72} detail="full" />
+            <MunicipalSeal size={76} />
+          </div>
+        }
       />
 
       <PageBody>

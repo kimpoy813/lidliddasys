@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BaraActionMark } from "@/components/brand/mark";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { RouteFocus } from "@/components/ui/route-focus";
 
@@ -35,7 +36,8 @@ export function AuthShell({
         />
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-3">
-            <MunicipalSeal size={40} priority />
+            <BaraActionMark size={38} priority />
+            <MunicipalSeal size={34} priority />
             <span className="flex flex-col leading-none">
               <span className="font-heading text-[16px] font-semibold tracking-[-0.02em] text-[var(--paper-50)]">
                 BaraAction
@@ -102,7 +104,8 @@ export function AuthShell({
         <RouteFocus targetId="auth-main" />
         <div className="w-full max-w-[392px]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <MunicipalSeal size={36} priority />
+            <BaraActionMark size={34} priority />
+            <MunicipalSeal size={30} priority />
             <div>
               <p className="font-heading text-[16px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
                 BaraAction

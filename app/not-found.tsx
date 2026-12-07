@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search, Home, LifeBuoy } from "lucide-react";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 
 export const metadata = { title: "Page not found | BaraAction" };
 
@@ -18,7 +18,7 @@ export default function NotFound() {
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <MunicipalSeal size={32} />
+            <BaraActionMark size={30} />
             <span className="flex flex-col leading-none">
               <span className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
                 BaraAction

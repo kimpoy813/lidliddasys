@@ -17,6 +17,8 @@ import {
   monthlyFrequency,
 } from "@/lib/dataset";
 import { getBarangays, getComplaints } from "@/lib/repository";
+import { getSession } from "@/lib/session-server";
+import { scopeFor, scopeBarangays, scopeComplaints } from "@/lib/scope";
 import type { Complaint } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -80,6 +82,13 @@ function frequencySummary(rows: Array<{ month: string; online: number; walkIn: n
 
 function coverageSummary(barangays: { name: string }[], counts: Record<string, number>): string {
   const covered = barangays.filter((b) => (counts[b.name] ?? 0) > 0);
+  if (barangays.length === 1) {
+    const only = barangays[0];
+    const n = counts[only.name] ?? 0;
+    return n === 0
+      ? `Barangay ${only.name} has no records yet.`
+      : `Barangay ${only.name} holds ${n} ${n === 1 ? "record" : "records"}.`;
+  }
   if (!covered.length) {
     return `None of the ${barangays.length} participating barangays has a record yet.`;
   }
@@ -107,10 +116,19 @@ function statusSummary(rows: Array<{ status: string; count: number }>): string {
 }
 
 export default async function AnalyticsPage() {
-  const [complaints, barangays] = await Promise.all([
+  // The figures are scoped before anything is counted. This page used to chart
+  // every barangay in the municipality for a barangay administrator — the
+  // coverage grid, the barangay table and the totals all leaked the other
+  // eleven barangays. One scope, applied first, so every panel agrees.
+  const [session, allComplaints, allBarangays] = await Promise.all([
+    getSession(),
     getComplaints(),
     getBarangays(),
   ]);
+  const scope = scopeFor(session);
+  const complaints = scopeComplaints(scope, allComplaints);
+  const barangays = scopeBarangays(scope, allBarangays);
+  const isMunicipal = scope.kind === "municipal";
   const channelData = buildChannelData(complaints);
   const statusData = buildStatusData(complaints);
   const barangayRows = countByBarangay(complaints, barangays);
@@ -126,7 +144,11 @@ export default async function AnalyticsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Data analytics"
-        description="Figures from the complaint records you are authorized to view."
+        description={
+          isMunicipal
+            ? "Figures from the complaint records of every participating barangay."
+            : `Figures from the complaint records of Barangay ${barangays[0]?.name ?? "—"} only.`
+        }
       >
         <AnalyticsPeriodSelect complaints={complaints} />
       </PageHeader>
@@ -185,13 +207,18 @@ export default async function AnalyticsPage() {
         </ChartPanel>
       </div>
 
-      <div className="grid xl:grid-cols-2 gap-6">
-        <ChartPanel title="Coverage by barangay" description="Every participating barangay at once" summary={coverageText}>
-          <CoverageMap
-            barangays={barangays.map((b) => ({ id: b.id, name: b.name, district: b.district }))}
-            counts={Object.fromEntries(barangayRows.map((r) => [r.barangay, r.total]))}
-          />
-        </ChartPanel>
+      <div className={isMunicipal ? "grid xl:grid-cols-2 gap-6" : "grid gap-6"}>
+        {/* A coverage grid exists to compare barangays. One barangay in scope
+            leaves a single tinted cell beside a chart, which reads as a broken
+            panel — the page states whose records these are instead. */}
+        {isMunicipal && (
+          <ChartPanel title="Coverage by barangay" description="Every participating barangay at once" summary={coverageText}>
+            <CoverageMap
+              barangays={barangays.map((b) => ({ id: b.id, name: b.name, district: b.district }))}
+              counts={Object.fromEntries(barangayRows.map((r) => [r.barangay, r.total]))}
+            />
+          </ChartPanel>
+        )}
         <ChartPanel title="Complaints by category" description="Volume across complaint categories" summary={categoryText}>
           <CategoryBarChart data={categoryData} />
         </ChartPanel>
@@ -205,8 +232,12 @@ export default async function AnalyticsPage() {
         {/* Accessible tabular alternative */}
         <ChartPanel
           title="Tabular summary"
-          description="Exact values by barangay and status"
-          summary={`The same figures as above, in tables: ${barangayRows.length} barangays by status. Use this when a screen reader or a printed copy needs the exact numbers.`}
+          description={isMunicipal ? "Exact values by barangay and status" : "Exact values by status"}
+          summary={
+            isMunicipal
+              ? `The same figures as above, in tables: ${barangayRows.length} barangays by status. Use this when a screen reader or a printed copy needs the exact numbers.`
+              : `The same figures as above, in a table: the totals for Barangay ${barangays[0]?.name ?? "—"} by status. Use this when a screen reader or a printed copy needs the exact numbers.`
+          }
         >
           <div className="overflow-x-auto">
             <table className="data-table">

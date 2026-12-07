@@ -149,7 +149,7 @@ export default async function ResidentComplaintDetailPage({
                   : complaint.status === "Submitted"
                     ? "The barangay will review the details, usually within a few working days."
                     : complaint.status === "Under Review"
-                      ? "Personnel will be assigned once the details are validated."
+                      ? "The barangay will confirm the details and decide who handles the case."
                       : complaint.status === "Assigned"
                         ? "Personnel are named. If this complaint is about a person, a hearing may be called so both sides can be heard."
                         : complaint.status === "Hearing Scheduled"

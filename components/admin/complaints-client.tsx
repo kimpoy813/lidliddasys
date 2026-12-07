@@ -17,7 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FilterBar } from "@/components/admin/filter-bar";
+import { FilterBar, type FilterDef } from "@/components/admin/filter-bar";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { Barangay, Complaint, ComplaintStatus } from "@/lib/types";
@@ -69,6 +69,86 @@ export function ComplaintsClientView({
     [complaints]
   );
 
+  /**
+   * The toolbar, built here rather than inline so one entry can be left out.
+   * The barangay picker only makes sense when there is more than one barangay
+   * to choose between: a barangay administrator's register is already limited
+   * to their own, and offering them "All barangays" beside a single option
+   * suggests a wider view that the account does not have.
+   */
+  const filters: FilterDef[] = [
+    {
+      kind: "search",
+      id: "complaints-search",
+      label: "Search complaints",
+      placeholder: "Search title, tracking number, complainant, or person named",
+      value: query,
+      onChange: (v) => {
+        setQuery(v);
+        setPage(1);
+      },
+    },
+    {
+      kind: "select",
+      id: "complaints-category",
+      label: "Filter by category",
+      allLabel: "All categories",
+      value: category,
+      options: categories.filter((c) => c !== "All").map((c) => ({ value: c, label: c })),
+      onChange: (v) => {
+        setCategory(v);
+        setPage(1);
+      },
+      width: "xl:w-[180px]",
+    },
+    {
+      kind: "select",
+      id: "complaints-status",
+      label: "Filter by status",
+      allLabel: "All statuses",
+      value: status,
+      options: statuses.map((s) => ({ value: s, label: s })),
+      onChange: (v) => {
+        setStatus(v);
+        setPage(1);
+      },
+      width: "xl:w-[160px]",
+    },
+    {
+      kind: "select",
+      id: "complaints-channel",
+      label: "Filter by channel",
+      allLabel: "All channels",
+      value: channel,
+      options: [
+        { value: "Online", label: "Online" },
+        { value: "Walk-in", label: "Walk-in" },
+      ],
+      onChange: (v) => {
+        setChannel(v);
+        setPage(1);
+      },
+      width: "xl:w-[150px]",
+    },
+    ...(barangays.length > 1
+      ? ([
+          {
+            kind: "select",
+            id: "complaints-barangay",
+            label: "Filter by barangay",
+            allLabel: "All barangays",
+            value: barangay,
+            options: barangays.map((b) => ({ value: b.id, label: b.name })),
+            onChange: (v: string) => {
+              setBarangay(v);
+              setPage(1);
+            },
+            width: "xl:w-[170px]",
+          },
+        ] as FilterDef[])
+      : []),
+  ];
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const rows = complaints.filter((c) => {
@@ -77,7 +157,7 @@ export function ComplaintsClientView({
         c.title.toLowerCase().includes(q) ||
         c.trackingNumber.toLowerCase().includes(q) ||
         c.complainantName.toLowerCase().includes(q) ||
-        (c.assignedTo ?? "").toLowerCase().includes(q);
+        (c.personsInvolved ?? "").toLowerCase().includes(q);
       return (
         matchesQuery &&
         (category === "All" || c.category === category) &&
@@ -146,7 +226,7 @@ export function ComplaintsClientView({
             Complaints
           </h1>
           <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-text-muted">
-            Review, assign, and monitor records from every submission channel.
+            Review and monitor records from every submission channel.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
@@ -170,74 +250,7 @@ export function ComplaintsClientView({
         resultCount={filtered.length}
         totalCount={complaints.length}
         onClearAll={resetFilters}
-        filters={[
-          {
-            kind: "search",
-            id: "complaints-search",
-            label: "Search complaints",
-            placeholder: "Search title, tracking number, complainant, or personnel",
-            value: query,
-            onChange: (v) => {
-              setQuery(v);
-              setPage(1);
-            },
-          },
-          {
-            kind: "select",
-            id: "complaints-category",
-            label: "Filter by category",
-            allLabel: "All categories",
-            value: category,
-            options: categories.filter((c) => c !== "All").map((c) => ({ value: c, label: c })),
-            onChange: (v) => {
-              setCategory(v);
-              setPage(1);
-            },
-            width: "xl:w-[180px]",
-          },
-          {
-            kind: "select",
-            id: "complaints-status",
-            label: "Filter by status",
-            allLabel: "All statuses",
-            value: status,
-            options: statuses.map((s) => ({ value: s, label: s })),
-            onChange: (v) => {
-              setStatus(v);
-              setPage(1);
-            },
-            width: "xl:w-[160px]",
-          },
-          {
-            kind: "select",
-            id: "complaints-channel",
-            label: "Filter by channel",
-            allLabel: "All channels",
-            value: channel,
-            options: [
-              { value: "Online", label: "Online" },
-              { value: "Walk-in", label: "Walk-in" },
-            ],
-            onChange: (v) => {
-              setChannel(v);
-              setPage(1);
-            },
-            width: "xl:w-[150px]",
-          },
-          {
-            kind: "select",
-            id: "complaints-barangay",
-            label: "Filter by barangay",
-            allLabel: "All barangays",
-            value: barangay,
-            options: barangays.map((b) => ({ value: b.id, label: b.name })),
-            onChange: (v) => {
-              setBarangay(v);
-              setPage(1);
-            },
-            width: "xl:w-[170px]",
-          },
-        ]}
+        filters={filters}
       />
 
       {/* Bulk action bar appears only when rows are selected */}
@@ -342,7 +355,9 @@ export function ComplaintsClientView({
                   <option value="trackingNumber:asc">Tracking number</option>
                   <option value="title:asc">Complaint title</option>
                   <option value="category:asc">Category</option>
-                  <option value="barangay:asc">Barangay</option>
+                  {barangays.length > 1 && (
+                    <option value="barangay:asc">Barangay</option>
+                  )}
                 </select>
                 <ChevronDown
                   size={13}
@@ -430,11 +445,10 @@ export function ComplaintsClientView({
                     </h3>
 
                     {/*
-                      The facts that decide who acts next. One wrapping row
-                      rather than a grid, so a long barangay or personnel name
-                      reflows instead of truncating in a fixed cell — and it
-                      collapses to two lines on a phone without a media query
-                      per field.
+                      The facts that decide what to do next. One wrapping row
+                      rather than a grid, so a long barangay name reflows
+                      instead of truncating in a fixed cell — and it collapses
+                      to two lines on a phone without a media query per field.
                     */}
                     <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]">
                       <div className="flex items-center gap-1.5">
@@ -443,23 +457,19 @@ export function ComplaintsClientView({
                           {c.isAnonymous ? "Anonymous" : c.complainantName}
                         </dd>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <dt className="text-text-muted">Barangay</dt>
-                        <dd className="text-text-secondary">{barangayName}</dd>
-                      </div>
+                      {barangays.length > 1 && (
+                        <div className="flex items-center gap-1.5">
+                          <dt className="text-text-muted">Barangay</dt>
+                          <dd className="text-text-secondary">{barangayName}</dd>
+                        </div>
+                      )}
                       <div className="flex items-center gap-1.5">
                         <dt className="text-text-muted">Filed</dt>
                         <dd className="tnum text-text-secondary">{c.dateFiled}</dd>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <dt className="text-text-muted">Assigned</dt>
-                        <dd
-                          className={
-                            c.assignedTo ? "text-text-secondary" : "text-text-muted italic"
-                          }
-                        >
-                          {c.assignedTo ?? "Unassigned"}
-                        </dd>
+                        <dt className="text-text-muted">Updated</dt>
+                        <dd className="tnum text-text-secondary">{c.updatedAt}</dd>
                       </div>
                     </dl>
 

@@ -15,12 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Marker } from "@/components/ui/page";
-import {
-  complaintsReadFaulty,
-  getBarangays,
-  getComplaintById,
-  getPersonnel as getPersonnelList,
-} from "@/lib/repository";
+import { complaintsReadFaulty, getBarangays, getComplaintById } from "@/lib/repository";
 import { ComplaintActions } from "@/components/complaint/complaint-actions";
 import { getSession } from "@/lib/session-server";
 
@@ -31,6 +26,15 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+/**
+ * One block of the case file.
+ *
+ * The sections had vertical padding only, inside a card with no horizontal
+ * padding of its own, so every heading, label and value was flush against the
+ * card's left rule and every divider ran edge to edge underneath text that had
+ * no gutter. The padding now lives on the section, which is where the divider
+ * is drawn, so the rule and the text start in the same place on every block.
+ */
 function Section({
   title,
   description,
@@ -41,9 +45,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="py-5 first:pt-0">
-      <h2 className="text-[15px] font-semibold text-text-primary">{title}</h2>
-      {description && <p className="mt-0.5 text-[13px] text-text-muted">{description}</p>}
+    <section className="px-5 py-5">
+      <h2 className="text-[15px] font-semibold leading-snug text-text-primary">{title}</h2>
+      {description && (
+        <p className="mt-0.5 text-[14px] leading-relaxed text-text-muted">{description}</p>
+      )}
       <div className="mt-3.5">{children}</div>
     </section>
   );
@@ -51,11 +57,15 @@ function Section({
 
 function Field({ label, value, mono }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
-    <div>
-      <dt className="text-[12.5px] font-medium text-text-muted">
+    <div className="min-w-0">
+      <dt className="text-[12.5px] font-medium leading-snug text-text-muted">
         {label}
       </dt>
-      <dd className={`mt-1 text-[14px] text-text-primary ${mono ? "tnum" : ""}`}>
+      <dd
+        className={`mt-1 text-[14px] leading-relaxed text-text-primary [overflow-wrap:anywhere] ${
+          mono ? "tnum" : ""
+        }`}
+      >
         {value}
       </dd>
     </div>
@@ -68,9 +78,8 @@ export default async function ComplaintDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [complaint, personnelList, barangays, session] = await Promise.all([
+  const [complaint, barangays, session] = await Promise.all([
     getComplaintById(id),
-    getPersonnelList(),
     getBarangays(),
     getSession(),
   ]);
@@ -97,9 +106,6 @@ export default async function ComplaintDetailsPage({
   }
 
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
-  const assigned = personnelList.find(
-    (p) => p.id === complaint.assignedPersonnelId
-  );
 
   return (
     <div className="space-y-5">
@@ -111,48 +117,54 @@ export default async function ComplaintDetailsPage({
         Back to complaint records
       </Link>
 
-      {/* Case header */}
+      {/*
+        Case header, read in the order a person needs it: what case this is, what
+        it is about, what can be done to it, then when and where it was filed.
+        The controls sit on the title's row and are centred against it, so the
+        three buttons line up with the heading instead of floating against a
+        three-line text column.
+      */}
       <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="tnum text-[14px] font-semibold text-brand-blue">
-                {complaint.trackingNumber}
+        <div className="px-5 py-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="tnum text-[14px] font-semibold text-brand-blue">
+              {complaint.trackingNumber}
+            </span>
+            <StatusBadge status={complaint.status} />
+            {complaint.priority === "Urgent" && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3F2] px-2 py-[3px] text-[12.5px] font-medium text-brand-red">
+                <AlertTriangle size={12} aria-hidden="true" />
+                Urgent
               </span>
-              <StatusBadge status={complaint.status} />
-              {complaint.priority === "Urgent" && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3F2] px-2 py-[3px] text-[12.5px] font-medium text-brand-red">
-                  <AlertTriangle size={12} aria-hidden="true" />
-                  Urgent
-                </span>
-              )}
-            </div>
-            <h1 className="mt-2 font-heading text-[20px] font-bold tracking-tight text-text-primary leading-snug">
+            )}
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h1 className="min-w-0 font-heading text-[20px] font-bold leading-snug tracking-tight text-text-primary">
               {complaint.title}
             </h1>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-text-secondary">
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar size={14} className="text-text-muted" aria-hidden="true" />
-                Filed <span className="tnum">{complaint.dateFiled}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin size={14} className="text-text-muted" aria-hidden="true" />
-                Barangay {barangay?.name}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <FileText size={14} className="text-text-muted" aria-hidden="true" />
-                {complaint.channel} submission
-              </span>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <ComplaintActions complaintId={complaint.id} />
+              <Link href={`/print/complaint?id=${complaint.id}`}>
+                <Button variant="secondary" size="sm">
+                  <Printer size={14} aria-hidden="true" />
+                  Print record
+                </Button>
+              </Link>
             </div>
           </div>
-          <div className="flex flex-wrap items-start gap-2 shrink-0">
-            <ComplaintActions complaintId={complaint.id} personnel={personnelList} />
-            <Link href={`/print/complaint?id=${complaint.id}`}>
-              <Button variant="secondary" size="sm">
-                <Printer size={14} aria-hidden="true" />
-                Print record
-              </Button>
-            </Link>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-text-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar size={14} className="text-text-muted" aria-hidden="true" />
+              Filed <span className="tnum">{complaint.dateFiled}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={14} className="text-text-muted" aria-hidden="true" />
+              Barangay {barangay?.name}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <FileText size={14} className="text-text-muted" aria-hidden="true" />
+              {complaint.channel} submission
+            </span>
           </div>
         </div>
       </div>
@@ -167,19 +179,29 @@ export default async function ComplaintDetailsPage({
           </Section>
 
           <Section title="Complainant information" description="Visible to authorized personnel only">
-            <dl className="grid sm:grid-cols-3 gap-4">
+            {/* Name, contact and address are not equal-width facts: a name and
+                a phone number are short, an address is a sentence. An equal
+                three-way split left the address wrapping under a column sized
+                for a number. */}
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-[1.1fr_0.8fr_1.4fr]">
               <Field label="Name" value={complaint.isAnonymous ? "Anonymous" : complaint.complainantName} />
-              <Field label="Contact" value={complaint.complainantContact} />
+              <Field label="Contact" value={complaint.complainantContact} mono />
               <Field label="Address" value={complaint.complainantAddress} />
             </dl>
           </Section>
 
           <Section title="Incident information">
-            <dl className="grid sm:grid-cols-2 gap-4">
+            {/*
+              Fixed pairs. A single wrapping grid put Landmark beside Location
+              and Category under them depending on which fields a record had,
+              so two records with the same facts could read in two different
+              orders. Pairing them means the eye always travels the same way.
+            */}
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <Field label="Date of incident" value={complaint.incidentDate} mono />
-              <Field label="Location" value={complaint.incidentLocation} />
-              {complaint.landmark && <Field label="Landmark" value={complaint.landmark} />}
               <Field label="Category" value={complaint.category} />
+              <Field label="Location" value={complaint.incidentLocation} />
+              <Field label="Landmark" value={complaint.landmark ?? "—"} />
             </dl>
             {/*
               Its own block, not another cell in the grid above: these are
@@ -269,7 +291,7 @@ export default async function ComplaintDetailsPage({
             )}
           </Section>
 
-          <Section title="Documented actions" description="Actions recorded by assigned personnel">
+          <Section title="Documented actions" description="Work recorded against this complaint">
             {complaint.actions.length === 0 ? (
               <p className="text-[14px] text-text-muted">
                 No actions have been documented yet.
@@ -338,27 +360,19 @@ export default async function ComplaintDetailsPage({
 
         {/* Right content area: metadata and timeline */}
         <div className="space-y-5">
+          {/*
+            The sidebar cards carried no padding at all, so their headings sat on
+            the card's top-left corner and every label touched the left border.
+            They now use the same 20px gutter as the case-file sections beside
+            them and one heading size across all four cards, so the two columns
+            share a left edge and a rhythm instead of each card inventing one.
+          */}
           <div className="xl:sticky xl:top-20 overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
-            <h2 className="text-[15px] font-semibold text-text-primary">
+            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               Case information
             </h2>
-            <dl className="mt-4 space-y-4">
+            <dl className="mt-3.5 space-y-4 px-5 pb-4">
               <Field label="Current status" value={<StatusBadge status={complaint.status} />} />
-              <Field
-                label="Assigned personnel"
-                value={
-                  assigned ? (
-                    <span>
-                      {assigned.name}
-                      <span className="block text-[13px] text-text-muted mt-0.5">
-                        {assigned.role}
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="text-text-muted">Unassigned</span>
-                  )
-                }
-              />
               <Field label="Category" value={complaint.category} />
               <Field label="Submission channel" value={complaint.channel} />
               <Field
@@ -387,10 +401,10 @@ export default async function ComplaintDetailsPage({
           </div>
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-            <h2 className="text-[15px] font-semibold text-text-primary">
+            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               Important dates
             </h2>
-            <dl className="mt-4 space-y-3.5">
+            <dl className="mt-3.5 space-y-3.5 px-5 pb-4">
               <Field label="Date filed" value={complaint.dateFiled} mono />
               <Field label="Last updated" value={complaint.updatedAt} mono />
               {complaint.resolutionDate && (
@@ -400,10 +414,10 @@ export default async function ComplaintDetailsPage({
           </div>
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-            <h2 className="text-[15px] font-semibold text-text-primary">
+            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               Complaint timeline
             </h2>
-            <ol className="mt-4 space-y-0">
+            <ol className="mt-3.5 space-y-0 px-5 pb-4">
               {complaint.timeline.map((entry, i) => (
                 <li key={entry.id} className="relative flex gap-3 pb-5 last:pb-0">
                   {i < complaint.timeline.length - 1 && (
@@ -446,13 +460,15 @@ export default async function ComplaintDetailsPage({
           </div>
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-            <h2 className="text-[14px] font-semibold text-text-primary">
+            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               Administrative metadata
             </h2>
-            <dl className="mt-4 space-y-3 text-[13px]">
+            <dl className="mt-3.5 space-y-3 px-5 pb-4 text-[13px]">
               <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
                 <dt className="text-text-muted">Record ID</dt>
-                <dd className="tnum text-text-secondary">{complaint.id}</dd>
+                <dd className="tnum min-w-0 text-right text-text-secondary [overflow-wrap:anywhere]">
+                  {complaint.id}
+                </dd>
               </div>
               <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
                 <dt className="text-text-muted">Encoding</dt>

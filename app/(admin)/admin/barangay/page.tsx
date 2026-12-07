@@ -20,26 +20,48 @@ import { ChartPanel } from "@/components/charts/chart-card";
 import { MonthlyFrequencyChart, CategoryBarChart, StatusDonut } from "@/components/charts/monthly-chart";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { monthlyFrequency, countByCategory } from "@/lib/dataset";
-import { getComplaints } from "@/lib/repository";
+import { getBarangays, getComplaints } from "@/lib/repository";
+import { getSession } from "@/lib/session-server";
+import { scopeFor, scopeComplaints } from "@/lib/scope";
 
 export const metadata: Metadata = {
   title: "Barangay Overview | BaraAction",
 };
-
-const workspaceBarangay = "brgy-poblacion";
 
 const statusColors = STATUS_CHART_COLORS;
 
 export const dynamic = "force-dynamic";
 
 export default async function BarangayOverviewPage() {
-  const complaints = await getComplaints();
-  const local = complaints.filter((c) => c.barangayId === workspaceBarangay);
+  // Whose records these are is answered once, from the session. This page used
+  // to filter against a hard-coded `brgy-poblacion`: a barangay administrator
+  // at Labut opened their own overview and read Poblacion's totals, so the
+  // register below it (correctly scoped) and this page disagreed.
+  const [session, allComplaints, barangays] = await Promise.all([
+    getSession(),
+    getComplaints(),
+    getBarangays(),
+  ]);
+  const scope = scopeFor(session);
+  const local = scopeComplaints(scope, allComplaints);
+  const barangay = scope.barangayId
+    ? barangays.find((b) => b.id === scope.barangayId)
+    : undefined;
+  const barangayName = barangay?.name ?? "your barangay";
   const newComplaints = local.filter((c) => c.status === "Submitted");
   const underReview = local.filter((c) => c.status === "Under Review");
   const assigned = local.filter((c) => c.status === "Assigned");
   const inProgress = local.filter((c) => c.status === "In Progress");
-  const resolved = local.filter((c) => c.status === "Resolved");
+  // "Resolved" and "Closed" are both finished work: a closed case needed no
+  // further action, and counting only the first left a card that read 0 while
+  // the register showed finished records.
+  const resolved = local.filter(
+    (c) => c.status === "Resolved" || c.status === "Closed"
+  );
+  const hearings = local
+    .filter((c) => Boolean(c.hearingAt))
+    .sort((a, b) => (a.hearingAt ?? "").localeCompare(b.hearingAt ?? ""))
+    .slice(0, 4);
   const attention = local.filter((c) =>
     ["Submitted", "Under Review", "Reopened", "Assigned", "Hearing Scheduled"].includes(
       c.status
@@ -55,7 +77,13 @@ export default async function BarangayOverviewPage() {
     <div className="space-y-6">
       <PageHeader
         title="Barangay Overview"
-        description="Barangay Poblacion · Reporting period: March 2026"
+        description={
+          barangay
+            ? `Barangay ${barangay.name} · ${local.length} ${
+                local.length === 1 ? "record" : "records"
+              } to date`
+            : "No barangay is assigned to this account yet."
+        }
       >
         <Link href="/admin/complaints/new">
           <Button>
@@ -68,9 +96,9 @@ export default async function BarangayOverviewPage() {
       <StatRow columns={5}>
         <Stat label="New Complaints" value={newComplaints.length} detail="Awaiting review" icon={Inbox} accent="blue" />
         <Stat label="Under Review" value={underReview.length} detail="Being validated" icon={ClipboardCheck} accent="gold" />
-        <Stat label="Assigned" value={assigned.length} detail="Assigned to personnel" icon={UserCheck} accent="blue" />
+        <Stat label="Assigned" value={assigned.length} detail="Ready for action" icon={UserCheck} accent="blue" />
         <Stat label="In Progress" value={inProgress.length} detail="Ongoing action" icon={Loader} accent="gold" />
-        <Stat label="Resolved" value={resolved.length} detail="This period" icon={CheckCircle2} accent="green" />
+        <Stat label="Resolved" value={resolved.length} detail="Resolved or closed" icon={CheckCircle2} accent="green" />
       </StatRow>
 
       {/* Priority work area: actionable complaint records */}
@@ -81,7 +109,7 @@ export default async function BarangayOverviewPage() {
               Complaints requiring attention
             </h2>
             <p className="mt-0.5 text-[13px] text-text-muted">
-              Newly submitted, unassigned, and complaints awaiting updates
+              Newly submitted, under review, and complaints waiting on a hearing
             </p>
           </div>
           <Link
@@ -98,7 +126,7 @@ export default async function BarangayOverviewPage() {
               No complaints require attention
             </p>
             <p className="mt-1 text-[13px] text-text-muted">
-              All complaints in your barangay have been reviewed and assigned.
+              Nothing in Barangay {barangayName} is waiting for a first action.
             </p>
           </div>
         ) : (
@@ -110,7 +138,7 @@ export default async function BarangayOverviewPage() {
                   <th>Complaint Title</th>
                   <th>Category</th>
                   <th>Date Filed</th>
-                  <th>Assigned Personnel</th>
+                  <th>Last Updated</th>
                   <th>Status</th>
                   <th className="text-right">Actions</th>
                 </tr>
@@ -126,9 +154,7 @@ export default async function BarangayOverviewPage() {
                     <td className="max-w-[280px] truncate">{c.title}</td>
                     <td className="text-text-secondary">{c.category}</td>
                     <td className="tnum text-text-secondary">{c.dateFiled}</td>
-                    <td className="text-text-secondary">
-                      {c.assignedTo ?? <span className="text-text-muted">Unassigned</span>}
-                    </td>
+                    <td className="tnum text-text-secondary">{c.updatedAt}</td>
                     <td>
                       <StatusBadge status={c.status} />
                     </td>
@@ -200,18 +226,27 @@ export default async function BarangayOverviewPage() {
           </ul>
         </section>
 
-        {/* Recent assignments */}
+        {/*
+          Hearings, in place of a "recent assignments" list. Assignment needed a
+          personnel directory that was never populated, so the panel was always
+          empty; a hearing is the one stage where the barangay is waiting on
+          other people, and its date is the fact the hall is asked about.
+        */}
         <section className="rounded-lg border border-border bg-surface shadow-xs">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-[15px] font-semibold text-text-primary">
-              Recent assignments
+              Hearings called
             </h2>
           </div>
-          <ul className="divide-y divide-[#F2F4F7]">
-            {local
-              .filter((c) => c.assignedTo)
-              .slice(0, 5)
-              .map((c) => (
+          {hearings.length === 0 ? (
+            <p className="px-5 py-8 text-[14px] leading-relaxed text-text-muted">
+              No hearing has been called in {barangayName}. When a complaint needs
+              both sides heard, set the stage to Hearing Scheduled and the date
+              appears here.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[#F2F4F7]">
+              {hearings.map((c) => (
                 <li key={c.id} className="px-5 py-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <Link
@@ -223,22 +258,23 @@ export default async function BarangayOverviewPage() {
                     <StatusBadge status={c.status} />
                   </div>
                   <p className="mt-1 text-[14px] text-text-primary truncate">{c.title}</p>
-                  <p className="mt-1 text-[13px] text-text-secondary">
-                    Assigned to <span className="font-medium">{c.assignedTo}</span>
+                  <p className="mt-1 tnum text-[13px] text-text-secondary">
+                    {c.hearingAt ?? "Date not set"}
                   </p>
-                  <p className="mt-0.5 tnum text-[12.5px] text-text-muted">
-                    Updated {c.updatedAt}
+                  <p className="mt-0.5 text-[12.5px] text-text-muted">
+                    {c.hearingWhere ?? "Barangay Hall"}
                   </p>
                 </li>
               ))}
-          </ul>
+            </ul>
+          )}
         </section>
       </div>
 
       <div className="grid xl:grid-cols-2 gap-6">
         <ChartPanel
           title="Monthly complaint frequency"
-          description="Complaints received in Barangay Poblacion"
+          description={`Complaints received in Barangay ${barangayName}`}
           summary={
             local.length
               ? `${local.length} ${local.length === 1 ? "record spans" : "records span"} the last six months for this barangay.`

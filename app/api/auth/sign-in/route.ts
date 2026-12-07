@@ -88,7 +88,7 @@ export async function POST(request: Request) {
       name: account.name,
       email: account.email,
       barangayId: account.barangay_id,
-      redirectTo: workspaceFor(account.role),
+      redirectTo: workspaceFor(account.role, account.barangay_id ?? undefined),
     });
   } catch (error) {
     console.error("Sign-in failed:", error);

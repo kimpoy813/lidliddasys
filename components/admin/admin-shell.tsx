@@ -339,7 +339,8 @@ export function AdminShell({
               {/* A search box that does nothing is worse than no search box: it
                   teaches people the system is broken. This one carries the
                   query to the complaints list, which already knows how to
-                  filter by tracking number, title, complainant, or personnel. */}
+                  filter by tracking number, title, complainant, or a person
+                  named in the complaint. */}
               <form
                 role="search"
                 className="relative hidden md:block"

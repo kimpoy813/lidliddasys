@@ -125,9 +125,17 @@ export async function destroySession(): Promise<void> {
 /**
  * Where each role belongs after signing in. Used by the sign-in route and by
  * the workspace guards, so there is one answer to "whose workspace is this".
+ *
+ * A barangay administrator lands on the barangay overview, not the municipal
+ * one. Both are admin pages, so the old answer sent them to a dashboard they
+ * are not allowed to act on: every figure there covers the whole municipality.
+ * The overview they do own is one page, and it is the one that opens already
+ * filtered to their barangay.
  */
-export function workspaceFor(role: SessionRole): string {
-  return role === "resident" ? "/resident" : "/admin/municipal";
+export function workspaceFor(role: SessionRole, barangayId?: string): string {
+  if (role === "resident") return "/resident";
+  if (role === "barangay_admin") return "/admin/barangay";
+  return "/admin/municipal";
 }
 
 /** Which roles may enter a given workspace. */

@@ -50,7 +50,6 @@ export async function GET(request: Request) {
       "Persons involved",
       "Hearing",
       "Priority",
-      "Assigned to",
       "Resolution",
     ]),
     ...complaints.map((c) =>
@@ -71,7 +70,6 @@ export async function GET(request: Request) {
         c.personsInvolved ?? "",
         c.hearingAt ?? "",
         c.priority,
-        c.assignedTo ?? "Unassigned",
         c.resolution ?? "",
       ])
     ),

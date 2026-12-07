@@ -19,9 +19,7 @@ const STATUSES: ComplaintStatus[] = [
 ];
 
 interface UpdatePayload {
-  action: "assign" | "status" | "hearing";
-  personnelId?: string;
-  personnelName?: string;
+  action: "status" | "hearing";
   status?: string;
   remarks?: string;
   /** When a hearing is called: the notice's date and time, and its venue. */
@@ -30,8 +28,14 @@ interface UpdatePayload {
 }
 
 /**
- * Updates a complaint record: personnel assignment, a status change, or calling
- * a hearing.
+ * Updates a complaint record: a status change, or calling a hearing.
+ *
+ * There was a third action, `assign`, which wrote a name into
+ * `assigned_personnel_id`. It is gone with the button that sent it: nothing in
+ * the product ever created a personnel record, so the dropdown it fed was empty
+ * in a real deployment and the action could never be completed. A case still
+ * reaches the Assigned stage through the status action — the stage is what the
+ * register and the reports read; the name was never shown anywhere else.
  *
  * A hearing is its own action rather than just another status string, because
  * it records three things at once — the stage, when the parties must appear,
@@ -54,15 +58,8 @@ export async function POST(
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  if (
-    body.action !== "assign" &&
-    body.action !== "status" &&
-    body.action !== "hearing"
-  ) {
+  if (body.action !== "status" && body.action !== "hearing") {
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
-  }
-  if (body.action === "assign" && (!body.personnelId || !body.personnelName)) {
-    return NextResponse.json({ error: "Personnel is required" }, { status: 400 });
   }
   if (body.action === "status" && !body.status) {
     return NextResponse.json({ error: "Status is required" }, { status: 400 });
@@ -111,34 +108,6 @@ export async function POST(
       return NextResponse.json({ error: "Complaint not found" }, { status: 404 });
     }
     const tracking = existing[0].tracking_number;
-
-    if (body.action === "assign") {
-      if (!body.personnelId || !body.personnelName) {
-        return NextResponse.json({ error: "Personnel is required" }, { status: 400 });
-      }
-      await sql`
-        UPDATE complaints
-        SET assigned_personnel_id = ${body.personnelId},
-            assigned_to = ${body.personnelName},
-            status = 'Assigned',
-            updated_at = ${today}
-        WHERE id = ${id}`;
-      await sql`
-        INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-        VALUES (
-          ${`${id}-tl-${Date.now().toString(36)}`}, ${id}, ${timestamp}, 'Assigned',
-          'Personnel assigned', ${`Assigned to ${body.personnelName}.`},
-          'Barangay Administrator', 'Barangay Administrator'
-        )`;
-      await sql`
-        INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
-        VALUES (
-          ${`aud-${Date.now().toString(36)}`}, ${timestamp}, 'Barangay Administrator',
-          'Barangay Administrator', 'Assign personnel', ${tracking}, 'server',
-          ${`Assigned to ${body.personnelName}`}
-        )`;
-      return NextResponse.json({ ok: true, persisted: true, status: "Assigned" });
-    }
 
     if (body.action === "hearing") {
       const when = body.hearingAt!.trim();

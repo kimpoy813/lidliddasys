@@ -3,12 +3,8 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session-server";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { countByCategory, countByBarangay } from "@/lib/dataset";
-import {
-  getAuditTrail,
-  getBarangays,
-  getComplaints,
-  getPersonnel,
-} from "@/lib/repository";
+import { getAuditTrail, getBarangays, getComplaints } from "@/lib/repository";
+import { scopeFor, scopeComplaints } from "@/lib/scope";
 import { ReportControls } from "./report-controls";
 
 export const metadata: Metadata = {
@@ -21,7 +17,6 @@ const reportTitles: Record<string, string> = {
   "municipal-summary": "Municipal Complaint Summary",
   "barangay-report": "Barangay Complaint Report",
   "category-analysis": "Complaint Category Analysis",
-  "personnel-assignment": "Personnel Assignment Report",
   "audit-trail": "Audit Trail Report",
 };
 
@@ -58,23 +53,21 @@ export default async function PrintReportPage({
   if (!session) redirect("/sign-in?next=/admin/reports");
   if (session.role === "resident") redirect("/resident");
 
-  const [allComplaints, allBarangays, personnel, audit] = await Promise.all([
+  const [allComplaints, allBarangays, audit] = await Promise.all([
     getComplaints(),
     getBarangays(),
-    getPersonnel(),
     getAuditTrail(),
   ]);
 
   // A barangay administrator prints their own barangay's report, whoever asks
-  // for what: the scope comes from the session, not the URL.
+  // for what: the scope comes from the session, not the URL — the same rule the
+  // workspace pages now use, resolved in one place.
+  const scope = scopeFor(session);
   const barangays =
-    session.role === "barangay_admin"
-      ? allBarangays.filter((b) => b.id === session.barangayId)
+    scope.kind === "barangay"
+      ? allBarangays.filter((b) => b.id === scope.barangayId)
       : allBarangays;
-  const allComplaintsScoped =
-    session.role === "barangay_admin"
-      ? allComplaints.filter((c) => c.barangayId === session.barangayId)
-      : allComplaints;
+  const allComplaintsScoped = scopeComplaints(scope, allComplaints);
 
   const scopedBarangay = barangays.find((b) => b.id === barangayId);
   const complaints = allComplaintsScoped.filter((c) => {
@@ -222,38 +215,6 @@ export default async function PrintReportPage({
             </tbody>
           </table>
         </section>
-
-        {report === "personnel-assignment" && (
-          <section className="mt-7">
-            <h2 className="text-[13px] font-bold uppercase tracking-wide text-brand-navy">
-              IV. Personnel Assignments
-            </h2>
-            <table className="mt-2.5 w-full border-collapse text-[11px]">
-              <thead>
-                <tr className="bg-[#EEF4FF] text-brand-navy">
-                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Personnel</th>
-                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Role</th>
-                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold">Barangay</th>
-                  <th className="border border-[#E4E7EC] px-2.5 py-2 text-right font-semibold">Assigned complaints</th>
-                </tr>
-              </thead>
-              <tbody>
-                {personnel.map((person, i) => (
-                  <tr key={person.id} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
-                    <td className="border border-[#E4E7EC] px-2.5 py-1.5 text-[#182230]">{person.name}</td>
-                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">{person.role}</td>
-                    <td className="border border-[#E4E7EC] px-2.5 py-1.5">
-                      {barangays.find((b) => b.id === person.barangayId)?.name ?? "Municipal"}
-                    </td>
-                    <td className="tnum border border-[#E4E7EC] px-2.5 py-1.5 text-right">
-                      {complaints.filter((c) => c.assignedTo === person.id).length}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
 
         {report === "audit-trail" && (
           <section className="mt-7">

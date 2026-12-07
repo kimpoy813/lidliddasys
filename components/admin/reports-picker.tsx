@@ -9,7 +9,8 @@ import { Select } from "@/components/ui/field";
 type ReportOption = {
   title: string;
   description: string;
-  period: string;
+  /** What the report covers, in words. The dates come from the pickers. */
+  covers: string;
   type: string;
   /** Which `/print/report?report=` value this card generates. */
   slug: string;
@@ -25,13 +26,34 @@ type ReportOption = {
 export function ReportsPicker({
   reports,
   barangays,
+  lockedBarangayId,
 }: {
   reports: ReportOption[];
   barangays: { id: string; name: string }[];
+  /**
+   * Set for a barangay administrator: their report is their own barangay, so
+   * the control shows that one barangay and cannot be changed, rather than
+   * offering eleven that the print page will ignore.
+   */
+  lockedBarangayId?: string;
 }) {
   const [type, setType] = useState(reports[0].slug);
-  const [barangayId, setBarangayId] = useState("all");
+  const [barangayId, setBarangayId] = useState(lockedBarangayId ?? "all");
   const [period, setPeriod] = useState("90");
+
+  /**
+   * One label per select value, read from the same table the control renders,
+   * so a card can never describe a window other than the one it links to.
+   */
+  const PERIODS = [
+    { value: "30", label: "Last 30 days" },
+    { value: "90", label: "Last 90 days" },
+    { value: "180", label: "Last 6 months" },
+    { value: "365", label: "Last 12 months" },
+    { value: "all", label: "All records to date" },
+  ] as const;
+  const periodLabel =
+    PERIODS.find((p) => p.value === period)?.label ?? "Selected period";
 
   const href = useMemo(() => {
     const params = new URLSearchParams({ report: type });
@@ -48,6 +70,25 @@ export function ReportsPicker({
     }
     return `/print/report?${params.toString()}`;
   }, [type, barangayId, period]);
+
+  /**
+   * A card's own Generate link carries the selected period too. It used to drop
+   * both the type and the period, so the card you clicked printed a document
+   * with none of what you had chosen.
+   */
+  const hrefFor = (slug: string) => {
+    const params = new URLSearchParams({ report: slug });
+    if (barangayId !== "all") params.set("barangayId", barangayId);
+    if (period !== "all") {
+      const days = Number(period);
+      const to = new Date();
+      const from = new Date();
+      from.setDate(from.getDate() - days);
+      params.set("from", from.toISOString().slice(0, 10));
+      params.set("to", to.toISOString().slice(0, 10));
+    }
+    return `/print/report?${params.toString()}`;
+  };
 
   return (
     <>
@@ -84,11 +125,11 @@ export function ReportsPicker({
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
             >
-              <option value="30">Last 30 days</option>
-              <option value="90">Last 90 days</option>
-              <option value="180">Last 6 months</option>
-              <option value="365">Last 12 months</option>
-              <option value="all">All records to date</option>
+              {PERIODS.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
             </Select>
           </div>
           <div className="flex-1">
@@ -101,12 +142,13 @@ export function ReportsPicker({
             <Select
               id="report-barangay"
               value={barangayId}
+              disabled={Boolean(lockedBarangayId)}
               onChange={(e) => setBarangayId(e.target.value)}
             >
-              <option value="all">All barangays</option>
+              {!lockedBarangayId && <option value="all">All barangays</option>}
               {barangays.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.name}
+                  Barangay {b.name}
                 </option>
               ))}
             </Select>
@@ -151,18 +193,12 @@ export function ReportsPicker({
                   {report.description}
                 </p>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="tnum inline-flex items-center gap-1.5 text-[13px] text-text-muted">
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-text-muted">
                   <Calendar size={13} aria-hidden="true" />
-                  {report.period}
+                  {report.covers} · {periodLabel}
                 </span>
-                <Link
-                  href={
-                    barangayId === "all"
-                      ? `/print/report?report=${report.slug}`
-                      : `/print/report?report=${report.slug}&barangayId=${barangayId}`
-                  }
-                >
+                <Link href={hrefFor(report.slug)}>
                   <Button variant="secondary" size="sm">
                     <Printer size={14} aria-hidden="true" />
                     Generate

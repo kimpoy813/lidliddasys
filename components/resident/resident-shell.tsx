@@ -8,6 +8,7 @@ import { useState, useRef, useCallback, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { RouteFocus } from "@/components/ui/route-focus";
+import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
 
@@ -155,12 +156,17 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
         )}
       </header>
 
-      <main id="resident-main" className="mx-auto max-w-[1120px] px-5 py-6 sm:px-8 sm:py-7">
+      {/* The bottom padding on a phone clears the fixed bottom navigation, so
+          the last row of a list is never hidden behind it. */}
+      <main
+        id="resident-main"
+        className="mx-auto max-w-[1120px] px-5 py-6 pb-[calc(72px+env(safe-area-inset-bottom))] sm:px-8 sm:py-7 lg:pb-7"
+      >
         <RouteFocus targetId="resident-main" />
         {children}
       </main>
 
-      <footer className="mt-8 bg-primary text-white">
+      <footer className="mb-[calc(56px+env(safe-area-inset-bottom))] mt-8 bg-primary text-white lg:mb-0">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>BaraAction · Municipality of Lidlidda, Ilocos Sur</p>
           <p className="flex items-center gap-1.5">
@@ -175,6 +181,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
           </p>
         </div>
       </footer>
+      <ResidentBottomNav unreadNotifications={unreadNotifications} />
     </div>
   );
 }

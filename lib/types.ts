@@ -7,9 +7,9 @@ export type Role = "super_admin" | "barangay_admin" | "resident";
  * from the three end states and `Reopened`.
  *
  * `Hearing Scheduled` is the meeting stage: the barangay has called both
- * parties to appear so the complaint can be settled in person. It sits after
- * assignment because the assigned personnel is who convenes the parties, and a
- * hearing that produces a settlement is what usually leads to `Resolved`.
+ * parties to appear so the complaint can be settled in person. `Assigned` is
+ * a legacy value kept to faithfully read existing complaints and timelines;
+ * it cannot be selected for new status updates.
  */
 export type ComplaintStatus =
   | "Submitted"

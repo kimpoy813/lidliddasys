@@ -84,25 +84,23 @@ export default async function ResidentComplaintDetailPage({
             Last updated <span className="tnum">{complaint.updatedAt}</span>
           </span>
         </div>
-        <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-3 lg:grid-cols-5">
+        <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             "Submitted",
             "Under review",
-            "Assigned",
             "Hearing",
             "In progress",
           ].map((label, index) => {
             const stageOrder = [
               "Submitted",
               "Under Review",
-              "Assigned",
-              "Hearing Scheduled",
+                "Hearing Scheduled",
               "In Progress",
             ];
             const settled = ["Resolved", "Closed"].includes(complaint.status);
             const stageIndex = settled
               ? stageOrder.length
-              : Math.max(0, stageOrder.indexOf(complaint.status));
+              : stageOrder.indexOf(complaint.status);
             const reached = settled || index <= stageIndex;
             const current = !settled && index === stageIndex;
             return (
@@ -155,7 +153,7 @@ export default async function ResidentComplaintDetailPage({
                     : complaint.status === "Under Review"
                       ? "The barangay will confirm the details and decide who handles the case."
                       : complaint.status === "Assigned"
-                        ? "Personnel are named. If this complaint is about a person, a hearing may be called so both sides can be heard."
+                        ? "This complaint has a legacy status. Contact your barangay office for an update."
                         : complaint.status === "Hearing Scheduled"
                           ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
                           : "Work is underway. A resolution will be recorded once the concern is addressed."}

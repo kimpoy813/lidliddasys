@@ -21,7 +21,7 @@ import { RouteIllustration } from "@/components/graphics/illustrations";
 const statusMeaning: Record<string, string> = {
   Submitted: "Received and waiting for review by the barangay.",
   "Under Review": "The Barangay Administrator is checking the details.",
-  Assigned: "Assigned to personnel for action.",
+  Assigned: "This complaint has a legacy status. Contact the barangay office for an update.",
   "Hearing Scheduled":
     "Both parties were asked to appear at the barangay. Contact the barangay office for the date.",
   "In Progress": "Work is being done on the concern.",
@@ -31,20 +31,18 @@ const statusMeaning: Record<string, string> = {
   Reopened: "You reported that the concern persists.",
 };
 
-/** The five stages a complainant actually cares about. */
+/** Current stages a complainant can follow. */
 const journey = [
   "Submitted",
   "Under Review",
-  "Assigned",
   "Hearing Scheduled",
   "In Progress",
 ];
 
 function stageIndex(status: string) {
   if (status === "Resolved" || status === "Closed") return journey.length;
-  if (status === "Rejected") return -1;
-  if (status === "Reopened") return 3;
-  return Math.max(0, journey.indexOf(status));
+  if (status === "Rejected" || status === "Assigned" || status === "Reopened") return -1;
+  return journey.indexOf(status);
 }
 
 /**
@@ -251,7 +249,7 @@ export function TrackClientView() {
                   </p>
 
                   {stage >= 0 && (
-                    <ol className="mt-5 grid gap-x-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+                    <ol className="mt-5 grid gap-x-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
                       {journey.map((label, i) => {
                         const done = stage > i;
                         const current = stage === i;

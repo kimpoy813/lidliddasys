@@ -300,7 +300,7 @@ export function AdminShell({
             aria-modal="true"
             id="admin-mobile-nav"
             aria-label="Navigation menu"
-            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[280px] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
+            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(280px,85vw)] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
           >
             {sidebar(false)}
           </aside>
@@ -313,7 +313,7 @@ export function AdminShell({
             <Tooltip label="Open navigation menu" side="bottom-start">
               <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation menu"
                 aria-expanded={mobileOpen}
@@ -333,6 +333,9 @@ export function AdminShell({
               </button>
             </Tooltip>
 
+            <p className="min-w-0 truncate text-[14px] font-semibold text-brand-navy md:hidden">
+              {nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace"}
+            </p>
             <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label="Breadcrumb">
               <span className="truncate">{workspace}</span>
               <ChevronRight size={13} className="shrink-0" aria-hidden="true" />
@@ -379,7 +382,7 @@ export function AdminShell({
               >
               <Link
                 href="/admin/notifications"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
+                className="relative inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
                 aria-label={
                   unreadNotifications > 0
                     ? `Notifications, ${unreadNotifications} unread`

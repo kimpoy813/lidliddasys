@@ -10,7 +10,6 @@ import { Input, Label, Select, Textarea } from "@/components/ui/field";
 const statuses = [
   "Submitted",
   "Under Review",
-  "Assigned",
   "Hearing Scheduled",
   "In Progress",
   "Resolved",
@@ -22,14 +21,8 @@ const statuses = [
 /**
  * The actions available on a case: move its stage, or call a hearing.
  *
- * "Assign personnel" used to sit here as a third button. It opened a dropdown
- * fed by the `personnel` table — a directory nothing in the product creates
- * records in, so a real deployment opened an empty select and the action could
- * not be completed. The work that needed recording is already recorded by the
- * status: a case moves to Assigned once the barangay has decided who handles
- * it, and the timeline and audit trail keep that history. Removing the button
- * removes a control that could only ever fail, and the stage it used to set is
- * still one choice away.
+ * Legacy Assigned records remain readable, but cannot be selected for new
+ * status changes. Staff may move an existing record to a current stage.
  */
 export function ComplaintActions({ complaintId }: { complaintId: string }) {
   const router = useRouter();

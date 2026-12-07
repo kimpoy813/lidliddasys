@@ -34,9 +34,9 @@ export function RouteError({
           This page could not load
         </h1>
         <p className="mt-2.5 text-[14px] leading-relaxed text-text-secondary">
-          The connection to the records service dropped while the page was
-          loading. Nothing you have filed was lost — submitted complaints and
-          accounts are stored on the server, not in this browser.
+          This page could not load its records. Please try again; if the problem
+          continues, contact the municipal office. A submission is only confirmed
+          when you receive a successful confirmation.
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">

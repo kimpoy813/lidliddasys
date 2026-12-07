@@ -27,7 +27,7 @@ const steps = [
   {
     n: 3,
     title: "Act",
-    line: "Assigned, worked, documented",
+    line: "Reviewed, worked, documented",
     color: "var(--warning-600)",
   },
   {

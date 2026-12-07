@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RefreshRecords } from "@/components/ui/refresh-records";
 import Link from "next/link";
 import { FilePlus2, ArrowRight, AlertCircle, Eye, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ const openStatuses = ["Submitted", "Under Review", "Assigned", "Hearing Schedule
 export default async function ResidentDashboardPage() {
   const resident = await getSession();
   const [complaints, barangays] = await Promise.all([
-    getComplaints({ residentUserId: resident?.userId ?? "" }),
+    getComplaints({ residentUserId: resident?.userId ?? "", strict: true }),
     getBarangays(),
   ]);
 
@@ -50,6 +51,7 @@ export default async function ResidentDashboardPage() {
             done so far.
           </p>
         </div>
+        <RefreshRecords />
         <Link href="/resident/file" className="shrink-0">
           <Button size="md">
             <FilePlus2 size={15} aria-hidden="true" />

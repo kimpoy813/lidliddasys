@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RefreshRecords } from "@/components/ui/refresh-records";
 import { getSession } from "@/lib/session-server";
 import { PageHeader } from "@/components/ui/card";
 import { getNotifications } from "@/lib/repository";
@@ -20,6 +21,7 @@ export default async function NotificationsPage() {
         title="Notifications"
         description="Updates on complaint status changes, assignments, and system advisories."
       />
+      <RefreshRecords />
       <NotificationsList initial={notifications} />
 
     </div>

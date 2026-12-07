@@ -17,8 +17,9 @@ import { ensureDatabaseReady } from "./bootstrap";
  * Repository layer.
  *
  * Reads from PostgreSQL. There is no sample-record fallback any more: when the
- * database is unreachable, record reads return empty lists rather than bundled
- * fake complaints, so nothing can ever be mistaken for a real filing.
+ * database is unreachable, non-strict reads return empty lists rather than
+ * bundled fake complaints. Critical workspace reads use strict mode and fail
+ * visibly instead of presenting a failure as an empty result.
  *
  * The barangay list is the one exception. It is reference data the system owns
  * rather than something a resident filed, and the filing form cannot work
@@ -261,10 +262,11 @@ export async function getUsers(): Promise<User[]> {
   }
 }
 
-export async function getComplaints(filter: { id?: string; barangayId?: string; residentUserId?: string } = {}): Promise<Complaint[]> {
+export async function getComplaints(filter: { id?: string; barangayId?: string; residentUserId?: string; strict?: boolean } = {}): Promise<Complaint[]> {
   const state = await readState();
   if (state !== "live") {
-    complaintsReadFailed = state === "error";
+    complaintsReadFailed = true;
+    if (filter.strict) throw new Error("The complaint records could not be read.");
     return [];
   }
   const sql = getSql()!;
@@ -274,7 +276,7 @@ export async function getComplaints(filter: { id?: string; barangayId?: string; 
       WHERE (${filter.id ?? null}::text IS NULL OR id = ${filter.id ?? null})
         AND (${filter.barangayId ?? null}::text IS NULL OR barangay_id = ${filter.barangayId ?? null})
         AND (${filter.residentUserId ?? null}::text IS NULL OR resident_user_id = ${filter.residentUserId ?? null})
-      ORDER BY date_filed DESC, id`) as Record<string, unknown>[];
+      ORDER BY date_filed DESC, created_at DESC NULLS LAST, id`) as Record<string, unknown>[];
     const complaintList = rows.map(mapComplaint);
     const ids = complaintList.map((c) => c.id);
     if (!ids.length) { complaintsReadFailed = false; return []; }
@@ -324,12 +326,13 @@ export async function getComplaints(filter: { id?: string; barangayId?: string; 
     // empty register, and a missing row look like a deleted record.
     console.error("Reading complaints failed:", error);
     complaintsReadFailed = true;
+    if (filter.strict) throw new Error("The complaint records could not be read.");
     return [];
   }
 }
 
 export async function getComplaintById(id: string): Promise<Complaint | undefined> {
-  const all = await getComplaints({ id });
+  const all = await getComplaints({ id, strict: true });
   return all[0];
 }
 
@@ -342,7 +345,7 @@ export async function getComplaintByTracking(trackingNumber: string): Promise<Co
 
 export async function getNotifications(userId?: string): Promise<NotificationItem[]> {
   if (!userId) return [];
-  if ((await readState()) !== "live") return [];
+  if ((await readState()) !== "live") throw new Error("Notifications could not be read.");
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM notifications WHERE recipient_user_id = ${userId} ORDER BY date DESC`) as Record<string, unknown>[];
@@ -355,8 +358,9 @@ export async function getNotifications(userId?: string): Promise<NotificationIte
       type: r.type as NotificationItem["type"],
       complaintId: (r.complaint_id as string) ?? undefined,
     }));
-  } catch {
-    return [];
+  } catch (error) {
+    console.error("Reading notifications failed:", error);
+    throw new Error("Notifications could not be read.");
   }
 }
 
@@ -408,14 +412,15 @@ export async function getAuditTrail(): Promise<AuditEntry[]> {
 }
 /** Account ownership is kept server-side and never serialized into staff UI data. */
 export async function getResidentComplaintIds(userId: string): Promise<Set<string>> {
-  if (!userId || (await readState()) !== "live") return new Set();
+  if (!userId) return new Set();
+  if ((await readState()) !== "live") throw new Error("Complaint ownership could not be read.");
   try {
     const sql = getSql()!;
     const rows = await sql`SELECT id FROM complaints WHERE resident_user_id = ${userId}`;
     return new Set(rows.map((row) => String(row.id)));
   } catch (error) {
     console.error("Reading resident complaint ownership failed:", error);
-    return new Set();
+    throw new Error("Complaint ownership could not be read.");
   }
 }
 
@@ -435,7 +440,7 @@ export async function getComplaintRegister(options: {
   try {
     // A single aggregate counts all scoped rows and those matching the filters.
     const counts = await sql`
-      SELECT count(*)::int AS total, count(*) FILTER (WHERE
+      SELECT count(*)::int AS total, count(*) FILTER (WHERE c.status = 'Assigned')::int AS legacy_assigned, count(*) FILTER (WHERE
         (${query} = '' OR strpos(lower(c.title), ${query}) > 0 OR strpos(lower(c.tracking_number), ${query}) > 0
           OR strpos(lower(coalesce(c.previous_tracking_number, '')), ${query}) > 0
           OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
@@ -465,12 +470,14 @@ export async function getComplaintRegister(options: {
       ORDER BY
         CASE WHEN ${sort} = 'dateFiled:desc' THEN c.date_filed END DESC,
         CASE WHEN ${sort} = 'dateFiled:asc' THEN c.date_filed END ASC,
+        CASE WHEN ${sort} = 'dateFiled:desc' THEN c.created_at END DESC NULLS LAST,
+        CASE WHEN ${sort} = 'dateFiled:asc' THEN c.created_at END ASC NULLS FIRST,
         CASE WHEN ${sort} = 'status:asc' THEN c.status WHEN ${sort} = 'trackingNumber:asc' THEN c.tracking_number
           WHEN ${sort} = 'title:asc' THEN c.title WHEN ${sort} = 'category:asc' THEN c.category
           WHEN ${sort} = 'barangay:asc' THEN b.name END ASC,
         c.id ASC LIMIT 8 OFFSET ${(page - 1) * 8}`;
     complaintsReadFailed = false;
-    return { complaints: (rows as Record<string, unknown>[]).map(mapComplaint), total, matched, page, categories };
+    return { complaints: (rows as Record<string, unknown>[]).map(mapComplaint), total, matched, page, categories, hasLegacyAssigned: Number(counts[0].legacy_assigned) > 0 };
   } catch (error) {
     console.error("Reading complaint register failed:", error);
     complaintsReadFailed = true;

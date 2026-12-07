@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { RefreshRecords } from "@/components/ui/refresh-records";
 import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import Link from "next/link";
 import {
   FilePlus2,
   Inbox,
   ClipboardCheck,
-  UserCheck,
+  CalendarClock,
   Loader,
   CheckCircle2,
   Eye,
@@ -40,7 +41,7 @@ export default async function BarangayOverviewPage() {
   const session = await getSession();
   const scope = scopeFor(session);
   const [allComplaints, barangays] = await Promise.all([
-    getComplaints(scope.kind === "barangay" ? { barangayId: scope.barangayId ?? "" } : {}),
+    getComplaints(scope.kind === "barangay" ? { barangayId: scope.barangayId ?? "", strict: true } : { strict: true }),
     getBarangays(),
   ]);
   const local = scopeComplaints(scope, allComplaints);
@@ -50,7 +51,7 @@ export default async function BarangayOverviewPage() {
   const barangayName = barangay?.name ?? "your barangay";
   const newComplaints = local.filter((c) => c.status === "Submitted");
   const underReview = local.filter((c) => c.status === "Under Review");
-  const assigned = local.filter((c) => c.status === "Assigned");
+  const scheduled = local.filter((c) => c.status === "Hearing Scheduled");
   const inProgress = local.filter((c) => c.status === "In Progress");
   // "Resolved" and "Closed" are both finished work: a closed case needed no
   // further action, and counting only the first left a card that read 0 while
@@ -68,7 +69,7 @@ export default async function BarangayOverviewPage() {
     )
   );
   const statusData = Object.entries(statusColors).map(([status, color]) => ({
-    status,
+    status: status === "Assigned" ? "Assigned (legacy)" : status,
     color,
     count: local.filter((c) => c.status === status).length,
   }));
@@ -85,6 +86,7 @@ export default async function BarangayOverviewPage() {
             : "No barangay is assigned to this account yet."
         }
       >
+        <RefreshRecords />
         <Link href="/admin/complaints/new">
           <Button>
             <FilePlus2 size={16} aria-hidden="true" />
@@ -96,7 +98,7 @@ export default async function BarangayOverviewPage() {
       <StatRow columns={5}>
         <Stat label="New Complaints" value={newComplaints.length} detail="Awaiting review" icon={Inbox} accent="blue" />
         <Stat label="Under Review" value={underReview.length} detail="Being validated" icon={ClipboardCheck} accent="gold" />
-        <Stat label="Assigned" value={assigned.length} detail="Ready for action" icon={UserCheck} accent="blue" />
+        <Stat label="Hearings Scheduled" value={scheduled.length} detail="Parties to be heard" icon={CalendarClock} accent="blue" />
         <Stat label="In Progress" value={inProgress.length} detail="Ongoing action" icon={Loader} accent="gold" />
         <Stat label="Resolved" value={resolved.length} detail="Resolved or closed" icon={CheckCircle2} accent="green" />
       </StatRow>

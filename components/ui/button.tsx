@@ -13,7 +13,7 @@ const base =
   // Named properties only: `transition-all` also animates width, height and
   // layout, which stutter on a low-end Android. A press is a 1px sink — the
   // control acknowledges the finger without bouncing away from it.
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,transform] duration-100 active:translate-y-px disabled:cursor-not-allowed disabled:bg-[var(--gray-100)] disabled:text-[var(--gray-400)] disabled:border-[var(--gray-200)] disabled:shadow-none disabled:active:translate-y-0";
+  "inline-flex max-w-full items-center justify-center gap-2 rounded-md font-semibold text-center leading-snug select-none [&_svg]:shrink-0 transition-[background-color,border-color,color,box-shadow,transform] duration-100 active:translate-y-px disabled:cursor-not-allowed disabled:bg-[var(--gray-100)] disabled:text-[var(--gray-400)] disabled:border-[var(--gray-200)] disabled:shadow-none disabled:active:translate-y-0";
 
 const variants: Record<Variant, string> = {
   primary:
@@ -30,10 +30,10 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  xs: "h-7 px-2.5 text-[12.5px]",
-  sm: "h-8 px-3 text-[13px]",
-  md: "h-9 px-3.5 text-[13px]",
-  lg: "h-10 px-4 text-[14px]",
+  xs: "min-h-11 px-3 py-2 text-[13px] sm:min-h-7 sm:px-2.5 sm:py-1 sm:text-[12.5px]",
+  sm: "min-h-11 px-3.5 py-2 text-[13px] sm:min-h-8 sm:px-3 sm:py-1",
+  md: "min-h-11 px-4 py-2 text-[14px] sm:min-h-9 sm:px-3.5 sm:py-1.5 sm:text-[13px]",
+  lg: "min-h-11 px-4 py-2 text-[14px] sm:min-h-10 sm:py-2",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

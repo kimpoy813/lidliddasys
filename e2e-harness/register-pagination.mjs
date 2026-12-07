@@ -20,9 +20,13 @@ for(let i=0;i<12;i++) {
   if (filed.json?.ok) titles.push({ title, ...filed.json });
 }
 check('created twelve test records',titles.length===12);
+
 function cards(html) { return [...new JSDOM(html, { url: base }).window.document.querySelectorAll('section[aria-label="Complaint records"] article')].map(el=>el.textContent); }
 const q=encodeURIComponent(`Pagination ${stamp}`);
-let result=await call(`/admin/complaints?q=${q}&sort=title%3Aasc`,{cookies:admin});
+let result=await call(`/admin/complaints?q=${q}`,{cookies:admin});
+let newest=cards(result.text);
+check('newest same-day filings appear first',newest.length===8 && newest.every((row,i)=>row.includes(titles[11-i].title)));
+result=await call(`/admin/complaints?q=${q}&sort=title%3Aasc`,{cookies:admin});
 let rows=cards(result.text);
 check('first page contains eight sorted matching records',rows.length===8 && rows[0].includes(titles[0].title) && rows[7].includes(titles[7].title));
 result=await call(`/admin/complaints?q=${q}&sort=title%3Aasc&page=2`,{cookies:admin}); rows=cards(result.text);
@@ -39,6 +43,18 @@ if (token) {
  await call('/api/auth/sign-in',{cookies:staff,body:{email:`paginate-${stamp}@example.com`,password}});
  result=await call(`/admin/complaints?q=${q}&barangay=brgy-angad&sort=title%3Aasc`,{cookies:staff}); rows=cards(result.text);
  check('barangay staff cannot widen scope with a filter',rows.length===6 && rows.every((row,i)=>row.includes(titles[i*2].title)));
+ const own=await call(`/admin/complaints?q=${q}`,{cookies:staff});
+ check('own barangay latest filings are visible in newest order',cards(own.text).length===6 && cards(own.text).every((row,i)=>row.includes(titles[10-i*2].title)));
+ const filingBody={complainantName:'Visibility Tester',contact:'0917',address:'Lidlidda',category:'Waste Management',description:'Testing visibility and targeted notifications.',incidentDate:'2026-01-01',location:'Main street',channel:'Walk-in'};
+ const ownFiling=await call('/api/complaints',{cookies:admin,body:{...filingBody,title:`Own visibility ${stamp}`,barangayId:'brgy-poblacion'}});
+ const otherFiling=await call('/api/complaints',{cookies:admin,body:{...filingBody,title:`Other visibility ${stamp}`,barangayId:'brgy-angad'}});
+ check('new filings accepted after staff account creation',ownFiling.json?.ok && otherFiling.json?.ok);
+ const notifications=await call('/api/notifications',{cookies:staff});
+ check('notification sent only for staff barangay',notifications.json?.notifications?.some(n=>n.complaintId===ownFiling.json?.id) && !notifications.json?.notifications?.some(n=>n.complaintId===otherFiling.json?.id));
+ const refreshed=await call('/admin/complaints',{cookies:staff});
+ check('newly filed own complaint appears in staff register',refreshed.text.includes(`Own visibility ${stamp}`) && !refreshed.text.includes(`Other visibility ${stamp}`));
+ const overview=await call('/admin/barangay',{cookies:staff});
+ check('barangay overview does not expose other barangay test records',!overview.text.includes(titles[11].title));
 } else console.log('SKIP barangay scope test: barangay already has an administrator');
 const email=`paginate-resident-${stamp}@example.com`;
 await call('/api/users',{body:{firstName:'Hearing',lastName:'Resident',email,password}});

@@ -19,7 +19,12 @@ export async function GET(request: Request) {
   const ids = url.searchParams.get("ids");
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");
-  let complaints = await getComplaints();
+  let complaints: Awaited<ReturnType<typeof getComplaints>>;
+  try {
+    complaints = await getComplaints({ barangayId: guarded.session.role === "barangay_admin" ? guarded.session.barangayId ?? "" : undefined, strict: true });
+  } catch {
+    return new Response("Complaint records could not be read. Please try again.", { status: 503 });
+  }
   if (guarded.session.role === "barangay_admin") {
     complaints = complaints.filter((c) => c.barangayId === guarded.session.barangayId);
   }

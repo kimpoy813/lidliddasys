@@ -18,7 +18,7 @@ export function NotificationsList({ initial, workspace = "admin" }: { initial: N
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const [items, setItems] = useState(initial);
+  const items = initial;
   const unread = items.filter((n) => !n.read).length;
 
   async function persist(payload: { ids?: string[]; all?: boolean }) {
@@ -31,7 +31,6 @@ export function NotificationsList({ initial, workspace = "admin" }: { initial: N
         body: JSON.stringify(payload),
       });
       if (!response.ok) throw new Error("Could not mark notifications as read. Please try again.");
-      setItems((prev) => prev.map((n) => payload.all || payload.ids?.includes(n.id) ? { ...n, read: true } : n));
       router.refresh();
     } catch {
       setError("Could not mark notifications as read. Please try again.");

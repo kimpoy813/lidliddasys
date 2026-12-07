@@ -530,12 +530,7 @@ export function OrdinanceManager({
                     <td>
                       <OrdinanceStatusBadge status={o.status} />
                     </td>
-                    {/* The actions must be direct children of the cell: every
-                        right-edge tooltip rule is keyed off `.tip:last-child`
-                        inside a `td.text-right`, and a wrapper element makes
-                        those selectors unmatchable. A `<div>` here is what put
-                        the edit bubble 124px past the card's edge. Spacing is
-                        restored by `.data-table td.text-right .tip + .tip`. */}
+                    {/* Direct children keep action spacing consistent. */}
                     <td className="whitespace-nowrap text-right">
                       <RowActionButton
                         label={`Edit ${o.number}`}

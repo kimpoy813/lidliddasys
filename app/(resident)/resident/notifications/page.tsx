@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/session-server";
+import { RefreshRecords } from "@/components/ui/refresh-records";
 import { getNotifications } from "@/lib/repository";
 import { NotificationsList } from "@/components/admin/notifications-list";
 
@@ -13,6 +14,7 @@ export default async function ResidentNotificationsPage() {
         <h1 className="text-[24px] font-semibold text-text-primary">Notifications</h1>
         <p className="mt-1 text-[14px] text-text-secondary">Updates on complaints linked to your account.</p>
       </div>
+      <RefreshRecords />
       <NotificationsList initial={notifications} workspace="resident" />
     </div>
   );

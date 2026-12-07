@@ -124,7 +124,17 @@ function query(text, values = []) {
       await db.exec(`CREATE OR REPLACE FUNCTION test_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'simulated audit failure'; END $$;
         CREATE TRIGGER test_fail_audit BEFORE INSERT ON audit_trail FOR EACH ROW EXECUTE FUNCTION test_fail_audit();`);
     }
-    return db.query(text, values);
+    const result = await db.query(text, values);
+    // Test-only fixture: emulate a record and timeline written by an older release.
+    if (process.env.BARA_PGLITE_LEGACY_ASSIGNED === "1" && !g.__BARA_LEGACY_ASSIGNED_FIXTURE &&
+        /WITH created AS[\s\S]*INSERT INTO complaints/.test(text) && result.rows[0]?.id) {
+      g.__BARA_LEGACY_ASSIGNED_FIXTURE = true;
+      const id = result.rows[0].id;
+      await db.query("UPDATE complaints SET status = 'Assigned' WHERE id = $1", [id]);
+      await db.query(`INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
+        VALUES ($1, $2, '2026-01-01 00:00', 'Assigned', 'Legacy assignment', 'Historical entry', 'Test staff', 'barangay_admin')`, [id + '-legacy', id]);
+    }
+    return result;
   }).then((r) => r.rows);
 }
 

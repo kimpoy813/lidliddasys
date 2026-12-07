@@ -1,8 +1,9 @@
 "use client";
 
+import { RefreshRecords } from "@/components/ui/refresh-records";
 import { useState } from "react";
 import Link from "next/link";
-import { Download, Eye, FilePlus2, Printer } from "lucide-react";
+import { ChevronDown, Download, Eye, FilePlus2, Printer, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
@@ -13,8 +14,8 @@ const statuses = ["Submitted", "Under Review", "Assigned", "Hearing Scheduled", 
 const sorts = [["dateFiled:desc", "Newest filed first"], ["dateFiled:asc", "Oldest filed first"], ["status:asc", "Status"], ["trackingNumber:asc", "Tracking number"], ["title:asc", "Complaint title"], ["category:asc", "Category"], ["barangay:asc", "Barangay"]];
 type Filters = { q: string; barangay: string; category: string; status: string; channel: string; sort: string };
 
-export function ComplaintsClientView({ complaints, barangays, categories, filters, total, matched, page }: {
-  complaints: Complaint[]; barangays: Barangay[]; categories: string[]; filters: Filters; total: number; matched: number; page: number;
+export function ComplaintsClientView({ complaints, barangays, categories, filters, total, matched, page, hasLegacyAssigned }: {
+  complaints: Complaint[]; barangays: Barangay[]; categories: string[]; filters: Filters; total: number; matched: number; page: number; hasLegacyAssigned: boolean;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [selectionPage, setSelectionPage] = useState(`${JSON.stringify(filters)}:${page}`);
@@ -28,20 +29,29 @@ export function ComplaintsClientView({ complaints, barangays, categories, filter
     return `/admin/complaints?${query}`;
   }
   const allSelected = complaints.length > 0 && complaints.every(c => selected.has(c.id));
-  const control = "space-y-1 text-[13px] text-text-secondary";
+  const control = "space-y-1 text-[13px] font-medium text-text-secondary";
+  const activeFilters = [filters.q, ...[filters.barangay, filters.category, filters.status, filters.channel].filter(v => v !== "All"), filters.sort !== "dateFiled:desc" ? filters.sort : ""].filter(Boolean).length;
   return <div className="space-y-5">
     <div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-[24px] font-semibold text-text-primary">Complaints</h1><p className="mt-1 text-[14px] text-text-muted">Review and monitor records from every submission channel.</p></div>
-      <div className="flex flex-wrap gap-2"><Link href="/admin/complaints/new" className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium"><FilePlus2 size={15} />Record walk-in</Link><a href="/api/export/complaints" download className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium"><Download size={15} />Export all CSV</a></div></div>
-    <form action="/admin/complaints" method="get" className="rounded-lg border border-border-tint bg-tint-50 p-4">
+      <div className="flex flex-wrap gap-2"><RefreshRecords /><Link href="/admin/complaints/new" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold shadow-xs transition-colors hover:bg-tint-50"><FilePlus2 size={15} />Record walk-in</Link><a href="/api/export/complaints" download className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold shadow-xs transition-colors hover:bg-tint-50"><Download size={15} />Export all CSV</a></div></div>
+    <details className="group rounded-xl border border-border-tint bg-tint-50">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-4 py-3 text-[14px] font-semibold text-text-primary [&::-webkit-details-marker]:hidden">
+        <SlidersHorizontal size={16} className="text-brand-blue" aria-hidden="true" />
+        Search, filter &amp; sort
+        {activeFilters > 0 && <span className="rounded-full bg-accent-100 px-2 py-0.5 text-[12px] text-accent-700">{activeFilters} active</span>}
+        <ChevronDown size={16} className="ml-auto text-text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+    <form action="/admin/complaints" method="get" className="border-t border-border-tint p-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <label className={control}>Search<Input name="q" type="search" defaultValue={filters.q} placeholder="Title, tracking number, name or person named" maxLength={200} /></label>
         <label className={control}>Category<Select name="category" defaultValue={filters.category}><option value="All">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}</Select></label>
-        <label className={control}>Status<Select name="status" defaultValue={filters.status}><option value="All">All statuses</option>{statuses.map(c => <option key={c}>{c}</option>)}</Select></label>
+        <label className={control}>Status<Select name="status" defaultValue={filters.status}><option value="All">All statuses</option>{statuses.filter(c => c !== "Assigned" || hasLegacyAssigned || filters.status === "Assigned").map(c => <option value={c} key={c}>{c === "Assigned" ? "Assigned (legacy)" : c}</option>)}</Select></label>
         <label className={control}>Channel<Select name="channel" defaultValue={filters.channel}><option value="All">All channels</option><option>Online</option><option>Walk-in</option></Select></label>
         {barangays.length > 1 && <label className={control}>Barangay<Select name="barangay" defaultValue={filters.barangay}><option value="All">All barangays</option>{barangays.map(b => <option value={b.id} key={b.id}>{b.name}</option>)}</Select></label>}
         <label className={control}>Sort by<Select name="sort" defaultValue={filters.sort}>{sorts.filter(s => s[0] !== "barangay:asc" || barangays.length > 1).map(([v, label]) => <option value={v} key={v}>{label}</option>)}</Select></label>
       </div><div className="mt-4 flex flex-wrap items-center gap-3"><Button type="submit">Apply filters</Button><Link href="/admin/complaints" className="text-[14px] font-medium text-brand-blue underline">Clear filters</Link><p role="status" className="text-[14px] text-text-secondary">{matched} of {total} records</p></div>
     </form>
+    </details>
     {selected.size > 0 && <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3"><p>{selected.size} selected on this page</p><a href={`/api/export/complaints?ids=${encodeURIComponent([...selected].join(","))}`} download className="text-brand-blue underline">Export selected</a><Button type="button" variant="ghost" onClick={() => setSelected(new Set())}>Clear selection</Button></div>}
     <section aria-label="Complaint records" className="space-y-3">
       {complaints.length > 0 && <label className="inline-flex min-h-10 items-center gap-2 text-[14px]"><input type="checkbox" className="h-5 w-5" checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(complaints.map(c => c.id)))} /> Select records on this page</label>}

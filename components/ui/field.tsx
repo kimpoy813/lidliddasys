@@ -5,15 +5,8 @@ import type {
   TextareaHTMLAttributes,
 } from "react";
 
-/**
- * Form fields.
- *
- * A field on a paper form is a ruled box, not a floating pill. The control is
- * 3px cornered, sits on the sheet with a 1px rule, and darkens its rule on
- * hover. Focus is a 2px marine ring, which clears 3:1 on every paper step.
- */
 const baseInput =
-  "min-w-0 w-full rounded-sm border border-border-strong bg-surface px-3 text-[16px] sm:text-[14px] text-text-primary transition-[color,box-shadow,border-color] duration-100 placeholder:text-text-faint hover:border-[var(--ink-400)] focus:border-accent-600 focus:outline-none focus:ring-[3px] focus:ring-[var(--accent-500)]/18 disabled:cursor-not-allowed disabled:bg-[var(--paper-50)] disabled:text-disabled-text aria-[invalid=true]:border-[var(--stamp-600)] aria-[invalid=true]:ring-[3px] aria-[invalid=true]:ring-[var(--stamp-200)]";
+  "min-w-0 w-full rounded-md border border-border-strong bg-surface px-3 text-[16px] sm:text-[14px] text-text-primary shadow-xs transition-[color,box-shadow,border-color] duration-100 placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 disabled:cursor-not-allowed disabled:bg-[var(--gray-50)] disabled:text-disabled-text aria-[invalid=true]:border-brand-red aria-[invalid=true]:ring-[3px] aria-[invalid=true]:ring-[var(--danger-600)]/10";
 
 export function Label({
   children,
@@ -31,16 +24,12 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      className={`mb-1.5 block text-[12.5px] font-semibold leading-5 text-text-primary ${className}`}
+      className={`mb-1.5 block text-[13px] font-medium leading-5 text-text-primary ${className}`}
     >
       {children}
-      {required && (
-        <span className="ml-0.5 text-[var(--stamp-600)]" aria-hidden="true">
-          *
-        </span>
-      )}
+      {required && <span className="ml-0.5 text-brand-red">*</span>}
       {optional && (
-        <span className="ml-1.5 text-[11.5px] font-normal text-text-muted">
+        <span className="ml-1.5 text-[12.5px] font-normal text-text-muted">
           Optional
         </span>
       )}
@@ -49,13 +38,13 @@ export function Label({
 }
 
 export function FieldHint({ children }: { children: ReactNode }) {
-  return <p className="mt-1.5 text-[12px] leading-5 text-text-muted">{children}</p>;
+  return <p className="mt-1.5 text-[12.5px] leading-5 text-text-muted">{children}</p>;
 }
 
 export function FieldError({ children }: { children: ReactNode }) {
   return (
     <p
-      className="mt-1.5 flex items-center gap-1.5 text-[12px] font-medium leading-5 text-[var(--stamp-700)]"
+      className="mt-1.5 flex items-center gap-1.5 text-[12.5px] font-medium leading-5 text-brand-red"
       role="alert"
     >
       {children}
@@ -63,6 +52,12 @@ export function FieldError({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * `ref` is passed through: a dialog moves focus to the first field by querying
+ * the panel, but a page that needs to select or scroll a specific input (the
+ * one-time invitation link, for instance) should not have to reach for
+ * `document.getElementById`.
+ */
 export const Input = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement>
@@ -119,17 +114,17 @@ export function Checkbox({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; description?: string }) {
   return (
-    <label htmlFor={id} className="grid cursor-pointer grid-cols-[auto_1fr] items-start gap-2.5">
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5">
       <input
         id={id}
         type="checkbox"
-        className="h-5 w-5 shrink-0 cursor-pointer rounded-[2px] border-border-strong accent-[var(--accent-600)] sm:h-4 sm:w-4"
+        className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer sm:h-4 sm:w-4 rounded-[4px] border-border-strong accent-[var(--accent-600)]"
         {...props}
       />
-      <span className="min-w-0">
-        <span className="block text-[13.5px] leading-5 text-text-primary">{label}</span>
+      <span>
+        <span className="block text-[13px] leading-5 text-text-primary">{label}</span>
         {description && (
-          <span className="mt-0.5 block text-[12px] leading-5 text-text-muted">
+          <span className="mt-0.5 block text-[12.5px] leading-5 text-text-muted">
             {description}
           </span>
         )}

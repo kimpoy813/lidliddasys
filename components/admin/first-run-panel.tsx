@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Check,
 } from "lucide-react";
-import { BaraActionMark } from "@/components/brand/mark";
+import { MunicipalSeal } from "@/components/brand/seal";
 import { Marker } from "@/components/ui/page";
 
 /**
@@ -65,11 +65,11 @@ export function FirstRunPanel({
   return (
     <section
       aria-labelledby="first-run-heading"
-      className="rise overflow-hidden border border-border bg-surface"
+      className="rise overflow-hidden rounded-lg border border-border bg-surface shadow-xs"
     >
       <div className="flex flex-col gap-5 border-b border-border-tint bg-tint-25 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <BaraActionMark size={46} />
+          <MunicipalSeal size={52} />
           <div>
             <h2
               id="first-run-heading"
@@ -83,7 +83,7 @@ export function FirstRunPanel({
             </p>
           </div>
         </div>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-sm border border-border-tint bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-secondary">
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-border-tint bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-secondary shadow-xs">
           <ShieldCheck size={13} aria-hidden="true" className="text-[var(--success-600)]" />
           Ready to receive filings
         </span>
@@ -93,9 +93,9 @@ export function FirstRunPanel({
         {steps.map((step, i) => (
           <li key={step.title} className="flex items-start gap-3.5 px-5 py-4">
             <span
-              className={`mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] text-[11.5px] font-semibold ${
+              className={`mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold ${
                 step.done
-                  ? "bg-[var(--success-600)] text-[var(--paper-25)]"
+                  ? "bg-[var(--success-600)] text-white"
                   : "border border-border-strong bg-surface text-text-secondary"
               }`}
               aria-hidden="true"
@@ -111,7 +111,7 @@ export function FirstRunPanel({
               </p>
               <Link
                 href={step.href}
-                className="group mt-1.5 inline-flex items-center gap-1 text-[13.5px] font-medium text-accent-700 hover:underline"
+                className="group mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
               >
                 {step.action}
                 <ArrowRight

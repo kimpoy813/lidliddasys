@@ -13,6 +13,7 @@ import {
   Printer,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
+import { Marker } from "@/components/ui/page";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { Button } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
@@ -76,8 +77,7 @@ export default async function BarangayOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Barangay office"
-        title="Overview"
+        title="Barangay Overview"
         description={
           barangay
             ? `Barangay ${barangay.name} · ${local.length} ${
@@ -90,7 +90,7 @@ export default async function BarangayOverviewPage() {
         <Link href="/admin/complaints/new">
           <Button>
             <FilePlus2 size={16} aria-hidden="true" />
-            Record a walk-in complaint
+            Record Walk-in Complaint
           </Button>
         </Link>
       </PageHeader>
@@ -104,32 +104,31 @@ export default async function BarangayOverviewPage() {
       </StatRow>
 
       {/* Priority work area: actionable complaint records */}
-      <section className="overflow-hidden border border-border bg-surface">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border bg-tint-25 px-4 py-2.5">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
-            <h2 className="text-[13px] font-semibold text-text-primary">
-              Waiting on the barangay
+            <h2 className="text-[15px] font-semibold text-text-primary">
+              Complaints requiring attention
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-text-muted">
-              New, under review, and cases with a hearing set
+            <p className="mt-0.5 text-[13px] text-text-muted">
+              Newly submitted, under review, and complaints waiting on a hearing
             </p>
           </div>
           <Link
             href="/admin/complaints"
-            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-accent-700 hover:underline"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
           >
             View all records
           </Link>
         </div>
         {attention.length === 0 ? (
           <div className="px-5 py-12 text-center">
-            <CheckCircle2 size={26} className="mx-auto text-[var(--success-700)]" aria-hidden="true" />
-            <p className="mt-3 text-[13.5px] font-semibold text-text-primary">
-              Nothing is waiting
+            <CheckCircle2 size={26} className="mx-auto text-brand-green" aria-hidden="true" />
+            <p className="mt-3 text-[14px] font-medium text-text-primary">
+              No complaints require attention
             </p>
-            <p className="mt-1 text-[12.5px] text-text-muted">
-              Every record in {barangayName} has been picked up. New filings appear here
-              the moment they arrive.
+            <p className="mt-1 text-[13px] text-text-muted">
+              Nothing in Barangay {barangayName} is waiting for a first action.
             </p>
           </div>
         ) : (
@@ -137,11 +136,11 @@ export default async function BarangayOverviewPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Reference</th>
-                  <th>Complaint</th>
+                  <th>Tracking Number</th>
+                  <th>Complaint Title</th>
                   <th>Category</th>
-                  <th>Filed</th>
-                  <th>Updated</th>
+                  <th>Date Filed</th>
+                  <th>Last Updated</th>
                   <th>Status</th>
                   <th className="text-right">Actions</th>
                 </tr>
@@ -149,15 +148,15 @@ export default async function BarangayOverviewPage() {
               <tbody>
                 {attention.map((c) => (
                   <tr key={c.id}>
-                    <td className="num font-medium text-accent-700">
+                    <td className="tnum font-medium text-brand-blue">
                       <Link href={`/admin/complaints/${c.id}`} className="hover:underline">
                         {c.trackingNumber}
                       </Link>
                     </td>
                     <td className="max-w-[280px] truncate">{c.title}</td>
                     <td className="text-text-secondary">{c.category}</td>
-                    <td className="num text-text-secondary">{c.dateFiled}</td>
-                    <td className="num text-text-secondary">{c.updatedAt}</td>
+                    <td className="tnum text-text-secondary">{c.dateFiled}</td>
+                    <td className="tnum text-text-secondary">{c.updatedAt}</td>
                     <td>
                       <StatusBadge status={c.status} />
                     </td>
@@ -187,13 +186,13 @@ export default async function BarangayOverviewPage() {
 
       <div className="grid xl:grid-cols-[1.4fr_1fr] gap-6">
         {/* Recent activity */}
-        <section className="border border-border bg-surface">
-          <div className="border-b border-border bg-tint-25 px-4 py-2.5">
-            <h2 className="text-[13px] font-semibold text-text-primary">
-              Recent activity
+        <section className="rounded-lg border border-border bg-surface shadow-xs">
+          <div className="px-4 py-3 border-b border-border">
+            <h2 className="text-[15px] font-semibold text-text-primary">
+              Recent complaint activity
             </h2>
           </div>
-          <ul className="divide-y divide-[var(--border)]">
+          <ul className="divide-y divide-[#F2F4F7]">
             {local
               .flatMap((c) =>
                 c.timeline.map((t) => ({ ...t, trackingNumber: c.trackingNumber, complaintId: c.id }))
@@ -201,25 +200,24 @@ export default async function BarangayOverviewPage() {
               .sort((a, b) => b.date.localeCompare(a.date))
               .slice(0, 6)
               .map((entry, i) => (
-                <li key={`${entry.id}-${i}`} className="flex gap-3 px-4 py-3">
-                  <span
-                    className="mt-[7px] h-[7px] w-[7px] shrink-0 rounded-[1px] bg-accent-600"
-                    aria-hidden="true"
-                  />
+                <li key={`${entry.id}-${i}`} className="px-5 py-3.5 flex gap-3.5">
+                  <Marker>
+                    <span className="h-2 w-2 rounded-full bg-brand-blue" aria-hidden="true" />
+                  </Marker>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <p className="text-[13px] font-medium text-text-primary">
+                      <p className="text-[14px] font-medium text-text-primary">
                         {entry.title}
                       </p>
-                      <span className="num text-[12.5px] text-text-faint">
+                      <span className="tnum text-[12.5px] text-text-muted">
                         {entry.date}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[13px] leading-relaxed text-text-secondary">
+                    <p className="mt-0.5 text-[13px] text-text-secondary">
                       {entry.description}
                     </p>
                     <p className="mt-1 text-[12.5px] text-text-muted">
-                      <Link href={`/admin/complaints/${entry.complaintId}`} className="ref text-accent-700 hover:underline">
+                      <Link href={`/admin/complaints/${entry.complaintId}`} className="tnum text-brand-blue hover:underline">
                         {entry.trackingNumber}
                       </Link>{" "}
                       · {entry.actor} ({entry.actorRole})
@@ -236,33 +234,33 @@ export default async function BarangayOverviewPage() {
           empty; a hearing is the one stage where the barangay is waiting on
           other people, and its date is the fact the hall is asked about.
         */}
-        <section className="border border-border bg-surface">
-          <div className="border-b border-border bg-tint-25 px-4 py-2.5">
-            <h2 className="text-[13px] font-semibold text-text-primary">
+        <section className="rounded-lg border border-border bg-surface shadow-xs">
+          <div className="px-4 py-3 border-b border-border">
+            <h2 className="text-[15px] font-semibold text-text-primary">
               Hearings called
             </h2>
           </div>
           {hearings.length === 0 ? (
-            <p className="px-4 py-6 text-[13px] leading-relaxed text-text-muted">
+            <p className="px-5 py-8 text-[14px] leading-relaxed text-text-muted">
               No hearing has been called in {barangayName}. When a complaint needs
               both sides heard, set the stage to Hearing Scheduled and the date
               appears here.
             </p>
           ) : (
-            <ul className="divide-y divide-[var(--border)]">
+            <ul className="divide-y divide-[#F2F4F7]">
               {hearings.map((c) => (
-                <li key={c.id} className="px-4 py-3">
+                <li key={c.id} className="px-5 py-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <Link
                       href={`/admin/complaints/${c.id}`}
-                      className="ref text-[12.5px] font-medium text-accent-700 hover:underline"
+                      className="tnum text-[13px] font-medium text-brand-blue hover:underline"
                     >
                       {c.trackingNumber}
                     </Link>
                     <StatusBadge status={c.status} />
                   </div>
-                  <p className="mt-1 truncate text-[13px] text-text-primary">{c.title}</p>
-                  <p className="num mt-1 text-[12.5px] text-text-secondary">
+                  <p className="mt-1 text-[14px] text-text-primary truncate">{c.title}</p>
+                  <p className="mt-1 tnum text-[13px] text-text-secondary">
                     {c.hearingAt ?? "Date not set"}
                   </p>
                   <p className="mt-0.5 text-[12.5px] text-text-muted">

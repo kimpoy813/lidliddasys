@@ -75,13 +75,13 @@ export function CategoryBarChart({
     <ul className="space-y-3">
       {data.map((row) => (
         <li key={row.category}>
-          <div className="flex items-center justify-between gap-3 text-[13.5px]">
+          <div className="flex items-center justify-between gap-3 text-[13px]">
             <span className="text-text-secondary truncate">{row.category}</span>
             <span className="tnum font-medium text-text-primary shrink-0">{row.count}</span>
           </div>
-          <div className="mt-1.5 h-2 rounded-sm bg-tint-50 overflow-hidden">
+          <div className="mt-1.5 h-2 rounded-md bg-tint-100 overflow-hidden">
             <div
-              className="h-full rounded-sm bg-accent-600"
+              className="h-full rounded-md bg-brand-blue"
               style={{ width: `${(row.count / max) * 100}%` }}
             />
           </div>
@@ -104,16 +104,16 @@ export function BarangayBarChart({
         .sort((a, b) => b.total - a.total)
         .map((row) => (
           <li key={row.barangay} className="flex items-center gap-3">
-            <span className="w-[104px] shrink-0 text-[13.5px] text-text-secondary truncate">
+            <span className="w-[104px] shrink-0 text-[13px] text-text-secondary truncate">
               {row.barangay}
             </span>
-            <div className="flex-1 h-2.5 rounded-sm bg-tint-50 overflow-hidden">
+            <div className="flex-1 h-2.5 rounded-md bg-tint-100 overflow-hidden">
               <div
-                className="h-full rounded-sm bg-accent-600"
+                className="h-full rounded-md bg-brand-blue"
                 style={{ width: `${(row.total / max) * 100}%` }}
               />
             </div>
-            <span className="tnum w-5 text-right text-[13.5px] font-medium text-text-primary">
+            <span className="tnum w-5 text-right text-[13px] font-medium text-text-primary">
               {row.total}
             </span>
           </li>
@@ -168,7 +168,7 @@ export function StatusDonut({
       </div>
       <ul className="flex-1 space-y-2">
         {data.map((slice) => (
-          <li key={slice.status} className="flex items-center justify-between gap-3 text-[13.5px]">
+          <li key={slice.status} className="flex items-center justify-between gap-3 text-[13px]">
             <span className="flex items-center gap-2 text-text-secondary">
               <span
                 className="h-2.5 w-2.5 rounded-[2px] shrink-0"
@@ -199,7 +199,7 @@ export function StatusDonut({
 export function AgeingChart({ data }: { data: Array<{ bucket: string; count: number }> }) {
   const max = Math.max(1, ...data.map((d) => d.count));
   // Oldest last in the array; the chart reads left-to-right from fresh to stale.
-  const colour = ["var(--accent-600)", "var(--steel-500)", "var(--warning-600)", "var(--stamp-600)"];
+  const colour = ["var(--accent-600)", "var(--steel-500)", "#B54708", "#B42318"];
 
   return (
     <div className="space-y-3">
@@ -210,7 +210,7 @@ export function AgeingChart({ data }: { data: Array<{ bucket: string; count: num
             <span className="w-[104px] shrink-0 text-[12.5px] text-text-secondary">
               {row.bucket}
             </span>
-            <div className="relative h-6 flex-1 overflow-hidden rounded-[3px] bg-tint-50">
+            <div className="relative h-6 flex-1 overflow-hidden rounded-[3px] bg-tint-100">
               <div
                 className="h-full rounded-[3px] transition-[width] duration-500"
                 style={{
@@ -223,7 +223,7 @@ export function AgeingChart({ data }: { data: Array<{ bucket: string; count: num
                 }}
               />
             </div>
-            <span className="tnum w-8 shrink-0 text-right text-[13.5px] font-semibold text-text-primary">
+            <span className="tnum w-8 shrink-0 text-right text-[13px] font-semibold text-text-primary">
               {row.count}
             </span>
           </div>

@@ -47,54 +47,54 @@ export default async function PrintComplaintPage({
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   return (
-    <div className="min-h-screen bg-tint-100 py-8 print:bg-white print:py-0">
+    <div className="min-h-screen bg-[#ECEEF2] py-8 print:bg-white print:py-0">
       <PrintControls />
 
-      <article className="mx-auto max-w-[794px] bg-white px-12 py-10 print:shadow-none print:max-w-none print:px-0 print:py-0">
+      <article className="mx-auto max-w-[794px] bg-white px-12 py-10 shadow-md print:shadow-none print:max-w-none print:px-0 print:py-0">
         {/* Institutional letterhead */}
         <header className="text-center">
           <div className="flex items-center justify-center gap-4">
-            <MunicipalSeal size={66} className="shrink-0 rounded-[2px] bg-white" />
+            <MunicipalSeal size={66} className="shrink-0 rounded-full bg-white" />
             <div className="text-left">
-              <p className="text-[12.5px] text-text-secondary">Republic of the Philippines</p>
-              <p className="text-[13px] font-semibold text-ink-800">
+              <p className="text-[12.5px] text-[#526071]">Republic of the Philippines</p>
+              <p className="text-[13px] font-semibold text-brand-navy">
                 Municipality of Lidlidda, Ilocos Sur
               </p>
-              <p className="text-[11px] text-text-secondary">
+              <p className="text-[11px] text-[#526071]">
                 Under the supervision of the DILG Municipal Office
               </p>
             </div>
           </div>
-          <div className="mt-4 h-[2px] bg-[var(--gold-500)]" aria-hidden="true" />
-          <h1 className="mt-5 font-heading text-[19px] font-semibold tracking-[-0.01em] text-ink-800">
+          <div className="mt-4 h-[2px] bg-brand-gold" aria-hidden="true" />
+          <h1 className="mt-5 text-[18px] font-bold tracking-wide text-brand-navy uppercase">
             Complaint Acknowledgment
           </h1>
-          <p className="mt-1 text-[12.5px] text-text-secondary">
+          <p className="mt-1 text-[12.5px] text-[#526071]">
             BaraAction | Community Complaint Handling System
           </p>
         </header>
 
         <section className="mt-7">
-          <div className="flex items-center justify-between border border-[var(--border)] bg-tint-25 px-4 py-3">
+          <div className="flex items-center justify-between border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.06em] text-text-muted">
-                Tracking number
+              <p className="text-[10.5px] uppercase tracking-wider text-[#64748B]">
+                Tracking Number
               </p>
-              <p className="num break-all text-[16px] font-semibold text-accent-700">
+              <p className="tnum break-all text-[16px] font-bold text-brand-blue">
                 {complaint.trackingNumber}
               </p>
             </div>
             <div className="text-right">
-              <p className="font-mono text-[10px] tracking-[0.06em] text-text-muted">
-                Date filed
+              <p className="text-[10.5px] uppercase tracking-wider text-[#64748B]">
+                Date Filed
               </p>
-              <p className="num text-[13px] font-medium text-text-primary">
+              <p className="tnum text-[13px] font-medium text-[#182230]">
                 {complaint.dateFiled}
               </p>
             </div>
           </div>
 
-          <p className="mt-5 text-[12.5px] leading-relaxed text-text-primary">
+          <p className="mt-5 text-[12.5px] leading-relaxed text-[#182230]">
             This is to acknowledge receipt of the complaint described below,
             filed through the BaraAction Community Complaint Handling System.
             The complaint has been recorded and will be reviewed by the
@@ -126,11 +126,11 @@ export default async function PrintComplaintPage({
                     ]
                   : []),
               ].map(([label, value], i) => (
-                <tr key={label} className={i % 2 === 0 ? "bg-tint-25" : ""}>
-                  <th className="w-[170px] border border-[var(--border)] px-3 py-2 text-left font-semibold text-text-secondary align-top">
+                <tr key={label} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
+                  <th className="w-[170px] border border-[#E4E7EC] px-3 py-2 text-left font-semibold text-[#526071] align-top">
                     {label}
                   </th>
-                  <td className="border border-[var(--border)] px-3 py-2 text-text-primary">
+                  <td className="border border-[#E4E7EC] px-3 py-2 text-[#182230]">
                     {value}
                   </td>
                 </tr>
@@ -139,36 +139,36 @@ export default async function PrintComplaintPage({
           </table>
 
           <div className="mt-4">
-            <p className="text-[11px] font-semibold text-text-muted">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
               Complaint Description
             </p>
-            <p className="mt-1.5 border border-[var(--border)] px-3 py-2.5 text-[12.5px] leading-relaxed text-text-primary">
+            <p className="mt-1.5 border border-[#E4E7EC] px-3 py-2.5 text-[12.5px] leading-relaxed text-[#182230]">
               {complaint.description}
             </p>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-8 text-[11px]">
             <div>
-              <p className="text-text-secondary">Received by:</p>
-              <div className="mt-8 border-t border-ink-800 pt-1.5">
-                <p className="font-semibold text-text-primary">
+              <p className="text-[#526071]">Received by:</p>
+              <div className="mt-8 border-t border-[#182230] pt-1.5">
+                <p className="font-semibold text-[#182230]">
                   {barangay?.captain ?? "Barangay Administrator"}
                 </p>
-                <p className="text-text-muted">Barangay {barangay?.name}</p>
+                <p className="text-[#64748B]">Barangay {barangay?.name}</p>
               </div>
             </div>
             <div>
-              <p className="text-text-secondary">Complainant signature:</p>
-              <div className="mt-8 border-t border-ink-800 pt-1.5">
-                <p className="font-semibold text-text-primary">
+              <p className="text-[#526071]">Complainant signature:</p>
+              <div className="mt-8 border-t border-[#182230] pt-1.5">
+                <p className="font-semibold text-[#182230]">
                   {complaint.isAnonymous ? "Anonymous" : complaint.complainantName}
                 </p>
-                <p className="text-text-muted">Signature over printed name</p>
+                <p className="text-[#64748B]">Signature over printed name</p>
               </div>
             </div>
           </div>
 
-          <div className="mt-7 border-t border-[var(--border)] pt-3 text-[10.5px] leading-relaxed text-text-muted">
+          <div className="mt-7 border-t border-[#E4E7EC] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
             <p>
               Please keep this acknowledgment for your records. Present the
               tracking number when following up on your complaint. For inquiries,

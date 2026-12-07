@@ -7,75 +7,97 @@
  *   node e2e-harness/contrast.mjs
  */
 const pairs = [
-  // ---- Paper ground (the 60%) ----
-  ["ink-900 text on page ground", "#141310", "#F6F3EC", 4.5],
-  ["ink-600 secondary on page ground", "#4B4942", "#F6F3EC", 4.5],
-  ["ink-500 muted on page ground", "#6B685C", "#F6F3EC", 4.5],
-  ["ink-500 muted on surface sheet", "#6B685C", "#FFFDF9", 4.5],
-  ["ink-600 secondary on paper-50", "#4B4942", "#FAF8F3", 4.5],
-  ["ink-500 muted on paper-50", "#6B685C", "#FAF8F3", 4.5],
-  ["ink-900 on paper-100", "#141310", "#F4F0E7", 4.5],
-  ["ink-600 on paper-100", "#4B4942", "#F4F0E7", 4.5],
-  ["ink-500 on paper-100", "#6B685C", "#F4F0E7", 4.5],
+  // 60% ground — neutral surfaces
+  ["text on page ground", "#101828", "#F4F7FC", 4.5],
+  ["secondary on page ground", "#475467", "#F4F7FC", 4.5],
+  ["muted on page ground", "#667085", "#F4F7FC", 4.5],
 
-  // ---- Ruled fields (the 30%) ----
-  ["ink-900 on tint-25", "#141310", "#F8F5EF", 4.5],
-  ["ink-600 on tint-25", "#4B4942", "#F8F5EF", 4.5],
-  ["ink-500 on tint-25", "#6B685C", "#F8F5EF", 4.5],
-  ["ink-900 on tint-50", "#141310", "#F4F0E7", 4.5],
-  ["ink-600 on tint-50", "#4B4942", "#F4F0E7", 4.5],
-  ["ink-600 on tint-100", "#4B4942", "#E8E2D5", 4.5],
-  ["accent-700 on tint-100", "#1F3A5F", "#E8E2D5", 4.5],
-  ["accent-700 on accent-50", "#1F3A5F", "#EEF2F8", 4.5],
+  // Hero second line: a mid blue, not the decorative tint step
+  ["hero line 2 on tint-50", "#3A5A98", "#EDF2FA", 4.5],
+  ["hero line 2 on white", "#3A5A98", "#FFFFFF", 4.5],
 
-  // ---- Marine family ----
-  ["accent-600 on white", "#2A4A75", "#FFFFFF", 4.5],
-  ["accent-600 on paper-25", "#2A4A75", "#FDFCFA", 4.5],
-  ["accent-700 on paper-50", "#1F3A5F", "#FAF8F3", 4.5],
-  ["paper-50 on accent-600 (primary button)", "#FAF8F3", "#2A4A75", 4.5],
-  ["paper-50 on accent-700 (button hover)", "#FAF8F3", "#1F3A5F", 4.5],
-  ["accent-600 as UI rule on paper-50", "#2A4A75", "#FAF8F3", 3.0],
-  ["accent-400 chart mark on paper-25", "#6E88AC", "#FDFCFA", 3.0],
-  ["accent-600 chart mark on paper-25", "#2A4A75", "#FDFCFA", 3.0],
+  // 30% — tinted panels and bands
+  ["primary on tint-50", "#101828", "#EDF2FA", 4.5],
+  ["secondary on tint-50", "#475467", "#EDF2FA", 4.5],
+  ["muted on tint-50", "#5D6B80", "#EDF2FA", 4.5],
+  ["primary on tint-100", "#101828", "#E2EAF7", 4.5],
+  ["secondary on tint-100", "#475467", "#E2EAF7", 4.5],
+  ["muted on tint-100", "#59677B", "#E2EAF7", 4.5],
+  ["accent on tint-100", "#1C3E90", "#E2EAF7", 4.5],
+  ["primary on tint-200", "#101828", "#D3E0F3", 4.5],
+  ["secondary on tint-200", "#475467", "#D3E0F3", 4.5],
+  ["muted on tint-200", "#4C5A6E", "#D3E0F3", 4.5],
+  ["accent on tint-200", "#1C3E90", "#D3E0F3", 4.5],
 
-  // ---- The institutional plate: navy field with paper text ----
-  ["paper-50 on navy-800", "#FAF8F3", "#0F1C31", 4.5],
-  ["paper-50 on navy-900 (inset)", "#FAF8F3", "#0A1524", 4.5],
-  ["paper-200 on navy-800 (secondary)", "#E8E2D5", "#0F1C31", 4.5],
-  ["accent-200 on navy-800 (quiet label)", "#C6D5E6", "#0F1C31", 4.5],
-  ["accent-300 on navy-800 (icon)", "#A9BBD3", "#0F1C31", 3.0],
-  ["gold-500 on navy-800 (heritage rule)", "#B08430", "#0F1C31", 3.0],
-  ["gold-500 on navy-900", "#B08430", "#0A1524", 3.0],
-  ["paper-50 on navy-700", "#FAF8F3", "#15263F", 4.5],
-  ["navy-800 on paper-50 (headline ink)", "#0F1C31", "#FAF8F3", 4.5],
-  ["navy-700 on paper-25", "#15263F", "#FDFCFA", 4.5],
-  ["navy-700 chart mark on paper-25", "#15263F", "#FDFCFA", 3.0],
-  // The sidebar redraws focus in paper because the marine ring is not legible
-  // on a navy field.
-  ["paper-50 focus ring on navy-800", "#FAF8F3", "#0F1C31", 3.0],
+  // Footer: the primary button blue, used as a structural field
+  ["footer body on primary", "#D3DCF1", "#2551B8", 4.5],
+  ["footer label on primary", "#D3DCF1", "#2551B8", 4.5],
+  ["footer link on primary", "#DEE5F4", "#2551B8", 4.5],
+  ["footer heading on primary", "#FFFFFF", "#2551B8", 4.5],
+  ["footer demo dot on primary", "#FEC84B", "#2551B8", 3],
 
-  // ---- Stamp: the one saturated hue, state only ----
-  ["stamp-600 on paper-50", "#B23A22", "#FAF8F3", 4.5],
-  ["stamp-700 on paper-50", "#8E2C18", "#FAF8F3", 4.5],
-  ["stamp-700 on stamp-50", "#8E2C18", "#FBEDE9", 4.5],
-  ["paper-25 on stamp-600 (filled refusal)", "#FDFCFA", "#B23A22", 4.5],
+  // Admin sidebar: the primary blue used as a structural field, matching the
+  // footer. Text here never drops below white/85; white/70 and lighter fall
+  // under 4.5:1 on #2551B8 and must not be used for labels.
+  ["sidebar nav label on field", "#DEE5F4", "#2551B8", 4.5],
+  ["sidebar group label on field", "#D3DCF1", "#2551B8", 4.5],
+  ["sidebar icon on field", "#D3DCF1", "#2551B8", 3.0],
+  ["sidebar workspace label on inset", "#E9EEF8", "#3B62BF", 4.5],
+  ["sidebar workspace value on inset", "#FFFFFF", "#3B62BF", 4.5],
+  ["sidebar avatar initial on chip", "#1C3E90", "#FFFFFF", 4.5],
+  ["sidebar focus ring on field", "#FFFFFF", "#2551B8", 3.0],
+  // The field border only has to read as a hairline, not carry meaning.
+  ["sidebar hairline on field", "#C3D6FD", "#2551B8", 3.0],
 
-  // ---- Settled / attention ----
-  ["success-700 on success-50", "#245635", "#EDF4EE", 4.5],
-  ["success-600 chart mark on paper-25", "#2F6B41", "#FDFCFA", 3.0],
-  ["warning-700 on warning-50", "#6E4710", "#FAF2E2", 4.5],
-  ["warning-600 chart mark on paper-25", "#8A5A14", "#FDFCFA", 3.0],
+  // 10% — accent fields and buttons
+  ["white on accent-600", "#FFFFFF", "#2551B8", 4.5],
+  ["white on accent-700", "#FFFFFF", "#1C3E90", 4.5],
+  ["accent-700 on accent-50", "#1C3E90", "#EAF1FE", 4.5],
+  ["accent-600 on white", "#2551B8", "#FFFFFF", 4.5],
 
-  // ---- Information: a notice, never a button ----
-  ["info-700 on info-50", "#1B4753", "#EDF3F5", 4.5],
-  ["info-700 on paper-50", "#1B4753", "#FAF8F3", 4.5],
-  ["info-600 on paper-25", "#245A68", "#FDFCFA", 4.5],
-  ["info-200 rule on paper-25", "#BBD5DB", "#FDFCFA", 1.3],
+  // Semantic states on their own tints
+  ["success-700 on success-50", "#085D3A", "#EAF9F0", 4.5],
+  ["warning-700 on warning-50", "#93370D", "#FFF6E5", 4.5],
+  ["danger-700 on danger-50", "#912018", "#FEF0EF", 4.5],
 
-  // ---- Steel: the quiet series and the hearing chip ----
-  ["steel-600 on paper-25", "#55697E", "#FDFCFA", 4.5],
-  ["steel-500 chart mark on paper-25", "#6B7F94", "#FDFCFA", 3.0],
-  ["tint-300 as hairline on paper-25", "#B9AE99", "#FDFCFA", 1.0],
+  // Non-text: borders and chart strokes need 3:1 against their field
+  ["accent-500 as UI border on tint-100", "#2551B8", "#E2EAF7", 3.0],
+  ["gray-300 as UI border on white", "#D0D5DD", "#FFFFFF", 1.0],
+  ["gray-500 as UI border on white", "#667085", "#FFFFFF", 3.0],
+
+  // 10% — the second blue: informational, never action.
+  // A separate hue family (cyan-leaning, ~201deg) so "you can press this" and
+  // "here is something to know" are never the same colour. Same contrast bar
+  // as any other text, because a notice is read, not glanced at.
+  ["info-700 on info-50", "#0A5A87", "#E8F4FB", 4.5],
+  ["info-700 on info-100", "#0A5A87", "#D1E9F7", 4.5],
+  ["info-700 on white", "#0A5A87", "#FFFFFF", 4.5],
+  ["info-600 on white", "#0B6FA4", "#FFFFFF", 4.5],
+  ["info-700 on page ground", "#0A5A87", "#F4F7FC", 4.5],
+  ["info-200 border on white", "#A7D3EE", "#FFFFFF", 1.4],
+
+  // Navy — the institutional field. DESIGN.md has specified #10184A from the
+  // start; --color-brand-navy pointed at neutral gray-900 until this pass.
+  ["white on navy-800", "#FFFFFF", "#10184A", 4.5],
+  ["navy-800 on white", "#10184A", "#FFFFFF", 4.5],
+  ["white on navy-700 (sidebar inset)", "#FFFFFF", "#172B5C", 4.5],
+  ["navy-700 on tint-50", "#172B5C", "#EDF2FA", 4.5],
+
+  // Steel — the quiet half of the family, for a chart series that must not
+  // compete with the action colour.
+  ["steel-500 chart mark on white", "#4E7CC9", "#FFFFFF", 3.0],
+  ["steel-600 text on white", "#3A62A8", "#FFFFFF", 4.5],
+
+  // The hearing chip: steel text on a bare white chip, with a tint rule that
+  // only has to read as a hairline.
+  ["hearing chip text on white", "#3A62A8", "#FFFFFF", 4.5],
+  ["hearing chip rule on white", "#BACEE9", "#FFFFFF", 1.0],
+
+  // Chart marks — 3:1 against the plot ground is the floor for a data mark.
+  ["accent-400 chart mark on white", "#5E86E0", "#FFFFFF", 3.0],
+  ["accent-600 chart mark on white", "#2551B8", "#FFFFFF", 3.0],
+  ["navy-700 chart mark on white", "#172B5C", "#FFFFFF", 3.0],
+
 ];
 
 function luminance(hex) {

@@ -40,44 +40,35 @@ export default async function ResidentDashboardPage() {
   const needsYou = myComplaints.filter((c) => c.status === "Resolved");
 
   return (
-    <div className="space-y-7 rise">
-      <div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="section-mark">
-              <span className="inline-block h-1.5 w-1.5 bg-[var(--gold-500)]" aria-hidden="true" />
-              Resident portal
-            </p>
-            <h1 className="mt-2 text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">
-              My complaints
-            </h1>
-            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-text-secondary">
-              Follow the progress of each complaint and see what the barangay has
-              done so far.
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <RefreshRecords />
-            <Link href="/resident/file">
-              <Button size="md">
-                <FilePlus2 size={15} strokeWidth={1.75} aria-hidden="true" />
-                File a complaint
-              </Button>
-            </Link>
-          </div>
+    <div className="space-y-8 rise">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
+            My complaints
+          </h1>
+          <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-text-muted">
+            Follow the progress of each complaint and see what the barangay has
+            done so far.
+          </p>
         </div>
-        <div className="double-rule mt-5" aria-hidden="true" />
+        <RefreshRecords />
+        <Link href="/resident/file" className="shrink-0">
+          <Button size="md">
+            <FilePlus2 size={15} aria-hidden="true" />
+            File a complaint
+          </Button>
+        </Link>
       </div>
 
       {/* Action prompt: only shown when the resident actually has to do something */}
       {needsYou.length > 0 && (
-        <section className="border border-[var(--warning-200)] bg-warning-50 px-3.5 py-3">
+        <section className="rounded-lg border border-[var(--warning-200)] bg-warning-50 px-3.5 py-3 shadow-xs">
           <div className="flex items-start gap-2.5">
             <span className="flex h-5 shrink-0 items-center text-[var(--warning-600)]">
               <AlertCircle size={16} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-[13.5px] font-semibold text-[var(--warning-700)]">
+              <h2 className="text-[13px] font-semibold text-[var(--warning-700)]">
                 {needsYou.length === 1
                   ? "One complaint needs your confirmation"
                   : `${needsYou.length} complaints need your confirmation`}
@@ -93,7 +84,7 @@ export default async function ResidentDashboardPage() {
                   <li key={c.id}>
                     <Link
                       href={`/resident/complaints/${c.id}`}
-                      className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--warning-700)] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--warning-700)] hover:underline"
                     >
                       {c.trackingNumber}: {c.title}
                       <ArrowRight size={14} aria-hidden="true" />
@@ -107,36 +98,36 @@ export default async function ResidentDashboardPage() {
       )}
 
       {/* Metrics */}
-      <dl className="docket grid-cols-2 rounded-sm sm:grid-cols-4">
-        <div>
-          <dt className="font-mono text-[10.5px] tracking-[0.04em] text-text-muted">
-            total filed
+      <dl className="grid grid-cols-2 overflow-hidden rounded-lg border border-border-tint bg-tint-50 sm:grid-cols-4">
+        <div className="border-b border-r border-border-tint px-4 py-3.5 sm:border-b-0">
+          <dt className="text-[11px] font-medium leading-tight text-text-secondary">
+            Total filed
           </dt>
-          <dd className="docket-figure mt-2 text-[26px]">
+          <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {myComplaints.length}
           </dd>
         </div>
-        <div>
-          <dt className="font-mono text-[10.5px] tracking-[0.04em] text-text-muted">
-            still open
+        <div className="border-b border-border-tint px-4 py-3.5 sm:border-b-0 sm:border-r">
+          <dt className="text-[11px] font-medium leading-tight text-text-secondary">
+            Still open
           </dt>
-          <dd className="docket-figure mt-2 text-[26px]">
+          <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {open.length}
           </dd>
         </div>
-        <div>
-          <dt className="font-mono text-[10.5px] tracking-[0.04em] text-text-muted">
-            in progress
+        <div className="border-r border-border-tint px-4 py-3.5">
+          <dt className="text-[11px] font-medium leading-tight text-text-secondary">
+            In progress
           </dt>
-          <dd className="docket-figure mt-2 text-[26px]">
+          <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {inProgress}
           </dd>
         </div>
-        <div>
-          <dt className="font-mono text-[10.5px] tracking-[0.04em] text-text-muted">
-            resolved
+        <div className="px-4 py-3.5">
+          <dt className="text-[11px] font-medium leading-tight text-text-secondary">
+            Resolved
           </dt>
-          <dd className="docket-figure mt-2 text-[26px] text-[var(--success-600)]">
+          <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {resolved}
           </dd>
         </div>
@@ -146,22 +137,22 @@ export default async function ResidentDashboardPage() {
           gets a bar rather than a fourth figure to read. Width is the real
           ratio; an empty register shows an honest empty track. */}
       {myComplaints.length > 0 && (
-        <div className="rounded-sm border border-border-tint bg-surface px-4 py-3">
+        <div className="rounded-lg border border-border-tint bg-surface px-4 py-3 shadow-xs">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="font-mono text-[10.5px] tracking-[0.04em] text-text-muted">
-              closed out
+            <p className="text-[12px] font-medium text-text-muted">
+              Closed out
             </p>
             <p className="tnum text-[12px] font-medium text-text-secondary">
               {resolved} of {myComplaints.length}
             </p>
           </div>
           <div
-            className="mt-2 h-2 overflow-hidden bg-tint-100"
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-tint-100"
             role="img"
             aria-label={`${resolved} of ${myComplaints.length} complaints resolved`}
           >
             <span
-              className="block h-full bg-[var(--success-600)] transition-[width] duration-700 ease-out"
+              className="block h-full rounded-full bg-[var(--success-600)] transition-[width] duration-700 ease-out"
               style={{ width: `${Math.round((resolved / myComplaints.length) * 100)}%` }}
             />
           </div>
@@ -169,20 +160,20 @@ export default async function ResidentDashboardPage() {
       )}
 
       <section aria-labelledby="resident-records">
-        <div className="flex items-end justify-between gap-4 border-b border-border-strong pb-2.5">
+        <div className="flex items-end justify-between gap-4 border-b border-border-tint pb-2">
           <h2
             id="resident-records"
-            className="text-[17px] font-semibold tracking-[-0.01em] text-text-primary"
+            className="text-[18px] font-semibold text-text-primary"
           >
             Complaint records
           </h2>
-          <span className="num text-[12px] text-text-muted">
+          <span className="tnum text-[13px] text-text-secondary">
             {myComplaints.length} record{myComplaints.length === 1 ? "" : "s"}
           </span>
         </div>
 
         {myComplaints.length === 0 ? (
-          <div className="border border-border-tint bg-tint-25 px-6 py-14 text-center">
+          <div className="rounded-lg border border-border-tint bg-tint-50 px-6 py-14 text-center">
             <EmptyTrayIllustration className="mx-auto w-full max-w-[170px]" />
             <p className="mt-3 text-[15px] font-semibold text-text-primary">
               No complaints filed yet
@@ -197,7 +188,7 @@ export default async function ResidentDashboardPage() {
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto border border-border bg-surface xl:block">
+            <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface shadow-xs xl:block">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -214,7 +205,7 @@ export default async function ResidentDashboardPage() {
                     const latest = c.timeline[c.timeline.length - 1];
                     return (
                       <tr key={c.id}>
-                        <td className="ref whitespace-nowrap font-semibold text-accent-700">
+                        <td className="tnum whitespace-nowrap font-semibold text-brand-blue">
                           <Link
                             href={`/resident/complaints/${c.id}`}
                             className="hover:underline"
@@ -230,11 +221,11 @@ export default async function ResidentDashboardPage() {
                           >
                             {c.title}
                           </Link>
-                          <span className="text-[13.5px] text-text-muted">
+                          <span className="text-[13px] text-text-muted">
                             {barangayLabel(barangays, c.barangayId)} · {c.category}
                           </span>
                         </td>
-                        <td className="num whitespace-nowrap text-[12.5px] text-text-secondary">
+                        <td className="tnum whitespace-nowrap text-text-secondary">
                           {c.dateFiled}
                         </td>
                         <td>
@@ -244,7 +235,7 @@ export default async function ResidentDashboardPage() {
                           <span className="block truncate text-text-secondary">
                             {latest?.title ?? "No updates yet"}
                           </span>
-                          <span className="num text-[12px] text-text-muted">
+                          <span className="tnum text-[13px] text-text-muted">
                             {c.updatedAt}
                           </span>
                         </td>
@@ -272,13 +263,13 @@ export default async function ResidentDashboardPage() {
             </div>
 
             {/* Mobile cards */}
-            <ul className="overflow-hidden border border-border bg-surface xl:hidden">
+            <ul className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs xl:hidden">
               {myComplaints.map((c) => {
                 const latest = c.timeline[c.timeline.length - 1];
                 return (
                   <li key={c.id} className="px-4 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="ref min-w-0 break-all text-[13px] font-semibold text-accent-700">
+                      <span className="tnum min-w-0 break-all text-[14px] font-semibold text-brand-blue">
                         {c.trackingNumber}
                       </span>
                       <StatusBadge status={c.status} />
@@ -286,7 +277,7 @@ export default async function ResidentDashboardPage() {
                     <h3 className="mt-1.5 text-[14px] font-semibold leading-snug text-text-primary">
                       {c.title}
                     </h3>
-                    <p className="mt-1 text-[12.5px] text-text-secondary">
+                    <p className="tnum mt-1 text-[13px] text-text-secondary">
                       {barangayLabel(barangays, c.barangayId)} · Filed {c.dateFiled}
                     </p>
                     <p className="mt-2 text-[14px] text-text-secondary">
@@ -294,7 +285,7 @@ export default async function ResidentDashboardPage() {
                     </p>
                     <Link
                       href={`/resident/complaints/${c.id}`}
-                      className="mt-3 inline-flex min-h-11 items-center gap-1 text-[14px] font-medium text-accent-700 hover:underline"
+                      className="mt-3 inline-flex min-h-11 items-center gap-1 text-[14px] font-medium text-brand-blue hover:underline"
                     >
                       View details
                       <ArrowRight size={14} aria-hidden="true" />
@@ -307,16 +298,16 @@ export default async function ResidentDashboardPage() {
         )}
       </section>
 
-      <section className="border border-border bg-tint-25 px-4 py-4">
-        <h2 className="font-mono text-[10.5px] tracking-[0.04em] text-text-muted">
-          Need assistance
+      <section className="rounded-lg border border-border bg-surface px-4 py-3.5 shadow-xs">
+        <h2 className="text-[15px] font-semibold text-text-primary">
+          Need assistance?
         </h2>
         <p className="mt-1 text-[15px] leading-relaxed text-text-secondary">
           Older or walk-in complaints may not appear here because they were not linked to an account. Use your tracking number to check their status, or contact your barangay office or the
           Municipal Office at{" "}
           <a
             href="tel:+63776330100"
-            className="num font-semibold text-accent-700 underline underline-offset-4"
+            className="tnum font-semibold text-brand-blue underline underline-offset-4"
           >
             (077) 633-0100
           </a>{" "}

@@ -17,20 +17,20 @@ export default function ForgotPasswordPage() {
     >
       {sent ? (
         <div className="text-center">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[2px] border border-border bg-tint-25">
-            <MailCheck size={17} className="text-accent-700" aria-hidden="true" />
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-accent-50 ring-1 ring-[var(--accent-100)]">
+            <MailCheck size={20} className="text-accent-700" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 font-heading text-[21px] font-semibold tracking-[-0.02em] text-text-primary">
+          <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             Check your email
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">
+          <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
             If an account exists for the email address provided, password reset
             instructions have been sent. Follow the link in the email to set a
             new password.
           </p>
           <Link
             href="/sign-in"
-            className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent-700 hover:underline"
+            className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
           >
             <ArrowLeft size={15} aria-hidden="true" />
             Back to sign in
@@ -38,10 +38,10 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <>
-          <h2 className="font-heading text-[21px] font-semibold tracking-[-0.02em] text-text-primary">
+          <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
             Reset your password
           </h2>
-          <p className="mt-1 text-[12.5px] text-text-muted">
+          <p className="mt-1 text-[13px] text-text-muted">
             Enter your registered email address and we will send you reset
             instructions.
           </p>
@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
           </form>
           <Link
             href="/sign-in"
-            className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent-700 hover:underline"
+            className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
           >
             <ArrowLeft size={15} aria-hidden="true" />
             Back to sign in

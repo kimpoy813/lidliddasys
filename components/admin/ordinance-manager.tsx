@@ -400,20 +400,16 @@ export function OrdinanceManager({
 
   return (
     <div className="space-y-5">
-      <header>
-        <p className="section-mark">
-          <span className="inline-block h-1.5 w-1.5 bg-[var(--gold-500)]" aria-hidden="true" />
-          Legislative record
-        </p>
-        <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-lg border border-border-tint bg-tint-50 px-5 py-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h1 className="font-heading text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">
+            <h1 className="text-[23px] font-semibold leading-[1.18] tracking-[-0.022em] text-text-primary">
               Ordinances
             </h1>
-            <p className="mt-2 max-w-[62ch] text-[13.5px] leading-relaxed text-text-secondary">
-              The municipal and barangay ordinances residents are held to, with the
-              penalty each one imposes. The public copy lives at{" "}
-              <a href="/ordinances" className="font-medium text-accent-700 hover:underline">
+            <p className="on-tint-secondary mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-secondary">
+              The municipal and barangay ordinances residents are held to, with
+              the penalty each one imposes. Published at{" "}
+              <a href="/ordinances" className="font-medium text-brand-blue hover:underline">
                 /ordinances
               </a>
               .
@@ -424,28 +420,25 @@ export function OrdinanceManager({
               setError("");
               setEditing(blankDraft());
             }}
-            className="shrink-0"
           >
             <Plus size={15} aria-hidden="true" />
             Add ordinance
           </Button>
         </div>
-        <div className="double-rule mt-4" aria-hidden="true" />
-      </header>
-
-      <dl className="docket grid-cols-2 sm:grid-cols-4">
-        {[
-          ["On file", counts.total],
-          ["In force", counts.inForce],
-          ["Barangay", counts.barangay],
-          ["Repealed", counts.repealed],
-        ].map(([label, value]) => (
-          <div key={String(label)}>
-            <dt className="docket-head">{label}</dt>
-            <dd className="docket-figure mt-1">{value}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl className="flex flex-wrap gap-x-8 gap-y-2 text-[12.5px]">
+          {[
+            ["On file", counts.total],
+            ["In force", counts.inForce],
+            ["Barangay ordinances", counts.barangay],
+            ["Repealed", counts.repealed],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="flex items-baseline gap-1.5">
+              <dd className="tnum text-[15px] font-semibold text-text-primary">{value}</dd>
+              <dt className="text-text-muted">{label}</dt>
+            </div>
+          ))}
+        </dl>
+      </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative">
@@ -477,16 +470,12 @@ export function OrdinanceManager({
             </option>
           ))}
         </Select>
-        <p className="num text-[12.5px] text-text-muted sm:ml-auto" aria-live="polite">
+        <p className="text-[12.5px] text-text-muted sm:ml-auto" aria-live="polite">
           {filtered.length} of {rows.length}
         </p>
       </div>
 
-      <div className="overflow-hidden border border-border bg-surface">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border bg-tint-25 px-4 py-2.5">
-          <h2 className="text-[13px] font-semibold text-text-primary">Ordinance register</h2>
-          <p className="text-[12.5px] text-text-muted">Highest penalty shown per ordinance</p>
-        </div>
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -509,7 +498,7 @@ export function OrdinanceManager({
                 return (
                   <tr key={o.id}>
                     <td className="max-w-[360px]">
-                      <span className="ref block text-[12.5px] font-medium text-accent-700">
+                      <span className="tnum block text-[12.5px] font-medium text-brand-blue">
                         {o.number}
                       </span>
                       <span className="mt-0.5 block truncate text-[13px] text-text-primary">
@@ -521,7 +510,7 @@ export function OrdinanceManager({
                     <td className="text-text-secondary">
                       {first ? (
                         <>
-                          <span className="num font-medium text-text-primary">
+                          <span className="tnum font-medium text-text-primary">
                             {first.fineCentavos !== null
                               ? `₱${(first.fineCentavos / 100).toLocaleString("en-PH")}`
                               : "No fine"}
@@ -530,12 +519,12 @@ export function OrdinanceManager({
                               is quoted first. Both are kept: the first offense
                               is what a resident is told, the ceiling is what the
                               law allows. */}
-                          <span className="mt-0.5 block text-[12.5px] text-text-muted">
+                          <span className="mt-0.5 block text-[12px] text-text-muted">
                             highest is ₱{(highest / 100).toLocaleString("en-PH")}
                           </span>
                         </>
                       ) : (
-                        <span className="text-[12.5px] text-text-muted">No penalty set</span>
+                        <span className="text-[12px] text-text-muted">No penalty set</span>
                       )}
                     </td>
                     <td>
@@ -738,8 +727,8 @@ export function OrdinanceManager({
               />
             </div>
 
-            <fieldset className="rounded-sm border border-border px-3.5 pb-3.5 pt-2">
-              <legend className="px-1 text-[13.5px] font-medium text-text-primary">
+            <fieldset className="rounded-md border border-border px-3.5 pb-3.5 pt-2">
+              <legend className="px-1 text-[13px] font-medium text-text-primary">
                 Penalties
               </legend>
               <FieldHint>
@@ -749,14 +738,14 @@ export function OrdinanceManager({
               </FieldHint>
               <div className="mt-3 space-y-3">
                 {editing.penalties.map((p) => (
-                  <div key={p.offense} className="grid gap-2 rounded-sm bg-tint-25 p-2.5 sm:grid-cols-[100px_1fr_1fr_1fr]">
+                  <div key={p.offense} className="grid gap-2 rounded-md bg-[var(--gray-50)] p-2.5 sm:grid-cols-[100px_1fr_1fr_1fr]">
                     <p className="text-[12.5px] font-medium text-text-secondary sm:pt-2">
                       {offenseLabels[p.offense].replace(" and subsequent offenses", "+")}
                     </p>
                     <div>
                       <label
                         htmlFor={`fine-${p.offense}`}
-                        className="mb-1 block text-[12.5px] font-medium text-text-muted"
+                        className="mb-1 block text-[11.5px] font-medium text-text-muted"
                       >
                         Fine (₱)
                       </label>
@@ -765,13 +754,13 @@ export function OrdinanceManager({
                         value={p.fine}
                         onChange={(e) => setPenalty(p.offense, { fine: e.target.value })}
                         inputMode="decimal"
-                        className="num"
+                        className="tnum"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor={`days-${p.offense}`}
-                        className="mb-1 block text-[12.5px] font-medium text-text-muted"
+                        className="mb-1 block text-[11.5px] font-medium text-text-muted"
                       >
                         Imprisonment (days)
                       </label>
@@ -780,13 +769,13 @@ export function OrdinanceManager({
                         value={p.days}
                         onChange={(e) => setPenalty(p.offense, { days: e.target.value })}
                         inputMode="numeric"
-                        className="num"
+                        className="tnum"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor={`hours-${p.offense}`}
-                        className="mb-1 block text-[12.5px] font-medium text-text-muted"
+                        className="mb-1 block text-[11.5px] font-medium text-text-muted"
                       >
                         Community service (h)
                       </label>
@@ -795,13 +784,13 @@ export function OrdinanceManager({
                         value={p.hours}
                         onChange={(e) => setPenalty(p.offense, { hours: e.target.value })}
                         inputMode="numeric"
-                        className="num"
+                        className="tnum"
                       />
                     </div>
                     <div className="sm:col-span-4">
                       <label
                         htmlFor={`additional-${p.offense}`}
-                        className="mb-1 block text-[12.5px] font-medium text-text-muted"
+                        className="mb-1 block text-[11.5px] font-medium text-text-muted"
                       >
                         Additional consequence
                       </label>

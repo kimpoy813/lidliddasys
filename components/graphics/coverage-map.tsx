@@ -46,12 +46,12 @@ export function CoverageMap({
           return (
             <li
               key={b.id}
-              className="border border-border-tint px-3 py-2.5"
+              className="rounded-md border border-border-tint px-3 py-2.5"
               style={{ background: ramp[step] }}
             >
               <p
                 className={`truncate text-[12.5px] font-semibold leading-tight ${
-                  strong ? "text-[var(--paper-25)]" : "text-text-primary"
+                  strong ? "text-white" : "text-text-primary"
                 }`}
                 title={b.name}
               >
@@ -59,10 +59,10 @@ export function CoverageMap({
               </p>
               <p
                 className={`mt-1 flex items-baseline gap-1 text-[11px] ${
-                  strong ? "text-[var(--paper-200)]" : "text-text-muted"
+                  strong ? "text-white/80" : "text-text-muted"
                 }`}
               >
-                <span className={`tnum text-[15px] font-semibold ${strong ? "text-[var(--paper-25)]" : "text-text-primary"}`}>
+                <span className={`tnum text-[15px] font-semibold ${strong ? "text-white" : "text-text-primary"}`}>
                   {count}
                 </span>
                 {count === 1 ? "record" : "records"}

@@ -41,83 +41,51 @@ export function NotificationsList({ initial, workspace = "admin" }: { initial: N
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-surface px-4 py-2.5">
-        <p className="text-[12.5px] text-text-secondary">
-          {unread > 0 ? (
-            <>
-              <span className="num font-semibold text-text-primary">{unread}</span> unread
-              notification{unread === 1 ? "" : "s"}
-            </>
-          ) : (
-            "Everything here has been read"
-          )}
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-[14px] text-text-secondary">
+          {unread > 0
+            ? `${unread} unread notification${unread === 1 ? "" : "s"}`
+            : "All notifications have been read"}
         </p>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => persist({ all: true })}
-          disabled={unread === 0 || pending}
-        >
+        <Button variant="secondary" size="sm" onClick={() => persist({ all: true })} disabled={unread === 0 || pending}>
           <CheckCheck size={15} aria-hidden="true" />
           Mark all as read
         </Button>
       </div>
 
-      {error && (
-        <p role="alert" className="text-[13px] text-[var(--stamp-700)]">
-          {error}
-        </p>
-      )}
-      {items.length === 0 && (
-        <div className="border border-border bg-surface px-4 py-12 text-center">
-          <p className="text-[13.5px] font-semibold text-text-primary">Nothing has arrived yet</p>
-          <p className="mx-auto mt-1 max-w-[48ch] text-[12.5px] leading-relaxed text-text-muted">
-            A notification is written when a complaint you can see changes status, is
-            assigned, or needs an action from you.
-          </p>
-        </div>
-      )}
-      <div className="overflow-hidden border border-border bg-surface">
-        <ul className="divide-y divide-[var(--border)]">
+      {error && <p role="alert" className="text-[14px] text-brand-red">{error}</p>}
+      {items.length === 0 && <p className="text-[14px] text-text-secondary">No notifications yet.</p>}
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <ul className="divide-y divide-[#F2F4F7]">
           {items.map((n) => {
             const Icon = iconMap[n.type];
             return (
               <li
                 key={n.id}
-                className={`flex gap-3.5 px-4 py-3.5 ${
-                  n.read ? "" : "bg-accent-50/60"
-                }`}
+                className={`flex gap-3.5 px-5 py-4 ${n.read ? "" : "bg-surface-muted/50"}`}
               >
-                <div
-                  className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border ${
-                    n.read ? "border-border bg-tint-25" : "border-accent-200 bg-surface"
-                  }`}
-                >
-                  <Icon
-                    size={14}
-                    className={n.read ? "text-text-muted" : "text-accent-700"}
-                    aria-hidden="true"
-                  />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF1F5]">
+                  <Icon size={16} className="text-text-secondary" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <p className="text-[13.5px] font-semibold text-text-primary">
+                    <p className="text-[14px] font-semibold text-text-primary">
                       {n.title}
                       {!n.read && (
                         <span
-                          className="ml-2 inline-block h-1.5 w-1.5 rounded-[2px] bg-accent-600 align-middle"
+                          className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-brand-blue align-middle"
                           aria-label="Unread"
                         />
                       )}
                     </p>
-                    <span className="num text-[12.5px] text-text-faint">{n.date}</span>
+                    <span className="tnum text-[12.5px] text-text-muted">{n.date}</span>
                   </div>
-                  <p className="mt-0.5 text-[13px] leading-relaxed text-text-secondary">{n.message}</p>
+                  <p className="mt-0.5 text-[14px] text-text-secondary">{n.message}</p>
                   <div className="mt-1.5 flex items-center gap-3">
                     {n.complaintId && (
                       <Link
                         href={`/${workspace}/complaints/${n.complaintId}`}
-                        className="text-[12.5px] font-semibold text-accent-700 underline decoration-1 underline-offset-[3px]"
+                        className="text-[13px] font-medium text-brand-blue underline underline-offset-4"
                       >
                         View complaint
                       </Link>
@@ -127,7 +95,7 @@ export function NotificationsList({ initial, workspace = "admin" }: { initial: N
                         type="button"
                         disabled={pending}
                         onClick={() => persist({ ids: [n.id] })}
-                        className="text-[12.5px] text-text-muted transition-colors hover:text-text-secondary"
+                        className="text-[13px] text-text-muted hover:text-text-secondary"
                       >
                         Mark as read
                       </button>

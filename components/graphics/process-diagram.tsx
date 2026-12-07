@@ -54,25 +54,25 @@ function ProcessRail() {
           {/* Vertical connector, phone only. */}
           {i < steps.length - 1 && (
             <span
-              className="absolute left-[11px] top-7 bottom-0 w-px bg-[var(--border)] sm:hidden"
+              className="absolute left-[11px] top-7 bottom-0 w-px bg-[var(--border-tint)] sm:hidden"
               aria-hidden="true"
             />
           )}
           {/* Horizontal connector, sm and up: from this node to the next. */}
           {i < steps.length - 1 && (
             <span
-              className="absolute left-[30px] right-[-16px] top-[11px] hidden h-px bg-[var(--border)] sm:block"
+              className="absolute left-[30px] right-[-16px] top-[11px] hidden h-px bg-[var(--border-tint)] sm:block"
               aria-hidden="true"
             />
           )}
           <span
-            className="relative z-10 flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-tint)] bg-surface"
+            className="relative z-10 flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full border border-[var(--border-tint)] bg-surface"
             aria-hidden="true"
           >
-            <span className="absolute inset-[5px] rounded-[2px]" style={{ background: step.color }} />
+            <span className="absolute inset-[5px] rounded-full" style={{ background: step.color }} />
           </span>
           <div className="min-w-0 sm:mt-3">
-            <p className="text-[13.5px] font-semibold leading-snug text-text-primary sm:text-[13.5px]">
+            <p className="text-[13.5px] font-semibold leading-snug text-text-primary sm:text-[13px]">
               {step.title}
             </p>
             <p className="mt-0.5 text-[12.5px] leading-snug text-text-muted">
@@ -115,11 +115,11 @@ export function VolumeBar({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="truncate text-[13.5px] text-text-secondary">{label}</span>
-        <span className="tnum shrink-0 text-[13.5px] font-semibold text-text-primary">{value}</span>
+        <span className="truncate text-[13px] text-text-secondary">{label}</span>
+        <span className="tnum shrink-0 text-[13px] font-semibold text-text-primary">{value}</span>
       </div>
-      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-[2px] bg-tint-100" aria-hidden="true">
-        <div className="h-full rounded-[2px]" style={{ width: `${pct}%`, background: color }} />
+      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-tint-200" aria-hidden="true">
+        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
       </div>
     </div>
   );

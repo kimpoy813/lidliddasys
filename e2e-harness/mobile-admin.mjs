@@ -23,7 +23,7 @@ try {
   }
   await page.setViewportSize({width:320,height:480});
   await page.goto(base+'/admin/users');
-  await page.getByRole('button',{name:'Add account'}).first().click();
+  await page.getByRole('button',{name:'Add user'}).first().click();
   const dialog=page.getByRole('dialog');
   check('user dialog fits short screen',await dialog.evaluate(e=>e.getBoundingClientRect().height<=innerHeight));
   check('user dialog content can scroll',await dialog.locator('.overflow-y-auto').evaluate(e=>e.scrollHeight>e.clientHeight));
@@ -32,12 +32,12 @@ try {
   await close.click();
   await page.goto(base+'/admin/complaints');
   check('shared refresh button has a 44px touch target',await page.getByRole('button',{name:'Refresh'}).evaluate(e=>e.getBoundingClientRect().height>=44));
-  await page.getByText('Search, filter and sort').first().click();
+  await page.getByText('Search, filter & sort').click();
   await page.getByRole('searchbox', {name:'Search', exact:true}).fill('no-such-complaint');
   await page.getByRole('button',{name:'Apply filters'}).click();
   await page.waitForURL('**/admin/complaints?*');
   check('mobile filters submit and show active state',await page.getByText('1 active').isVisible() && await page.getByText('No complaint records found').isVisible());
-  await page.getByText('Search, filter and sort').first().click();
+  await page.getByText('Search, filter & sort').click();
   await page.getByRole('link',{name:'Clear filters'}).click();
   await page.waitForURL('**/admin/complaints');
   check('mobile filters clear',!(await page.getByText('1 active').count()));

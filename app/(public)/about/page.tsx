@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Landmark, Users, FileText } from "lucide-react";
-import { BaraActionMark } from "@/components/brand/mark";
 import { MunicipalSeal } from "@/components/brand/seal";
 import {
   PageIntro,
@@ -44,15 +43,7 @@ export default function AboutPage() {
         eyebrow="The system"
         title="About BaraAction"
         description="The complaint system of the Municipality of Lidlidda, Ilocos Sur. One record per concern, from filing to resolution."
-        aside={
-          <div className="flex items-center gap-5">
-            {/* The two marks side by side: the system, and the institution that
-                operates it. The mark is what the tab and the home screen show;
-                the seal is who is accountable for it. */}
-            <BaraActionMark size={72} detail="full" />
-            <MunicipalSeal size={76} />
-          </div>
-        }
+        aside={<MunicipalSeal size={76} />}
       />
 
       <PageBody>
@@ -90,22 +81,18 @@ export default function AboutPage() {
           </div>
 
           <aside className="space-y-4">
-            <div className="border border-border bg-surface">
-              <h2 className="border-b border-border bg-tint-25 px-4 py-2.5 text-[13px] font-semibold text-text-primary">
+            <div className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+              <RecordsShieldIllustration className="mx-auto w-full max-w-[190px]" />
+              <h2 className="mt-4 text-[14px] font-semibold text-text-primary">
                 Personal data stays with the case
               </h2>
-              <div className="px-4 pt-4">
-                <RecordsShieldIllustration className="mx-auto w-full max-w-[170px]" />
-              </div>
-              <div className="px-4 pb-4">
-              <p className="mt-3 text-[13px] leading-relaxed text-text-secondary">
+              <p className="on-tint-muted mt-1.5 text-[14px] leading-relaxed">
                 Contact details are visible only to the personnel handling the
                 complaint, under the Data Privacy Act of 2012.
               </p>
-              <ArrowLink href="/privacy" className="mt-2.5">
+              <ArrowLink href="/privacy" className="mt-3">
                 Privacy notice
               </ArrowLink>
-              </div>
             </div>
           </aside>
         </div>
@@ -116,29 +103,27 @@ export default function AboutPage() {
             title="Who can do what"
             description="Three roles, each with a fixed scope inside the record."
           />
-          {/* Three roles set as one ruled register: number, role, scope, then
-              what the role can actually do. No icon tiles. */}
-          <dl className="mt-6 border-t border-border-strong">
-            {roles.map((role, i) => (
+          <div className="mt-6 grid items-stretch gap-3 md:grid-cols-3">
+            {roles.map((role) => (
               <div
                 key={role.title}
-                className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-1 border-b border-border py-4 sm:grid-cols-[auto_minmax(0,210px)_minmax(0,1fr)]"
+                className="flex h-full flex-col rounded-lg border border-border bg-surface p-5 shadow-xs"
               >
-                <span className="num pt-[3px] text-[12.5px] text-text-faint">
-                  {String(i + 1).padStart(2, "0")}
+                <span className="flex h-9 w-9 items-center justify-center rounded-md bg-surface text-accent-700">
+                  {role.icon}
                 </span>
-                <dt className="min-w-0">
-                  <span className="block text-[13.5px] font-semibold text-text-primary">
-                    {role.title}
-                  </span>
-                  <span className="mt-0.5 block text-[12.5px] text-accent-700">{role.tag}</span>
-                </dt>
-                <dd className="text-[12.5px] leading-relaxed text-text-secondary">
+                <h3 className="mt-3 text-[14px] font-semibold text-text-primary">
+                  {role.title}
+                </h3>
+                <p className="mt-0.5 text-[12px] font-medium text-accent-700">
+                  {role.tag}
+                </p>
+                <p className="on-tint-muted mt-2 text-[14px] leading-relaxed">
                   {role.body}
-                </dd>
+                </p>
               </div>
             ))}
-          </dl>
+          </div>
         </section>
 
         <section className="mt-14">
@@ -146,16 +131,16 @@ export default function AboutPage() {
             eyebrow="Principles"
             title="Four rules the system is built on"
           />
-          <div className="docket mt-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-border-tint bg-border-tint sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Accountability", "Every action is attributable."],
               ["Accessibility", "Online and in person, equally."],
               ["Transparency", "The complainant sees what the office sees."],
               ["Data protection", "Collected for the case, kept for the case."],
             ].map(([title, desc]) => (
-              <div key={title}>
+              <div key={title} className="bg-surface px-4 py-5">
                 <h3 className="text-[13px] font-semibold text-text-primary">{title}</h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">{desc}</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-text-muted">{desc}</p>
               </div>
             ))}
           </div>

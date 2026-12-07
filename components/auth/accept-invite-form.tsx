@@ -28,7 +28,7 @@ export function AcceptInviteForm({
         subtitle="Invitation links expire after 72 hours and can only be used once."
       >
         <div className="text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[2px] bg-danger-50 ring-1 ring-[var(--danger-200)]">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-danger-50 ring-1 ring-[var(--danger-200)]">
             <ShieldAlert size={20} className="text-[var(--danger-600)]" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
@@ -53,7 +53,7 @@ export function AcceptInviteForm({
         subtitle="Your account is active. Sign in with the password you just chose."
       >
         <div className="text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[2px] bg-[var(--success-50)] ring-1 ring-[var(--success-200)]">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--success-50)] ring-1 ring-[var(--success-200)]">
             <CheckCircle2 size={20} className="text-[var(--success-600)]" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
@@ -113,7 +113,7 @@ export function AcceptInviteForm({
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
         Set your password
       </h2>
-      <p className="mt-1 text-[13.5px] text-text-muted">
+      <p className="mt-1 text-[13px] text-text-muted">
         {account.email} · {account.roleLabel}
       </p>
 
@@ -121,9 +121,9 @@ export function AcceptInviteForm({
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 border border-border border-l-2 border-l-[var(--stamp-600)] bg-stamp-50 px-3 py-2.5"
+            className="flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
           >
-            <span className="flex h-[1.5em] items-center"><AlertCircle size={14} className="shrink-0 text-[var(--stamp-600)]" aria-hidden="true" /></span>
+            <AlertCircle size={15} className="mt-0.5 shrink-0 text-brand-red" aria-hidden="true" />
             <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
           </div>
         )}
@@ -162,9 +162,9 @@ export function AcceptInviteForm({
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[13.5px] text-text-secondary">
+      <p className="mt-6 text-center text-[13px] text-text-secondary">
         Wrong account?{" "}
-        <Link href="/sign-in" className="font-semibold text-accent-700 hover:underline">
+        <Link href="/sign-in" className="font-semibold text-brand-blue hover:underline">
           Sign in instead
         </Link>
       </p>

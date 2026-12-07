@@ -23,8 +23,8 @@ export default function GlobalError({
       <body
         style={{
           fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-          background: "var(--ground)",
-          color: "var(--text-primary)",
+          background: "#F7F9FC",
+          color: "#101828",
           margin: 0,
           display: "flex",
           minHeight: "100vh",
@@ -37,8 +37,8 @@ export default function GlobalError({
           style={{
             maxWidth: 440,
             width: "100%",
-            background: "var(--surface)",
-            border: "1px solid var(--border)",
+            background: "#FFFFFF",
+            border: "1px solid #E4E7EC",
             borderRadius: 12,
             padding: "32px 28px",
             textAlign: "center",
@@ -51,7 +51,7 @@ export default function GlobalError({
             style={{
               fontSize: 14,
               lineHeight: 1.6,
-              color: "var(--text-secondary)",
+              color: "#475467",
               margin: "10px 0 0",
             }}
           >
@@ -68,7 +68,7 @@ export default function GlobalError({
               borderRadius: 8,
               border: "none",
               background: "var(--accent-600)",
-              color: "var(--surface)",
+              color: "#FFFFFF",
               fontSize: 14,
               fontWeight: 500,
               cursor: "pointer",
@@ -77,7 +77,7 @@ export default function GlobalError({
             Try again
           </button>
           {error.digest && (
-            <p style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 24 }}>
+            <p style={{ fontSize: 11.5, color: "#98A2B3", marginTop: 24 }}>
               Reference: {error.digest}
             </p>
           )}

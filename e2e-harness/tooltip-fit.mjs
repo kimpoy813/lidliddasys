@@ -5,11 +5,7 @@ import { rmSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dir = 'e2e-harness/.tooltip-test';
-// The gate ran from e2e-harness/ and compiled 'components/ui/tooltip.tsx'
-// against that cwd, where the file does not exist, so it died with TS6053
-// before checking anything. The path is absolute now.
-const REPO = new URL('..', import.meta.url).pathname;
-execFileSync('npx', ['tsc', REPO + 'components/ui/tooltip.tsx', '--outDir', dir, '--module', 'commonjs', '--target', 'es2022', '--jsx', 'react-jsx', '--moduleResolution', 'node', '--skipLibCheck'], { stdio: 'inherit' });
+execFileSync('npx', ['tsc', 'components/ui/tooltip.tsx', '--outDir', dir, '--module', 'commonjs', '--target', 'es2022', '--jsx', 'react-jsx', '--moduleResolution', 'node', '--skipLibCheck'], { stdio: 'inherit' });
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { pretendToBeVisual: true, url: 'http://localhost' });
 for (const key of ['window', 'document', 'HTMLElement', 'Node', 'Event', 'CustomEvent', 'MouseEvent']) globalThis[key] = dom.window[key];
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -17,7 +13,7 @@ const require = createRequire(import.meta.url);
 const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
-const { Tooltip } = require(REPO + '.tooltip-test/tooltip.js');
+const { Tooltip } = require('./.tooltip-test/tooltip.js');
 let failures = 0;
 function check(name, ok) { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failures++; }
 const root = createRoot(document.querySelector('#root'));

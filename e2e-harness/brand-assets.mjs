@@ -220,68 +220,12 @@ check("the primary nav links to the homepage", hasHome, hasHome ? "" : "no Home 
 
 // A "/" entry must not light up on every page: it matches exactly, unlike the
 // other hrefs which also match their children.
-// The header encapsulates the predicate as `isActive(href)`: "/" matches
-// exactly, every other href also lights its children. The gate reads the
-// predicate, wherever the header keeps it.
 const homeActiveOk =
-  /item\.href !== "\/" && pathname\.startsWith\(item\.href \+ "\/"\)/.test(headerSrc) ||
-  /pathname === href \|\| \(href !== "\/" && pathname\.startsWith\(href \+ "\/"\)\)/.test(
-    headerSrc
-  );
+  /item\.href !== "\/" && pathname\.startsWith\(item\.href \+ "\/"\)/.test(headerSrc);
 check(
   "the Home item is active only on the homepage",
   hasHome ? homeActiveOk : true,
   hasHome && !homeActiveOk ? "startsWith would match every path" : ""
-);
-
-// --- BaraAction has its own mark ------------------------------------------
-//
-// The seal belongs to the Municipality. BaraAction is a system the municipality
-// operates, and it has to be recognisable as an app — in the tab, on a home
-// screen, on the sign-in panel — without the seal standing in for it. So the
-// app chrome uses the mark, and the seal appears where the *institution* is
-// being named (letterheads, print, the About page, the footer credit line).
-//
-// These three checks hold that split: the mark exists as a real asset, the app
-// chrome actually uses it, and the seal has not crept back into the tab icon.
-const markPath = join(ROOT, "public", "images", "baraaction-mark.svg");
-check("the BaraAction mark exists as a vector master", existsSync(markPath), markPath.replace(ROOT, ""));
-
-const CHROME = [
-  "components/public/site-header.tsx",
-  "components/admin/admin-shell.tsx",
-  "components/auth/auth-shell.tsx",
-];
-const missingMark = CHROME.filter(
-  (rel) => !/BaraActionMark/.test(readFileSync(join(ROOT, rel), "utf8"))
-);
-check(
-  "every app shell carries the BaraAction mark",
-  missingMark.length === 0,
-  missingMark.join(", ")
-);
-
-// The seal must still be reachable — dropping it for the mark would erase the
-// municipality from its own service. It is credited in the footer and on the
-// About page even though the shells now lead with the mark.
-const sealCredited = ["components/public/site-footer.tsx", "app/(public)/about/page.tsx"].filter(
-  (rel) => /MunicipalSeal/.test(readFileSync(join(ROOT, rel), "utf8"))
-);
-check(
-  "the municipal seal is still credited where the institution is named",
-  sealCredited.length === 2,
-  sealCredited.join(", ")
-);
-
-// The tab icon is the app's, not the seal. The seal PNG is 770px of detailed
-// artwork; at 16px it is an unreadable smudge, which is why it was never meant
-// to be the favicon.
-const layoutSrc = readFileSync(join(ROOT, "app/layout.tsx"), "utf8");
-const iconBlock = layoutSrc.slice(layoutSrc.indexOf("icons:"), layoutSrc.indexOf("applicationName"));
-check(
-  "the tab icon is the app mark, not the seal",
-  !/seal/i.test(iconBlock) && /favicon-16\.png/.test(iconBlock),
-  /seal/i.test(iconBlock) ? "the seal is declared as an icon" : ""
 );
 
 console.log(`\n${pass}/${pass + fail} brand-asset checks passed`);

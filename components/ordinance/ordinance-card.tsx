@@ -23,10 +23,10 @@ import { firstOffense, highestFine } from "@/components/ordinance/penalty-summar
 
 const statusStyles: Record<OrdinanceStatus, { text: string; bg: string; border: string; dot: string }> = {
   Draft: {
-    text: "var(--ink-600)",
-    bg: "var(--paper-50)",
-    border: "var(--border-strong)",
-    dot: "var(--ink-400)",
+    text: "var(--gray-600)",
+    bg: "var(--gray-100)",
+    border: "var(--gray-200)",
+    dot: "var(--gray-400)",
   },
   Approved: {
     text: "var(--accent-700)",
@@ -38,7 +38,7 @@ const statusStyles: Record<OrdinanceStatus, { text: string; bg: string; border: 
     text: "var(--success-700)",
     bg: "var(--success-50)",
     border: "var(--success-200)",
-    dot: "var(--success-600)",
+    dot: "#12A45C",
   },
   Repealed: {
     text: "var(--danger-700)",
@@ -52,7 +52,7 @@ export function OrdinanceStatusBadge({ status }: { status: OrdinanceStatus }) {
   const style = statusStyles[status];
   return (
     <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-1.5 py-[2px] font-mono text-[11px] font-semibold leading-4"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-[3px] text-[12.5px] font-medium leading-4"
       style={{
         color: style.text,
         backgroundColor: style.bg,
@@ -60,7 +60,7 @@ export function OrdinanceStatusBadge({ status }: { status: OrdinanceStatus }) {
       }}
     >
       <span
-        className="h-1.5 w-1.5 shrink-0"
+        className="h-1.5 w-1.5 shrink-0 rounded-full"
         style={{ backgroundColor: style.dot }}
         aria-hidden="true"
       />
@@ -76,26 +76,26 @@ export function OrdinanceStatusBadge({ status }: { status: OrdinanceStatus }) {
  */
 export function PenaltyTable({ ordinance }: { ordinance: Ordinance }) {
   return (
-    <div className="overflow-x-auto border border-border-tint">
-      <table className="w-full border-collapse text-left text-[13.5px]">
+    <div className="overflow-x-auto rounded-md border border-border-tint">
+      <table className="w-full border-collapse text-left text-[13px]">
         <caption className="sr-only">Penalties for {ordinance.number}, by offense</caption>
         <thead>
-          <tr className="border-b border-border bg-tint-25">
-            <th scope="col" className="px-3 py-2 font-mono text-[10px] tracking-[0.04em] text-text-muted">Offense</th>
-            <th scope="col" className="px-3 py-2 font-mono text-[10px] tracking-[0.04em] text-text-muted">Fine</th>
-            <th scope="col" className="px-3 py-2 font-mono text-[10px] tracking-[0.04em] text-text-muted">Imprisonment</th>
-            <th scope="col" className="px-3 py-2 font-mono text-[10px] tracking-[0.04em] text-text-muted">Community service</th>
+          <tr className="border-b border-border bg-[var(--gray-50)]">
+            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted">Offense</th>
+            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted">Fine</th>
+            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted">Imprisonment</th>
+            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted">Community service</th>
           </tr>
         </thead>
         <tbody>
           {ordinance.penalties.map((p) => (
-            <tr key={p.offense} className="border-b border-border align-top last:border-b-0">
+            <tr key={p.offense} className="border-b border-[var(--gray-100)] align-top last:border-b-0">
               <th scope="row" className="px-3 py-2 text-left font-medium text-text-primary">
                 {offenseLabels[p.offense as 1 | 2 | 3] ?? `Offense ${p.offense}`}
               </th>
-              <td className="num px-3 py-2 font-medium text-text-primary">{formatFine(p.fineCentavos)}</td>
-              <td className="num px-3 py-2 text-text-secondary">{formatImprisonment(p.imprisonmentDays)}</td>
-              <td className="num px-3 py-2 text-text-secondary">{formatCommunityService(p.communityServiceHours)}</td>
+              <td className="px-3 py-2 tnum font-medium text-text-primary">{formatFine(p.fineCentavos)}</td>
+              <td className="px-3 py-2 tnum text-text-secondary">{formatImprisonment(p.imprisonmentDays)}</td>
+              <td className="px-3 py-2 tnum text-text-secondary">{formatCommunityService(p.communityServiceHours)}</td>
             </tr>
           ))}
         </tbody>
@@ -118,19 +118,19 @@ function FullOrdinance({ ordinance, scope }: { ordinance: Ordinance; scope: stri
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <dt className="font-mono text-[10px] tracking-[0.04em] text-text-muted">Applies to</dt>
+          <dt className="text-[12px] font-medium text-text-muted">Applies to</dt>
           <dd className="mt-0.5 text-[14px] text-text-primary">{scope}</dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] tracking-[0.04em] text-text-muted">Subject</dt>
+          <dt className="text-[12px] font-medium text-text-muted">Subject</dt>
           <dd className="mt-0.5 text-[14px] text-text-primary">{ordinance.category}</dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] tracking-[0.04em] text-text-muted">Enacted</dt>
+          <dt className="text-[12px] font-medium text-text-muted">Enacted</dt>
           <dd className="mt-0.5 text-[14px] tnum text-text-primary">{ordinance.dateEnacted}</dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] tracking-[0.04em] text-text-muted">
+          <dt className="text-[12px] font-medium text-text-muted">
             {repealed ? "Repealed" : "Effective"}
           </dt>
           <dd className="mt-0.5 text-[14px] tnum text-text-primary">{ordinance.effectivityDate}</dd>
@@ -138,12 +138,12 @@ function FullOrdinance({ ordinance, scope }: { ordinance: Ordinance; scope: stri
       </div>
 
       <div>
-        <dt className="font-mono text-[10px] tracking-[0.04em] text-text-muted">What it requires</dt>
+        <dt className="text-[12px] font-medium text-text-muted">What it requires</dt>
         <dd className="mt-1 text-[14px] leading-relaxed text-text-secondary">{ordinance.summary}</dd>
       </div>
 
       <div>
-        <dt className="font-mono text-[10px] tracking-[0.04em] text-text-muted">Penalty by offense</dt>
+        <dt className="text-[12px] font-medium text-text-muted">Penalty by offense</dt>
         <dd className="mt-1.5">
           <PenaltyTable ordinance={ordinance} />
         </dd>
@@ -154,30 +154,30 @@ function FullOrdinance({ ordinance, scope }: { ordinance: Ordinance; scope: stri
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <dt className="font-mono text-[10px] tracking-[0.04em] text-text-muted">Who enforces it</dt>
+          <dt className="text-[12px] font-medium text-text-muted">Who enforces it</dt>
           <dd className="mt-1 text-[14px] leading-relaxed text-text-secondary">{ordinance.enforcement}</dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] tracking-[0.04em] text-text-muted">Where it comes from</dt>
+          <dt className="text-[12px] font-medium text-text-muted">Where it comes from</dt>
           <dd className="mt-1 text-[14px] leading-relaxed text-text-secondary">{ordinance.legalBasis}</dd>
         </div>
       </div>
 
       {repealed && (
-        <p className="rounded-sm border border-[var(--danger-200)] bg-danger-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--danger-700)]">
+        <p className="rounded-md border border-[var(--danger-200)] bg-danger-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--danger-700)]">
           This ordinance has been repealed. It is kept on file so that a violation committed while
           it was in force can still be checked against the penalty that applied at the time. The
           barangay cannot cite it today.
         </p>
       )}
       {ordinance.status === "Approved" && (
-        <p className="rounded-sm border border-[var(--warning-200)] bg-warning-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--warning-700)]">
+        <p className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--warning-700)]">
           Approved and posted, but not yet in force. A violation cannot be cited under this
           ordinance before its effectivity date.
         </p>
       )}
       {ordinance.status === "Draft" && (
-        <p className="border border-border-tint bg-tint-25 px-3.5 py-2.5 text-[14px] leading-relaxed text-text-secondary">
+        <p className="rounded-md border border-border-tint bg-tint-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-text-secondary">
           Draft. Listed for reference only; it has no effect until the sanggunian passes it.
         </p>
       )}
@@ -220,35 +220,33 @@ export function OrdinanceRow({
 
   return (
     <>
-      <tr className={open ? "bg-tint-25" : undefined} onKeyDown={onKeyDown}>
-        <th scope="row" className="px-4 py-3.5 text-left align-top font-normal">
-          <span className="ref block text-[11.5px] font-semibold text-accent-700">
+      <tr className={open ? "bg-[var(--gray-50)]" : undefined} onKeyDown={onKeyDown}>
+        <th scope="row" className="px-4 py-3 text-left align-top font-normal">
+          <span className="tnum block text-[12.5px] font-semibold text-brand-blue">
             {ordinance.number}
           </span>
-          <span className="mt-1 block text-[13.5px] font-semibold leading-snug text-text-primary">
+          <span className="mt-0.5 block text-[14px] font-medium leading-snug text-text-primary">
             {ordinance.title}
           </span>
-          <span className="mt-1.5 flex flex-wrap items-center gap-2">
+          <span className="mt-1 flex flex-wrap items-center gap-2">
             <OrdinanceStatusBadge status={ordinance.status} />
-            <span className="font-mono text-[10px] tracking-[0.03em] text-text-muted">
-              {ordinance.category}
-            </span>
+            <span className="text-[12.5px] text-text-muted">{ordinance.category}</span>
           </span>
         </th>
-        <td className="px-4 py-3.5 align-top text-[12.5px] text-text-secondary">{scope}</td>
-        <td className="whitespace-nowrap px-4 py-3.5 align-top text-[12.5px]">
-          <span className="num font-semibold text-text-primary">{firstOffense(ordinance)}</span>
+        <td className="px-4 py-3 align-top text-[13.5px] text-text-secondary">{scope}</td>
+        <td className="whitespace-nowrap px-4 py-3 align-top text-[13.5px]">
+          <span className="tnum font-medium text-text-primary">{firstOffense(ordinance)}</span>
         </td>
-        <td className="whitespace-nowrap px-4 py-3.5 align-top text-[12.5px]">
-          <span className="num text-text-secondary">{highestFine(ordinance)}</span>
+        <td className="whitespace-nowrap px-4 py-3 align-top text-[13.5px]">
+          <span className="tnum text-text-secondary">{highestFine(ordinance)}</span>
         </td>
-        <td className="px-4 py-3.5 text-right align-top">
+        <td className="px-4 py-3 text-right align-top">
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls={panelId}
-            className="inline-flex min-h-9 items-center gap-1 rounded-sm px-2 text-[12.5px] font-semibold text-accent-700 transition-colors hover:bg-tint-25"
+            className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
           >
             {open ? "Hide" : "Read everything"}
             <ChevronDown
@@ -262,8 +260,8 @@ export function OrdinanceRow({
       </tr>
       {open && (
         <tr>
-          <td colSpan={5} className="px-4 pb-5 pt-0" id={panelId}>
-            <div className="border-t border-border bg-tint-25 p-4">
+          <td colSpan={5} className="px-4 pb-5 pt-1" id={panelId}>
+            <div className="rounded-md border border-border-tint bg-surface p-4">
               <FullOrdinance ordinance={ordinance} scope={scope} />
             </div>
           </td>

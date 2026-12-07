@@ -29,6 +29,17 @@ const statusStyles: Record<
     border: "var(--tint-300)",
     dot: "var(--navy-700)",
   },
+  // A hearing is an appointment, not progress the office has made, so it is the
+  // one chip that stays on bare white with a steel rule: it reads as a date in
+  // the calendar rather than as another shade of "being worked on". Steel is
+  // the quiet half of the blue family (DESIGN.md), already used for the
+  // walk-in series on the analytics page.
+  "Hearing Scheduled": {
+    text: "var(--steel-600)",
+    bg: "var(--surface)",
+    border: "var(--tint-300)",
+    dot: "var(--steel-500)",
+  },
   "In Progress": {
     text: "var(--warning-700)",
     bg: "var(--warning-50)",
@@ -115,6 +126,10 @@ export const STATUS_CHART_COLORS: Record<ComplaintStatus, string> = {
   Submitted: "var(--accent-400)",
   "Under Review": "var(--accent-600)",
   Assigned: "var(--navy-700)",
+  // Steel, not another accent step: the hearing is the one stage where the
+  // office waits on people rather than doing work, and it should not be
+  // mistaken for a deeper shade of "in progress" on the donut.
+  "Hearing Scheduled": "var(--steel-500)",
   "In Progress": "var(--info-600)",
   Resolved: "var(--success-600)",
   Closed: "var(--gray-400)",

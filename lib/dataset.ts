@@ -57,6 +57,7 @@ export const statusOrder: Complaint["status"][] = [
   "Submitted",
   "Under Review",
   "Assigned",
+  "Hearing Scheduled",
   "In Progress",
   "Resolved",
   "Closed",
@@ -93,7 +94,7 @@ export function countByBarangay(list: Complaint[], barangays: Barangay[]) {
         ["Submitted", "Under Review", "Reopened"].includes(c.status)
       ).length,
       inProgress: rows.filter((c) =>
-        ["Assigned", "In Progress"].includes(c.status)
+        ["Assigned", "Hearing Scheduled", "In Progress"].includes(c.status)
       ).length,
       resolved: rows.filter((c) => c.status === "Resolved").length,
       closed: rows.filter((c) => c.status === "Closed").length,

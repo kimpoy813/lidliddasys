@@ -53,6 +53,7 @@ type FormState = {
   barangayId: string;
   location: string;
   landmark: string;
+  personsInvolved: string;
   priority: string;
 };
 
@@ -128,8 +129,30 @@ function ComplaintFormState({
     barangayId: walkInBarangayId ?? defaultBarangayId ?? "",
     location: "",
     landmark: "",
+    personsInvolved: "",
     priority: "Normal",
   });
+
+  /**
+   * The barangay this form records for, when it is fixed.
+   *
+   * A barangay administrator's walk-in can only be filed in their own barangay,
+   * so the select is locked and the incident location is written as
+   * "Barangay <name>, <the street they type>". The location field used to be a
+   * bare free-text box even though the barangay above it was already decided:
+   * the clerk had to retype the barangay name into it, and a clerk who typed
+   * nothing but "near the hall" produced a record whose location could not be
+   * placed in any barangay. The office that owns the record is now the first
+   * half of its location, and cannot be edited away.
+   */
+  const lockedBarangay = walkInBarangayId
+    ? barangays.find((b) => b.id === walkInBarangayId)
+    : undefined;
+
+  /** What is stored as the incident location: the barangay, then the place. */
+  const composedLocation = lockedBarangay
+    ? `Barangay ${lockedBarangay.name}${form.location.trim() ? `, ${form.location.trim()}` : ""}`
+    : form.location.trim();
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -237,8 +260,9 @@ function ComplaintFormState({
           description: form.description,
           incidentDate: form.incidentDate,
           barangayId: form.barangayId,
-          location: form.location,
+          location: composedLocation,
           landmark: form.landmark,
+          personsInvolved: form.personsInvolved,
           priority: form.priority,
           channel: mode === "walk-in" ? "Walk-in" : "Online",
           attachments: files,
@@ -625,20 +649,47 @@ function ComplaintFormState({
               </div>
 
               <div>
-                <Label htmlFor="location" required>
+                <Label htmlFor="location" required={!lockedBarangay}>
                   Where did the incident happen?
                 </Label>
-                <Input
-                  id="location"
-                  value={form.location}
-                  onChange={(e) => update("location", e.target.value)}
-                  aria-invalid={errors.some((e) => e.field === "location")}
-                  aria-describedby="location-hint"
-                  placeholder="Street, purok, or specific place"
-                />
+                {/*
+                  The barangay is part of the answer, not a separate question.
+                  When it is locked by the account, it is shown as a fixed
+                  prefix on the field itself, so the clerk can see that the
+                  record will be located in their barangay and only fills in the
+                  street or sitio.
+
+                  The prefix is a label, not a value: a clerk who leaves the
+                  field empty would otherwise see a box that already looks
+                  filled in and step past a required question. "Barangay
+                  Poblacion," is what the record will say; "Street or sitio" is
+                  what is still missing.
+                */}
+                <div className="flex">
+                  {lockedBarangay && (
+                    <span className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-border-strong bg-surface-muted px-3 text-[14px] font-medium text-text-secondary">
+                      Barangay {lockedBarangay.name},
+                    </span>
+                  )}
+                  <Input
+                    id="location"
+                    value={form.location}
+                    onChange={(e) => update("location", e.target.value)}
+                    aria-invalid={errors.some((e) => e.field === "location")}
+                    aria-describedby="location-hint"
+                    placeholder={
+                      lockedBarangay
+                        ? "Street, purok, or sitio"
+                        : "Barangay, street, purok, or specific place"
+                    }
+                    className={lockedBarangay ? "rounded-l-none" : ""}
+                  />
+                </div>
                 <FieldHint>
                   <span id="location-hint">
-                    Be specific enough for personnel to find the place.
+                    {lockedBarangay
+                      ? "The barangay is already set by your account. Be specific enough for personnel to find the place"
+                      : "Include the barangay, and be specific enough for personnel to find the place"}
                   </span>
                 </FieldHint>
               </div>
@@ -653,6 +704,34 @@ function ComplaintFormState({
                   onChange={(e) => update("landmark", e.target.value)}
                   placeholder="For example: in front of the public market"
                 />
+              </div>
+
+              {/*
+                Named people, separate from the location. A clogged canal has no
+                "person involved"; a dispute with a neighbour does, and the
+                office cannot investigate one without knowing who is being
+                complained about. Optional on purpose: the majority of records
+                do not need it, and requiring it would put a name-shaped hole in
+                every street-lighting complaint.
+              */}
+              <div>
+                <Label htmlFor="personsInvolved" optional>
+                  Persons involved
+                </Label>
+                <Textarea
+                  id="personsInvolved"
+                  value={form.personsInvolved}
+                  onChange={(e) => update("personsInvolved", e.target.value)}
+                  aria-describedby="personsInvolved-hint"
+                  rows={3}
+                  placeholder="For example: the person complained about, and any witnesses. One name per line."
+                />
+                <FieldHint>
+                  <span id="personsInvolved-hint">
+                    Optional. Add this when the complaint is about a person&apos;s
+                    conduct, so the barangay knows who to call to a hearing
+                  </span>
+                </FieldHint>
               </div>
 
               <fieldset>
@@ -824,8 +903,17 @@ function ComplaintFormState({
                     label: "Barangay",
                     value: selectedBarangay?.name ?? "Not selected",
                   },
-                  { step: 2, label: "Location", value: form.location || "Not provided" },
+                  {
+                    step: 2,
+                    label: "Location",
+                    value: composedLocation || "Not provided",
+                  },
                   { step: 2, label: "Landmark", value: form.landmark || "None" },
+                  {
+                    step: 2,
+                    label: "Persons involved",
+                    value: form.personsInvolved || "None named",
+                  },
                   { step: 2, label: "Urgency", value: form.priority },
                   {
                     step: 3,

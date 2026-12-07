@@ -22,6 +22,8 @@ const statusMeaning: Record<string, string> = {
   Submitted: "Received and waiting for review by the barangay.",
   "Under Review": "The Barangay Administrator is checking the details.",
   Assigned: "Assigned to personnel for action.",
+  "Hearing Scheduled":
+    "Both parties were asked to appear at the barangay. The date is on the complaint record.",
   "In Progress": "Work is being done on the concern.",
   Resolved: "A resolution was recorded. You can confirm or reopen it.",
   Closed: "Completed and closed.",
@@ -29,11 +31,17 @@ const statusMeaning: Record<string, string> = {
   Reopened: "You reported that the concern persists.",
 };
 
-/** The four stages a complainant actually cares about. */
-const journey = ["Submitted", "Under Review", "Assigned", "In Progress"];
+/** The five stages a complainant actually cares about. */
+const journey = [
+  "Submitted",
+  "Under Review",
+  "Assigned",
+  "Hearing Scheduled",
+  "In Progress",
+];
 
 function stageIndex(status: string) {
-  if (status === "Resolved" || status === "Closed") return 4;
+  if (status === "Resolved" || status === "Closed") return journey.length;
   if (status === "Rejected") return -1;
   if (status === "Reopened") return 3;
   return Math.max(0, journey.indexOf(status));
@@ -97,7 +105,9 @@ export function TrackClientView() {
         ? "Personnel will be assigned once the details are validated."
         : result.status === "Assigned"
           ? "The assigned personnel will begin work and log each action."
-          : result.status === "In Progress"
+          : result.status === "Hearing Scheduled"
+            ? "Both parties are asked to appear. Bring any evidence and the notice below."
+            : result.status === "In Progress"
             ? "Work continues. A resolution will be recorded when done."
             : result.status === "Resolved"
               ? "Confirm the resolution, or reopen the complaint if the problem remains."
@@ -232,8 +242,27 @@ export function TrackClientView() {
                     {statusMeaning[result.status]}
                   </p>
 
+                  {result.hearing && (
+                    <div className="mt-4 border-l-2 border-[var(--steel-500)] bg-tint-25 px-4 py-3">
+                      <h4 className="text-[12px] font-medium text-text-muted">
+                        Hearing called
+                      </h4>
+                      <p className="tnum mt-1 text-[15px] font-semibold text-text-primary">
+                        {result.hearing.at}
+                      </p>
+                      <p className="mt-0.5 text-[13.5px] text-text-secondary">
+                        {result.hearing.where}
+                      </p>
+                      <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
+                        The barangay calls the complainant and the person
+                        complained about to the same meeting, so both sides are
+                        heard before a decision is written.
+                      </p>
+                    </div>
+                  )}
+
                   {stage >= 0 && (
-                    <ol className="mt-5 grid gap-x-2 gap-y-4 sm:grid-cols-4">
+                    <ol className="mt-5 grid gap-x-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
                       {journey.map((label, i) => {
                         const done = stage > i;
                         const current = stage === i;

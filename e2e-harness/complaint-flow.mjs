@@ -22,6 +22,8 @@
  *
  * It needs the harness dependencies (npm install in e2e-harness/).
  */
+import { readFileSync } from "node:fs";
+
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const adminEmail = "admin@lidlidda.gov.ph";
 const SETUP_TOKEN = process.env.SETUP_TOKEN ?? "harness-token";
@@ -312,6 +314,69 @@ if (inviteToken) {
     ownBarangay.status === 403,
     `status ${ownBarangay.status}`
   );
+
+  // The clerk types only the place. The barangay they are signed in to is the
+  // first half of the location, added by the server so it cannot be missing or
+  // wrong — and re-stating it by hand must not double it.
+  const bare = await api("/api/complaints", {
+    method: "POST",
+    cookies: barangayAdmin,
+    body: {
+      complainantName: "Nena Agustin",
+      contact: "09193334444",
+      address: "Angad",
+      category: "Road and Drainage",
+      title: "Broken culvert flooding the farm road",
+      description:
+        "The culvert under the farm road has collapsed and the road floods after every rain.",
+      incidentDate: "2026-12-03",
+      barangayId: "brgy-angad",
+      location: "Purok 2, near the irrigation ditch",
+      channel: "Walk-in",
+    },
+  });
+  check(
+    "a walk-in location is written as the administrator's own barangay",
+    bare.status === 200 && bare.json?.ok === true,
+    `status ${bare.status} ${bare.json?.error ?? ""}`
+  );
+  if (bare.json?.id) {
+    const ownPage = await page(`/admin/complaints/${bare.json.id}`, barangayAdmin);
+    check(
+      "the stored location names the barangay, then the place",
+      has(ownPage.text, "Barangay Angad, Purok 2, near the irrigation ditch"),
+      "the clerk typed only the purok"
+    );
+  }
+
+  const restated = await api("/api/complaints", {
+    method: "POST",
+    cookies: barangayAdmin,
+    body: {
+      complainantName: "Nena Agustin",
+      contact: "09193334444",
+      address: "Angad",
+      category: "Road and Drainage",
+      title: "Standing water after the culvert repair",
+      description:
+        "Water still stands on the farm road two days after the culvert was repaired.",
+      incidentDate: "2026-12-03",
+      barangayId: "brgy-angad",
+      location: "Barangay Angad, Purok 4",
+      channel: "Walk-in",
+    },
+  });
+  if (restated.json?.id) {
+    const restatedPage = await page(
+      `/admin/complaints/${restated.json.id}`,
+      barangayAdmin
+    );
+    check(
+      "a location that already names the barangay is not prefixed twice",
+      has(restatedPage.text, "Barangay Angad, Purok 4") &&
+        !has(restatedPage.text, "Barangay Angad, Barangay Angad")
+    );
+  }
 }
 
 // --- 5. A write failure is explained, not dumped ---------------------------
@@ -335,6 +400,174 @@ check(
   "an unregistered barangay is refused before writing",
   unknownBarangay.status === 400 && /not registered/i.test(unknownBarangay.json?.error ?? ""),
   `status ${unknownBarangay.status}`
+);
+
+// --- 6. Persons involved, and a hearing that both parties can see ---------
+// Live, against the running deployment: the two new fields have to survive the
+// whole trip (write → case page → print → public tracking), and a hearing has
+// to be callable on a real record.
+if (id) {
+  const named = await api("/api/complaints", {
+    method: "POST",
+    cookies: admin,
+    body: {
+      complainantName: "Rosario Bautista",
+      contact: "09172223333",
+      address: "San Vicente, Lidlidda",
+      category: "Noise and Nuisance",
+      title: "Karaoke past midnight at the corner house",
+      description:
+        "The neighbour holds karaoke past midnight on weeknights, and the households beside them cannot sleep.",
+      incidentDate: "2026-12-04",
+      barangayId: "brgy-poblacion",
+      location: "Barangay Poblacion, Purok 3",
+      personsInvolved: "Eduardo Salazar (owner of the karaoke set)\nLiza Manalo (witness)",
+      channel: "Walk-in",
+    },
+  });
+  const namedId = named.json?.id;
+  check(
+    "a complaint can name the persons involved, and omitting them still files",
+    named.status === 200 && named.json?.ok === true,
+    `status ${named.status} ${named.json?.error ?? ""}`
+  );
+
+  if (namedId) {
+    const casePage = await page(`/admin/complaints/${namedId}`, admin);
+    check(
+      "the case page lists the persons named for the investigation",
+      has(casePage.text, "Eduardo Salazar") && has(casePage.text, "Liza Manalo")
+    );
+
+    const namedPrint = await page(`/print/complaint?id=${namedId}`, admin);
+    check(
+      "the printed acknowledgment carries the persons involved",
+      has(namedPrint.text, "Persons Involved") && has(namedPrint.text, "Eduardo Salazar")
+    );
+
+    const hearing = await api(`/api/complaints/${namedId}`, {
+      method: "POST",
+      cookies: admin,
+      body: {
+        action: "hearing",
+        hearingAt: "2026-12-15 14:00",
+        hearingWhere: "Barangay Hall, Session Room",
+      },
+    });
+    check(
+      "a hearing can be called with a date and a venue",
+      hearing.status === 200 && hearing.json?.status === "Hearing Scheduled",
+      `status ${hearing.status} ${hearing.json?.error ?? ""}`
+    );
+
+    const afterHearing = await page(`/admin/complaints/${namedId}`, admin);
+    check(
+      "the case page shows the hearing as a stage, with the date on it",
+      has(afterHearing.text, "Hearing called") &&
+        has(afterHearing.text, "2026-12-15 14:00") &&
+        has(afterHearing.text, "Hearing Scheduled")
+    );
+
+    const tracked = await api(
+      `/api/track?number=${encodeURIComponent(named.json?.trackingNumber ?? "")}`
+    );
+    check(
+      "the complainant can see the hearing date with only a tracking number",
+      tracked.json?.complaint?.hearing?.at === "2026-12-15 14:00" &&
+        tracked.json?.complaint?.hearing?.where === "Barangay Hall, Session Room",
+      JSON.stringify(tracked.json?.complaint?.hearing ?? null)
+    );
+    check(
+      "the tracking payload still carries no complainant identity",
+      !/Rosario|Eduardo|09172/.test(tracked.text)
+    );
+
+    const bogus = await api(`/api/complaints/${namedId}`, {
+      method: "POST",
+      cookies: admin,
+      body: { action: "status", status: "Pending Forever" },
+    });
+    check(
+      "a status that is not a real stage is refused",
+      bogus.status === 400,
+      `status ${bogus.status}`
+    );
+
+    // The complainant's own page, signed in as the barangay administrator it
+    // belongs to, should carry the hearing too.
+    const own = await page(`/admin/complaints/${namedId}`, admin);
+    check(
+      "the hearing also appears on the register's own record",
+      has(own.text, "Hearing Scheduled") && !has(own.text, "No complaint records found")
+    );
+  }
+}
+
+// --- 7. The meeting stage, and the people it convenes ----------------------
+// Read from the source: these are the rules a later refactor would undo, and
+// every one of them has to hold together. A hearing is only reachable if the
+// status exists everywhere a status is listed, and a persons-involved field is
+// only useful if it survives the trip from the form to the printed page.
+const source = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
+
+const typesSource = source("lib/types.ts");
+const badgeSource = source("components/ui/status-badge.tsx");
+const actionsSource = source("components/complaint/complaint-actions.tsx");
+const registerSource = source("components/admin/complaints-client.tsx");
+const formSource = source("components/complaint/complaint-form.tsx");
+const updateSource = source("app/api/complaints/[id]/route.ts");
+const detailSource = source("app/(admin)/admin/complaints/[id]/page.tsx");
+const ackSource = source("app/print/complaint/page.tsx");
+const trackSource = source("components/public/track-client.tsx");
+
+check(
+  "the lifecycle has a hearing stage, and it is a status the badge styles",
+  /"Hearing Scheduled"/.test(typesSource) &&
+    /"Hearing Scheduled":/.test(badgeSource) &&
+    /"Hearing Scheduled":/.test(badgeSource.slice(badgeSource.indexOf("STATUS_CHART_COLORS")))
+);
+check(
+  "the hearing stage is offered in both places a status can be set",
+  /"Hearing Scheduled"/.test(actionsSource) && /"Hearing Scheduled"/.test(registerSource)
+);
+check(
+  "calling a hearing records when and where the parties must appear",
+  /action === "hearing"/.test(updateSource) &&
+    /hearing_at/.test(updateSource) &&
+    /hearing_where/.test(updateSource) &&
+    /hearingAt\?: string/.test(updateSource)
+);
+check(
+  "a status that is not a real state is refused",
+  /STATUSES\.includes/.test(updateSource),
+  "an arbitrary string could be written into status"
+);
+check(
+  "the hearing date reaches the complainant's tracking page",
+  /hearingAt/.test(source("app/api/track/route.ts")) && /result\.hearing/.test(trackSource)
+);
+
+// Persons involved: optional in the form, stored, and printed.
+check(
+  "persons involved is captured optionally and sent with the complaint",
+  /id="personsInvolved"[\s\S]{0,120}optional|optional[\s\S]{0,120}id="personsInvolved"/.test(
+    formSource.slice(formSource.indexOf("personsInvolved"))
+  ) &&
+    /personsInvolved: form\.personsInvolved/.test(formSource) &&
+    /persons_involved/.test(source("app/api/complaints/route.ts"))
+);
+check(
+  "persons involved appears on the case page and the printed acknowledgment",
+  /personsInvolved/.test(detailSource) && /personsInvolved/.test(ackSource)
+);
+
+// The walk-in location is composed from the account's own barangay.
+check(
+  "a locked walk-in writes the administrator's barangay into the location",
+  /composedLocation/.test(formSource) &&
+    /Barangay \$\{lockedBarangay\.name\}/.test(formSource) &&
+    /location: composedLocation/.test(formSource),
+  "the location could be typed without naming the barangay it sits in"
 );
 
 console.log(

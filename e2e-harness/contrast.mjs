@@ -88,6 +88,11 @@ const pairs = [
   ["steel-500 chart mark on white", "#4E7CC9", "#FFFFFF", 3.0],
   ["steel-600 text on white", "#3A62A8", "#FFFFFF", 4.5],
 
+  // The hearing chip: steel text on a bare white chip, with a tint rule that
+  // only has to read as a hairline.
+  ["hearing chip text on white", "#3A62A8", "#FFFFFF", 4.5],
+  ["hearing chip rule on white", "#BACEE9", "#FFFFFF", 1.0],
+
   // Chart marks — 3:1 against the plot ground is the floor for a data mark.
   ["accent-400 chart mark on white", "#5E86E0", "#FFFFFF", 3.0],
   ["accent-600 chart mark on white", "#2551B8", "#FFFFFF", 3.0],

@@ -95,7 +95,7 @@ export default async function PrintReportPage({
     ["Submitted", "Under Review", "Reopened"].includes(c.status)
   ).length;
   const inProgress = complaints.filter((c) =>
-    ["Assigned", "In Progress"].includes(c.status)
+    ["Assigned", "Hearing Scheduled", "In Progress"].includes(c.status)
   ).length;
 
   return (

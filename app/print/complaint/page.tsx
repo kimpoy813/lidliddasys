@@ -109,7 +109,19 @@ export default async function PrintComplaintPage({
                 ["Barangay", barangay?.name ?? "Not set"],
                 ["Date of Incident", complaint.incidentDate],
                 ["Incident Location", complaint.incidentLocation],
+                // Printed only when somebody was named. An acknowledgment for
+                // a broken street lamp should not carry an empty row that says
+                // the complainant failed to fill something in.
+                ...(complaint.personsInvolved
+                  ? [["Persons Involved", complaint.personsInvolved]]
+                  : []),
                 ["Current Status", complaint.status],
+                ...(complaint.status === "Hearing Scheduled" && complaint.hearingAt
+                  ? [
+                      ["Hearing", complaint.hearingAt],
+                      ["Venue", complaint.hearingWhere ?? "Barangay Hall"],
+                    ]
+                  : []),
               ].map(([label, value], i) => (
                 <tr key={label} className={i % 2 === 0 ? "bg-[#F9FAFB]" : ""}>
                   <th className="w-[170px] border border-[#E4E7EC] px-3 py-2 text-left font-semibold text-[#526071] align-top">

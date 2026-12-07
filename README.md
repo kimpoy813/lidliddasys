@@ -144,6 +144,12 @@ missing fields this build writes — complaints cannot be recorded in that state
 and health lists exactly which columns are missing. Re-running the setup
 endpoint applies them:
 
+`"status": "schema_upgrade_failed"` is the other case, and retrying does not fix
+it: the upgrade ran and the database rejected one statement (a role without the
+privilege, a lock, an unsupported type). Health then adds `failedStatement` and
+`upgradeError`, and setup reports the same pair, so the person reading it can see
+what to change instead of re-running the upgrade forever.
+
 ```
 GET /api/setup?token=YOUR_SETUP_TOKEN
 ```
@@ -165,8 +171,15 @@ node e2e-harness/complaint-flow.mjs
 ```
 
 `BARA_PGLITE_LEGACY=1` starts from the schema of an earlier release, which is
-how the upgrade path is tested. Neither the script nor the driver is part of a
-normal build or deployment; see `e2e-harness/pglite-driver.cjs`.
+how the upgrade path is tested. `BARA_PGLITE_FAIL_MIGRATION=1` simulates a
+migration statement the database rejects, whose diagnostics are checked by:
+
+```
+node e2e-harness/schema-upgrade.mjs
+```
+
+Neither the scripts nor the driver are part of a normal build or deployment; see
+`e2e-harness/pglite-driver.cjs`.
 
 ### Schema
 

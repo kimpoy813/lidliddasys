@@ -46,9 +46,13 @@ const topics = [
 /**
  * Only the states the diagram cannot explain on its own. Submitted through
  * Resolved are in the picture; these are the three that end or restart a
- * record, and the two that need a resident's decision.
+ * record, and the one that asks both parties to appear.
  */
 const statusDefinitions = [
+  [
+    "Hearing Scheduled",
+    "Both parties are asked to appear before the barangay on a set date, so each side is heard before a decision is written.",
+  ],
   ["Rejected", "Not accepted. The record states why, and the barangay office can clarify."],
   ["Closed", "You confirmed the fix, or the barangay closed it after documenting one."],
   ["Reopened", "You reported the issue is still there. It returns to review."],
@@ -101,7 +105,7 @@ export default function HelpPage() {
             <SectionHead
               eyebrow="Reference"
               title="What each status means"
-              description="The flow, plus the three states that end or restart a record."
+              description="The flow, plus the states that end, restart, or pause a record for a hearing."
             />
 
             <div className="mt-5 rounded-lg border border-border bg-surface p-4 shadow-xs sm:p-5">

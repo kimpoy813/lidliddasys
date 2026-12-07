@@ -9,12 +9,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
   Printer,
-  CheckSquare,
-  Square,
+  AlertTriangle,
+  CalendarClock,
+  ChevronDown,
+  Tag,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FilterBar } from "@/components/admin/filter-bar";
@@ -27,6 +27,7 @@ const statuses: ComplaintStatus[] = [
   "Submitted",
   "Under Review",
   "Assigned",
+  "Hearing Scheduled",
   "In Progress",
   "Resolved",
   "Closed",
@@ -110,14 +111,6 @@ export function ComplaintsClientView({
   const pageIds = pageRows.map((c) => c.id);
   const allOnPageSelected = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
 
-  function toggleSort(key: SortKey) {
-    setSort((prev) =>
-      prev.key === key
-        ? { key, direction: prev.direction === "asc" ? "desc" : "asc" }
-        : { key, direction: "asc" }
-    );
-  }
-
   function toggleRow(id: string) {
     setSelected((prev) => {
       const next = new Set(prev);
@@ -143,40 +136,6 @@ export function ComplaintsClientView({
     setChannel("All");
     setBarangay("All");
     setPage(1);
-  }
-
-  function SortHeader({
-    column,
-    children,
-    className = "",
-  }: {
-    column: SortKey;
-    children: React.ReactNode;
-    className?: string;
-  }) {
-    const active = sort.key === column;
-    const Icon = !active ? ArrowUpDown : sort.direction === "asc" ? ArrowUp : ArrowDown;
-    return (
-      <th
-        className={className}
-        aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-      >
-        <button
-          type="button"
-          onClick={() => toggleSort(column)}
-          className={`inline-flex items-center gap-1 text-left transition-colors hover:text-text-primary ${
-            active ? "font-semibold text-text-primary" : "text-text-muted"
-          }`}
-        >
-          {children}
-          <Icon
-            size={12}
-            className={active ? "text-accent-500" : "text-text-faint"}
-            aria-hidden="true"
-          />
-        </button>
-      </th>
-    );
   }
 
   return (
@@ -315,138 +274,245 @@ export function ComplaintsClientView({
         </div>
       )}
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th className="w-12">
-                  <button
-                    type="button"
-                    onClick={togglePage}
-                    className="inline-flex items-center gap-2"
-                    aria-label={
-                      allOnPageSelected
-                        ? "Deselect all rows on this page"
-                        : "Select all rows on this page"
-                    }
-                  >
-                    {allOnPageSelected ? (
-                      <CheckSquare size={17} className="text-brand-navy" aria-hidden="true" />
-                    ) : (
-                      <Square size={17} className="text-text-muted" aria-hidden="true" />
-                    )}
-                  </button>
-                </th>
-                <SortHeader column="trackingNumber">Tracking no.</SortHeader>
-                <SortHeader column="title">Complaint</SortHeader>
-                <SortHeader column="category">Category</SortHeader>
-                <th>Channel</th>
-                <SortHeader column="barangay">Barangay</SortHeader>
-                <SortHeader column="dateFiled">Filed</SortHeader>
-                <th>Assigned to</th>
-                <SortHeader column="status">Status</SortHeader>
-                <th className="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageRows.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="py-16 text-center">
-                    <Search size={26} className="mx-auto text-text-muted" aria-hidden="true" />
-                    <p className="mt-3 text-[15px] font-semibold text-text-primary">
-                      No complaint records found
-                    </p>
-                    <p className="mt-1 text-[14px] text-text-secondary">
-                      Try a different search term, or clear the filters.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={resetFilters}
-                      className="mt-3 text-[14px] font-semibold text-brand-blue underline underline-offset-4"
-                    >
-                      Clear all filters
-                    </button>
-                  </td>
-                </tr>
-              ) : (
-                pageRows.map((c) => {
-                  const isSelected = selected.has(c.id);
-                  return (
-                    <tr key={c.id} className={isSelected ? "bg-surface-muted" : undefined}>
-                      <td>
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => toggleRow(c.id)}
-                          className="h-4.5 w-4.5 cursor-pointer accent-[var(--accent-600)]"
-                          aria-label={`Select ${c.trackingNumber}`}
-                        />
-                      </td>
-                      <td className="whitespace-nowrap font-semibold text-brand-blue">
-                        <Link href={`/admin/complaints/${c.id}`} className="hover:underline">
-                          {c.trackingNumber}
-                        </Link>
-                      </td>
-                      <td className="max-w-[280px]">
-                        <Link
-                          href={`/admin/complaints/${c.id}`}
-                          className="block truncate font-medium text-text-primary hover:underline"
-                          title={c.title}
-                        >
-                          {c.title}
-                        </Link>
-                        <span className="text-[13px] text-text-muted">
-                          {c.complainantName}
+      {/*
+        Records stack as cards ("tickets") rather than sitting in a table.
+
+        A register is read record by record — "what is this, whose is it, where
+        is it, what has been done" — and the four facts that answer that were
+        spread across eight columns that a reader had to reassemble row by row.
+        As a ticket the tracking number, the status and the complainant are one
+        block at the top, the facts that decide who acts next (barangay,
+        assignment, deadline-ish filed date) sit underneath, and the actions are
+        the last thing in the tab order for that record.
+
+        What a table was good at is kept: every ticket has the same shape, the
+        action cluster is in the same corner of every card, and the toolbar's
+        sort control below stands in for the column headers.
+      */}
+      <section aria-label="Complaint records" className="space-y-3">
+        {filtered.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="select-page"
+                ref={(el) => {
+                  if (el) el.indeterminate = selected.size > 0 && !allOnPageSelected;
+                }}
+                checked={allOnPageSelected}
+                onChange={togglePage}
+                className="h-4 w-4 cursor-pointer accent-[var(--accent-600)]"
+              />
+              <label
+                htmlFor="select-page"
+                className="cursor-pointer text-[12.5px] text-text-secondary"
+              >
+                Select the records on this page
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="complaints-sort"
+                className="text-[12.5px] text-text-muted"
+              >
+                Sort by
+              </label>
+              {/* A native select, not the shared one: the record toolbar is
+                  intentionally a size smaller than a form field, and stacking
+                  `h-8` on a control that already sets `h-9` leaves the winner
+                  to stylesheet order. */}
+              <div className="relative">
+                <select
+                  id="complaints-sort"
+                  value={`${sort.key}:${sort.direction}`}
+                  onChange={(e) => {
+                    const [key, direction] = e.target.value.split(":") as [
+                      SortKey,
+                      SortDirection,
+                    ];
+                    setSort({ key, direction });
+                    setPage(1);
+                  }}
+                  className="h-8 cursor-pointer appearance-none rounded-md border border-border-strong bg-surface pl-2.5 pr-7 text-[12.5px] text-text-primary shadow-xs transition-colors hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15"
+                >
+                  <option value="dateFiled:desc">Newest filed first</option>
+                  <option value="dateFiled:asc">Oldest filed first</option>
+                  <option value="status:asc">Status</option>
+                  <option value="trackingNumber:asc">Tracking number</option>
+                  <option value="title:asc">Complaint title</option>
+                  <option value="category:asc">Category</option>
+                  <option value="barangay:asc">Barangay</option>
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-text-muted"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {pageRows.length === 0 ? (
+          <div className="rounded-lg border border-border bg-surface px-5 py-16 text-center shadow-xs">
+            <Search size={26} className="mx-auto text-text-muted" aria-hidden="true" />
+            <p className="mt-3 text-[15px] font-semibold text-text-primary">
+              No complaint records found
+            </p>
+            <p className="mt-1 text-[14px] text-text-secondary">
+              Try a different search term, or clear the filters.
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-3 text-[14px] font-semibold text-brand-blue underline underline-offset-4"
+            >
+              Clear all filters
+            </button>
+          </div>
+        ) : (
+          pageRows.map((c) => {
+            const isSelected = selected.has(c.id);
+            const barangayName = barangays.find((b) => b.id === c.barangayId)?.name;
+            return (
+              <article
+                key={c.id}
+                className={`overflow-hidden rounded-lg border bg-surface shadow-xs transition-colors ${
+                  isSelected
+                    ? "border-[var(--accent-300)] ring-1 ring-[var(--accent-200)]"
+                    : "border-border"
+                }`}
+              >
+                <div className="flex items-start gap-3 px-4 pt-3.5 pb-3">
+                  {/* The box is centred on the ticket's first line, sized in
+                      line-height units, so it does not need a pixel nudge. */}
+                  <span className="flex h-[1.55em] shrink-0 items-center">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleRow(c.id)}
+                      className="h-4 w-4 cursor-pointer accent-[var(--accent-600)]"
+                      aria-label={`Select ${c.trackingNumber}`}
+                    />
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    {/* Ticket head: who it is, what it is, where it stands. */}
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <Link
+                        href={`/admin/complaints/${c.id}`}
+                        className="tnum text-[12.5px] font-semibold text-brand-blue hover:underline"
+                      >
+                        {c.trackingNumber}
+                      </Link>
+                      <StatusBadge status={c.status} />
+                      {c.priority === "Urgent" && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3F2] px-2 py-[2px] text-[11.5px] font-semibold text-brand-red">
+                          <AlertTriangle size={11} aria-hidden="true" />
+                          Urgent
                         </span>
-                      </td>
-                      <td className="whitespace-nowrap text-text-secondary">{c.category}</td>
-                      <td className="text-text-secondary">{c.channel}</td>
-                      <td className="text-text-secondary">
-                        {barangays.find((b) => b.id === c.barangayId)?.name}
-                      </td>
-                      <td className="tnum whitespace-nowrap text-text-secondary">
-                        {c.dateFiled}
-                      </td>
-                      <td className="text-text-secondary">
-                        {c.assignedTo ?? <span className="text-text-muted">Unassigned</span>}
-                      </td>
-                      <td>
-                        <StatusBadge status={c.status} />
-                      </td>
-                      <td className="text-right">
-                        <RowActions>
-                          <RowActionLink
-                            href={`/admin/complaints/${c.id}`}
-                            label={`View ${c.trackingNumber}`}
-                            icon={Eye}
-                            tone="primary"
-                          />
-                          <RowActionLink
-                            href={`/print/complaint?id=${c.id}`}
-                            label={`Print ${c.trackingNumber}`}
-                            icon={Printer}
-                            download
-                          />
-                          <RowActionLink
-                            href={`/api/export/complaints?ids=${encodeURIComponent(c.id)}`}
-                            label={`Export ${c.trackingNumber} as CSV`}
-                            icon={Download}
-                            download
-                          />
-                        </RowActions>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                      )}
+                      {c.channel === "Walk-in" && (
+                        <span className="text-[11.5px] text-text-muted">
+                          Walk-in
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="mt-1.5">
+                      <Link
+                        href={`/admin/complaints/${c.id}`}
+                        className="text-[15.5px] font-semibold leading-snug text-text-primary hover:text-brand-blue hover:underline"
+                      >
+                        {c.title}
+                      </Link>
+                    </h3>
+
+                    {/*
+                      The facts that decide who acts next. One wrapping row
+                      rather than a grid, so a long barangay or personnel name
+                      reflows instead of truncating in a fixed cell — and it
+                      collapses to two lines on a phone without a media query
+                      per field.
+                    */}
+                    <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]">
+                      <div className="flex items-center gap-1.5">
+                        <dt className="text-text-muted">Complainant</dt>
+                        <dd className="font-medium text-text-secondary">
+                          {c.isAnonymous ? "Anonymous" : c.complainantName}
+                        </dd>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <dt className="text-text-muted">Barangay</dt>
+                        <dd className="text-text-secondary">{barangayName}</dd>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <dt className="text-text-muted">Filed</dt>
+                        <dd className="tnum text-text-secondary">{c.dateFiled}</dd>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <dt className="text-text-muted">Assigned</dt>
+                        <dd
+                          className={
+                            c.assignedTo ? "text-text-secondary" : "text-text-muted italic"
+                          }
+                        >
+                          {c.assignedTo ?? "Unassigned"}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-text-muted">
+                      <span className="inline-flex items-center gap-1">
+                        <Tag size={11} aria-hidden="true" />
+                        {c.category}
+                      </span>
+                      {c.status === "Hearing Scheduled" && c.hearingAt && (
+                        <span className="inline-flex items-center gap-1 text-[var(--steel-600)]">
+                          <CalendarClock size={11} aria-hidden="true" />
+                          Hearing <span className="tnum">{c.hearingAt}</span>
+                        </span>
+                      )}
+                      {c.personsInvolved && (
+                        <span className="inline-flex items-center gap-1">
+                          <Users size={11} aria-hidden="true" />
+                          {c.personsInvolved.split("\n")[0].slice(0, 42)}
+                          {c.personsInvolved.length > 42 ? "…" : ""}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* The action cluster, same corner on every ticket. */}
+                  <RowActions>
+                    <RowActionLink
+                      href={`/admin/complaints/${c.id}`}
+                      label={`View ${c.trackingNumber}`}
+                      icon={Eye}
+                      tone="primary"
+                    />
+                    <RowActionLink
+                      href={`/print/complaint?id=${c.id}`}
+                      label={`Print ${c.trackingNumber}`}
+                      icon={Printer}
+                      download
+                    />
+                    <RowActionLink
+                      href={`/api/export/complaints?ids=${encodeURIComponent(c.id)}`}
+                      label={`Export ${c.trackingNumber} as CSV`}
+                      icon={Download}
+                      download
+                    />
+                  </RowActions>
+                </div>
+              </article>
+            );
+          })
+        )}
 
         {filtered.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-1">
             <p className="text-[13px] text-text-secondary">
               Showing{" "}
               <span className="tnum font-semibold text-text-primary">
@@ -459,7 +525,7 @@ export function ComplaintsClientView({
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="inline-flex h-9 w-9 items-center justify-center border border-border text-text-secondary hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Previous page"
               >
                 <ChevronLeft size={16} />
@@ -469,7 +535,7 @@ export function ComplaintsClientView({
                   key={p}
                   type="button"
                   onClick={() => setPage(p)}
-                  className={`tnum inline-flex h-9 min-w-9 items-center justify-center px-2 text-[14px] ${
+                  className={`tnum inline-flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-[14px] ${
                     p === currentPage
                       ? "bg-brand-navy font-semibold text-white"
                       : "border border-border text-text-secondary hover:bg-surface-muted"
@@ -483,7 +549,7 @@ export function ComplaintsClientView({
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="inline-flex h-9 w-9 items-center justify-center border border-border text-text-secondary hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Next page"
               >
                 <ChevronRight size={16} />
@@ -491,7 +557,7 @@ export function ComplaintsClientView({
             </div>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

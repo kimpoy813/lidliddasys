@@ -41,7 +41,9 @@ export default async function BarangayOverviewPage() {
   const inProgress = local.filter((c) => c.status === "In Progress");
   const resolved = local.filter((c) => c.status === "Resolved");
   const attention = local.filter((c) =>
-    ["Submitted", "Under Review", "Reopened", "Assigned"].includes(c.status)
+    ["Submitted", "Under Review", "Reopened", "Assigned", "Hearing Scheduled"].includes(
+      c.status
+    )
   );
   const statusData = Object.entries(statusColors).map(([status, color]) => ({
     status,

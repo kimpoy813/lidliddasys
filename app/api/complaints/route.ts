@@ -74,6 +74,8 @@ interface ComplaintPayload {
   barangayId: string;
   location: string;
   landmark?: string;
+  /** The other people named in the complaint: the subject, and any witnesses. */
+  personsInvolved?: string;
   priority?: string;
   channel?: "Online" | "Walk-in";
   attachments?: string[];
@@ -161,6 +163,30 @@ export async function POST(request: Request) {
     }
   }
 
+  // The barangay is the first half of the incident location, and it is decided
+  // by the record, not by the clerk. The form shows it as a fixed prefix; this
+  // is the same rule enforced where it cannot be edited away, so a walk-in
+  // recorded by a barangay administrator is located in that barangay even if
+  // the request was written by hand. A municipal-office walk-in keeps the
+  // location exactly as typed, because that office records for any barangay.
+  let incidentLocation = body.location.trim();
+  if (
+    body.channel === "Walk-in" &&
+    session?.role === "barangay_admin" &&
+    session.barangayId
+  ) {
+    const barangay = (await getBarangays()).find(
+      (b) => b.id === session!.barangayId
+    );
+    const prefix = barangay ? `Barangay ${barangay.name}` : "";
+    if (
+      prefix &&
+      incidentLocation.toLowerCase().indexOf(prefix.toLowerCase()) !== 0
+    ) {
+      incidentLocation = `${prefix}, ${incidentLocation}`;
+    }
+  }
+
   if (!isDatabaseConfigured()) {
     // Refuse rather than accept-and-lose. A tracking number that resolves to
     // nothing is worse than a clear error.
@@ -201,13 +227,14 @@ export async function POST(request: Request) {
         id, tracking_number, title, category, status, channel, date_filed,
         updated_at, barangay_id, complainant_name, complainant_contact,
         complainant_address, description, incident_date, incident_location,
-        landmark, priority, is_anonymous
+        landmark, persons_involved, priority, is_anonymous
       ) VALUES (
         ${id}, ${trackingNumber}, ${body.title}, ${body.category}, 'Submitted',
         ${channel}, ${today}, ${today}, ${body.barangayId}, ${complainantName},
         ${anonymous ? "Not provided" : body.contact},
         ${anonymous ? "Not provided" : body.address}, ${body.description},
-        ${body.incidentDate || null}, ${body.location}, ${body.landmark ?? null},
+        ${body.incidentDate || null}, ${incidentLocation}, ${body.landmark ?? null},
+        ${body.personsInvolved?.trim() || null},
         ${body.priority ?? "Normal"}, ${anonymous}
       )`;
 

@@ -51,8 +51,30 @@ const db = (g.__BARA_PGLITE ??= new PGlite());
 if (process.env.BARA_PGLITE_NO_AUTOHEAL === "1") {
   const realQuery = db.query.bind(db);
   db.query = async (text, values) => {
-    if (/ADD COLUMN IF NOT EXISTS (landmark|priority|is_anonymous)/.test(text)) {
+    if (
+      /ADD COLUMN IF NOT EXISTS (landmark|priority|is_anonymous)/.test(text) ||
+      /ADD COLUMN IF NOT EXISTS (persons_involved|hearing_at|hearing_where)/.test(text)
+    ) {
       return { rows: [] };
+    }
+    return realQuery(text, values);
+  };
+}
+
+// BARA_PGLITE_FAIL_MIGRATION=1 makes one upgrade statement fail outright — the
+// state a deployment reaches when the database rejects a statement it cannot
+// apply (an unsupported type, a lock, a role without the privilege). Retrying
+// setup can never fix it, so the health report has to name the statement rather
+// than only the column it left missing.
+if (process.env.BARA_PGLITE_FAIL_MIGRATION === "1") {
+  const realQuery = db.query.bind(db);
+  db.query = async (text, values) => {
+    if (/ADD COLUMN IF NOT EXISTS persons_involved/.test(text)) {
+      const error = new Error(
+        'permission denied for table complaints (simulated)'
+      );
+      error.code = "42501";
+      throw error;
     }
     return realQuery(text, values);
   };

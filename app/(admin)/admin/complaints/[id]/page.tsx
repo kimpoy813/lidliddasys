@@ -181,7 +181,57 @@ export default async function ComplaintDetailsPage({
               {complaint.landmark && <Field label="Landmark" value={complaint.landmark} />}
               <Field label="Category" value={complaint.category} />
             </dl>
+            {/*
+              Its own block, not another cell in the grid above: these are
+              people, and an investigation starts by reading this list. Left
+              out entirely when nobody was named, rather than printing "None
+              provided" on every street-lighting record.
+            */}
+            {complaint.personsInvolved && (
+              <div className="mt-4 rounded-md border border-border bg-[#F9FAFB] px-4 py-3">
+                <p className="text-[12.5px] font-medium text-text-muted">
+                  Persons involved
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-text-primary">
+                  {complaint.personsInvolved}
+                </p>
+              </div>
+            )}
           </Section>
+
+          {/*
+            The hearing is the only stage where the office is waiting on other
+            people rather than working, so it gets its own block instead of a
+            line in the case sidebar. The date is the thing both parties need;
+            it should not be something a clerk reads out of a timeline entry.
+          */}
+          {complaint.status === "Hearing Scheduled" && complaint.hearingAt && (
+            <Section
+              title="Hearing called"
+              description="Both parties are asked to appear before the barangay"
+            >
+              <div className="rounded-md border border-[var(--tint-300)] bg-tint-25 px-4 py-3.5">
+                <dl className="grid gap-4 sm:grid-cols-[1fr_1fr_auto]">
+                  <Field label="Date and time" value={complaint.hearingAt} mono />
+                  <Field label="Venue" value={complaint.hearingWhere ?? "Barangay Hall"} />
+                  <div>
+                    <dt className="text-[12.5px] font-medium text-text-muted">
+                      Parties
+                    </dt>
+                    <dd className="mt-1 text-[14px] text-text-primary">
+                      Complainant
+                      {complaint.personsInvolved ? ", and the persons named above" : ""}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-3 border-t border-border-tint pt-3 text-[14px] leading-relaxed text-text-secondary">
+                  Record what happened at the hearing in Documented actions, then
+                  set the outcome: Resolved if the parties agreed, or In Progress
+                  if the barangay has to act on the settlement.
+                </p>
+              </div>
+            </Section>
+          )}
 
           <Section title="Evidence attachments" description="Files submitted with the complaint">
             {complaint.evidence.length === 0 ? (

@@ -4,9 +4,19 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 
+const FOCUSABLE =
+  "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
+
 /**
  * Accessible dialog (anti-slop R-26, R-32).
  * Closes with Escape, traps focus, restores focus to the trigger.
+ *
+ * Focus moves into the panel exactly once, when it opens, and lands on the
+ * first field rather than on the close control. Earlier the mount effect
+ * depended on `onClose`, which callers pass as an inline arrow (`() =>
+ * setOpen(false)`) and therefore re-create on every render — so every
+ * keystroke re-ran the effect and snapped focus to the first focusable
+ * element, the X button. Typing in the form then dismissed the dialog.
  */
 export function Dialog({
   open,
@@ -32,26 +42,35 @@ export function Dialog({
   // with the first one's heading.
   const titleId = useId();
 
+  // Held in a ref so the effect below can depend on `open` alone. This is what
+  // keeps a re-render from re-running the mount step.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!open) return;
+
     triggerRef.current = document.activeElement;
     const panel = panelRef.current;
-    const focusable = panel?.querySelector<HTMLElement>(
-      "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"
+
+    // First control a person would reach for: the first field. The panel
+    // itself is the fallback (a confirmation dialog has no fields), and the
+    // close button is never the landing spot — focusing it puts the next
+    // click on "cancel".
+    const firstField = panel?.querySelector<HTMLElement>(
+      "input:not([type='hidden']), select, textarea"
     );
-    focusable?.focus();
+    (firstField ?? panel)?.focus({ preventScroll: !firstField });
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
       if (event.key === "Tab" && panel) {
         const items = Array.from(
-          panel.querySelectorAll<HTMLElement>(
-            "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"
-          )
-        ).filter((el) => !el.hasAttribute("disabled"));
+          panel.querySelectorAll<HTMLElement>(FOCUSABLE)
+        ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
         if (items.length === 0) return;
         const first = items[0];
         const last = items[items.length - 1];
@@ -70,9 +89,19 @@ export function Dialog({
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
-      if (triggerRef.current instanceof HTMLElement) triggerRef.current.focus();
+      // Give the focus back to whatever opened the dialog, but do not steal it
+      // from somewhere the page has deliberately moved it to since.
+      const active = document.activeElement;
+      const insidePanel = active instanceof Node && panel?.contains(active);
+      if (
+        (insidePanel || active === document.body) &&
+        triggerRef.current instanceof HTMLElement &&
+        triggerRef.current.isConnected
+      ) {
+        triggerRef.current.focus();
+      }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -88,7 +117,11 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative flex w-full flex-col rounded-md border border-border bg-surface shadow-md ${
+        tabIndex={-1}
+        // The panel is a focus target only when a dialog has no fields. Its
+        // ring is a replacement, not a removal: a container that can hold
+        // focus still has to show where focus is.
+        className={`relative flex w-full flex-col rounded-md border border-border bg-surface shadow-md focus-visible:ring-[3px] focus-visible:ring-accent-500/20 ${
           size === "lg" ? "max-w-3xl max-h-[88vh]" : "max-w-md"
         }`}
       >

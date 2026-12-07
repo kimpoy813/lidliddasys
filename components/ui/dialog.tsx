@@ -106,7 +106,7 @@ export function Dialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div
         className="absolute inset-0 bg-black/45"
         onClick={onClose}
@@ -121,8 +121,8 @@ export function Dialog({
         // The panel is a focus target only when a dialog has no fields. Its
         // ring is a replacement, not a removal: a container that can hold
         // focus still has to show where focus is.
-        className={`relative flex w-full flex-col rounded-md border border-border bg-surface shadow-md focus-visible:ring-[3px] focus-visible:ring-accent-500/20 ${
-          size === "lg" ? "max-w-3xl max-h-[88vh]" : "max-w-md"
+        className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl focus-visible:ring-[3px] focus-visible:ring-accent-500/20 ${
+          size === "lg" ? "max-w-3xl" : "max-w-md"
         }`}
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-5 py-3.5">
@@ -140,7 +140,7 @@ export function Dialog({
             </button>
           </Tooltip>
         </div>
-        <div className={size === "lg" ? "min-h-0 overflow-y-auto px-5 py-4" : "px-5 py-4"}>
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
           {children}
         </div>
       </div>

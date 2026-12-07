@@ -44,6 +44,7 @@ export const schemaStatements: string[] = [
     status TEXT NOT NULL,
     channel TEXT NOT NULL CHECK (channel IN ('Online', 'Walk-in')),
     date_filed DATE NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now(),
     updated_at DATE NOT NULL,
     barangay_id TEXT NOT NULL REFERENCES barangays(id),
     resident_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
@@ -185,6 +186,10 @@ const migrations = [
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token_hash TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_expires_at TIMESTAMPTZ`,
 
+  // Old rows have no trustworthy filing time; leave them null. New rows get one.
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ`,
+  `ALTER TABLE complaints ALTER COLUMN created_at SET DEFAULT now()`,
+
   // Preserve the historical reference when an operator reissues access.
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS previous_tracking_number TEXT`,
 
@@ -237,6 +242,7 @@ const migrations = [
  * can name a real problem instead of letting records fail one at a time.
  */
 const requiredColumns: Array<{ table: string; column: string }> = [
+  { table: "complaints", column: "created_at" },
   { table: "complaints", column: "previous_tracking_number" },
   { table: "complaints", column: "public_tracking_enabled" },
   { table: "complaints", column: "resident_user_id" },

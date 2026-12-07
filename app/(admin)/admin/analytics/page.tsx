@@ -47,7 +47,7 @@ function buildChannelData(complaints: Complaint[]) {
  */
 function buildStatusData(complaints: Complaint[]) {
   return Object.entries(statusColors).map(([status, color]) => ({
-    status,
+    status: status === "Assigned" ? "Assigned (legacy)" : status,
     count: complaints.filter((c) => c.status === status).length,
     color,
   }));

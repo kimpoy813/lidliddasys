@@ -42,7 +42,7 @@ export function CardHeader({
 }) {
   return (
     <div
-      className={`flex items-start justify-between gap-4 border-b border-border px-4 py-3 ${className}`}
+      className={`flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 ${className}`}
     >
       <div className="min-w-0">
         <h2 className="text-[14px] font-semibold leading-5 text-text-primary">
@@ -71,7 +71,7 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={`flex items-start justify-between gap-4 ${className}`}>
+    <div className={`flex flex-wrap items-start justify-between gap-3 ${className}`}>
       <div className="min-w-0">
         <h2 className="text-[15px] font-semibold leading-snug text-text-primary">
           {title}
@@ -102,7 +102,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-5">
+    <div className="rounded-xl border border-border-tint bg-tint-50 px-4 py-5 sm:px-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           {eyebrow && <p className="section-mark mb-1.5">{eyebrow}</p>}

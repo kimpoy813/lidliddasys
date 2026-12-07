@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Search,
   AlertCircle,
-  Check,
+  CheckCircle2,
+  Clock3,
+  ClipboardList,
+  MapPin,
+  ShieldCheck,
   ArrowRight,
   RotateCcw,
   Phone,
@@ -21,7 +25,7 @@ import { RouteIllustration } from "@/components/graphics/illustrations";
 const statusMeaning: Record<string, string> = {
   Submitted: "Received and waiting for review by the barangay.",
   "Under Review": "The Barangay Administrator is checking the details.",
-  Assigned: "Assigned to personnel for action.",
+  Assigned: "This complaint has a legacy status. Contact the barangay office for an update.",
   "Hearing Scheduled":
     "Both parties were asked to appear at the barangay. Contact the barangay office for the date.",
   "In Progress": "Work is being done on the concern.",
@@ -31,21 +35,18 @@ const statusMeaning: Record<string, string> = {
   Reopened: "You reported that the concern persists.",
 };
 
-/** The five stages a complainant actually cares about. */
-const journey = [
-  "Submitted",
-  "Under Review",
-  "Assigned",
-  "Hearing Scheduled",
-  "In Progress",
-];
-
-function stageIndex(status: string) {
-  if (status === "Resolved" || status === "Closed") return journey.length;
-  if (status === "Rejected") return -1;
-  if (status === "Reopened") return 3;
-  return Math.max(0, journey.indexOf(status));
-}
+// Neutral descriptions describe the recorded event, not the complaint's current state.
+const eventMeaning: Record<string, string> = {
+  Submitted: "Complaint received by the barangay.",
+  "Under Review": "The barangay recorded a review update.",
+  Assigned: "A status used by an earlier version of the system.",
+  "Hearing Scheduled": "A hearing was recorded. Contact the barangay for details.",
+  "In Progress": "The barangay recorded work on the concern.",
+  Resolved: "A resolution was recorded.",
+  Closed: "The complaint was marked closed.",
+  Rejected: "The complaint was marked as not accepted.",
+  Reopened: "The complaint was reopened for further review.",
+};
 
 /**
  * Public tracking.
@@ -60,6 +61,11 @@ export function TrackClientView() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<TrackedComplaint | null>(null);
   const [error, setError] = useState("");
+  const resultRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (result) resultRef.current?.focus();
+  }, [result]);
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -71,6 +77,8 @@ export function TrackClientView() {
       return;
     }
     setError("");
+    setResult(null);
+    setSearched(false);
     setBusy(true);
     try {
       const res = await fetch("/api/track", {
@@ -101,7 +109,6 @@ export function TrackClientView() {
     }
   }
 
-  const stage = result ? stageIndex(result.status) : -1;
   const nextStep = result
     ? result.status === "Submitted"
       ? "The barangay will review the details and may contact you."
@@ -117,7 +124,9 @@ export function TrackClientView() {
               ? "Confirm the resolution, or reopen the complaint if the problem remains."
               : result.status === "Closed"
                 ? "No further action is needed. Contact the barangay to file again."
-                : "Contact the barangay office for the reason and next options."
+                : result.status === "Reopened"
+                  ? "The barangay will review the concern again and record the next update."
+                  : "Contact the barangay office for the reason and next options."
     : "";
 
   return (
@@ -223,126 +232,72 @@ export function TrackClientView() {
             )}
 
             {result && (
-              <div className="mt-5 overflow-hidden rounded-lg border border-border bg-surface shadow-md">
-                {/* Record header */}
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
-                  <div className="min-w-0">
-                    <p className="tnum break-all text-[12.5px] font-semibold text-brand-blue">
-                      {result.trackingNumber}
-                    </p>
-                    <h2 className="mt-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-text-primary">
-                      Complaint status
-                    </h2>
-                    <p className="mt-1 text-[12.5px] text-text-muted">
-                      {result.barangayName} · Filed{" "}
-                      <span className="tnum">{result.dateFiled}</span>
-                    </p>
-                  </div>
-                  <StatusBadge status={result.status} />
-                </div>
-
-                {/* Stage tracker */}
-                <div className="border-b border-border-tint px-5 py-5">
-                  <h3 className="text-[12px] font-medium text-text-muted">
-                    Where it stands
-                  </h3>
-                  <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-text-primary">
-                    {statusMeaning[result.status]}
-                  </p>
-
-                  {stage >= 0 && (
-                    <ol className="mt-5 grid gap-x-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
-                      {journey.map((label, i) => {
-                        const done = stage > i;
-                        const current = stage === i;
-                        return (
-                          <li key={label} className="flex flex-col gap-2">
-                            <div className="flex items-center gap-2">
-                              <span
-                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
-                                  done
-                                    ? "bg-[var(--success-600)] text-white"
-                                    : current
-                                      ? "bg-accent-600 text-white"
-                                      : "border border-border-strong bg-surface text-text-faint"
-                                }`}
-                                aria-hidden="true"
-                              >
-                                {done ? <Check size={12} strokeWidth={3} /> : i + 1}
-                              </span>
-                              <span
-                                className={`h-0.5 flex-1 rounded-full ${
-                                  done ? "bg-[var(--success-600)]" : "bg-[var(--gray-200)]"
-                                } ${i === journey.length - 1 ? "hidden" : ""}`}
-                                aria-hidden="true"
-                              />
-                            </div>
-                            <span
-                              className={`text-[12.5px] leading-snug ${
-                                current
-                                  ? "font-semibold text-text-primary"
-                                  : done
-                                    ? "text-text-secondary"
-                                    : "text-text-faint"
-                              }`}
-                            >
-                              {label}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  )}
-
-                  <div className="mt-5 rounded-md border border-border bg-[var(--gray-50)] px-3.5 py-3">
-                    <p className="text-[12px] font-medium text-text-muted">
-                      What happens next
-                    </p>
-                    <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
-                      {nextStep}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Facts */}
-                <dl className="grid gap-x-6 gap-y-3 px-5 py-4 text-[13px] sm:grid-cols-2">
-                  {[
-                    ["Date filed", result.dateFiled],
-                    ["Last updated", result.updatedAt],
-                  ].map(([label, value]) => (
-                    <div key={label} className="flex items-baseline justify-between gap-3">
-                      <dt className="text-text-muted">{label}</dt>
-                      <dd
-                        className={`text-right font-medium text-text-primary ${
-                          label.includes("Date") || label.includes("updated")
-                            ? "tnum"
-                            : ""
-                        }`}
-                      >
-                        {value}
-                      </dd>
+              <section ref={resultRef} tabIndex={-1} aria-labelledby="tracking-result-heading" aria-live="polite" className="mt-5 scroll-mt-20 overflow-hidden rounded-xl border border-border-tint bg-surface shadow-sm">
+                <div className="bg-brand-navy px-5 py-5 text-white sm:px-6 sm:py-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/70">Complaint tracking</p>
+                      <h2 id="tracking-result-heading" className="mt-2 text-[21px] font-semibold leading-tight sm:text-[24px]">Your complaint journey</h2>
+                      <p className="mt-2 flex items-center gap-1.5 text-[13px] text-white/80"><MapPin size={14} className="shrink-0" aria-hidden="true" />{result.barangayName}</p>
                     </div>
-                  ))}
-                </dl>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15"><ClipboardList size={20} aria-hidden="true" /></span>
+                  </div>
+                  <div className="mt-5 border-t border-white/20 pt-4">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-white/70">Tracking number</p>
+                    <p className="tnum mt-1 break-all text-[13px] font-semibold leading-relaxed">{result.trackingNumber}</p>
+                  </div>
+                </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-tint px-5 py-3">
-                  <ArrowLink href="/sign-in">
-                    Sign in to view the full history
-                  </ArrowLink>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setResult(null);
-                      setSearched(false);
-                      setTracking("");
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] text-text-secondary transition-colors hover:bg-tint-100 hover:text-text-primary"
-                  >
-                    <RotateCcw size={13} aria-hidden="true" />
-                    Track another
+                <div className="border-b border-border-tint bg-tint-25 px-5 py-5 sm:px-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-text-muted">Current status</p>
+                    <StatusBadge status={result.status} />
+                  </div>
+                  <p className="mt-3 text-[16px] font-semibold leading-snug text-text-primary">{statusMeaning[result.status]}</p>
+                  <p className="mt-1.5 text-[13px] text-text-secondary">Last updated <span className="tnum font-medium">{result.updatedAt}</span></p>
+                  <div className="mt-4 rounded-lg border border-border-tint bg-surface px-4 py-3">
+                    <p className="text-[12px] font-semibold text-accent-700">What happens next</p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-text-primary">{nextStep}</p>
+                  </div>
+                </div>
+
+                <div className="px-5 py-5 sm:px-6 sm:py-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-[16px] font-semibold text-text-primary">Status updates</h3>
+                      <p className="mt-1 text-[13px] text-text-secondary">Recorded updates, newest timestamp first. Updates in the same minute may appear in any order.</p>
+                    </div>
+                    <Clock3 size={18} className="mt-0.5 shrink-0 text-text-muted" aria-hidden="true" />
+                  </div>
+                  {result.updates.length > 0 ? (
+                    <ol className="mt-5" aria-label="Recorded complaint status updates">
+                      {result.updates.map((update, i) => (
+                        <li key={`${update.date}-${update.status}-${i}`} className="relative flex gap-3.5 pb-6 last:pb-0">
+                          {i < result.updates.length - 1 && <span className="absolute left-[13px] top-7 bottom-0 w-px bg-border-tint" aria-hidden="true" />}
+                          <span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${i === 0 ? "bg-primary text-white" : "border border-border-tint bg-tint-50 text-accent-700"}`} aria-hidden="true">
+                            {i === 0 ? <CheckCircle2 size={15} /> : <span className="h-2 w-2 rounded-full bg-current" />}
+                          </span>
+                          <div className="min-w-0 pt-0.5">
+                            <p className="text-[14px] font-semibold leading-snug text-text-primary">{update.status === "Assigned" ? "Assigned (legacy)" : update.status}</p>
+                            <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">{eventMeaning[update.status]}</p>
+                            <p className="tnum mt-1.5 text-[12px] text-text-muted">Recorded {update.date}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="mt-4 rounded-lg bg-tint-25 p-4 text-[13px] leading-relaxed text-text-secondary">No status updates are available yet. The current status is shown above.</p>
+                  )}
+                  <p className="mt-5 flex items-start gap-2 border-t border-border-tint pt-4 text-[12px] leading-relaxed text-text-muted"><ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />Only status updates are shown here. Sign in for full complaint details.</p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-tint px-5 py-3 sm:px-6">
+                  <ArrowLink href="/sign-in">Sign in for full details</ArrowLink>
+                  <button type="button" onClick={() => { setResult(null); setSearched(false); setTracking(""); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-tint-100 hover:text-text-primary">
+                    <RotateCcw size={14} aria-hidden="true" /> Track another
                   </button>
                 </div>
-              </div>
+              </section>
             )}
           </div>
 

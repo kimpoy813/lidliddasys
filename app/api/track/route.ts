@@ -12,7 +12,14 @@ export interface TrackedComplaint {
   dateFiled: string;
   updatedAt: string;
   barangayName: string;
+  updates: Array<{ status: ComplaintStatus; date: string }>;
 }
+
+// Timeline descriptions, actors and other case details are never public.
+const publicStatuses = new Set<ComplaintStatus>([
+  "Submitted", "Under Review", "Assigned", "Hearing Scheduled", "In Progress",
+  "Resolved", "Closed", "Rejected", "Reopened",
+]);
 
 const headers = { "Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer" };
 function reply(body: object, status = 200) {
@@ -49,18 +56,30 @@ export async function POST(request: Request) {
       return reply({ found: false, error: "Tracking is unavailable right now. Please try again later." }, 503);
     }
     const rows = await sql`
-      SELECT c.tracking_number, c.status, c.date_filed, c.updated_at, b.name AS barangay_name
+      SELECT c.id, c.tracking_number, c.status, c.date_filed, c.updated_at, b.name AS barangay_name
       FROM complaints c JOIN barangays b ON b.id = c.barangay_id
       WHERE c.tracking_number = ${canonical} AND c.public_tracking_enabled = TRUE
       LIMIT 1`;
     const row = rows[0];
     if (!row) return reply({ found: false });
+    // Only return known statuses and strictly formatted timestamps. Never return
+    // free-text timeline titles, descriptions, actors, or internal IDs.
+    const events = await sql`
+      SELECT status, date FROM timeline_entries WHERE complaint_id = ${row.id}
+      ORDER BY date DESC, id DESC LIMIT 50`;
+    const updates = events.flatMap((event) => {
+      const status = String(event.status) as ComplaintStatus;
+      const date = String(event.date ?? "");
+      if (!publicStatuses.has(status) || !/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?)?$/.test(date)) return [];
+      return [{ status, date: date.slice(0, 16).replace("T", " ") }];
+    });
     const complaint: TrackedComplaint = {
       trackingNumber: String(row.tracking_number),
       status: row.status as ComplaintStatus,
       dateFiled: date(row.date_filed),
       updatedAt: date(row.updated_at),
       barangayName: String(row.barangay_name),
+      updates,
     };
     return reply({ found: true, complaint });
   } catch {

@@ -8,8 +8,12 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const guarded = await requireSession();
   if ("response" in guarded) return guarded.response;
-  const notifications = await getNotifications(guarded.session.userId);
-  return NextResponse.json({ ok: true, notifications }, { headers: { "Cache-Control": "no-store, private" } });
+  try {
+    const notifications = await getNotifications(guarded.session.userId);
+    return NextResponse.json({ ok: true, notifications }, { headers: { "Cache-Control": "no-store, private" } });
+  } catch {
+    return NextResponse.json({ ok: false, error: "Notifications could not be read." }, { status: 503, headers: { "Cache-Control": "no-store, private" } });
+  }
 }
 
 interface MarkPayload {

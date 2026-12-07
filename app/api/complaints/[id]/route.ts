@@ -10,7 +10,6 @@ export const dynamic = "force-dynamic";
 const STATUSES: ComplaintStatus[] = [
   "Submitted",
   "Under Review",
-  "Assigned",
   "Hearing Scheduled",
   "In Progress",
   "Resolved",
@@ -31,12 +30,8 @@ interface UpdatePayload {
 /**
  * Updates a complaint record: a status change, or calling a hearing.
  *
- * There was a third action, `assign`, which wrote a name into
- * `assigned_personnel_id`. It is gone with the button that sent it: nothing in
- * the product ever created a personnel record, so the dropdown it fed was empty
- * in a real deployment and the action could never be completed. A case still
- * reaches the Assigned stage through the status action — the stage is what the
- * register and the reports read; the name was never shown anywhere else.
+ * Assigned is retained only for historical records, not as a new status.
+ * Existing records can be moved to a current status without rewriting history.
  *
  * A hearing is its own action rather than just another status string, because
  * it records three things at once — the stage, when the parties must appear,

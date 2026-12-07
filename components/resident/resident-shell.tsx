@@ -47,10 +47,10 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
         Skip to main content
       </a>
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
-          <div className="flex h-16 items-center justify-between gap-4">
-            <Link href="/resident" aria-label="BaraAction resident home">
-              <BrandLockup size="sm" showMunicipality />
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
+          <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
+            <Link href="/resident" aria-label="BaraAction resident home" className="min-w-0">
+              <BrandLockup size="sm" showSubtitle={false} showMunicipality />
             </Link>
 
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Resident navigation">
@@ -132,7 +132,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
           </div>
         </div>
         {menuOpen && (
-          <nav className="nav-drop space-y-0.5 border-t border-border bg-surface px-4 py-2 lg:hidden" aria-label="Mobile resident navigation">
+          <nav className="nav-drop max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain space-y-0.5 border-t border-border bg-surface px-4 py-2 lg:hidden" aria-label="Mobile resident navigation">
             {navItems.map((item) => (
               <Link
                 key={item.href}

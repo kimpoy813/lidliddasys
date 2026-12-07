@@ -13,8 +13,8 @@ import { Tooltip } from "@/components/ui/tooltip";
  * **Knowing what an icon means.** An `aria-label` alone names the control for a
  * screen reader and says nothing to a mouse user, who is left guessing what a
  * glyph does. Each action carries an `aria-label` for assistive tech and a
- * visible tooltip for everyone else (components/ui/tooltip.tsx, CSS-only so
- * these stay server-rendered). The tooltip text is the same words as the name.
+ * visible tooltip for everyone else (components/ui/tooltip.tsx). The tooltip
+ * text is the same words as the name.
  *
  * This file must stay free of `"use client"`. Three admin pages are server
  * components and pass `icon={FolderOpen}` — a function. Marking this module as
@@ -62,7 +62,7 @@ export function RowActionLink({
   );
 }
 
-/** A row of actions that stays on one line and hides its own overflow. */
+/** A row of actions that stays on one line. */
 export function RowActions({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-end gap-0.5 whitespace-nowrap">{children}</div>

@@ -54,7 +54,7 @@ if (id && tracking) {
   check("home page does not reveal the new tracking number or case title", !homepage.text.includes(tracking) && !homepage.text.includes(filing.title));
   const track = await request("/api/track", { body: { number: tracking.toLowerCase().replaceAll("-", " ") } });
   check("new tracking secret works in POST", track.json?.found === true && track.json?.complaint?.status === "Submitted");
-  check("tracking returns only minimal information", Object.keys(track.json?.complaint ?? {}).sort().join(",") === "barangayName,dateFiled,status,trackingNumber,updatedAt" && !track.text.includes(filing.title));
+  check("tracking returns only minimal information", Object.keys(track.json?.complaint ?? {}).sort().join(",") === "barangayName,dateFiled,status,trackingNumber,updatedAt,updates" && track.json?.complaint?.updates?.every(u => Object.keys(u).sort().join(",") === "date,status") && !track.text.includes(filing.title));
   check("tracking responses cannot be cached", /no-store/.test(track.headers.get("cache-control") ?? ""));
   check("legacy sequential number cannot be used publicly", (await request("/api/track", { body: { number: "BA-2026-0001" } })).json?.found === false);
   check("internal complaint ID cannot be used as tracking secret", (await request("/api/track", { body: { number: id } })).json?.found === false);

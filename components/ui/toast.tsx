@@ -177,7 +177,7 @@ function ToastViewport({
       aria-label="Notifications"
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 sm:inset-x-auto sm:right-0 sm:items-end sm:p-5"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-0 sm:items-end sm:p-5"
     >
       {toasts.map((toast) => (
         <ToastCard key={toast.id} toast={toast} onDismiss={onDismiss} />
@@ -222,7 +222,7 @@ function ToastCard({
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
-        className="-mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-text-faint transition-colors hover:bg-[var(--gray-100)] hover:text-text-secondary"
+        className="-mr-1 inline-flex h-10 w-10 shrink-0 items-center sm:h-7 sm:w-7 justify-center rounded text-text-faint transition-colors hover:bg-[var(--gray-100)] hover:text-text-secondary"
       >
         <X size={13} aria-hidden="true" />
       </button>

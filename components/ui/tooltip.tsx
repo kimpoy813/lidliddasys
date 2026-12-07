@@ -1,65 +1,78 @@
-/**
- * Tooltip for icon-only controls.
- *
- * An icon button whose only name is an `aria-label` is legible to a screen
- * reader and mute to everyone else — a sighted user is left guessing what the
- * glyph means. Every icon-only control in the product therefore renders through
- * this component: the control keeps its `aria-label` (the real name), and the
- * bubble beside it shows the same words on hover and on keyboard focus.
- *
- * It is pure markup. There is no `"use client"` here and no JavaScript: the
- * bubble is revealed by the `.tip` rules in globals.css. That matters because
- * these controls appear in server components — an earlier version of the row
- * actions put a client boundary in front of server-rendered tables and broke
- * three admin pages (see ui-ux-pro-max/audit-014).
- *
- * The bubble is `aria-hidden`: the control it labels already carries the name,
- * so exposing it again would make a screen reader announce "Edit, Edit".
- *
- * Do not add a native `title` alongside this — the browser would show its own
- * tooltip on top of the bubble after a delay, which reads as a bug.
- */
-export function Tooltip({
-  label,
-  side = "top",
-  children,
-}: {
-  /** The same words as the control's `aria-label`. */
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+/** The control retains its accessible name; the visual hint is decorative. */
+export function Tooltip({ label, side = "top", children }: {
   label: string;
-  /**
-   * Where the bubble goes. The default suits a table row, where the space above
-   * belongs to the header row and the bubble cannot escape the scroll
-   * container. A control in a sticky top bar must use a `bottom*` side: a bubble
-   * above it lands off the top of the window and gets cut off.
-   *
-   * - `top` — above, centred
-   * - `bottom` — below, centred
-   * - `bottom-start` — below, aligned to the control's left edge
-   * - `bottom-end` — below, aligned to the control's right edge
-   * - `end` — above, aligned to the control's right edge (last column)
-   */
   side?: "top" | "end" | "bottom" | "bottom-start" | "bottom-end";
   children: React.ReactNode;
 }) {
-  const placement =
-    side === "top"
-      ? ""
-      : side === "end"
-        ? "tip-end"
-        : `tip-below ${
-            side === "bottom"
-              ? "tip-below-mid"
-              : side === "bottom-start"
-                ? "tip-below-start"
-                : "tip-below-end"
-          }`;
+  const anchor = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
 
-  return (
-    <span className={`tip ${placement}`}>
-      {children}
-      <span className="tip-bubble" aria-hidden="true">
-        {label}
-      </span>
-    </span>
-  );
+  const show = useCallback(() => {
+    // Only one hint can be visible, even if a control remains keyboard-focused
+    // while the pointer moves over another control.
+    window.dispatchEvent(new CustomEvent("bara-tooltip-open", { detail: anchor.current }));
+    setPosition(null);
+    setOpen(true);
+  }, []);
+
+  useEffect(() => {
+    function onOther(event: Event) {
+      if ((event as CustomEvent).detail !== anchor.current) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("bara-tooltip-open", onOther);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("bara-tooltip-open", onOther);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    function place() {
+      const target = anchor.current?.getBoundingClientRect();
+      const hint = bubble.current?.getBoundingClientRect();
+      if (!target || !hint) return;
+      const margin = 8, gap = 8;
+      if (target.bottom <= 0 || target.top >= window.innerHeight || target.right <= 0 || target.left >= window.innerWidth) {
+        setOpen(false);
+        return;
+      }
+      const alignEnd = side === "end" || side === "bottom-end";
+      const alignStart = side === "bottom-start";
+      const desiredLeft = alignEnd ? target.right - hint.width : alignStart ? target.left : target.left + (target.width - hint.width) / 2;
+      const left = Math.max(margin, Math.min(desiredLeft, window.innerWidth - hint.width - margin));
+      const above = target.top - hint.height - gap;
+      const below = target.bottom + gap;
+      const preferBelow = side.startsWith("bottom");
+      const top = preferBelow
+        ? (below + hint.height <= window.innerHeight - margin || above < margin ? below : above)
+        : (above >= margin || below + hint.height > window.innerHeight - margin ? above : below);
+      setPosition({ left, top: Math.max(margin, Math.min(top, window.innerHeight - hint.height - margin)) });
+    }
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
+  }, [open, side, label]);
+
+  return <span ref={anchor} className="tip"
+    onPointerEnter={(event) => { if (event.pointerType !== "touch") show(); }}
+    onPointerLeave={() => { if (!anchor.current?.querySelector(":focus-visible")) setOpen(false); }}
+    onFocus={(event) => { if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) show(); }}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+    {children}
+    {open && createPortal(<span ref={bubble} className="tip-floating" aria-hidden="true"
+      style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? "visible" : "hidden" }}>{label}</span>, document.body)}
+  </span>;
 }

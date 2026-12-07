@@ -25,7 +25,7 @@ export default async function PrintComplaintPage({
   if (!session) redirect("/sign-in?next=/admin/complaints");
 
   const [complaints, barangays] = await Promise.all([
-    getComplaints(),
+    getComplaints({ id: id ?? "", strict: true }),
     getBarangays(),
   ]);
 

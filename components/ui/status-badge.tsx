@@ -88,7 +88,7 @@ export function StatusBadge({ status }: { status: ComplaintStatus }) {
         style={{ backgroundColor: style.dot }}
         aria-hidden="true"
       />
-      {status}
+      {status === "Assigned" ? "Assigned (legacy)" : status}
     </span>
   );
 }

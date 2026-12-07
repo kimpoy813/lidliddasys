@@ -102,7 +102,7 @@ export function SiteHeader() {
       {open && (
         <nav
           id="mobile-navigation"
-          className="nav-drop border-t border-border-tint bg-tint-50 px-5 pb-4 lg:hidden"
+          className="nav-drop max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border-tint bg-tint-50 px-5 pb-4 lg:hidden"
           aria-label="Mobile"
         >
           <ul className="divide-y divide-border">

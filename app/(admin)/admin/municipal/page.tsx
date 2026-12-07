@@ -135,7 +135,7 @@ export default async function MunicipalOverviewPage({
         : `${oldest} of ${openCount} open records have been open more than 90 days.`;
 
   const statusData = Object.entries(statusColors).map(([status, color]) => ({
-    status,
+    status: status === "Assigned" ? "Assigned (legacy)" : status,
     color,
     count: complaints.filter((c) => c.status === status).length,
   }));
@@ -189,7 +189,7 @@ export default async function MunicipalOverviewPage({
         <Stat label="Participating Barangays" value={barangays.length} detail="All active" icon={Building2} accent="navy" />
         <Stat label="Total Complaints" value={total} detail="Current period" icon={FileText} accent="blue" />
         <Stat label="Pending Complaints" value={pending} detail="Submitted, review, reopened" icon={Clock3} accent="gold" />
-        <Stat label="In Progress" value={inProgress} detail="Assigned and ongoing" icon={Loader} accent="blue" />
+        <Stat label="In Progress" value={inProgress} detail="Ongoing and legacy records" icon={Loader} accent="blue" />
         <Stat label="Resolved Complaints" value={resolved} detail="Awaiting confirmation" icon={CheckCircle2} accent="green" />
         <Stat label="Closed Complaints" value={closed} detail="Completed records" icon={Archive} accent="navy" />
       </StatRow>

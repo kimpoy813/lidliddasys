@@ -43,6 +43,13 @@ Generate the token with `openssl rand -base64 32`. Set it in Vercel → Settings
 Environment Variables for **Production and Preview**, then never reuse it across
 deployments.
 
+> **Both targets, not just Production.** The Neon integration can be connected to
+> a single environment. When it is Production-only, preview deployments build in
+> an environment with no `DATABASE_URL`/`SETUP_TOKEN` and fail before compiling,
+> reporting `Resource provisioning failed` — an error that names provisioning and
+> says nothing about the environment, which is why it reads as a Vercel fault
+> rather than a missing variable.
+
 > The setup token is a deployment secret, not a user credential. Anyone holding
 > it can re-run the schema upgrade. Rotate it after initial setup if you want to
 > close that path entirely — but note that `/api/setup` is then the only way to
@@ -60,6 +67,23 @@ First boot: open `https://<deployment>/setup`, supply the setup token, and creat
 the first administrator. That account is `super_admin`; barangay administrators
 are invited from **Admin → User Management**, and residents either register
 themselves at `/register` or are invited by an administrator.
+
+### When a deployment fails with "Resource provisioning failed"
+
+This error means the build never started: `builds: []` and `duration: {}` in the
+deployment record. Nothing in the commit can cause it, so do not go looking
+there.
+
+1. Check whether the production deployment of the same commit built and reached
+   `READY`. If it did, the code is fine and the problem is environment-scoped.
+2. Open the Vercel integration settings for the Neon store and confirm it is
+   connected to **both Production and Preview**.
+3. Confirm the variables exist: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`,
+   `PGHOST`, `PGDATABASE`, `SETUP_TOKEN`. Integration-supplied variables cannot be
+   read back from the dashboard — they show as empty with a store reference — so
+   check that they are *present*, not what they contain.
+4. Environment variables are read at deploy time. A deployment created before
+   the variables were added keeps its failing environment, so trigger a new one.
 
 ## 4. After deploy — verification
 

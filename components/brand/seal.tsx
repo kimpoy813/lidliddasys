@@ -49,7 +49,7 @@ export function SealCrest({ size = 168 }: { size?: number }) {
       {/* The ring is size-plus-margin; it never clips the seal. */}
       <span
         aria-hidden="true"
-        className="seal-calm absolute rounded-[2px] border border-[var(--tint-300)]"
+        className="seal-calm absolute rounded-full border border-[var(--tint-300)]"
         style={{ width: size + 46, height: size + 46 }}
       />
       <Image

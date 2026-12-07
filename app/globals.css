@@ -2,212 +2,174 @@
 
 /* ============================================================
    BaraAction — Municipality of Lidlidda, Ilocos Sur
-   Visual direction: "Ledger"
 
-   The interface is modelled on the paper the office actually
-   keeps: a warm document ground, ink for text, a marine plate
-   for anything institutional, a single vermilion stamp for the
-   one thing that is urgent, and a gold hairline taken from the
-   seal. Structure is drawn with 1px rules and numbered dockets,
-   never with floating cards or coloured shadows.
-
-   The 60-30-10 split is measured, not intended:
-     60%  paper ground        the sheet you read on
-     30%  marine plate        institutional fields, bands, dockets
-     10%  stamp / gold        an action, a state, a mark
+   Visual direction: a modern operations product built on a 60-30-10
+   split. 60% neutral ground, 30% tinted civic surfaces that carry the
+   structure of the page, 10% saturated accent reserved for action and
+   state. Depth separates layers; colour carries meaning.
    ============================================================ */
 
 :root {
-  /* --- Paper. The ground of every reading surface. Warm, low-chroma,
-     so long text sits on a sheet rather than on a screen. ----------- */
-  --paper-25: #FDFCFA;
-  --paper-50: #FAF8F3;
-  --paper-100: #F4F0E7;
-  --paper-200: #E8E2D5;
-  --paper-300: #D6CEBD;
-  --paper-400: #B9AE99;
+  /* Neutral ramp — cool, not warm, so data stays legible */
+  --gray-25: #FCFCFD;
+  --gray-50: #F9FAFB;
+  --gray-100: #F2F4F7;
+  --gray-200: #E4E7EC;
+  --gray-300: #D0D5DD;
+  --gray-400: #98A2B3;
+  --gray-500: #667085;
+  --gray-600: #475467;
+  --gray-700: #344054;
+  --gray-800: #1D2939;
+  --gray-900: #101828;
+  --gray-950: #0C111D;
 
-  /* --- Ink. A warm near-black rather than a blue-grey one: text on
-     warm paper with a cool grey ink reads as a screenshot pasted onto
-     a sheet. Five steps, each with a job (see --text-* below). ------ */
-  --ink-400: #8A877B;
-  --ink-500: #6B685C;
-  --ink-600: #4B4942;
-  --ink-700: #33312B;
-  --ink-800: #211F1B;
-  --ink-900: #141310;
+  /* Identity — one blue family, ten steps, no gaps.
+     A ramp with holes forces a component to reach for a raw hex, which is how
+     a palette drifts. Every step below is monotonic in luminance (each next
+     step is darker), and every step is in the same hue arc (219-230deg), so
+     "lighter blue" and "darker blue" never accidentally mean "different blue".
 
-  /* --- Marine. The institutional blue, taken from the seal's ring.
-     One hue arc (214-219deg): 50-200 are surfaces and rules, 300-400
-     borders and chart marks, 500-600 controls, 700-900 structural
-     fields and text on paper. ------------------------------------- */
-  --accent-50: #EEF2F8;
-  --accent-100: #DEE7F1;
-  --accent-200: #C6D5E6;
-  --accent-300: #A9BBD3;
-  --accent-400: #6E88AC;
-  --accent-500: #3F5F8F;
-  --accent-600: #2A4A75;
-  --accent-700: #1F3A5F;
-  --accent-800: #16294A;
-  --accent-900: #101F3A;
+     50-200 are surfaces, 300-400 are borders and chart marks, 500-600 are
+     controls, 700-900 are text on light ground and structural fields.        */
+  --accent-50: #EEF4FF;
+  --accent-100: #DCE7FE;
+  --accent-200: #C3D6FD;
+  --accent-300: #A9C2F2;
+  --accent-400: #5E86E0;
+  --accent-500: #3B6FE0;
+  --accent-600: #2551B8;
+  --accent-700: #1C3E90;
+  --accent-800: #162F6E;
+  --accent-900: #10224F;
 
-  /* --- Navy. The darkest steps of the same family, used for full-bleed
-     institutional plates (masthead band, sidebar, footer, print head).
-     Named #0F1C31 as the municipal plate; the seal's ring is read as
-     this value at print size. ------------------------------------- */
-  --navy-600: #1B3054;
-  --navy-700: #15263F;
-  --navy-800: #0F1C31;
-  --navy-900: #0A1524;
+  /* Informational blue — a second voice, not a second accent.
+     The action blue above means "you can press this". It must not also mean
+     "here is some background". This cyan-leaning family (hue ~201deg) carries
+     explanation and reference: a neutral notice, an info toast, a "how this
+     works" aside. It is deliberately 20deg away from the action blue so a
+     reader can tell the two apart, and it is only ever used at 50/100/700. */
+  --info-50: #E8F4FB;
+  --info-100: #D1E9F7;
+  --info-200: #A7D3EE;
+  --info-500: #1384BF;
+  --info-600: #0B6FA4;
+  --info-700: #0A5A87;
 
-  /* --- Steel. A desaturated marine for chart series that must stay
-     quiet beside the stamp, and for the hearing stage (an appointment,
-     not progress the office has made). ----------------------------- */
-  --steel-500: #6B7F94;
-  --steel-600: #55697E;
+  /* Navy — the institutional field, and the darkest step of the same family.
+     DESIGN.md has named #10184A as the municipal navy since the first pass,
+     but --color-brand-navy was aliased to neutral gray-900, so the printed
+     report header was near-black rather than navy. This restores the colour
+     the design document actually specifies, at the same contrast (16.8:1). */
+  --navy-600: #1E3A78;
+  --navy-700: #172B5C;
+  --navy-800: #10184A;
+  --navy-900: #0A1030;
 
-  /* --- Stamp. The one saturated colour on the page. Vermilion from
-     the municipal seal, used only for "this is urgent", "refused",
-     and the current position in a progression. Never a field. ----- */
-  --stamp-50: #FBEDE9;
-  --stamp-100: #F7DBD3;
-  --stamp-200: #EFB7A6;
-  --stamp-500: #C9502F;
-  --stamp-600: #B23A22;
-  --stamp-700: #8E2C18;
+  /* Steel — a desaturated blue for chart series that must read as quiet
+     alongside the saturated action colour. Same hue, half the saturation. */
+  --steel-500: #4E7CC9;
+  --steel-600: #3A62A8;
 
-  /* --- Gold. The heritage hairline. A 1px rule, a small mark, the
-     seal's accent. Never body text, never a fill behind copy except
-     on the navy plate where it clears 5:1. ------------------------ */
-  --gold-400: #C9A24A;
-  --gold-500: #B08430;
-  --gold-600: #8E6A20;
+  /* Semantics — matched saturation so no one status shouts */
+  --success-50: #ECFDF3;
+  --success-200: #ABEFC6;
+  --success-600: #067647;
+  --success-700: #085D3A;
+  --warning-50: #FFFAEB;
+  --warning-200: #FEDF89;
+  --warning-600: #B54708;
+  --warning-700: #93370D;
+  --danger-50: #FEF3F2;
+  --danger-200: #FECDCA;
+  --danger-600: #B42318;
+  --danger-700: #912018;
 
-  /* --- Information. A deliberately second hue (and a muted one), so a
-     notice never looks like a button. Only 50/100/200/600/700. ------ */
-  --info-50: #EDF3F5;
-  --info-100: #DCE9EC;
-  --info-200: #BBD5DB;
-  --info-500: #3F7484;
-  --info-600: #245A68;
-  --info-700: #1B4753;
+  /* 30% — tinted civic surfaces. Cool blue-grey steps, one family, so a
+     page can alternate ground, panel and band without changing hue. */
+  --tint-25: #F7F9FD;
+  --tint-50: #EDF2FA;
+  --tint-100: #E2EAF7;
+  --tint-200: #D3E0F3;
+  --tint-300: #BACEE9;
+  --tint-400: #8FAFD6;
 
-  /* --- Semantics. Settled (green) and needs attention (amber). These
-     and the stamp are the only non-blue hues that carry meaning. --- */
-  --success-50: #EDF4EE;
-  --success-200: #BED9C4;
-  --success-600: #2F6B41;
-  --success-700: #245635;
-  --warning-50: #FAF2E2;
-  --warning-200: #EBD3A6;
-  --warning-600: #8A5A14;
-  --warning-700: #6E4710;
-  --danger-50: var(--stamp-50);
-  --danger-200: var(--stamp-200);
-  --danger-600: var(--stamp-600);
-  --danger-700: var(--stamp-700);
-
-  /* --- Tint. The structural paper steps: a ruled ledger sheet, one
-     family, monotonic, so a band, a panel and a table head can sit
-     beside each other without changing hue. ------------------------ */
-  --tint-25: #F8F5EF;
-  --tint-50: #F4F0E7;
-  --tint-100: #E8E2D5;
-  --tint-200: #D6CEBD;
-  --tint-300: #B9AE99;
-  --tint-400: #9A8F7A;
-
-  /* Legacy neutral ramp. Kept because a handful of primitives still
-     reach for a grey step by name; every value is re-pointed at the
-     warm paper/ink families so nothing paints a cool grey any more. */
-  --gray-25: var(--paper-25);
-  --gray-50: var(--paper-50);
-  --gray-100: var(--paper-100);
-  --gray-200: var(--paper-200);
-  --gray-300: var(--paper-300);
-  --gray-400: var(--ink-400);
-  --gray-500: var(--ink-500);
-  --gray-600: var(--ink-600);
-  --gray-700: var(--ink-700);
-  --gray-800: var(--ink-800);
-  --gray-900: var(--ink-900);
-  --gray-950: var(--ink-900);
-
-  /* Surfaces — the 60% */
-  --background: #F6F3EC;
-  --surface: #FFFDF9;
+  /* Surfaces (the 60%) */
+  --background: #F4F7FC;
+  --surface: #FFFFFF;
   --surface-raised: #FFFFFF;
-  --surface-muted: var(--tint-25);
-  --surface-sunken: var(--tint-50);
-  --surface-tint: var(--tint-50);
-  --surface-tint-strong: var(--tint-100);
-  --border: #E3DCCC;
-  --border-strong: #CBBFA9;
-  --border-tint: #D9CFBA;
+  --surface-muted: var(--tint-50);
+  --surface-sunken: var(--tint-100);
+  --surface-tint: var(--tint-100);
+  --surface-tint-strong: var(--tint-200);
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
+  --border-tint: #C9D8EE;
 
-  /* Text — four steps, each with a job, every one AA at body size */
-  --text-primary: var(--ink-900);
-  --text-secondary: var(--ink-600);
-  --text-muted: var(--ink-500);
-  --text-faint: var(--ink-400);
+  /* Text — four steps, each with a job */
+  --text-primary: var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-muted: var(--gray-500);
+  --text-faint: var(--gray-400);
 
-  /* Interactive. The marine is the action colour; the stamp is state. */
+  /* Interactive */
   --primary: var(--accent-600);
   --primary-hover: var(--accent-700);
   --primary-active: var(--accent-800);
-  --primary-foreground: #FFFDF9;
+  --primary-foreground: #FFFFFF;
   --focus-ring: var(--accent-500);
   --nav-selected: var(--accent-50);
-  --disabled-bg: var(--paper-100);
-  --disabled-text: var(--ink-400);
-  --ring: var(--accent-500);
-  --action: var(--accent-600);
-  --action-text: var(--stamp-600);
-
-  /* Structural fields. The sidebar, footer and masthead band are one
-     value on purpose: one field, one meaning ("this is the system's
-     chrome"), not three tints of blue. ----------------------------- */
-  --field: var(--navy-800);
-  --field-hover: var(--navy-700);
-  --field-inset: var(--navy-900);
-  --field-line: #2B4162;
+  --disabled-bg: var(--gray-100);
+  --disabled-text: var(--gray-400);
 
   /* Semantic aliases */
   --success: var(--success-600);
   --warning: var(--warning-600);
-  --danger: var(--stamp-600);
+  --danger: var(--danger-600);
   --info: var(--info-600);
-  --on-primary: #FFFDF9;
-  --on-danger: #FFFDF9;
 
-  /* Motion — one rhythm. Duration and easing are separate so a caller
-     can change pace without inventing a new curve. ---------------- */
-  --motion-fast: 110ms;
-  --motion-base: 170ms;
-  --motion-slow: 300ms;
+  /* Structural fields. The sidebar and footer are the same blue on purpose:
+     one field, one meaning ("this is the system's chrome"), not two brands. */
+  --field: var(--accent-600);
+  --field-hover: var(--accent-700);
+  --field-inset: var(--navy-700);
+
+  /* Text-on-semantic — the only colours allowed on a filled semantic button.
+     The skill's token layer names these `on-primary` / `on-danger`; keeping
+     them here means a filled button never has to guess its label colour. */
+  --on-primary: #FFFFFF;
+  --on-danger: #FFFFFF;
+
+  /* Motion — one rhythm for the whole product, so a drawer and a hover do not
+     feel like two different applications. Duration and easing are separate
+     so a caller can change pace without inventing a new curve. */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 320ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Layout */
-  --container-public: 1180px;
+  /* Layout — the two container widths the whole system is built on. */
+  --container-public: 1200px;
   --container-resident: 1120px;
 
-  /* Radius — near-square. A records office stamps a rectangle. ----- */
-  /* Ledger has two corners: 0 for a sheet (a record is square-edged, the way a
-     ruled form is), and 2px for a control that is pressed. Nothing is rounder
-     than that, so the radii scale is deliberately this small. */
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
+  /* Radius — one scale, tuned to 6/8px. Modern, not pill-shaped. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
-  /* Elevation — a sheet on a desk, nothing more */
-  --shadow-xs: 0 1px 1px 0 rgb(20 19 16 / 0.04);
-  --shadow-sm: 0 1px 2px 0 rgb(20 19 16 / 0.07);
-  --shadow-md: 0 2px 4px -1px rgb(20 19 16 / 0.08);
-  --shadow-lg: 0 6px 14px -4px rgb(20 19 16 / 0.10);
-  --shadow-xl: 0 14px 28px -8px rgb(20 19 16 / 0.14);
+  /* Elevation — four levels, all very low contrast */
+  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-sm:
+    0 1px 3px 0 rgb(16 24 40 / 0.10), 0 1px 2px -1px rgb(16 24 40 / 0.06);
+  --shadow-md:
+    0 4px 8px -2px rgb(16 24 40 / 0.10), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-lg:
+    0 12px 16px -4px rgb(16 24 40 / 0.08), 0 4px 6px -2px rgb(16 24 40 / 0.03);
+  --shadow-xl:
+    0 20px 24px -4px rgb(16 24 40 / 0.08), 0 8px 8px -4px rgb(16 24 40 / 0.03);
 
-  --sidebar-width: 264px;
+  /* Layout */
+  --sidebar-width: 260px;
   --header-height: 64px;
 }
 
@@ -228,15 +190,10 @@
   --color-tint-200: var(--tint-200);
   --color-tint-300: var(--tint-300);
 
-  --color-paper-25: var(--paper-25);
-  --color-paper-50: var(--paper-50);
-  --color-paper-100: var(--paper-100);
-  --color-paper-200: var(--paper-200);
-
   --color-brand-navy: var(--navy-800);
   --color-brand-blue: var(--accent-600);
-  --color-brand-gold: var(--gold-500);
-  --color-brand-red: var(--stamp-600);
+  --color-brand-gold: var(--warning-600);
+  --color-brand-red: var(--danger-600);
   --color-brand-green: var(--success-600);
 
   --color-text-primary: var(--text-primary);
@@ -254,7 +211,6 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --color-info: var(--info);
 
   --color-accent-50: var(--accent-50);
   --color-accent-100: var(--accent-100);
@@ -282,21 +238,11 @@
   --color-steel-500: var(--steel-500);
   --color-steel-600: var(--steel-600);
 
-  --color-stamp-50: var(--stamp-50);
-  --color-stamp-100: var(--stamp-100);
-  --color-stamp-200: var(--stamp-200);
-  --color-stamp-500: var(--stamp-500);
-  --color-stamp-600: var(--stamp-600);
-  --color-stamp-700: var(--stamp-700);
-
-  --color-gold-400: var(--gold-400);
-  --color-gold-500: var(--gold-500);
-  --color-gold-600: var(--gold-600);
-
   --color-field: var(--field);
   --color-field-hover: var(--field-hover);
   --color-field-inset: var(--field-inset);
-  --color-field-line: var(--field-line);
+
+  --color-info: var(--info);
 
   --color-success-50: var(--success-50);
   --color-success-200: var(--success-200);
@@ -304,20 +250,15 @@
   --color-danger-50: var(--danger-50);
 
   --font-sans:
-    "Archivo Variable", "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
   --font-heading:
-    "Archivo Variable", "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
-  --font-mono:
-    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    "Inter Tight Variable", "Inter Tight", "Inter Variable", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Ledger has two corners: 0 for a sheet (a record is square-edged, the way a
-     ruled form is), and 2px for a control that is pressed. Nothing is rounder
-     than that, so the radii scale is deliberately this small. */
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
@@ -334,63 +275,42 @@ html {
 body {
   background: var(--background);
   color: var(--text-primary);
-  font-family: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
   font-size: 15px;
-  line-height: 1.62;
+  line-height: 1.6;
   font-feature-settings: "cv11", "ss01";
+  font-variation-settings: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Display type. Archivo is a grotesque with a wide, steady shoulder; at
-   display size it is set tight and slightly negative so a headline reads
-   as one object rather than as a row of letters. */
+/* Display type. Tight, confident, slightly negative tracking.
+   This is the single biggest departure from document-style headings. */
 h1,
 h2,
 h3,
 .font-heading {
   font-family: var(--font-heading);
-  font-weight: 650;
-  letter-spacing: -0.024em;
+  font-weight: 600;
+  letter-spacing: -0.021em;
   text-wrap: balance;
 }
 
 h1 {
-  letter-spacing: -0.032em;
+  letter-spacing: -0.028em;
 }
 
-/* --- Figures. Any number that sits in a column, a docket or a stat is
-   set in the mono face: tabular by construction, and visibly a figure
-   rather than a word. This is the single strongest cue that the page is
-   a record and not a dashboard. ----------------------------------- */
-.num,
-.tnum,
-.figure {
-  font-family: var(--font-mono);
+/* Numerals: tabular in tables only, proportional everywhere else. */
+.tnum {
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
-  letter-spacing: -0.01em;
-}
-
-.figure {
-  font-weight: 600;
-  line-height: 1;
-}
-
-/* A reference code: tracking numbers, ordinance numbers, case ids. */
-.ref {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  font-feature-settings: "tnum", "cv11";
 }
 
 /* Long-form copy */
 .prose-civic {
   font-size: 15.5px;
-  line-height: 1.78;
+  line-height: 1.75;
   color: var(--text-secondary);
 }
 .prose-civic > * + * {
@@ -411,16 +331,11 @@ h1 {
   text-decoration-color: var(--accent-600);
 }
 
-/* Focus — a ring, offset, never a glow. The marine ring clears 3:1 on
-   paper and on the navy plate it is redrawn in paper (see .on-field). */
+/* Focus — a ring, offset, never a glow */
 :focus-visible {
   outline: 2px solid var(--accent-500);
   outline-offset: 2px;
-  border-radius: 2px;
-}
-.on-field :focus-visible,
-.on-field:focus-visible {
-  outline-color: var(--paper-50);
+  border-radius: 4px;
 }
 
 .tap-target {
@@ -429,27 +344,27 @@ h1 {
 }
 
 ::selection {
-  background: var(--accent-200);
-  color: var(--ink-900);
+  background: var(--accent-100);
+  color: var(--accent-900);
 }
 
 /* Scrollbar — thin and unobtrusive */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--paper-300) transparent;
+  scrollbar-color: var(--gray-300) transparent;
 }
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 *::-webkit-scrollbar-thumb {
-  background: var(--paper-300);
+  background: var(--gray-300);
   border: 3px solid transparent;
   border-radius: 8px;
   background-clip: content-box;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--paper-400);
+  background: var(--gray-400);
   border: 3px solid transparent;
   background-clip: content-box;
 }
@@ -457,16 +372,19 @@ h1 {
   background: transparent;
 }
 
+
 /* ------------------------------------------------------------------ */
 /* Motion                                                             */
 /*                                                                    */
-/* Nothing moves unless it is arriving or is a control the pointer is  */
-/* actually on. The seal never animates. Durations are 160-420ms so a  */
-/* page settles before the eye does.                                   */
+/* Restrained on purpose. Two rules:                              */
+/*   1. nothing moves unless it is arriving, or it is a control the   */
+/*      pointer is actually on;                                       */
+/*   2. the seal never animates — the ornament around it does.        */
+/* Durations are 140-420ms so a page settles before the eye does.     */
 /* ------------------------------------------------------------------ */
 
 @keyframes rise-in {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: none; }
 }
 
@@ -475,37 +393,37 @@ h1 {
   to   { opacity: 1; }
 }
 
-@keyframes rule-draw {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
+@keyframes draw-ring {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: none; }
 }
 
+/* Page-level arrival. Children share the offset so the page reads as one
+   movement rather than a set of independent ones. */
 .rise        { animation: rise-in 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 .rise-slow   { animation: rise-in 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 .rise-1 { animation-delay: 60ms; }
 .rise-2 { animation-delay: 120ms; }
 .rise-3 { animation-delay: 180ms; }
 
-/* A hairline that draws itself once, left to right. Used on the
-   masthead under the municipal line: the only "arriving" flourish. */
-.rule-arrive {
-  transform-origin: left center;
-  animation: rule-draw 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
+.seal-calm  { animation: draw-ring 700ms ease-out both; }
 
-/* The current timeline stage, marked with a halo rather than a colour. */
+
+/* The current timeline stage, marked with a halo rather than a colour change. */
 .stage-halo::after {
   content: "";
   position: absolute;
   inset: -4px;
   border-radius: 999px;
-  border: 1px solid var(--stamp-500);
+  border: 1px solid var(--accent-500);
   opacity: 0;
   animation: dot-halo 2.8s ease-out infinite;
 }
 
+
 /* A list or grid that settles as a group: direct children arrive in
-   sequence. Pure CSS, so it works in server components. */
+   sequence. Pure CSS, so it works in server components and cannot fail to
+   hydrate. Delay is capped so a long table never feels slow. */
 .settle-group > * {
   animation: rise-in 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
@@ -520,8 +438,8 @@ h1 {
 .settle-group > :nth-child(9)  { animation-delay: 280ms; }
 .settle-group > :nth-child(n+10) { animation-delay: 300ms; }
 
-/* Donut slices draw themselves once. The dash offset is supplied per
-   slice as --dash; nothing loops, so a still frame is the true value. */
+/* Donut slices draw themselves once. The dash offset is supplied per slice
+   as --dash; nothing loops, so a still frame is always the true value. */
 .donut-slice {
   animation: donut-draw 760ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
@@ -539,6 +457,8 @@ h1 {
   to   { transform: none; opacity: 1; }
 }
 
+/* The mobile drawer slides; the inline nav drops. Both are short enough that
+   they read as the panel opening rather than as a page load. */
 @keyframes drawer-in {
   from { opacity: 0; transform: translateX(-12px); }
   to   { opacity: 1; transform: none; }
@@ -550,8 +470,11 @@ h1 {
 .drawer-in { animation: drawer-in 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 .nav-drop  { animation: nav-drop 160ms ease-out both; }
 
-/* A solid state dot. It carries no halo: it sits beside a static
-   description of the service, not beside a live feed. */
+/* A solid state dot. It used to carry a looping halo, which implied the page
+   was receiving live updates. It is not: it sits beside a static description of
+   the service. A dot that means "this office is open" is a colour, not a
+   heartbeat. The halo remains only on the complaint timeline, where the newest
+   entry really does mark a live state. */
 .live-dot {
   position: relative;
   display: inline-block;
@@ -618,26 +541,29 @@ h1 {
   border-top: 1px solid var(--border-strong);
 }
 
-/* Section label: a quiet line of sentence case in the mono face. It
-   reads as a docket caption someone typed, not as a stamp. */
+/* Section label: a quiet line of sentence case in the heading face. It used
+   to be 11px uppercase with 0.07em tracking — the "tracked capitals" tell. The
+   words in the markup were already sentence case; only the CSS was shouting,
+   so the label now reads as a caption someone wrote, not a stamp. */
 .section-mark {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--text-muted);
 }
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--text-muted);
 }
 
+/* The one caption role that replaces the old uppercase recipes. Put it on a
+   <p>, <dt> or <h3>; it never sets text-transform, so the copy decides its own
+   case and a translator does not have to shout. */
 .label-quiet {
   font-size: 12px;
   font-weight: 500;
@@ -651,17 +577,15 @@ h1 {
   color: var(--text-muted);
 }
 
-/* A short gold hairline. The seal's accent, used once per view. */
+
 .gold-rule {
   height: 2px;
-  width: 26px;
-  background: var(--gold-500);
-  border-radius: 0;
+  width: 24px;
+  background: var(--accent-500);
+  border-radius: 999px;
 }
 
-/* ------------------------------------------------------------------ */
-/* Data tables — the core surface of a records office                 */
-/* ------------------------------------------------------------------ */
+/* Data tables — the core surface of an operations product */
 .data-table {
   width: 100%;
   border-collapse: separate;
@@ -670,21 +594,20 @@ h1 {
 }
 .data-table thead th {
   text-align: left;
-  font-family: var(--font-mono);
   font-weight: 500;
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  letter-spacing: 0;
   text-transform: none;
   color: var(--text-muted);
-  background: var(--tint-25);
-  border-bottom: 1px solid var(--border-strong);
-  padding: 9px 16px;
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
   white-space: nowrap;
   vertical-align: middle;
 }
 .data-table tbody td {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--gray-100);
   vertical-align: middle;
   color: var(--text-primary);
 }
@@ -695,27 +618,12 @@ h1 {
   transition: background-color 120ms ease;
 }
 .data-table tbody tr:hover td {
-  background: var(--tint-25);
-}
-/* The first cell of a record table is its identifier: set in mono. */
-.data-table tbody td:first-child .ref,
-.data-table tbody td .ref {
-  color: var(--accent-700);
-}
-
-/* A table drawn as a ledger sheet: no outer radius, ruled head only. */
-.ledger-table {
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-.ledger-table thead th:first-child,
-.ledger-table tbody td:first-child {
-  padding-left: 14px;
+  background: var(--gray-50);
 }
 
 /* Type scale — twelve steps, each with a fixed job.
-   10.5/11 caption · 12.5 meta · 13.5 body-sm · 14.5 body · 15.5 lead
-   18 h4 · 21 h3 · 26 h2 · 32 display-sm · 42 display · 54 display-lg */
+   10.5/11 caption · 12.5 meta · 13 body-sm · 14 body · 15 body-lg
+   16 lead · 18 h4 · 20 h3 · 24 h2 · 30 display-sm · 40 display · 52 display-lg */
 .type-caption { font-size: 11px; line-height: 1.45; letter-spacing: 0.02em; }
 .type-meta { font-size: 12.5px; line-height: 1.5; }
 
@@ -725,17 +633,16 @@ h1 {
 }
 .meta-list > div {
   display: grid;
-  grid-template-columns: minmax(110px, 34%) 1fr;
+  grid-template-columns: minmax(110px, 32%) 1fr;
   gap: 16px;
   padding: 9px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--gray-100);
 }
 .meta-list > div:last-child {
   border-bottom: 0;
 }
 .meta-list dt {
   color: var(--text-muted);
-  font-size: 12.5px;
 }
 .meta-list dd {
   color: var(--text-primary);
@@ -747,10 +654,10 @@ h1 {
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--navy-800);
-  color: var(--paper-50);
+  background: var(--gray-900);
+  color: #fff;
   padding: 10px 16px;
-  border-radius: 0 0 3px 0;
+  border-radius: 0 0 8px 0;
   z-index: 100;
   font-size: 13px;
   font-weight: 500;
@@ -775,25 +682,24 @@ button:disabled,
 }
 
 /* ============================================================
-   Surfaces — the 60-30-10 split, named
+   60-30-10 surfaces
 
-   60%  paper ground        body, long reading surfaces
-   30%  marine / tint       plates, bands, docket fields
-   10%  stamp / gold        an action, a state, a mark
+   60%  neutral ground        body, long reading surfaces
+   30%  tinted civic fields   panels, bands, section structure
+   10%  saturated accent      actions, current state, emphasis
 
    A "band" is a full-bleed section. A "panel" is a contained block.
-   A "plate" is the navy field. Depth comes from a hairline, never
-   from a coloured shadow.
+   Both draw from the same tint ramp, so the page keeps one hue.
    ============================================================ */
 
-/* 30%: a full-bleed ruled band, used to separate major sections. */
+/* 30%: a full-bleed tinted band, used to separate major sections. */
 .band-tint {
-  background: var(--tint-25);
+  background: var(--tint-50);
   border-top: 1px solid var(--border-tint);
   border-bottom: 1px solid var(--border-tint);
 }
 .band-tint-strong {
-  background: var(--tint-50);
+  background: var(--tint-100);
   border-top: 1px solid var(--border-tint);
   border-bottom: 1px solid var(--border-tint);
 }
@@ -801,68 +707,27 @@ button:disabled,
   background: var(--background);
 }
 
-/* A docket: the ruled grid a government form is drawn on. Two or three
-   labelled cells separated by hairlines, with the label in mono. */
-.docket {
-  display: grid;
-  border: 1px solid var(--border-tint);
-  background: var(--surface);
-}
-.docket > * {
-  padding: 12px 14px;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.docket > *:last-child {
-  border-right: 0;
-}
-.docket-head {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-}
-.docket-figure {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
 /* 30%: a contained panel. The default block for secondary content. */
 .panel-tint {
-  background: var(--tint-25);
+  background: var(--tint-50);
   border: 1px solid var(--border-tint);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: none;
 }
 .panel-tint-strong {
-  background: var(--tint-50);
+  background: var(--tint-100);
   border: 1px solid var(--border-tint);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: none;
 }
 
-/* The institutional plate: a navy field with paper text. Used for the
-   masthead band, the sidebar, the footer and the print letterhead. */
-.plate {
-  background: var(--navy-800);
-  color: var(--paper-50);
-}
-.plate-line {
-  border-color: var(--field-line);
-}
-
-/* 10%: the accent is never a field. It marks an action, a current
-   step, a live value, or the one thing that needs attention. */
+/* 10%: the accent is never a field. It marks an action, a current step,
+   a live value, or the one thing on the page that needs attention. */
 .accent-rule {
   height: 3px;
   width: 30px;
-  border-radius: 0;
-  background: var(--stamp-600);
+  border-radius: 999px;
+  background: var(--accent-600);
   margin-left: 0;
 }
 .accent-rule-center {
@@ -876,10 +741,19 @@ button:disabled,
 /* On tinted fields, secondary text steps one place darker so it keeps
    its AA ratio. */
 .on-tint-muted {
-  color: var(--ink-500);
+  color: #59677B;
 }
 .on-tint-secondary {
-  color: var(--ink-600);
+  color: var(--gray-700);
+}
+
+/* A quiet numeric figure that reads as a number, not a headline. */
+.figure {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* Section rhythm: generous, even, and the same on every page. */
@@ -889,13 +763,12 @@ button:disabled,
 }
 @media (min-width: 1024px) {
   .section-y {
-    padding-top: 5.25rem;
-    padding-bottom: 5.25rem;
+    padding-top: 5.5rem;
+    padding-bottom: 5.5rem;
   }
 }
 
-/* Visual hints are portalled outside scroll containers so they cannot
-   be clipped. */
+/* Visual hints are portalled outside scroll containers so they cannot be clipped. */
 .tip { position: relative; display: inline-flex; }
 .tip-floating {
   position: fixed;
@@ -904,23 +777,25 @@ button:disabled,
   max-width: min(240px, calc(100vw - 16px));
   overflow-wrap: anywhere;
   pointer-events: none;
-  border-radius: 2px;
-  background: var(--ink-900);
-  color: var(--paper-50);
+  border-radius: 5px;
+  background: var(--gray-900);
+  color: #fff;
   padding: 6px 9px;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
-  box-shadow: 0 2px 6px rgb(20 19 16 / 0.18);
+  box-shadow: 0 2px 6px rgb(16 24 40 / 0.18);
 }
 .data-table td.text-right > .tip + .tip,
 .data-table td:last-child > .tip + .tip { margin-left: 4px; }
 
 /* Toast entrance.
-   ------------------------------------------------------------------
-   One short slide, then it stops. Not a looping pulse and not a hover
-   lift: antislop.md forbids decorative movement. The global
-   `prefers-reduced-motion` block above collapses this to nothing. */
+   ---------------------------------------------------------------------------
+   One short slide, then it stops. Deliberately not a looping pulse and not a
+   hover lift: antislop.md forbids decorative movement, and a notification that
+   keeps moving while you are trying to read it is worse than one that simply
+   appears. The global `prefers-reduced-motion` block above already collapses
+   this to nothing for anyone who asks for that. */
 .toast-in {
   animation: toast-in 160ms cubic-bezier(0.2, 0, 0.2, 1);
 }
@@ -933,71 +808,4 @@ button:disabled,
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-/* ------------------------------------------------------------------ */
-/* Ledger ornaments                                                    */
-/* ------------------------------------------------------------------ */
-
-/* The double rule under a masthead: one heavy, one hairline, the way a
-   municipal document separates its header from its body. */
-.double-rule {
-  border-top: 2px solid var(--navy-800);
-  border-bottom: 1px solid var(--border-strong);
-  height: 4px;
-}
-.double-rule-gold {
-  border-top: 2px solid var(--gold-500);
-  border-bottom: 1px solid var(--border-strong);
-  height: 4px;
-}
-
-/* A stamp: the rotated vermilion mark used for a refused record or a
-   closed case. Rendered as a bordered box, never as a filled field. */
-.stamp-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1.5px solid var(--stamp-600);
-  color: var(--stamp-700);
-  border-radius: 2px;
-  padding: 2px 7px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-/* Numbered docket marker: a small paper square with a mono numeral.
-   The public pages use these instead of decorative icon discs. */
-.docket-no {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 2px;
-  background: var(--tint-25);
-  color: var(--accent-700);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-}
-
-/* A ruled list row: label, dotted leader, value. The index/table of a
-   printed register. */
-.leader-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.leader-row .leader-dots {
-  flex: 1;
-  border-bottom: 1px dotted var(--paper-300);
-  transform: translateY(-3px);
 }

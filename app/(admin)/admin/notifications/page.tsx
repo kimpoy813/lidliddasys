@@ -18,9 +18,8 @@ export default async function NotificationsPage() {
   return (
     <div className="space-y-5 max-w-4xl">
       <PageHeader
-        eyebrow="Inbox"
         title="Notifications"
-        description="Status changes, assignments and system advisories across the records you can see."
+        description="Updates on complaint status changes, assignments, and system advisories."
       />
       <RefreshRecords />
       <NotificationsList initial={notifications} />

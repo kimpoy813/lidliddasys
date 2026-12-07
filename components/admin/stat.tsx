@@ -2,11 +2,8 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 /**
- * Metric docket.
- *
- * One ruled grid — a single object, not a row of floating tiles. The label is
- * set in mono because it is a field caption on a form; the figure is set in
- * mono because it is a figure. Nothing here is a coloured badge.
+ * Metric strip. One bordered surface, divided by hairlines — a single object,
+ * not a row of floating tiles. The icon is a quiet affordance, never a badge.
  */
 export function StatRow({
   children,
@@ -21,7 +18,7 @@ export function StatRow({
       : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-6";
   return (
     <div
-      className={`docket overflow-hidden border-border-tint ${cols}`}
+      className={`grid overflow-hidden rounded-lg border border-border-tint bg-tint-50 ${cols}`}
     >
       {children}
     </div>
@@ -42,30 +39,30 @@ export function Stat({
   accent?: "blue" | "green" | "gold" | "red" | "navy";
 }) {
   const accentColor = {
-    blue: "text-[var(--accent-600)]",
-    green: "text-[var(--success-600)]",
-    gold: "text-[var(--gold-500)]",
-    red: "text-[var(--stamp-600)]",
-    navy: "text-[var(--navy-700)]",
+    blue: "text-accent-500",
+    green: "text-brand-green",
+    gold: "text-[var(--warning-600)]",
+    red: "text-brand-red",
+    navy: "text-text-secondary",
   }[accent];
 
   return (
-    <div className="border-b border-r border-border px-4 py-3.5 last:border-r-0 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r xl:border-b-0 xl:[&:nth-child(2n)]:border-r">
-      <div className="flex items-start justify-between gap-2">
-        <p className="font-mono text-[10.5px] leading-tight tracking-[0.03em] text-text-muted">
-          {label}
-        </p>
+    <div className="border-b border-r border-border-tint px-4 py-3.5 last:border-r-0 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r xl:border-b-0 xl:[&:nth-child(2n)]:border-r">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-medium leading-tight text-text-secondary">{label}</p>
         {Icon && (
           <Icon
             size={14}
-            className={`${accentColor} shrink-0`}
+            className={`${accentColor} shrink-0 opacity-70`}
             strokeWidth={1.75}
             aria-hidden="true"
           />
         )}
       </div>
-      <p className="docket-figure mt-2 text-[26px] text-text-primary">{value}</p>
-      {detail && <p className="mt-1.5 truncate text-[12px] text-text-muted">{detail}</p>}
+      <p className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
+        {value}
+      </p>
+      {detail && <p className="on-tint-muted mt-1.5 truncate text-[11px]">{detail}</p>}
     </div>
   );
 }

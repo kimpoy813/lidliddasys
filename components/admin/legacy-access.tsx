@@ -35,25 +35,25 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
     finally { setPending(false); }
   }
   return (
-    <details className="border border-border bg-surface p-5">
+    <details className="rounded-lg border border-border bg-surface p-5 shadow-xs">
       <summary className="cursor-pointer text-[15px] font-semibold text-text-primary">Help a complainant access this record</summary>
       <p className="mt-3 text-[14px] text-text-secondary">Verify the complainant’s identity and authority through your office’s approved process before using either action. A name or old tracking number alone is not proof. Record the verification method, not identity-document numbers.</p>
       <form onSubmit={submit} className="mt-4 space-y-4">
-        <fieldset className="space-y-2"><legend className="mb-2 text-[13.5px] font-medium">Action</legend>
+        <fieldset className="space-y-2"><legend className="mb-2 text-[13px] font-medium">Action</legend>
           <label className="flex gap-2 text-[14px]"><input type="radio" checked={action === "link"} onChange={() => { setAction("link"); setMessage(""); setConfirmReissue(false); }} /> Link an unlinked complaint to a resident account</label>
           <label className="flex gap-2 text-[14px]"><input type="radio" checked={action === "reissue"} onChange={() => { setAction("reissue"); setMessage(""); setConfirmReissue(false); }} /> Reissue a private tracking number</label>
         </fieldset>
         {action === "link" && <div><Label htmlFor="legacy-email" required>Resident account email</Label><Input id="legacy-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>}
         <div><Label htmlFor="verification-method" required>How was identity verified?</Label><Textarea id="verification-method" value={reason} onChange={(e) => { setReason(e.target.value); setConfirmReissue(false); }} minLength={10} maxLength={500} required /></div>
         <Checkbox id="verified-identity" label="I verified the complainant’s identity and authority to access this record." checked={verified} onChange={(e) => { setVerified(e.target.checked); setConfirmReissue(false); }} required />
-        {action === "reissue" && <p className="text-[13.5px] text-text-secondary">Reissuing immediately invalidates the previous public tracking number. The original reference remains searchable by staff.</p>}
-        {action === "reissue" && confirmReissue && <div role="alert" className="border border-[var(--warning-200)] bg-warning-50 p-3 text-[14px] text-text-primary">Are you sure? The current tracking number will stop working immediately. Confirm below to issue a replacement.</div>}
+        {action === "reissue" && <p className="text-[13px] text-text-secondary">Reissuing immediately invalidates the previous public tracking number. The original reference remains searchable by staff.</p>}
+        {action === "reissue" && confirmReissue && <div role="alert" className="rounded-md border border-[var(--warning-200)] bg-warning-50 p-3 text-[14px] text-text-primary">Are you sure? The current tracking number will stop working immediately. Confirm below to issue a replacement.</div>}
         <div className="flex flex-wrap gap-2"><Button type="submit" disabled={pending}>{pending ? "Saving..." : action === "link" ? "Link account" : confirmReissue ? "Confirm reissue" : "Reissue tracking number"}</Button>
           {confirmReissue && <Button type="button" variant="secondary" onClick={() => setConfirmReissue(false)}>Cancel</Button>}
         </div>
-        {trackingNumber && <div className="border border-border bg-surface-muted p-3"><p className="text-[14px] text-text-primary">New private tracking number: <strong className="break-all">{trackingNumber}</strong></p><p className="mt-1 text-[13.5px] text-text-secondary">Save and give this number securely to the verified complainant before leaving this page.</p><Button type="button" variant="secondary" className="mt-2" onClick={async () => { try { await navigator.clipboard.writeText(trackingNumber); setCopyMessage("Tracking number copied."); } catch { setCopyMessage("Could not copy. Select and copy the number above."); } }}>Copy tracking number</Button>{copyMessage && <p role="status" className="mt-2 text-[13.5px]">{copyMessage}</p>}</div>}
-        {message && <p role="status" className="break-all text-[14px] text-[var(--success-700)]">{message}</p>}
-        {error && <p role="alert" className="text-[14px] text-[var(--stamp-600)]">{error}</p>}
+        {trackingNumber && <div className="rounded-md border border-border bg-surface-muted p-3"><p className="text-[14px] text-text-primary">New private tracking number: <strong className="break-all">{trackingNumber}</strong></p><p className="mt-1 text-[13px] text-text-secondary">Save and give this number securely to the verified complainant before leaving this page.</p><Button type="button" variant="secondary" className="mt-2" onClick={async () => { try { await navigator.clipboard.writeText(trackingNumber); setCopyMessage("Tracking number copied."); } catch { setCopyMessage("Could not copy. Select and copy the number above."); } }}>Copy tracking number</Button>{copyMessage && <p role="status" className="mt-2 text-[13px]">{copyMessage}</p>}</div>}
+        {message && <p role="status" className="break-all text-[14px] text-brand-green">{message}</p>}
+        {error && <p role="alert" className="text-[14px] text-brand-red">{error}</p>}
       </form>
     </details>
   );

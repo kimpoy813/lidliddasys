@@ -27,8 +27,8 @@ import { Tooltip } from "@/components/ui/tooltip";
  */
 
 const base =
-  "inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-sm text-text-secondary transition-colors " +
-  "hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 " +
+  "inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md text-text-secondary transition-colors " +
+  "hover:bg-surface-muted hover:text-brand-navy focus-visible:outline-none focus-visible:ring-2 " +
   "focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40";
 
 export function RowActionLink({
@@ -54,7 +54,7 @@ export function RowActionLink({
         href={href}
         aria-label={label}
         download={download || undefined}
-        className={`${base} ${tone === "primary" ? "text-accent-700" : ""}`}
+        className={`${base} ${tone === "primary" ? "text-brand-blue" : ""}`}
       >
         <Icon size={16} aria-hidden="true" />
       </Link>

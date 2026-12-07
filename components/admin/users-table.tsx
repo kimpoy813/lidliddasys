@@ -7,6 +7,7 @@ import {
   Mail,
   ShieldCheck,
   Building2,
+  UserCircle2,
   Check,
   Copy,
 } from "lucide-react";
@@ -21,9 +22,9 @@ import type { Barangay } from "@/lib/types";
 import type { User } from "@/lib/types";
 
 const roleLabels = {
-  super_admin: { label: "Super Administrator", color: "var(--ink-900)", bg: "var(--accent-50)" },
-  barangay_admin: { label: "Barangay Administrator", color: "var(--info-600)", bg: "var(--info-50)" },
-  resident: { label: "Resident", color: "var(--steel-600)", bg: "var(--tint-50)" },
+  super_admin: { label: "Super Administrator", color: "#0C111D", bg: "#EEF4FF" },
+  barangay_admin: { label: "Barangay Administrator", color: "var(--info-600)", bg: "#EEF8FA" },
+  resident: { label: "Resident", color: "#526071", bg: "#F2F4F7" },
 };
 
 interface UserForm {
@@ -245,38 +246,34 @@ export function UsersTable({
 
   return (
     <>
-      <header>
-        <p className="section-mark">
-          <span className="inline-block h-1.5 w-1.5 bg-[var(--gold-500)]" aria-hidden="true" />
-          Municipal staff
-        </p>
-        <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="font-heading text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">
-              Accounts
+      <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <span className="accent-rule block" aria-hidden="true" />
+            <h1 className="mt-3 font-heading text-[23px] font-semibold leading-tight tracking-[-0.022em] text-text-primary">
+              User Management
             </h1>
-            <p className="mt-2 max-w-[62ch] text-[13.5px] leading-relaxed text-text-secondary">
-              Who can sign in, and what each of them is accountable for. A barangay
+            <p className="on-tint-secondary mt-1.5 text-[14px] leading-relaxed text-text-secondary">
+              Accounts and role assignments across the system. Each barangay
               administrator is tied to the one barangay they manage.
             </p>
           </div>
-          <Button onClick={openAdd} className="shrink-0">
+          <Button onClick={openAdd}>
             <UserPlus size={15} aria-hidden="true" />
-            Add account
+            Add User
           </Button>
         </div>
-        <div className="double-rule mt-4" aria-hidden="true" />
-      </header>
+      </div>
 
       {notice && (
-        <p className="text-[13.5px] text-[var(--success-700)]" role="status" aria-live="polite">
+        <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
           {notice}
         </p>
       )}
 
       {inviteLink && (
-        <div className="border border-border bg-surface px-4 py-3.5">
-          <p className="text-[13.5px] font-medium text-text-primary">
+        <div className="rounded-lg border border-border bg-surface px-4 py-3.5 shadow-xs">
+          <p className="text-[13px] font-medium text-text-primary">
             Invitation link (valid 72 hours, shown once)
           </p>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
@@ -330,13 +327,7 @@ export function UsersTable({
         ]}
       />
 
-      <div className="overflow-hidden border border-border bg-surface">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border bg-tint-25 px-4 py-2.5">
-          <h2 className="text-[13px] font-semibold text-text-primary">Account register</h2>
-          <p className="num text-[12.5px] text-text-muted">
-            {filtered.length} of {users.length}
-          </p>
-        </div>
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -344,16 +335,18 @@ export function UsersTable({
                 <th>Name</th>
                 <th>Email</th>
                 <th>Role</th>
-                <th>Assigned barangay</th>
-                <th>Created</th>
+                <th>Assigned Barangay</th>
+                <th>Contact</th>
+                <th>Date Created</th>
+                <th>Status</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-[13px] text-text-muted">
-                    No account matches this search. Clear the filters to see all accounts.
+                  <td colSpan={8} className="py-12 text-center text-text-muted">
+                    No users match your search. Clear the filters to see all accounts.
                   </td>
                 </tr>
               ) : (
@@ -362,22 +355,15 @@ export function UsersTable({
                   return (
                     <tr key={user.id}>
                       <td>
-                        <span className="flex items-center gap-2.5">
-                          {/* Initials in a square, the way a records office
-                              marks a file. No avatar stack, no circles. */}
-                          <span
-                            className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-border bg-tint-25 text-[12.5px] font-medium text-text-secondary"
-                            aria-hidden="true"
-                          >
-                            {user.name.split(/\s+/).slice(0, 2).map((p) => p[0]).join("")}
-                          </span>
-                          <span className="font-medium text-text-primary">{user.name}</span>
-                        </span>
+                        <div className="flex items-center gap-2.5">
+                          <UserCircle2 size={20} className="text-text-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span className="font-medium">{user.name}</span>
+                        </div>
                       </td>
                       <td className="text-text-secondary">{user.email}</td>
                       <td>
                         <span
-                          className="inline-flex items-center gap-1.5 rounded-[2px] px-1.5 py-[2px] text-[12.5px] font-medium"
+                          className="inline-flex items-center gap-1.5 rounded-md px-2 py-[3px] text-[12.5px] font-medium"
                           style={{ color: roleStyle.color, backgroundColor: roleStyle.bg }}
                         >
                           {user.role === "super_admin" && <ShieldCheck size={12} aria-hidden="true" />}
@@ -392,7 +378,14 @@ export function UsersTable({
                             ? barangayLabel(barangays, user.barangayId)
                             : "Not set"}
                       </td>
-                      <td className="num text-text-secondary">{user.createdAt || "—"}</td>
+                      <td className="tnum text-text-secondary">{user.contact ?? "Not set"}</td>
+                      <td className="tnum text-text-secondary">{user.createdAt}</td>
+                      <td>
+                        <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-green">
+                          <span className="h-1.5 w-1.5 rounded-full bg-brand-green" aria-hidden="true" />
+                          Active
+                        </span>
+                      </td>
                       <td className="text-right">
                         <RowActions>
                           <RowActionButton
@@ -415,10 +408,10 @@ export function UsersTable({
             </tbody>
           </table>
         </div>
-        <div className="px-4 py-2.5 border-t border-border">
-          <p className="text-[12.5px] text-text-muted">
-            Showing <span className="num">{filtered.length}</span> of{" "}
-            <span className="num">{users.length}</span> accounts.{" "}
+        <div className="px-5 py-3.5 border-t border-border">
+          <p className="text-[13px] text-text-muted">
+            Showing <span className="tnum">{filtered.length}</span> of{" "}
+            <span className="tnum">{users.length}</span> accounts.{" "}
             {live === false
               ? "This deployment has no database configured, so the accounts above were not saved."
               : "New and edited accounts are saved to the database."}
@@ -516,7 +509,7 @@ export function UsersTable({
             </div>
           )}
           {error && (
-            <p className="text-[12.5px] font-medium leading-5 text-[var(--stamp-600)]" role="alert">
+            <p className="text-[12.5px] font-medium leading-5 text-brand-red" role="alert">
               {error}
             </p>
           )}
@@ -616,7 +609,7 @@ export function UsersTable({
             </div>
           )}
           {error && (
-            <p className="text-[12.5px] font-medium leading-5 text-[var(--stamp-600)]" role="alert">
+            <p className="text-[12.5px] font-medium leading-5 text-brand-red" role="alert">
               {error}
             </p>
           )}

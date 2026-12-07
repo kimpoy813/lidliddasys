@@ -38,7 +38,8 @@ const services: ServiceItem[] = [
   },
   {
     title: "Track an existing complaint",
-    description: "Enter your tracking number to see its status.",
+    description:
+      "Enter your tracking number to see its status.",
     href: "/track",
     action: "Open the tracker",
     keywords: "track status reference number follow up progress BA",
@@ -47,7 +48,8 @@ const services: ServiceItem[] = [
   },
   {
     title: "File at your barangay hall",
-    description: "Accepted at the hall during office hours. Bring an ID.",
+    description:
+      "Accepted at the hall during office hours. Bring an ID.",
     href: "/how-to-file#walk-in",
     action: "Read walk-in procedure",
     keywords: "walk in barangay hall in person assistance counter",
@@ -56,7 +58,8 @@ const services: ServiceItem[] = [
   },
   {
     title: "Complaint categories",
-    description: "The ten categories the municipality uses.",
+    description:
+      "The ten categories the municipality uses.",
     href: "/how-to-file#categories",
     action: "View categories",
     keywords: "category type drainage waste lighting water safety noise sanitation",
@@ -65,7 +68,8 @@ const services: ServiceItem[] = [
   },
   {
     title: "What happens after filing",
-    description: "The four stages, and what each one means.",
+    description:
+      "The four stages, and what each one means.",
     href: "/how-to-file#after-filing",
     action: "See the process",
     keywords: "process timeline validation assignment resolution next steps",
@@ -74,7 +78,8 @@ const services: ServiceItem[] = [
   },
   {
     title: "Ordinances and penalties",
-    description: "What your barangay requires, and what a violation carries.",
+    description:
+      "What your barangay requires, and what a violation carries.",
     href: "/ordinances",
     action: "Open the directory",
     keywords: "ordinance penalty fine sanction law barangay municipal violation",
@@ -83,7 +88,8 @@ const services: ServiceItem[] = [
   },
   {
     title: "Help and support",
-    description: "Accounts, tracking numbers, confidentiality, and who to call.",
+    description:
+      "Accounts, tracking numbers, confidentiality, and who to call.",
     href: "/help",
     action: "Get help",
     keywords: "help FAQ support contact problem account password lost number",
@@ -92,14 +98,6 @@ const services: ServiceItem[] = [
   },
 ];
 
-/**
- * The service directory.
- *
- * Ledger draws this as an index: a framed search that filters a numbered list,
- * and each row is a ruled line — number, name, one-line description, and the
- * affordance. A grid of icon cards is the SaaS reflex; a directory is what a
- * municipal office publishes.
- */
 export function ServiceDirectory() {
   const [query, setQuery] = useState("");
   const inputId = useId();
@@ -116,13 +114,12 @@ export function ServiceDirectory() {
   }, [query]);
 
   return (
-    <div className="mt-8">
+    <div>
       <form role="search" onSubmit={(e) => e.preventDefault()}>
-        <div className="relative border border-border-strong bg-surface focus-within:border-accent-600 focus-within:ring-[3px] focus-within:ring-[var(--accent-500)]/18">
+        <div className="relative">
           <Search
-            size={17}
-            strokeWidth={1.75}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-faint"
             aria-hidden="true"
           />
           <input
@@ -133,29 +130,25 @@ export function ServiceDirectory() {
             aria-describedby={hintId}
             placeholder="Search services: drainage, tracking, walk-in"
             autoComplete="off"
-            className="h-12 w-full bg-transparent pl-11 pr-3 text-[15px] text-text-primary outline-none placeholder:text-text-faint"
+            className="h-10 w-full rounded-md border border-border-strong bg-surface pl-9 pr-3 text-[13px] text-text-primary shadow-xs transition-[color,box-shadow,border-color] placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15"
           />
           <label htmlFor={inputId} className="sr-only">
             Search services
           </label>
         </div>
-        <p
-          id={hintId}
-          className="mt-2 font-mono text-[11px] tracking-[0.01em] text-text-muted"
-          aria-live="polite"
-        >
+        <p id={hintId} className="mt-1.5 text-[12.5px] text-text-muted" aria-live="polite">
           {query.trim()
-            ? `${results.length} of ${services.length} services match “${query.trim()}”`
-            : "Search by service or concern: drainage, lighting, tracking"}
+            ? `${results.length} of ${services.length} services match "${query.trim()}"`
+            : "Search by service or concern: drainage, lighting, tracking."}
         </p>
       </form>
 
       {results.length === 0 ? (
-        <div className="mt-6 border border-[var(--warning-200)] bg-[var(--warning-50)] p-4">
-          <p className="text-[13.5px] font-semibold text-[var(--warning-700)]">
-            No service matches “{query}”
+        <div className="mt-5 rounded-lg border border-[var(--warning-200)] bg-warning-50 p-4">
+          <p className="text-[13px] font-medium text-[var(--warning-700)]">
+            No service matches &ldquo;{query}&rdquo;
           </p>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--warning-700)]">
+          <p className="mt-1 text-[14px] leading-relaxed text-[var(--warning-700)]/80">
             Try a broader term, or read the{" "}
             <Link
               href="/how-to-file#categories"
@@ -164,49 +157,51 @@ export function ServiceDirectory() {
               complaint categories
             </Link>{" "}
             and the{" "}
-            <Link href="/help" className="font-medium underline underline-offset-2">
+            <Link
+              href="/help"
+              className="font-medium underline underline-offset-2"
+            >
               help page
             </Link>
             .
           </p>
         </div>
       ) : (
-        <ol className="mt-6 border border-border bg-surface">
-          {results.map((service, i) => (
-            <li key={service.title} className={i > 0 ? "border-t border-border" : ""}>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          {results.map((service) => (
+            <li key={service.title}>
               <Link
                 href={service.href}
-                className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-tint-25 sm:px-5"
+                className="group flex h-full flex-col rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-tint-300 hover:shadow-sm"
               >
-                <span className="docket-no" aria-hidden="true">
-                  {String(services.indexOf(service) + 1).padStart(2, "0")}
-                </span>
-                <span className="min-w-0">
-                  <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <span className="text-[14.5px] font-semibold text-text-primary group-hover:text-accent-700">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-2.5">
+                    <span
+                      className="mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-tint-100 text-accent-700 transition-colors duration-150 group-hover:bg-accent-50"
+                      aria-hidden="true"
+                    >
+                      <service.icon size={14} strokeWidth={1.75} />
+                    </span>
+                    <h3 className="text-[14px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">
                       {service.title}
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.04em] text-text-muted">
-                      {service.group}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block text-[13.5px] leading-relaxed text-text-secondary">
-                    {service.description}
-                  </span>
-                </span>
-                <span className="flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-accent-700">
-                  <span className="hidden sm:inline">{service.action}</span>
+                    </h3>
+                  </div>
                   <ArrowUpRight
                     size={15}
-                    strokeWidth={1.75}
-                    className="shrink-0 text-text-muted transition-colors group-hover:text-accent-700"
+                    className="shrink-0 text-text-faint transition-colors group-hover:text-brand-blue"
                     aria-hidden="true"
                   />
+                </div>
+                <p className="mt-1.5 flex-1 text-[14px] leading-relaxed text-text-muted">
+                  {service.description}
+                </p>
+                <span className="mt-3 inline-flex w-fit items-center rounded-md bg-tint-100 px-1.5 py-0.5 text-[11.5px] font-medium text-accent-700">
+                  {service.group}
                 </span>
               </Link>
             </li>
           ))}
-        </ol>
+        </ul>
       )}
     </div>
   );

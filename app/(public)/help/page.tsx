@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, ArrowRight } from "lucide-react";
-import { PageIntro, PageBody, SectionHead, IconRow } from "@/components/ui/page";
+import { PageIntro, PageBody, Panel, SectionHead, IconRow } from "@/components/ui/page";
 import { StatusFlow } from "@/components/graphics/status-flow";
 import { RouteIllustration } from "@/components/graphics/illustrations";
 
@@ -68,7 +68,7 @@ export default function HelpPage() {
         aside={
           <Link
             href="/track"
-            className="inline-flex h-10 items-center gap-2 rounded-sm border border-border-tint bg-surface px-4 text-[13.5px] font-medium text-text-primary transition-colors hover:bg-tint-25"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-tint bg-surface px-4 text-[13.5px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-25"
           >
             Track a complaint
             <ArrowRight size={15} aria-hidden="true" />
@@ -77,35 +77,26 @@ export default function HelpPage() {
       />
 
       <PageBody>
-        <div className="grid items-stretch gap-4 md:grid-cols-3">
-          {/* An index column: a ruled head, then one link per row with a dotted
-              leader, the way a printed contents page is set. */}
+        <div className="grid items-stretch gap-3 md:grid-cols-3">
           {topics.map((topic) => (
-            <div key={topic.title} className="border border-border bg-surface">
-              <h2 className="border-b border-border bg-tint-25 px-4 py-2.5 text-[12.5px] font-semibold tracking-[0.04em] text-text-secondary">
+            <Panel key={topic.title} tint="soft" className="h-full">
+              <h2 className="text-[13px] font-medium text-accent-700">
                 {topic.title}
               </h2>
-              <ul>
+              <ul className="mt-3 space-y-0.5">
                 {topic.items.map(([label, href]) => (
-                  <li key={label} className="border-b border-border-tint last:border-b-0">
+                  <li key={label}>
                     <Link
                       href={href}
-                      className="group flex min-h-[44px] items-center px-4 text-[13px] text-text-secondary transition-colors hover:bg-tint-25 hover:text-text-primary"
+                      className="flex min-h-9 items-center gap-2 rounded-md py-1.5 text-[13px] text-text-secondary transition-colors hover:text-accent-700"
                     >
-                      <span className="leader-row w-full">
-                        <span>{label}</span>
-                        <span className="leader-dots" aria-hidden="true" />
-                        <ArrowRight
-                          size={12}
-                          className="text-text-faint transition-colors group-hover:text-accent-700"
-                          aria-hidden="true"
-                        />
-                      </span>
+                      <span className="h-1 w-1 shrink-0 rounded-full bg-[var(--tint-400)]" aria-hidden="true" />
+                      {label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </Panel>
           ))}
         </div>
 
@@ -117,7 +108,7 @@ export default function HelpPage() {
               description="The flow, plus the states that end, restart, or pause a record for a hearing."
             />
 
-            <div className="mt-5 border border-border bg-tint-25 p-4 sm:p-5">
+            <div className="mt-5 rounded-lg border border-border bg-surface p-4 shadow-xs sm:p-5">
               <StatusFlow />
             </div>
 
@@ -125,7 +116,7 @@ export default function HelpPage() {
               {statusDefinitions.map(([status, meaning]) => (
                 <div
                   key={status}
-                  className="flex flex-col gap-0.5 border-b border-border-tint py-2.5"
+                  className="flex flex-col gap-0.5 border-b border-border py-2.5"
                 >
                   <dt className="text-[12.5px] font-semibold text-text-primary">{status}</dt>
                   <dd className="text-[12.5px] leading-relaxed text-text-muted">{meaning}</dd>
@@ -135,17 +126,15 @@ export default function HelpPage() {
           </section>
 
           <aside id="contact" className="scroll-mt-28 lg:sticky lg:top-24 lg:self-start">
-            <div className="border border-border bg-surface">
-              <h2 className="border-b border-border bg-tint-25 px-4 py-2.5 text-[13px] font-semibold text-text-primary">
-                Municipal Office
+            <div className="rounded-lg border border-border-tint bg-surface p-5 shadow-xs">
+              <RouteIllustration className="w-full max-w-[200px]" />
+              <h2 className="mt-4 text-[15px] font-semibold text-text-primary">
+                Talk to the Municipal Office
               </h2>
-              <div className="px-4 pt-4">
-                <RouteIllustration className="w-full max-w-[170px]" />
-                <p className="mt-3 text-[13px] leading-relaxed text-text-secondary">
-                  For anything the barangay cannot settle.
-                </p>
-              </div>
-              <ul className="mt-4 space-y-3 px-4 pb-4 text-[13px]">
+              <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
+                For anything the barangay cannot settle.
+              </p>
+              <ul className="mt-4 space-y-3 text-[13px]">
                 <li>
                   <IconRow icon={<MapPin size={15} aria-hidden="true" />}>
                     <span className="text-text-secondary">
@@ -155,7 +144,7 @@ export default function HelpPage() {
                 </li>
                 <li>
                   <IconRow icon={<Phone size={15} aria-hidden="true" />}>
-                    <a href="tel:+63776330100" className="num text-text-secondary hover:text-text-primary hover:underline">
+                    <a href="tel:+63776330100" className="tnum text-text-secondary hover:text-text-primary hover:underline">
                       (077) 633-0100
                     </a>
                   </IconRow>

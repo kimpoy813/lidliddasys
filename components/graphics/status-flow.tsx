@@ -99,14 +99,14 @@ export function StatusFlow({
               {/* The dot is centred in the first line's line-box rather than
                   pushed down by a fixed margin, so it tracks the text size. */}
               <span
-                className="relative z-10 flex h-[19px] w-[19px] shrink-0 items-center justify-center self-start rounded-[2px] border-2 leading-none"
+                className="relative z-10 flex h-[19px] w-[19px] shrink-0 items-center justify-center self-start rounded-full border-2 leading-none"
                 style={{
                   borderColor: filled ? stage.color : tint.nodeSoft,
                   background: filled ? stage.color : "var(--surface)",
                 }}
                 aria-hidden="true"
               >
-                {isCurrent && <span className="h-[5px] w-[5px] rounded-[2px] bg-white" />}
+                {isCurrent && <span className="h-[5px] w-[5px] rounded-full bg-white" />}
               </span>
               <div className="min-w-0 lg:mt-3">
                 <p
@@ -128,10 +128,10 @@ export function StatusFlow({
       </ol>
 
       <div className="mt-4 grid gap-1.5 border-t border-border-tint pt-3 sm:grid-cols-2 sm:gap-4">
-        <p className="text-[12.5px] leading-snug text-[var(--warning-700)]">
+        <p className="text-[12.5px] leading-snug text-[#93370D]">
           <span className="font-semibold">Reopened</span> if the fix is not there
         </p>
-        <p className="text-[12.5px] leading-snug text-[var(--stamp-700)]">
+        <p className="text-[12.5px] leading-snug text-[#912018]">
           <span className="font-semibold">Rejected</span> with a written reason, which ends the record
         </p>
       </div>
@@ -155,7 +155,7 @@ export function StatusRail({ current }: { current: ComplaintStatus }) {
         {live.map((stage, i) => (
           <span
             key={stage.status}
-            className="h-1.5 flex-1 rounded-[2px]"
+            className="h-1.5 flex-1 rounded-full"
             style={{
               background:
                 index >= 0 && i <= index ? stage.color : "var(--tint-300)",

@@ -80,7 +80,7 @@ export function PenaltyLadder({ ordinance }: { ordinance: Ordinance }) {
           <dt className="font-medium text-text-primary">{row.label}</dt>
           <dd className="text-text-secondary">
             {row.line}
-            {row.additional && <span className="mt-0.5 block text-[13.5px] text-text-muted">{row.additional}</span>}
+            {row.additional && <span className="mt-0.5 block text-[13px] text-text-muted">{row.additional}</span>}
           </dd>
         </div>
       ))}

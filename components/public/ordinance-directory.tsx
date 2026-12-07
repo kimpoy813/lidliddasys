@@ -113,7 +113,7 @@ export function OrdinanceDirectory({
             ))}
           </Select>
         </div>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 pb-1 text-[13.5px] text-text-secondary sm:min-h-9">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 pb-1 text-[13px] text-text-secondary sm:min-h-9">
           <input
             type="checkbox"
             checked={showRepealed}
@@ -129,7 +129,7 @@ export function OrdinanceDirectory({
       </div>
 
       {selected && (
-        <div className="mt-4 flex items-start gap-2.5 border border-border-tint bg-tint-25 px-3.5 py-2.5">
+        <div className="mt-4 flex items-start gap-2.5 rounded-md border border-border-tint bg-tint-50 px-3.5 py-2.5">
           <span className="flex h-[1.55em] shrink-0 items-center text-text-muted" aria-hidden="true">
             <MapPin size={14} />
           </span>
@@ -143,7 +143,7 @@ export function OrdinanceDirectory({
       )}
 
       {visible.length === 0 ? (
-        <div className="mt-6 border border-border bg-surface px-5 py-10 text-center">
+        <div className="mt-6 rounded-lg border border-border bg-surface px-5 py-10 text-center shadow-xs">
           <p className="text-[14px] font-medium text-text-primary">
             No ordinance matches this filter
           </p>
@@ -161,17 +161,17 @@ export function OrdinanceDirectory({
             <button
               type="button"
               onClick={() => setExpandAll(expandAll === true ? false : true)}
-              className="inline-flex min-h-9 shrink-0 items-center rounded-sm px-2.5 text-[13.5px] font-medium text-accent-700 transition-colors hover:bg-tint-50 hover:text-accent-700"
+              className="inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
             >
               {expandAll === true ? "Hide all" : "Read everything"}
             </button>
           </div>
 
-          <div className="mt-2 overflow-hidden border border-border bg-surface">
+          <div className="mt-2 overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-border bg-tint-25">
+                  <tr className="border-b border-border bg-[var(--gray-50)]">
                     <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
                       Ordinance
                     </th>

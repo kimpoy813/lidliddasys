@@ -1,13 +1,5 @@
 import type { ReactNode } from "react";
 
-/**
- * A panel that holds a chart.
- *
- * Ledger sets the title on a ruled head band, the chart on the sheet below,
- * and the conclusion in one plain sentence above the plot. A graphic alone is
- * not readable by a screen reader and the surrounding figures do not state the
- * conclusion, so every panel carries this. (ui-ux-pro-max `screen-reader-summary`.)
- */
 export function ChartPanel({
   title,
   description,
@@ -19,26 +11,32 @@ export function ChartPanel({
   title: string;
   description?: string;
   action?: ReactNode;
+  /**
+   * What the chart says, in one sentence of plain language ("Most complaints
+   * are open; 4 of 9 are under review."). A graphic alone is not readable by a
+   * screen reader and the surrounding figures do not state the conclusion, so
+   * every panel carries this. (ui-ux-pro-max `screen-reader-summary`.)
+   */
   summary?: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section
-      className={`overflow-hidden border border-border bg-surface ${className}`}
-    >
-      <div className="flex items-start justify-between gap-4 border-b border-border bg-tint-25 px-5 pb-3 pt-3.5">
+    <section className={`overflow-hidden rounded-lg border border-border bg-surface shadow-xs ${className}`}>
+      <div className="flex items-start justify-between gap-4 border-b border-border-tint bg-tint-50 px-5 pb-3 pt-4">
         <div>
-          <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
+          <h2 className="text-[15px] font-semibold text-text-primary">{title}</h2>
           {description && (
-            <p className="mt-0.5 text-[12px] text-text-muted">{description}</p>
+            <p className="on-tint-muted mt-0.5 text-[12.5px]">{description}</p>
           )}
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
       <div className="p-5">
         {summary && (
-          <p className="mb-4 border-l-2 border-[var(--gold-500)] pl-3 text-[13.5px] leading-relaxed text-text-secondary">
+          // Visible, not sr-only: on a narrow screen the chart loses labels
+          // first, and the sentence is the only thing still stating the point.
+          <p className="mb-4 border-l-2 border-[var(--border-tint)] pl-3 text-[14px] leading-relaxed text-text-secondary">
             <span className="sr-only">Chart summary: </span>
             {summary}
           </p>
@@ -50,26 +48,29 @@ export function ChartPanel({
 }
 
 export const chartColors = {
+  // Every series colour is a token, so a chart can never drift from the
+  // interface it sits in. `blueMuted` was a raw #84ADFF that appears nowhere
+  // else in the product; it is now the first structural step of the accent
+  // ramp, which is what "a lighter blue" is supposed to mean here.
   blue: "var(--accent-600)",
   navy: "var(--navy-800)",
-  blueMuted: "var(--accent-300)",
-  gold: "var(--gold-500)",
+  blueMuted: "var(--accent-400)",
+  gold: "var(--warning-600)",
   green: "var(--success-600)",
-  slate: "var(--ink-400)",
-  red: "var(--stamp-600)",
-  grid: "var(--border)",
+  slate: "var(--gray-400)",
+  red: "var(--danger-600)",
+  grid: "var(--tint-100)",
   axis: "var(--text-muted)",
 };
 
 export const tooltipStyle = {
   contentStyle: {
     backgroundColor: "var(--surface)",
-    border: "1px solid var(--border-strong)",
-    borderRadius: "2px",
+    border: "1px solid var(--border)",
+    borderRadius: "8px",
     fontSize: "13px",
     padding: "8px 12px",
     boxShadow: "var(--shadow-lg)",
-    fontFamily: "var(--font-mono)",
   },
   labelStyle: {
     color: "var(--text-primary)",
@@ -93,14 +94,14 @@ export function ChartLegend({
         <li key={item.label} className="flex items-center justify-between gap-3 text-[12.5px]">
           <span className="flex items-center gap-2 text-text-secondary">
             <span
-              className="h-2.5 w-2.5 shrink-0 rounded-[1px]"
+              className="h-2.5 w-2.5 rounded-[2px] shrink-0"
               style={{ backgroundColor: item.color }}
               aria-hidden="true"
             />
             {item.label}
           </span>
           {item.value !== undefined && (
-            <span className="num font-medium text-text-primary">{item.value}</span>
+            <span className="tnum font-medium text-text-primary">{item.value}</span>
           )}
         </li>
       ))}

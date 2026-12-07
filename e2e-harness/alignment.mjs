@@ -55,48 +55,14 @@ function hits(pattern) {
 }
 
 // 1 --- page containers agree ------------------------------------------------
-// Ledger names its public measure in one place (`--container-public` in
-// globals.css) and every public shell reads it through PageShell or the header.
-// The old check searched for the literal `max-w-[1200px]` string, which the
-// redesign removed, so it reported "0 container definitions" on a system that
-// became *more* consistent. A gate should assert the rule, not one spelling.
-const pageShellSrc = readFileSync(join(root, "components/ui/page.tsx"), "utf8");
-const cssSrc = readFileSync(join(root, "app/globals.css"), "utf8");
-const publicMeasure = cssSrc.match(/--container-public:\s*(\d+)px/)?.[1];
-const shellWidth = pageShellSrc.match(/max-w-\[(\d+)px\]/)?.[1];
-const headerWidth = readFileSync(join(root, "components/public/site-header.tsx"), "utf8")
-  .match(/max-w-\[(\d+)px\]/)?.[1];
-const footerWidth = readFileSync(join(root, "components/public/site-footer.tsx"), "utf8")
-  .match(/max-w-\[(\d+)px\]/)?.[1];
-const widthsAgree = new Set([publicMeasure, shellWidth, headerWidth, footerWidth]).size === 1;
+const publicShells = [
+  ...hits(/mx-auto max-w-\[1200px\] px-5 (sm:px-8|sm:px-8 py-)/),
+  ...hits(/mx-auto max-w-\[1200px\] px-5 py-12 sm:px-8/),
+];
 check(
   "public pages share one container width and gutter",
-  Boolean(publicMeasure) && widthsAgree,
-  `token ${publicMeasure} · shell ${shellWidth} · header ${headerWidth} · footer ${footerWidth}`
-);
-// Every public page body must go through the shared shell rather than
-// hand-rolling its own width.
-const rogueShells = [];
-for (const [rel, ,] of [["app/(public)/page.tsx", 0, 0]]) void rel;
-const publicPages = files.filter(
-  (f) =>
-    f.includes("/app/(public)/") &&
-    f.endsWith("page.tsx") &&
-    // A page that only mounts a client view delegates its shell to that view,
-    // which is itself covered by the container check above.
-    !/return\s+<[A-Z]\w*\s*\/?>;?/.test(readFileSync(f, "utf8"))
-);
-for (const f of publicPages) {
-  const src = readFileSync(f, "utf8");
-  // A page may use PageBody/PageShell, or the shared mx-auto max-w form.
-  if (!/PageBody|PageShell|mx-auto max-w-\[1180px\]/.test(src)) {
-    rogueShells.push(f.replace(root + "/", ""));
-  }
-}
-check(
-  "every public page uses the shared measure",
-  rogueShells.length === 0,
-  rogueShells.join(", ")
+  publicShells.length >= 2 && publicShells.every((h) => /max-w-\[1200px\]/.test(h.text)),
+  `${publicShells.length} container definitions`
 );
 
 // The resident workspace must use one container for header, main, and footer.

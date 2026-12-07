@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, AlertCircle, Clock, MapPin, ArrowRight } from "lucide-react";
-import { PageIntro, PageBody, Panel, SectionHead, ArrowLink } from "@/components/ui/page";
+import { PageIntro, PageBody, Panel, SectionHead, ArrowLink, Marker } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { CounterIllustration } from "@/components/graphics/illustrations";
 
@@ -40,13 +40,20 @@ const categories: [string, string][] = [
 
 function StepList({ steps }: { steps: string[] }) {
   return (
-    <ol className="mt-4 border-t border-border-tint">
+    <ol className="mt-4 space-y-2.5">
       {steps.map((step, i) => (
-        <li key={step} className="flex gap-3 border-b border-border-tint py-2.5">
-          <span className="num w-5 shrink-0 pt-[3px] text-[12.5px] text-text-faint">
-            {String(i + 1).padStart(2, "0")}
+        <li key={step} className="flex gap-3">
+          <Marker>
+            <span
+              className="tnum flex h-5 w-5 items-center justify-center rounded-full bg-tint-200 text-[11px] font-semibold text-accent-700"
+              aria-hidden="true"
+            >
+              {i + 1}
+            </span>
+          </Marker>
+          <span className="text-[13.5px] leading-relaxed text-text-secondary">
+            {step}
           </span>
-          <span className="text-[13.5px] leading-relaxed text-text-secondary">{step}</span>
         </li>
       ))}
     </ol>
@@ -63,7 +70,7 @@ export default function HowToFilePage() {
         aside={
           <Link
             href="/sign-in"
-            className="inline-flex h-10 items-center gap-2 rounded-sm bg-primary px-4 text-[13.5px] font-medium text-[var(--paper-25)] transition-colors hover:bg-primary-hover"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
           >
             File a complaint
             <ArrowRight size={15} aria-hidden="true" />
@@ -77,13 +84,17 @@ export default function HowToFilePage() {
           <Panel tint="soft">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[12.5px] font-medium text-accent-700">Online</p>
+                <p className="text-[12px] font-medium text-accent-700">
+                  Online
+                </p>
                 <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
                   File from the resident portal
                 </h2>
-                <p className="on-tint-muted mt-1 text-[13px]">About five minutes.</p>
+                <p className="on-tint-muted mt-1 text-[13px]">
+                  About five minutes.
+                </p>
               </div>
-              <span className="num shrink-0 border border-border bg-surface px-1.5 py-0.5 text-[12.5px] text-text-muted">
+              <span className="tnum shrink-0 rounded-md bg-surface px-2 py-1 text-[11px] font-semibold text-text-muted">
                 ~5 min
               </span>
             </div>
@@ -93,11 +104,11 @@ export default function HowToFilePage() {
             <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-tint pt-4">
               <Link
                 href="/sign-in"
-                className="inline-flex h-9 items-center rounded-sm bg-primary px-3.5 text-[13.5px] font-medium text-[var(--paper-25)] transition-colors hover:bg-primary-hover"
+                className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-[13px] font-medium text-white shadow-xs transition-colors hover:bg-primary-hover"
               >
                 Sign in to file
               </Link>
-              <Link href="/register" className="text-[13.5px] font-medium text-accent-700 hover:underline">
+              <Link href="/register" className="text-[13px] font-medium text-brand-blue hover:underline">
                 Create an account
               </Link>
             </div>
@@ -107,7 +118,7 @@ export default function HowToFilePage() {
           <div id="walk-in" className="scroll-mt-28">
             <Panel>
               <CounterIllustration className="mb-4 w-full max-w-[280px]" />
-              <p className="text-[12.5px] font-medium text-text-muted">
+              <p className="text-[12px] font-medium text-text-muted">
                 In person
               </p>
               <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
@@ -118,30 +129,25 @@ export default function HowToFilePage() {
                 acknowledgment.
               </p>
 
-              <h3 className="mt-5 text-[12.5px] font-medium text-text-muted">
+              <h3 className="mt-5 text-[12px] font-medium text-text-muted">
                 What to bring
               </h3>
               <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
                 {requirements.map((req) => (
                   <li key={req} className="flex gap-2">
-                    <span className="flex h-[1.6em] items-center">
-                      <Check
-                        size={12}
-                        strokeWidth={2.5}
-                        className="shrink-0 text-[var(--success-600)]"
-                        aria-hidden="true"
-                      />
-                    </span>
+                    <Marker>
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--success-50)]">
+                        <Check size={10} strokeWidth={3} className="text-[var(--success-700)]" aria-hidden="true" />
+                      </span>
+                    </Marker>
                     <span className="text-[12.5px] leading-relaxed text-text-secondary">{req}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-4 flex items-start gap-2 border-l-2 border-l-[var(--warning-500)] bg-warning-50 px-3 py-2.5">
-                <span className="flex h-[1.6em] items-center">
-                  <AlertCircle size={14} className="shrink-0 text-[var(--warning-600)]" aria-hidden="true" />
-                </span>
-                <p className="text-[13px] leading-relaxed text-[var(--warning-700)]">
+              <div className="mt-4 flex items-start gap-2 rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
+                <AlertCircle size={14} className="mt-0.5 shrink-0 text-[var(--warning-600)]" aria-hidden="true" />
+                <p className="text-[14px] leading-relaxed text-[var(--warning-700)]">
                   Not an emergency service. Call your barangay office or emergency
                   services for immediate danger.
                 </p>
@@ -152,13 +158,13 @@ export default function HowToFilePage() {
 
         {/* Process — one diagram replaces four paragraphs */}
         <section id="after-filing" className="mt-10 scroll-mt-28">
-          <div className="border border-border bg-surface px-5 py-6 sm:px-7">
+          <div className="rounded-lg border border-border bg-surface px-5 py-7 shadow-xs sm:px-8">
             <SectionHead
               title="What happens after you file"
               description="Four stages. Each one is written into your record with a date."
               action={<ArrowLink href="/track">Track a complaint</ArrowLink>}
             />
-            <div className="mt-5 border border-border-tint bg-tint-25 p-4 sm:p-6">
+            <div className="mt-6 rounded-lg border border-border-tint bg-surface p-4 sm:p-6">
               <ProcessDiagram />
             </div>
           </div>
@@ -177,7 +183,7 @@ export default function HowToFilePage() {
                 key={name}
                 className="flex flex-col gap-0.5 border-b border-border py-2.5 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
               >
-                <dt className="text-[13.5px] font-semibold text-text-primary">{name}</dt>
+                <dt className="text-[13px] font-semibold text-text-primary">{name}</dt>
                 <dd className="text-[12.5px] leading-relaxed text-text-muted">{examples}</dd>
               </div>
             ))}
@@ -185,12 +191,12 @@ export default function HowToFilePage() {
         </section>
 
         {/* Office hours — a strip, not a card */}
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border border-border bg-surface px-4 py-3.5">
-          <p className="flex items-center gap-2 text-[13.5px] text-text-secondary">
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
+          <p className="flex items-center gap-2 text-[13px] text-text-secondary">
             <Clock size={15} className="text-text-muted" aria-hidden="true" />
             <span className="font-medium text-text-primary">Mon to Fri</span> 8:00 AM to 5:00 PM
           </p>
-          <p className="flex items-center gap-2 text-[13.5px] text-text-secondary">
+          <p className="flex items-center gap-2 text-[13px] text-text-secondary">
             <MapPin size={15} className="text-text-muted" aria-hidden="true" />
             Your barangay hall, Municipality of Lidlidda
           </p>

@@ -68,12 +68,12 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
         </Button>
       </div>
       {message && (
-        <p className="mt-2.5 text-[12.5px] text-[var(--success-700)]" role="status" aria-live="polite">
+        <p className="mt-2.5 text-[12.5px] text-brand-green" role="status" aria-live="polite">
           {message}
         </p>
       )}
       {error && (
-        <p className="mt-2.5 text-[12.5px] text-[var(--stamp-600)]" role="alert">
+        <p className="mt-2.5 text-[12.5px] text-brand-red" role="alert">
           {error}
         </p>
       )}

@@ -5,6 +5,8 @@ import {
   getBarangays,
   getComplaints,
 } from "@/lib/repository";
+import { getSession } from "@/lib/session-server";
+import { scopeComplaintsAndBarangays, scopeFor } from "@/lib/scope";
 
 export const metadata: Metadata = {
   title: "Complaint Management | BaraAction",
@@ -21,10 +23,21 @@ export default async function ComplaintManagementPage({
 }: {
   searchParams: Promise<{ q?: string; barangay?: string }>;
 }) {
-  const [complaints, barangays] = await Promise.all([
+  // One session, one scope, applied to every list on the page. A barangay
+  // administrator opens this register to work their own records; the unscoped
+  // list showed them other barangays' complaints, which they can neither open
+  // nor act on.
+  const session = await getSession();
+  const scope = scopeFor(session);
+  const [allComplaints, allBarangays] = await Promise.all([
     getComplaints(),
     getBarangays(),
   ]);
+  const { complaints, barangays } = scopeComplaintsAndBarangays(
+    scope,
+    allComplaints,
+    allBarangays,
+  );
 
   // The workspace header search lands here as ?q=…, so the table opens
   // pre-filtered rather than making the user type the same thing twice.

@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus, RefreshCw, CalendarClock } from "lucide-react";
+import { RefreshCw, CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
-import type { Personnel } from "@/lib/types";
 
 const statuses = [
   "Submitted",
@@ -20,27 +19,25 @@ const statuses = [
   "Reopened",
 ];
 
-export function ComplaintActions({
-  complaintId,
-  personnel,
-}: {
-  complaintId: string;
-  personnel: Personnel[];
-}) {
+/**
+ * The actions available on a case: move its stage, or call a hearing.
+ *
+ * "Assign personnel" used to sit here as a third button. It opened a dropdown
+ * fed by the `personnel` table — a directory nothing in the product creates
+ * records in, so a real deployment opened an empty select and the action could
+ * not be completed. The work that needed recording is already recorded by the
+ * status: a case moves to Assigned once the barangay has decided who handles
+ * it, and the timeline and audit trail keep that history. Removing the button
+ * removes a control that could only ever fail, and the stage it used to set is
+ * still one choice away.
+ */
+export function ComplaintActions({ complaintId }: { complaintId: string }) {
   const router = useRouter();
-  const [dialog, setDialog] = useState<"assign" | "status" | null>(null);
+  const [dialog, setDialog] = useState<"status" | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [personnelId, setPersonnelId] = useState("");
   const [status, setStatus] = useState("Under Review");
-  /**
-   * Reopening the dialog after choosing the hearing stage and cancelling left
-   * the status field on "Hearing Scheduled", so the next ordinary status change
-   * silently asked for a hearing date. The stage is reset each time the dialog
-   * is dismissed for the same reason a form field is: the dialog is a fresh
-   * action, not a resumed one.
-   */
   const [remarks, setRemarks] = useState("");
   const [hearingAt, setHearingAt] = useState("");
   const [hearingWhere, setHearingWhere] = useState("Barangay Hall, Session Room");
@@ -53,12 +50,17 @@ export function ComplaintActions({
    */
   const callingHearing = status === "Hearing Scheduled";
 
-  async function submit(action: "assign" | "status" | "hearing") {
+  function resetAndClose() {
+    setDialog(null);
+    setStatus("Under Review");
+    setRemarks("");
+    setError("");
+  }
+
+  async function submit() {
     setPending(true);
     setError("");
-    const person = personnel.find((p) => p.id === personnelId);
-    const asHearing = action === "hearing" || (action === "status" && callingHearing);
-    if (asHearing && !hearingAt) {
+    if (callingHearing && !hearingAt) {
       setError("Set the date and time the parties are asked to appear.");
       setPending(false);
       return;
@@ -68,11 +70,9 @@ export function ComplaintActions({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
-          action === "assign"
-            ? { action, personnelId, personnelName: person?.name }
-            : asHearing
-              ? { action: "hearing", hearingAt, hearingWhere }
-              : { action, status, remarks }
+          callingHearing
+            ? { action: "hearing", hearingAt, hearingWhere }
+            : { action: "status", status, remarks }
         ),
       });
       const data = await response.json();
@@ -81,14 +81,14 @@ export function ComplaintActions({
       }
       setMessage(
         data.persisted
-          ? action === "assign"
-            ? `Assigned to ${person?.name}.`
-            : asHearing
-              ? `Hearing called for ${data.hearingAt} at ${data.hearingWhere}.`
-              : `Status updated to ${status}.`
+          ? callingHearing
+            ? `Hearing called for ${data.hearingAt} at ${data.hearingWhere}.`
+            : `Status updated to ${status}.`
           : data.message
       );
       setDialog(null);
+      setStatus("Under Review");
+      setRemarks("");
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "The update could not be saved.");
@@ -100,10 +100,6 @@ export function ComplaintActions({
   return (
     <div className="flex flex-col items-start gap-2">
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" onClick={() => setDialog("assign")}>
-          <UserPlus size={14} aria-hidden="true" />
-          Assign personnel
-        </Button>
         {/*
           The meeting stage gets its own button as well as its place in the
           status list, because calling a hearing is a different act from moving
@@ -147,51 +143,8 @@ export function ComplaintActions({
       )}
 
       <Dialog
-        open={dialog === "assign"}
-        onClose={() => setDialog(null)}
-        title="Assign personnel"
-      >
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="assign-personnel" required>
-              Personnel
-            </Label>
-            <Select
-              id="assign-personnel"
-              value={personnelId}
-              onChange={(e) => setPersonnelId(e.target.value)}
-            >
-              <option value="">Select personnel</option>
-              {personnel.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.role})
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setDialog(null)}>
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              disabled={!personnelId || pending}
-              onClick={() => submit("assign")}
-            >
-              {pending ? "Saving…" : "Assign"}
-            </Button>
-          </div>
-        </div>
-      </Dialog>
-
-      <Dialog
         open={dialog === "status"}
-        onClose={() => {
-          setDialog(null);
-          setStatus("Under Review");
-          setRemarks("");
-          setError("");
-        }}
+        onClose={resetAndClose}
         title="Update complaint status"
       >
         <div className="space-y-4">
@@ -255,13 +208,13 @@ export function ComplaintActions({
             />
           </div>
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setDialog(null)}>
+            <Button variant="secondary" size="sm" onClick={resetAndClose}>
               Cancel
             </Button>
             <Button
               size="sm"
               disabled={pending || (callingHearing && !hearingAt)}
-              onClick={() => submit(callingHearing ? "hearing" : "status")}
+              onClick={submit}
             >
               {pending ? "Saving…" : callingHearing ? "Call hearing" : "Update status"}
             </Button>

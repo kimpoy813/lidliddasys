@@ -99,9 +99,9 @@ export function SetupForm() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-sm border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
+            className="flex items-start gap-2 border border-border border-l-2 border-l-[var(--stamp-600)] bg-stamp-50 px-3 py-2.5"
           >
-            <AlertCircle size={15} className="mt-0.5 shrink-0 text-[var(--stamp-600)]" aria-hidden="true" />
+            <span className="flex h-[1.5em] items-center"><AlertCircle size={14} className="shrink-0 text-[var(--stamp-600)]" aria-hidden="true" /></span>
             <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
           </div>
         )}

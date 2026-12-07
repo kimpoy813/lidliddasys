@@ -25,7 +25,7 @@ export function ChartPanel({
 }) {
   return (
     <section
-      className={`overflow-hidden rounded-sm border border-border border-t-2 border-t-[var(--accent-600)] bg-surface ${className}`}
+      className={`overflow-hidden border border-border bg-surface ${className}`}
     >
       <div className="flex items-start justify-between gap-4 border-b border-border bg-tint-25 px-5 pb-3 pt-3.5">
         <div>

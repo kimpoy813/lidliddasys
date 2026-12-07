@@ -13,13 +13,12 @@ import {
   ArrowRight,
   RotateCcw,
   Phone,
-  FileSearch,
 } from "lucide-react";
 import type { TrackedComplaint } from "@/app/api/track/route";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
-import { PageIntro, PageBody, Panel, ArrowLink } from "@/components/ui/page";
+import { PageIntro, PageBody, ArrowLink } from "@/components/ui/page";
 import { RouteIllustration } from "@/components/graphics/illustrations";
 
 const statusMeaning: Record<string, string> = {

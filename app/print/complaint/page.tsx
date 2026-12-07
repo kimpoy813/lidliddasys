@@ -57,7 +57,7 @@ export default async function PrintComplaintPage({
             <MunicipalSeal size={66} className="shrink-0 rounded-[2px] bg-white" />
             <div className="text-left">
               <p className="text-[12.5px] text-text-secondary">Republic of the Philippines</p>
-              <p className="text-[13px] font-semibold text-field">
+              <p className="text-[13px] font-semibold text-ink-800">
                 Municipality of Lidlidda, Ilocos Sur
               </p>
               <p className="text-[11px] text-text-secondary">
@@ -66,7 +66,7 @@ export default async function PrintComplaintPage({
             </div>
           </div>
           <div className="mt-4 h-[2px] bg-[var(--gold-500)]" aria-hidden="true" />
-          <h1 className="mt-5 text-[18px] font-bold tracking-wide text-field uppercase">
+          <h1 className="mt-5 font-heading text-[19px] font-semibold tracking-[-0.01em] text-ink-800">
             Complaint Acknowledgment
           </h1>
           <p className="mt-1 text-[12.5px] text-text-secondary">
@@ -77,18 +77,18 @@ export default async function PrintComplaintPage({
         <section className="mt-7">
           <div className="flex items-center justify-between border border-[var(--border)] bg-tint-25 px-4 py-3">
             <div>
-              <p className="text-[10.5px] uppercase tracking-wider text-text-muted">
-                Tracking Number
+              <p className="font-mono text-[10px] tracking-[0.06em] text-text-muted">
+                Tracking number
               </p>
-              <p className="tnum break-all text-[16px] font-bold text-accent-700">
+              <p className="num break-all text-[16px] font-semibold text-accent-700">
                 {complaint.trackingNumber}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[10.5px] uppercase tracking-wider text-text-muted">
-                Date Filed
+              <p className="font-mono text-[10px] tracking-[0.06em] text-text-muted">
+                Date filed
               </p>
-              <p className="tnum text-[13px] font-medium text-text-primary">
+              <p className="num text-[13px] font-medium text-text-primary">
                 {complaint.dateFiled}
               </p>
             </div>
@@ -139,7 +139,7 @@ export default async function PrintComplaintPage({
           </table>
 
           <div className="mt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
+            <p className="text-[11px] font-semibold text-text-muted">
               Complaint Description
             </p>
             <p className="mt-1.5 border border-[var(--border)] px-3 py-2.5 text-[12.5px] leading-relaxed text-text-primary">

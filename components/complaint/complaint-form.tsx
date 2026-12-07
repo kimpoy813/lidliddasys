@@ -302,13 +302,13 @@ function ComplaintFormState({
   if (submitted) {
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="rounded-sm border border-[var(--success-200)] bg-surface px-6 py-10">
+        <div className="border border-border border-t-2 border-t-[var(--success-600)] bg-surface px-6 py-10">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-success-50">
               <FileCheck2 size={26} className="text-[var(--success-700)]" aria-hidden="true" />
             </span>
             <div>
-              <h1 className="font-heading text-[27px] font-semibold leading-tight text-text-primary">
+              <h1 className="font-heading text-[27px] font-semibold leading-[1.12] tracking-[-0.025em] text-text-primary">
                 {mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted"}
               </h1>
               <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
@@ -319,11 +319,11 @@ function ComplaintFormState({
             </div>
           </div>
 
-          <div className="mt-7 rounded-sm border border-border bg-tint-25 px-5 py-4">
+          <div className="mt-7 border border-border bg-tint-25 px-5 py-4">
             <p className="text-[13.5px] font-medium text-text-secondary">
               Tracking number
             </p>
-            <p className="tnum mt-1 break-all font-heading text-[21px] font-semibold leading-snug text-text-primary sm:text-[26px]">
+            <p className="ref mt-1 break-all text-[19px] font-semibold leading-snug text-text-primary sm:text-[22px]">
               {trackingNumber}
             </p>
             <p className="mt-2 text-[14px] text-text-secondary">
@@ -349,7 +349,7 @@ function ComplaintFormState({
 
           {savedId && <p className="mt-6 text-[14px] text-text-secondary">You can add supporting evidence now or later from the complaint details page.</p>}
           <div className="mt-6 flex flex-wrap gap-2.5">
-            {savedId && <Link href={`${mode === "walk-in" ? "/admin" : "/resident"}/complaints/${savedId}#supporting-evidence`} className="inline-flex min-h-10 items-center rounded-sm border border-border-strong bg-surface px-4 text-[14px] font-medium text-text-primary hover:bg-surface-muted">Add supporting evidence</Link>}
+            {savedId && <Link href={`${mode === "walk-in" ? "/admin" : "/resident"}/complaints/${savedId}#supporting-evidence`} className="inline-flex min-h-10 items-center rounded-[2px] border border-border-strong bg-surface px-4 text-[13.5px] font-medium text-text-primary transition-colors hover:bg-tint-25">Add supporting evidence</Link>}
             <Link
               href={
                 !savedId
@@ -358,14 +358,14 @@ function ComplaintFormState({
                     ? `/admin/complaints/${savedId}`
                     : `/resident/complaints/${savedId}`
               }
-              className="inline-flex min-h-10 items-center justify-center rounded-sm border border-primary bg-primary px-4 text-[14px] font-medium text-[var(--paper-25)] hover:bg-primary-hover"
+              className="inline-flex min-h-10 items-center justify-center rounded-[2px] border border-primary bg-primary px-4 text-[13.5px] font-medium text-[var(--paper-25)] transition-colors hover:bg-primary-hover"
             >
               View complaint status
             </Link>
-            <Link href={savedId ? `/print/complaint?id=${savedId}` : "/track"} className="inline-flex min-h-10 items-center gap-2 rounded-sm border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
+            <Link href={savedId ? `/print/complaint?id=${savedId}` : "/track"} className="inline-flex min-h-10 items-center gap-2 rounded-[2px] border border-border-strong bg-surface px-4 text-[13.5px] font-medium transition-colors hover:bg-tint-25">
               <Printer size={16} aria-hidden="true" /> Print acknowledgment
             </Link>
-            <Link href="/track" className="inline-flex min-h-10 items-center rounded-sm border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
+            <Link href="/track" className="inline-flex min-h-10 items-center rounded-[2px] border border-border-strong bg-surface px-4 text-[13.5px] font-medium transition-colors hover:bg-tint-25">
               Track later
             </Link>
           </div>
@@ -395,10 +395,10 @@ function ComplaintFormState({
 
       <div>
         <p className="eyebrow">{mode === "walk-in" ? "Walk-in intake" : "Resident portal"}</p>
-        <h1 className="mt-2 font-heading text-[31px] font-semibold tracking-tight text-text-primary">
+        <h1 className="mt-2 font-heading text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] text-text-primary">
           {mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint"}
         </h1>
-        <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
+        <p className="mt-2 max-w-[62ch] text-[13.5px] leading-relaxed text-text-secondary">
           {mode === "walk-in"
             ? "Encode the details given by the resident. An acknowledgment with a tracking number is generated after submission."
             : "Provide accurate details so your barangay can review and act on the concern. You can move back and forth between steps before submitting."}
@@ -406,7 +406,7 @@ function ComplaintFormState({
       </div>
 
       {/* Task list: GOV.UK pattern. Shows position, completion and what is left. */}
-      <nav aria-label="Filing progress" className="rounded-sm border border-border bg-surface">
+      <nav aria-label="Filing progress" className="border border-border bg-surface">
         <ol>
           {steps.map((s) => {
             const isCurrent = step === s.number;
@@ -436,7 +436,7 @@ function ComplaintFormState({
                     </span>
                     <span className="min-w-0">
                       <span
-                        className={`block text-[15px] font-semibold ${
+                        className={`block text-[13.5px] font-semibold ${
                           isCurrent ? "text-text-primary" : "text-text-primary"
                         }`}
                       >
@@ -451,12 +451,12 @@ function ComplaintFormState({
                   </span>
                   <span className="shrink-0 text-[12px] font-medium">
                     {isDone ? (
-                      <span className="inline-flex items-center gap-1 rounded-sm border border-[var(--success-200)] bg-success-50 px-1.5 py-0.5 text-[var(--success-700)]">
+                      <span className="inline-flex items-center gap-1 border border-[var(--success-200)] bg-success-50 px-1.5 py-0.5 text-[12px] text-[var(--success-700)]">
                         <Check size={11} strokeWidth={3} aria-hidden="true" />
                         Completed
                       </span>
                     ) : isCurrent ? (
-                      <span className="rounded-sm border border-[var(--accent-200)] bg-accent-50 px-1.5 py-0.5 text-accent-700">
+                      <span className="border border-[var(--accent-200)] bg-accent-50 px-1.5 py-0.5 text-[12px] text-accent-700">
                         In progress
                       </span>
                     ) : (
@@ -474,12 +474,12 @@ function ComplaintFormState({
         ref={formRef}
         onSubmit={(e) => e.preventDefault()}
         noValidate
-        className="rounded-sm border border-border bg-surface p-5 sm:p-6"
+        className="border border-border bg-surface p-5 sm:p-6"
       >
-        <h2 id="filing-step-heading" tabIndex={-1} className="text-[18px] font-semibold text-text-primary">
+        <h2 id="filing-step-heading" tabIndex={-1} className="font-heading text-[19px] font-semibold tracking-[-0.02em] text-text-primary">
           {steps[step - 1].title}
         </h2>
-        <p className="mt-1 text-[14px] text-text-secondary">
+        <p className="num mt-1 text-[12px] text-text-muted">
           Step {step} of {steps.length}
         </p>
         <hr className="mt-4 border-border" />
@@ -529,7 +529,7 @@ function ComplaintFormState({
                       onChange={(e) => update("contact", e.target.value)}
                       aria-invalid={errors.some((e) => e.field === "contact")}
                       aria-describedby="contact-hint"
-                      className="tnum"
+                      className="num"
                       placeholder="09XX XXX XXXX"
                       autoComplete="tel"
                     />
@@ -591,7 +591,7 @@ function ComplaintFormState({
                 />
                 <FieldHint>
                   <span id="title-hint">
-                    <span className="tnum">{form.title.length}</span>/120 characters.
+                    <span className="num">{form.title.length}</span>/120 characters.
                     For example: Clogged drainage along the national road.
                   </span>
                 </FieldHint>
@@ -612,7 +612,7 @@ function ComplaintFormState({
                 <FieldHint>
                   <span id="description-hint">
                     Include what you have already reported to the barangay, if
-                    anything. <span className="tnum">{form.description.length}</span>{" "}
+                    anything. <span className="num">{form.description.length}</span>{" "}
                     characters.
                   </span>
                 </FieldHint>
@@ -635,7 +635,7 @@ function ComplaintFormState({
                     onChange={(e) => update("incidentDate", e.target.value)}
                     aria-invalid={errors.some((e) => e.field === "incidentDate")}
                     aria-describedby="incidentDate-hint"
-                    className="tnum"
+                    className="num"
                   />
                   <FieldHint>
                     <span id="incidentDate-hint">The date cannot be in the future.</span>
@@ -690,7 +690,7 @@ function ComplaintFormState({
                 */}
                 <div className="flex">
                   {lockedBarangay && (
-                    <span className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-border-strong bg-surface-muted px-3 text-[14px] font-medium text-text-secondary">
+                    <span className="inline-flex shrink-0 items-center rounded-l-[2px] border border-r-0 border-border-strong bg-tint-25 px-3 text-[13.5px] font-medium text-text-secondary">
                       Barangay {lockedBarangay.name},
                     </span>
                   )}
@@ -758,7 +758,7 @@ function ComplaintFormState({
               </div>
 
               <fieldset>
-                <legend className="mb-2 block text-[15px] font-semibold text-text-primary">
+                <legend className="mb-2 block text-[13px] font-semibold text-text-primary">
                   Urgency
                 </legend>
                 <div className="space-y-2.5">
@@ -777,10 +777,10 @@ function ComplaintFormState({
                     <label
                       key={option.value}
                       htmlFor={`priority-${option.value}`}
-                      className={`flex cursor-pointer items-start gap-3 border-2 px-4 py-3 transition-colors ${
+                      className={`flex cursor-pointer items-start gap-3 border border-l-2 px-3.5 py-2.5 transition-colors ${
                         form.priority === option.value
-                          ? "border-field bg-surface-muted"
-                          : "border-border hover:border-border-strong"
+                          ? "border-border border-l-[var(--stamp-600)] bg-tint-25"
+                          : "border-border border-l-border-strong hover:border-l-[var(--accent-400)]"
                       }`}
                     >
                       <input
@@ -790,13 +790,13 @@ function ComplaintFormState({
                         value={option.value}
                         checked={form.priority === option.value}
                         onChange={(e) => update("priority", e.target.value)}
-                        className="mt-0.5 h-5 w-5 accent-[var(--accent-600)]"
+                        className="h-5 w-5 shrink-0 accent-[var(--accent-600)]"
                       />
                       <span>
-                        <span className="block text-[15px] font-semibold text-text-primary">
+                        <span className="block text-[13.5px] font-semibold text-text-primary">
                           {option.label}
                         </span>
-                        <span className="block text-[14px] text-text-secondary">
+                        <span className="block text-[12.5px] text-text-secondary">
                           {option.hint}
                         </span>
                       </span>
@@ -805,7 +805,7 @@ function ComplaintFormState({
                 </div>
               </fieldset>
 
-              <div className="flex items-start gap-2.5 rounded-sm border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
+              <div className="flex items-start gap-2.5 border border-border border-l-2 border-l-[var(--warning-500)] bg-warning-50 px-3 py-2.5">
                 <span className="flex h-[1.625em] shrink-0 items-center text-[var(--warning-700)]">
                   <AlertCircle size={18} aria-hidden="true" />
                 </span>
@@ -820,7 +820,7 @@ function ComplaintFormState({
 
           {step === 3 && (
             <>
-              <div className="flex items-start gap-3 rounded-sm border border-[var(--info-200)] bg-info-50 p-4">
+              <div className="flex items-start gap-3 border border-border border-l-2 border-l-[var(--info-500)] bg-info-50 p-4">
                 <span className="flex h-[1.55em] items-center"><Info size={20} className="shrink-0 text-info-700" aria-hidden="true" /></span>
                 <div>
                   <h3 className="font-semibold text-text-primary">Share evidence with your barangay</h3>
@@ -831,7 +831,7 @@ function ComplaintFormState({
               </div>
 
               {outstanding.length > 0 && (
-                <div className="rounded-sm border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
+                <div className="border border-border border-l-2 border-l-[var(--warning-500)] bg-warning-50 px-3 py-2.5">
                   <p className="text-[15px] font-semibold text-[var(--warning-700)]">
                     {outstanding.length} item{outstanding.length === 1 ? "" : "s"} still{" "}
                     {outstanding.length === 1 ? "needs" : "need"} attention before you

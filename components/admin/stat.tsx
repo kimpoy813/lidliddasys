@@ -21,7 +21,7 @@ export function StatRow({
       : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-6";
   return (
     <div
-      className={`docket rounded-sm overflow-hidden border-border-tint ${cols}`}
+      className={`docket overflow-hidden border-border-tint ${cols}`}
     >
       {children}
     </div>
@@ -65,7 +65,7 @@ export function Stat({
         )}
       </div>
       <p className="docket-figure mt-2 text-[26px] text-text-primary">{value}</p>
-      {detail && <p className="mt-1.5 truncate text-[11.5px] text-text-muted">{detail}</p>}
+      {detail && <p className="mt-1.5 truncate text-[12px] text-text-muted">{detail}</p>}
     </div>
   );
 }

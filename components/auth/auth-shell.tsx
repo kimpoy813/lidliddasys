@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { RouteFocus } from "@/components/ui/route-focus";
-import { ShieldCheck, FileText, Bell } from "lucide-react";
 
 /**
  * Account access. A two-panel layout: an editorial statement on the left,

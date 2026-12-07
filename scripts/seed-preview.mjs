@@ -79,11 +79,46 @@ for (const person of people) {
 }
 
 // A staff account created by an administrator has no password until it accepts
-// an invitation; the resident sets their own at registration. Sign the
-// barangay administrator in by moving them on through the invitation route,
-// which is the documented path.
-if (!created[STAFF.email]?.json?.ok) {
-  log("barangay administrator already present", true);
+// its invitation, so the barrier for this demo account is cleared the documented
+// way: create it, read the invitation the API returns, and accept it with the
+// password a barangay office would choose.
+const invite = created[STAFF.email]?.json?.invite?.path;
+if (invite) {
+  const token = invite.split("/").pop();
+  const accepted = await call("/api/auth/accept-invite", {
+    useCookie: false,
+    body: { token, password: STAFF.password, confirm: STAFF.password },
+  });
+  log("barangay administrator invitation accepted", accepted.json?.ok === true, accepted.json?.error ?? "");
+} else if (
+  /already exists|already administers/.test(created[STAFF.email]?.json?.error ?? "")
+) {
+  // The account exists but may never have set a password (the invitation was
+  // issued once, to a screen nobody kept open). Re-issue, then accept, so the
+  // preview always has a working barangay login.
+  const list = await call("/api/users");
+  const staff = (list.json?.users ?? []).find((u) => u.email === STAFF.email);
+  if (staff) {
+    const issued = await call("/api/auth/invite", { body: { userId: staff.id } });
+    const path = issued.json?.path ?? issued.json?.invite?.path;
+    if (path) {
+      const accepted = await call("/api/auth/accept-invite", {
+        useCookie: false,
+        body: {
+          token: path.split("/").pop(),
+          password: STAFF.password,
+          confirm: STAFF.password,
+        },
+      });
+      log(
+        "barangay administrator password set",
+        accepted.json?.ok === true,
+        accepted.json?.error ?? ""
+      );
+    }
+  }
+} else {
+  log("barangay administrator already set up", true);
 }
 
 // --- complaints -------------------------------------------------------------
@@ -211,8 +246,19 @@ const complaints = [
   },
 ];
 
+// Re-running must not double-file the office. Read the register once and skip
+// any title it already holds.
+const existing = await call("/api/complaints");
+const knownTitles = new Set((existing.json?.complaints ?? []).map((c) => c.title));
+
 const filed = [];
 for (const item of complaints) {
+  if (knownTitles.has(item.title)) {
+    const match = (existing.json?.complaints ?? []).find((c) => c.title === item.title);
+    filed.push({ ...item, id: match.id, trackingNumber: match.trackingNumber });
+    log(`already filed: ${item.title.slice(0, 50)}`, true);
+    continue;
+  }
   const body = {
     complainantName: item.complainantName,
     contact: item.contact,

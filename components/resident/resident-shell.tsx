@@ -4,8 +4,8 @@ import Link from "next/link";
 import { SignOutButton } from "@/components/ui/sign-out-button";
 import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
-import { useState, useRef, useCallback, type ReactNode } from "react";
-import { Bell, ChevronDown, LogOut, UserCircle2, FileText, HelpCircle } from "lucide-react";
+import { useState, useRef, useCallback, useEffect, type ReactNode } from "react";
+import { Bell, ChevronDown, LogOut, UserCircle2, FileText, HelpCircle, Menu, X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
@@ -16,16 +16,30 @@ import { BaraActionMark } from "@/components/brand/mark";
 /**
  * Desktop header links.
  *
- * Three, not five. On a phone the bottom bar already carries Home, My
- * Complaints, File, Notifications and Profile, so repeating the same five in a
- * hamburger drawer underneath them made the mobile header a menu that opened
- * onto the menu you could already see. The drawer is gone; Help lives in the
- * account menu, which is where a rarely-used link belongs.
+ * Three, not five. On a phone the bottom bar already carries the four
+ * destinations this portal has, so repeating the same four in a hamburger
+ * drawer underneath them made the mobile header a menu that opened onto the
+ * menu you could already see. The drawer holds account actions only — the bar
+ * reaches the pages, the drawer ends the session and edits the profile.
  */
 const navItems = [
   { href: "/resident", label: "My Complaints", exact: true },
   { href: "/resident/file", label: "File a Complaint" },
   { href: "/resident/notifications", label: "Notifications" },
+];
+
+/**
+ * Everything an account can do, for the phone drawer.
+ *
+ * The account dropdown beside the bell is `hidden sm:block`, so on a phone
+ * shorter than 640px there was no control at all that opened Profile, Help or
+ * Sign out — the bottom bar reached the pages but nothing ended the session.
+ * This list is what the drawer shows, and it is the only route to Sign out on
+ * a phone.
+ */
+const accountItems = [
+  { href: "/resident/profile", label: "My profile and details", icon: UserCircle2 },
+  { href: "/help", label: "Help and support", icon: HelpCircle },
 ];
 
 /** First letters of the first and last name parts, for the avatar disc. */
@@ -41,13 +55,29 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
   const session = useSession();
   const pathname = usePathname();
   const [userOpen, setUserOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
   const userTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileRef = useRef<HTMLDivElement>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const closeUser = useCallback(() => setUserOpen(false), []);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
   // Escape closes the account menu, and so does clicking anywhere else. Before
   // this, the only way out was to re-click the trigger.
   useDismissable(userOpen, closeUser, userRef, userTriggerRef);
+  useDismissable(mobileOpen, closeMobile, mobileRef, mobileTriggerRef);
+
+  // A drawer over the page must also stop the page behind it scrolling, or a
+  // swipe on the drawer drags the content underneath.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -90,6 +120,19 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                   {unreadNotifications > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand-red" aria-hidden="true" />}
                 </Link>
               </Tooltip>
+              <Tooltip label="Account" side="bottom-end">
+                <button
+                  ref={mobileTriggerRef}
+                  type="button"
+                  onClick={() => setMobileOpen(true)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 sm:hidden"
+                  aria-label="Account and settings"
+                  aria-expanded={mobileOpen}
+                  aria-controls="resident-mobile-account"
+                >
+                  <Menu size={17} aria-hidden="true" />
+                </button>
+              </Tooltip>
               <div ref={userRef} className="relative hidden sm:block">
                 <button
                   ref={userTriggerRef}
@@ -131,6 +174,75 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
             </div>
           </div>
         </div>
+
+        {/* Phone drawer. Below 640px the account dropdown is not rendered, so
+            this is the only place Profile, Help and Sign out exist on a phone.
+            It is a sheet from the bottom of the viewport rather than a side
+            drawer: the controls that opened it are at the top, and a sheet
+            puts the account actions within thumb reach. */}
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 sm:hidden">
+            <div
+              className="absolute inset-0 bg-black/45"
+              onClick={closeMobile}
+              aria-hidden="true"
+            />
+            <div
+              ref={mobileRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              id="resident-mobile-account"
+              aria-label="Account menu"
+              className="sheet-up absolute inset-x-0 bottom-0 rounded-t-xl border-t border-border bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl outline-none"
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-100 text-[12px] font-semibold text-accent-700">
+                    {initials(session.name)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[13.5px] font-semibold text-text-primary">{session.name}</p>
+                    <p className="truncate text-[11.5px] text-text-muted">{session.email}</p>
+                  </div>
+                </div>
+                <Tooltip label="Close menu" side="bottom-end">
+                  <button
+                    type="button"
+                    onClick={closeMobile}
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-1"
+                    aria-label="Close account menu"
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                </Tooltip>
+              </div>
+
+              <nav aria-label="Account" className="px-2 py-1.5">
+                {accountItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMobile}
+                      className="flex min-h-[48px] items-center gap-3 rounded-md px-3 text-[13.5px] font-medium text-text-secondary hover:bg-[var(--gray-100)]"
+                    >
+                      <Icon size={17} aria-hidden="true" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="border-t border-border px-2 pt-1.5">
+                <SignOutButton className="flex min-h-[48px] w-full items-center gap-3 rounded-md px-3 text-left text-[13.5px] font-medium text-text-secondary hover:bg-[var(--gray-100)]">
+                  <LogOut size={17} aria-hidden="true" /> Sign out
+                </SignOutButton>
+              </div>
+            </div>
+          </div>
+        )}
 
       </header>
 

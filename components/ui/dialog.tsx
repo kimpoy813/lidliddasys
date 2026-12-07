@@ -45,7 +45,7 @@ export function Dialog({
   // Held in a ref so the effect below can depend on `open` alone. This is what
   // keeps a re-render from re-running the mount step.
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
   useEffect(() => {
     if (!open) return;

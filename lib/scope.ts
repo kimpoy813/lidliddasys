@@ -31,8 +31,8 @@ export function scopeFor(session: {
   role: string;
   barangayId?: string | null;
 } | null): ComplaintScope {
-  if (!session || session.role === "super_admin") return { kind: "municipal" };
-  if (session.role === "barangay_admin" && session.barangayId) {
+  if (session?.role === "super_admin") return { kind: "municipal" };
+  if (session?.role === "barangay_admin" && session.barangayId) {
     return { kind: "barangay", barangayId: session.barangayId };
   }
   return { kind: "barangay", barangayId: undefined };

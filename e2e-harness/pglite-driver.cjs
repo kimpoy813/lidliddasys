@@ -114,7 +114,18 @@ function serialise(fn) {
 }
 
 function query(text, values = []) {
-  return serialise(() => db.query(text, values)).then((r) => r.rows);
+  return serialise(async () => {
+    // Failure injection for atomicity tests only, never enabled in production.
+    const mode = process.env.BARA_PGLITE_FAIL_AUDIT;
+    const shouldFail = mode === "create" ? /WITH created AS[\s\S]*INSERT INTO complaints/.test(text)
+      : mode === "update" ? /WITH changed AS[\s\S]*UPDATE complaints SET status/.test(text) : false;
+    if (shouldFail && !g.__BARA_FAIL_AUDIT_INSTALLED) {
+      g.__BARA_FAIL_AUDIT_INSTALLED = true;
+      await db.exec(`CREATE OR REPLACE FUNCTION test_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'simulated audit failure'; END $$;
+        CREATE TRIGGER test_fail_audit BEFORE INSERT ON audit_trail FOR EACH ROW EXECUTE FUNCTION test_fail_audit();`);
+    }
+    return db.query(text, values);
+  }).then((r) => r.rows);
 }
 
 function tagged(strings, ...values) {

@@ -29,7 +29,7 @@ const services: ServiceItem[] = [
   {
     title: "File a complaint online",
     description:
-      "Sign in, submit the details, attach evidence.",
+      "Sign in and submit the details. Add evidence after filing or bring it to your barangay office.",
     href: "/sign-in",
     action: "Sign in to file",
     keywords: "submit report online resident portal complaint evidence",
@@ -39,7 +39,7 @@ const services: ServiceItem[] = [
   {
     title: "Track an existing complaint",
     description:
-      "Enter your BA-YYYY-NNNN number to see its status.",
+      "Enter your tracking number to see its status.",
     href: "/track",
     action: "Open the tracker",
     keywords: "track status reference number follow up progress BA",

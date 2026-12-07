@@ -92,11 +92,13 @@ export interface Attachment {
   type: string;
   size: string;
   uploadedAt: string;
+  available?: boolean;
 }
 
 export interface Complaint {
   id: string;
   trackingNumber: string;
+  previousTrackingNumber?: string;
   title: string;
   category: Category;
   status: ComplaintStatus;

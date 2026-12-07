@@ -4,18 +4,18 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Printer,
-  Paperclip,
   MapPin,
   Calendar,
   FileText,
   CheckCircle2,
   AlertTriangle,
-  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Marker } from "@/components/ui/page";
 import { complaintsReadFaulty, getBarangays, getComplaintById } from "@/lib/repository";
+import { Evidence } from "@/components/complaint/evidence";
+import { LegacyAccess } from "@/components/admin/legacy-access";
 import { ComplaintActions } from "@/components/complaint/complaint-actions";
 import { getSession } from "@/lib/session-server";
 
@@ -169,6 +169,7 @@ export default async function ComplaintDetailsPage({
         </div>
       </div>
 
+      <LegacyAccess complaintId={complaint.id} />
       <div className="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
         {/* Left content area */}
         <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs divide-y divide-border">
@@ -255,41 +256,11 @@ export default async function ComplaintDetailsPage({
             </Section>
           )}
 
-          <Section title="Evidence attachments" description="Files submitted with the complaint">
-            {complaint.evidence.length === 0 ? (
-              <p className="text-[14px] text-text-muted">
-                No supporting evidence was attached to this complaint.
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {complaint.evidence.map((file) => (
-                  <li
-                    key={file.id}
-                    className="flex items-center justify-between gap-3 rounded-md border border-border bg-[#F9FAFB] px-3.5 py-2.5"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Paperclip size={15} className="text-text-muted shrink-0" aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="text-[14px] font-medium text-text-primary truncate">
-                          {file.name}
-                        </p>
-                        <p className="tnum text-[12.5px] text-text-muted">
-                          {file.size} · Uploaded {file.uploadedAt}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline shrink-0"
-                    >
-                      <Download size={13} aria-hidden="true" />
-                      Download
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+          <div id="supporting-evidence" tabIndex={-1} className="scroll-mt-6">
+            <Section title="Evidence attachments" description="Files related to this complaint">
+              <Evidence complaintId={complaint.id} files={complaint.evidence} />
+            </Section>
+          </div>
 
           <Section title="Documented actions" description="Work recorded against this complaint">
             {complaint.actions.length === 0 ? (

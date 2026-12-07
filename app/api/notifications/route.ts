@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { requireStaff } from "@/lib/api-guard";
+import { requireSession } from "@/lib/api-guard";
+import { getNotifications } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const guarded = await requireSession();
+  if ("response" in guarded) return guarded.response;
+  const notifications = await getNotifications(guarded.session.userId);
+  return NextResponse.json({ ok: true, notifications }, { headers: { "Cache-Control": "no-store, private" } });
+}
 
 interface MarkPayload {
   ids?: string[];
@@ -16,7 +24,7 @@ interface MarkPayload {
  * the unread badge came back on the next visit.
  */
 export async function PATCH(request: Request) {
-  const guarded = await requireStaff();
+  const guarded = await requireSession();
   if ("response" in guarded) return guarded.response;
 
   let body: MarkPayload;
@@ -38,12 +46,12 @@ export async function PATCH(request: Request) {
     if (body.all) {
       await sql`
         UPDATE notifications SET read = TRUE
-        WHERE read = FALSE
+        WHERE read = FALSE AND recipient_user_id = ${guarded.session.userId}
       `;
     } else if (body.ids?.length) {
       await sql`
         UPDATE notifications SET read = TRUE
-        WHERE id = ANY(${body.ids})
+        WHERE id = ANY(${body.ids}) AND recipient_user_id = ${guarded.session.userId}
       `;
     } else {
       return NextResponse.json(

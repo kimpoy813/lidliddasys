@@ -23,7 +23,7 @@ const statusMeaning: Record<string, string> = {
   "Under Review": "The Barangay Administrator is checking the details.",
   Assigned: "Assigned to personnel for action.",
   "Hearing Scheduled":
-    "Both parties were asked to appear at the barangay. The date is on the complaint record.",
+    "Both parties were asked to appear at the barangay. Contact the barangay office for the date.",
   "In Progress": "Work is being done on the concern.",
   Resolved: "A resolution was recorded. You can confirm or reopen it.",
   Closed: "Completed and closed.",
@@ -73,7 +73,12 @@ export function TrackClientView() {
     setError("");
     setBusy(true);
     try {
-      const res = await fetch(`/api/track?number=${encodeURIComponent(value)}`);
+      const res = await fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ number: value }),
+        cache: "no-store",
+      });
       const json = (await res.json()) as {
         found?: boolean;
         complaint?: TrackedComplaint;
@@ -97,7 +102,6 @@ export function TrackClientView() {
   }
 
   const stage = result ? stageIndex(result.status) : -1;
-  const latest = result?.latestUpdate;
   const nextStep = result
     ? result.status === "Submitted"
       ? "The barangay will review the details and may contact you."
@@ -106,7 +110,7 @@ export function TrackClientView() {
         : result.status === "Assigned"
           ? "The barangay office is handling the case and logs each action it takes."
           : result.status === "Hearing Scheduled"
-            ? "Both parties are asked to appear. Bring any evidence and the notice below."
+            ? "Contact your barangay office for the hearing details, or sign in to view your complaint."
             : result.status === "In Progress"
             ? "Work continues. A resolution will be recorded when done."
             : result.status === "Resolved"
@@ -121,7 +125,7 @@ export function TrackClientView() {
       <PageIntro
         eyebrow="Monitoring"
         title="Track a complaint"
-        description="Enter the tracking number you received after filing. The format is BA-YYYY-NNNN, for example BA-2026-0001."
+        description="Enter the tracking number on your acknowledgment. Keep it private: anyone with the number can check the status."
       />
 
       <PageBody>
@@ -140,9 +144,10 @@ export function TrackClientView() {
                       setTracking(e.target.value);
                       if (error) setError("");
                     }}
-                    placeholder="BA-2026-0001"
+                    placeholder="Enter your tracking number"
                     className="tnum uppercase"
                     autoComplete="off"
+                    spellCheck={false}
                     autoCapitalize="characters"
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? "tracking-error" : "tracking-hint"}
@@ -169,6 +174,9 @@ export function TrackClientView() {
                 )}
 
               </form>
+              <p className="mt-4 text-[14px] leading-relaxed text-text-secondary">
+                Older, shorter tracking numbers cannot be checked here for privacy. Sign in to view a linked complaint or contact your barangay office.
+              </p>
             </Panel>
 
             {searched && !result && (
@@ -193,7 +201,7 @@ export function TrackClientView() {
                       printout.
                     </p>
                     <ul className="mt-2.5 space-y-1 text-[12.5px] leading-relaxed text-[var(--danger-700)]">
-                      <li>Tracking numbers look like BA-2026-0001.</li>
+                      <li>Older tracking numbers cannot be checked online. Sign in or contact your barangay office for help.</li>
                       <li>
                         Walk-in complaints are searchable after the barangay
                         records them.
@@ -219,11 +227,11 @@ export function TrackClientView() {
                 {/* Record header */}
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
                   <div className="min-w-0">
-                    <p className="tnum text-[12.5px] font-semibold text-brand-blue">
+                    <p className="tnum break-all text-[12.5px] font-semibold text-brand-blue">
                       {result.trackingNumber}
                     </p>
                     <h2 className="mt-1 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-text-primary">
-                      {result.title}
+                      Complaint status
                     </h2>
                     <p className="mt-1 text-[12.5px] text-text-muted">
                       {result.barangayName} · Filed{" "}
@@ -241,25 +249,6 @@ export function TrackClientView() {
                   <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-text-primary">
                     {statusMeaning[result.status]}
                   </p>
-
-                  {result.hearing && (
-                    <div className="mt-4 border-l-2 border-[var(--steel-500)] bg-tint-25 px-4 py-3">
-                      <h4 className="text-[12px] font-medium text-text-muted">
-                        Hearing called
-                      </h4>
-                      <p className="tnum mt-1 text-[15px] font-semibold text-text-primary">
-                        {result.hearing.at}
-                      </p>
-                      <p className="mt-0.5 text-[13.5px] text-text-secondary">
-                        {result.hearing.where}
-                      </p>
-                      <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
-                        The barangay calls the complainant and the person
-                        complained about to the same meeting, so both sides are
-                        heard before a decision is written.
-                      </p>
-                    </div>
-                  )}
 
                   {stage >= 0 && (
                     <ol className="mt-5 grid gap-x-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -318,8 +307,6 @@ export function TrackClientView() {
                 {/* Facts */}
                 <dl className="grid gap-x-6 gap-y-3 px-5 py-4 text-[13px] sm:grid-cols-2">
                   {[
-                    ["Category", result.category],
-                    ["Channel", result.channel],
                     ["Date filed", result.dateFiled],
                     ["Last updated", result.updatedAt],
                   ].map(([label, value]) => (
@@ -337,23 +324,6 @@ export function TrackClientView() {
                     </div>
                   ))}
                 </dl>
-
-                {latest && (
-                  <div className="border-t border-border-tint bg-tint-50 px-5 py-4">
-                    <h3 className="text-[12px] font-medium text-text-muted">
-                      Latest update
-                    </h3>
-                    <p className="mt-1.5 text-[13.5px] font-medium text-text-primary">
-                      {latest.title}
-                    </p>
-                    <p className="mt-0.5 text-[14px] leading-relaxed text-text-secondary">
-                      {latest.description}
-                    </p>
-                    <p className="tnum mt-1.5 text-[12px] text-text-faint">
-                      {latest.date}
-                    </p>
-                  </div>
-                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-tint px-5 py-3">
                   <ArrowLink href="/sign-in">
@@ -390,7 +360,6 @@ export function TrackClientView() {
                 {[
                   "On the confirmation screen after filing online.",
                   "On the printed acknowledgment for walk-in complaints.",
-                  "In any notification sent to your registered contact details.",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
                     <span className="flex h-[1.6em] shrink-0 items-center" aria-hidden="true">

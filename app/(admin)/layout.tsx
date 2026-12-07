@@ -29,15 +29,13 @@ export const dynamic = "force-dynamic";
  * for a system that holds complaint records.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const [session, unreadNotifications] = await Promise.all([
-    getSession(),
-    getUnreadNotificationCount(),
-  ]);
+  const session = await getSession();
 
   // No `next` target: which admin page is right depends on the role, and that
   // is not known until someone signs in.
   if (!session) redirect("/sign-in");
   if (!roleAllowed(session.role, "admin")) redirect("/resident");
+  const unreadNotifications = await getUnreadNotificationCount(session.userId);
 
   return (
     <SessionProvider

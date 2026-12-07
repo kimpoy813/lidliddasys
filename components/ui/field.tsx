@@ -6,7 +6,7 @@ import type {
 } from "react";
 
 const baseInput =
-  "w-full rounded-md border border-border-strong bg-surface px-3 text-[14px] text-text-primary shadow-xs transition-[color,box-shadow,border-color] duration-100 placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 disabled:cursor-not-allowed disabled:bg-[var(--gray-50)] disabled:text-disabled-text aria-[invalid=true]:border-brand-red aria-[invalid=true]:ring-[3px] aria-[invalid=true]:ring-[var(--danger-600)]/10";
+  "w-full rounded-md border border-border-strong bg-surface px-3 text-[16px] sm:text-[14px] text-text-primary shadow-xs transition-[color,box-shadow,border-color] duration-100 placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 disabled:cursor-not-allowed disabled:bg-[var(--gray-50)] disabled:text-disabled-text aria-[invalid=true]:border-brand-red aria-[invalid=true]:ring-[3px] aria-[invalid=true]:ring-[var(--danger-600)]/10";
 
 export function Label({
   children,
@@ -62,7 +62,7 @@ export const Input = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement>
 >(function Input({ className = "", ...props }, ref: Ref<HTMLInputElement>) {
-  return <input ref={ref} className={`${baseInput} h-9 ${className}`} {...props} />;
+  return <input ref={ref} className={`${baseInput} h-11 sm:h-9 ${className}`} {...props} />;
 });
 
 export const Textarea = forwardRef<
@@ -86,7 +86,7 @@ export const Select = forwardRef<
     <div className="relative">
       <select
         ref={ref}
-        className={`${baseInput} h-9 cursor-pointer appearance-none pr-9 ${className}`}
+        className={`${baseInput} h-11 sm:h-9 cursor-pointer appearance-none pr-9 ${className}`}
         {...props}
       >
         {children}

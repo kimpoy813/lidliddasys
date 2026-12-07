@@ -60,7 +60,7 @@ export default function NotFound() {
                   Track a complaint
                 </span>
                 <span className="mt-0.5 block text-[12.5px] leading-relaxed text-text-muted">
-                  Look up a complaint using its BA-YYYY-NNNN number.
+                  Look up a complaint using its tracking number.
                 </span>
               </span>
             </Link>

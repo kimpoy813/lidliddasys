@@ -29,6 +29,7 @@ function mapComplaint(row: Record<string, unknown>): Complaint {
   return {
     id: row.id as string,
     trackingNumber: row.tracking_number as string,
+    previousTrackingNumber: (row.previous_tracking_number as string) ?? undefined,
     title: row.title as string,
     category: row.category as Complaint["category"],
     status: row.status as Complaint["status"],
@@ -260,7 +261,7 @@ export async function getUsers(): Promise<User[]> {
   }
 }
 
-export async function getComplaints(): Promise<Complaint[]> {
+export async function getComplaints(filter: { id?: string; barangayId?: string; residentUserId?: string } = {}): Promise<Complaint[]> {
   const state = await readState();
   if (state !== "live") {
     complaintsReadFailed = state === "error";
@@ -268,16 +269,19 @@ export async function getComplaints(): Promise<Complaint[]> {
   }
   const sql = getSql()!;
   try {
-    const rows = (await sql`SELECT * FROM complaints ORDER BY date_filed DESC, id`) as Record<string, unknown>[];
+    const rows = (await sql`
+      SELECT * FROM complaints
+      WHERE (${filter.id ?? null}::text IS NULL OR id = ${filter.id ?? null})
+        AND (${filter.barangayId ?? null}::text IS NULL OR barangay_id = ${filter.barangayId ?? null})
+        AND (${filter.residentUserId ?? null}::text IS NULL OR resident_user_id = ${filter.residentUserId ?? null})
+      ORDER BY date_filed DESC, id`) as Record<string, unknown>[];
     const complaintList = rows.map(mapComplaint);
-
+    const ids = complaintList.map((c) => c.id);
+    if (!ids.length) { complaintsReadFailed = false; return []; }
     const [attachments, actions, timeline] = await Promise.all([
-      sql`SELECT * FROM attachments` as Promise<Record<string, unknown>[]>
-,
-      sql`SELECT * FROM actions_taken ORDER BY date` as Promise<Record<string, unknown>[]>
-,
-      sql`SELECT * FROM timeline_entries ORDER BY date` as Promise<Record<string, unknown>[]>
-,
+      sql`SELECT id, complaint_id, name, type, size, uploaded_at, content IS NOT NULL AS available FROM attachments WHERE complaint_id = ANY(${ids})` as Promise<Record<string, unknown>[]>,
+      sql`SELECT * FROM actions_taken WHERE complaint_id = ANY(${ids}) ORDER BY date` as Promise<Record<string, unknown>[]>,
+      sql`SELECT * FROM timeline_entries WHERE complaint_id = ANY(${ids}) ORDER BY date` as Promise<Record<string, unknown>[]>,
     ]);
 
     for (const c of complaintList) {
@@ -289,6 +293,7 @@ export async function getComplaints(): Promise<Complaint[]> {
           type: a.type as string,
           size: a.size as string,
           uploadedAt: formatDate(a.uploaded_at),
+          available: Boolean(a.available),
         }));
       c.actions = actions
         .filter((a) => a.complaint_id === c.id)
@@ -324,8 +329,8 @@ export async function getComplaints(): Promise<Complaint[]> {
 }
 
 export async function getComplaintById(id: string): Promise<Complaint | undefined> {
-  const all = await getComplaints();
-  return all.find((c) => c.id === id);
+  const all = await getComplaints({ id });
+  return all[0];
 }
 
 export async function getComplaintByTracking(trackingNumber: string): Promise<Complaint | undefined> {
@@ -335,11 +340,12 @@ export async function getComplaintByTracking(trackingNumber: string): Promise<Co
   );
 }
 
-export async function getNotifications(): Promise<NotificationItem[]> {
+export async function getNotifications(userId?: string): Promise<NotificationItem[]> {
+  if (!userId) return [];
   if ((await readState()) !== "live") return [];
   const sql = getSql()!;
   try {
-    const rows = (await sql`SELECT * FROM notifications ORDER BY date DESC`) as Record<string, unknown>[];
+    const rows = (await sql`SELECT * FROM notifications WHERE recipient_user_id = ${userId} ORDER BY date DESC`) as Record<string, unknown>[];
     return rows.map((r) => ({
       id: r.id as string,
       title: r.title as string,
@@ -365,12 +371,13 @@ export async function getNotifications(): Promise<NotificationItem[]> {
  * Counted in SQL rather than by fetching the table: the shell asks for this on
  * every admin page render.
  */
-export async function getUnreadNotificationCount(): Promise<number> {
+export async function getUnreadNotificationCount(userId?: string): Promise<number> {
+  if (!userId) return 0;
   if ((await readState()) !== "live") return 0;
   const sql = getSql()!;
   try {
     const rows = (await sql`
-      SELECT COUNT(*)::int AS unread FROM notifications WHERE read = FALSE
+      SELECT COUNT(*)::int AS unread FROM notifications WHERE read = FALSE AND recipient_user_id = ${userId}
     `) as Array<{ unread: number }>;
     return rows[0]?.unread ?? 0;
   } catch {
@@ -397,5 +404,76 @@ export async function getAuditTrail(): Promise<AuditEntry[]> {
     }));
   } catch {
     return [];
+  }
+}
+/** Account ownership is kept server-side and never serialized into staff UI data. */
+export async function getResidentComplaintIds(userId: string): Promise<Set<string>> {
+  if (!userId || (await readState()) !== "live") return new Set();
+  try {
+    const sql = getSql()!;
+    const rows = await sql`SELECT id FROM complaints WHERE resident_user_id = ${userId}`;
+    return new Set(rows.map((row) => String(row.id)));
+  } catch (error) {
+    console.error("Reading resident complaint ownership failed:", error);
+    return new Set();
+  }
+}
+
+/** A bounded, scoped register read. Search, counts, sorting, and paging happen in PostgreSQL. */
+export async function getComplaintRegister(options: {
+  scopeBarangayId?: string; query: string; category: string; status: string;
+  channel: string; barangay: string; sort: string; page: number;
+}) {
+  if ((await readState()) !== "live") throw new Error("The complaint records could not be read. Check /api/health and the database connection.");
+  const sql = getSql()!;
+  const scope = options.scopeBarangayId ?? null;
+  const query = options.query.trim().toLowerCase().slice(0, 200);
+  const category = options.category === "All" ? null : options.category;
+  const status = options.status === "All" ? null : options.status;
+  const channel = options.channel === "All" ? null : options.channel;
+  const barangay = options.barangay === "All" ? null : options.barangay;
+  try {
+    // A single aggregate counts all scoped rows and those matching the filters.
+    const counts = await sql`
+      SELECT count(*)::int AS total, count(*) FILTER (WHERE
+        (${query} = '' OR strpos(lower(c.title), ${query}) > 0 OR strpos(lower(c.tracking_number), ${query}) > 0
+          OR strpos(lower(coalesce(c.previous_tracking_number, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
+        AND (${category}::text IS NULL OR c.category = ${category})
+        AND (${status}::text IS NULL OR c.status = ${status})
+        AND (${channel}::text IS NULL OR c.channel = ${channel})
+        AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
+      )::int AS matched FROM complaints c
+      WHERE (${scope}::text IS NULL OR c.barangay_id = ${scope})`;
+    const categoryRows = await sql`SELECT DISTINCT category FROM complaints WHERE (${scope}::text IS NULL OR barangay_id = ${scope}) ORDER BY category`;
+    const categories = categoryRows.map(row => String(row.category));
+    const total = Number(counts[0].total), matched = Number(counts[0].matched);
+    const page = Math.max(1, Math.min(options.page, Math.max(1, Math.ceil(matched / 8))));
+    const sort = options.sort;
+    const rows = await sql`
+      SELECT c.* FROM complaints c LEFT JOIN barangays b ON b.id = c.barangay_id
+      WHERE (${scope}::text IS NULL OR c.barangay_id = ${scope})
+        AND (${query} = '' OR strpos(lower(c.title), ${query}) > 0 OR strpos(lower(c.tracking_number), ${query}) > 0
+          OR strpos(lower(coalesce(c.previous_tracking_number, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
+        AND (${category}::text IS NULL OR c.category = ${category})
+        AND (${status}::text IS NULL OR c.status = ${status})
+        AND (${channel}::text IS NULL OR c.channel = ${channel})
+        AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
+      ORDER BY
+        CASE WHEN ${sort} = 'dateFiled:desc' THEN c.date_filed END DESC,
+        CASE WHEN ${sort} = 'dateFiled:asc' THEN c.date_filed END ASC,
+        CASE WHEN ${sort} = 'status:asc' THEN c.status WHEN ${sort} = 'trackingNumber:asc' THEN c.tracking_number
+          WHEN ${sort} = 'title:asc' THEN c.title WHEN ${sort} = 'category:asc' THEN c.category
+          WHEN ${sort} = 'barangay:asc' THEN b.name END ASC,
+        c.id ASC LIMIT 8 OFFSET ${(page - 1) * 8}`;
+    complaintsReadFailed = false;
+    return { complaints: (rows as Record<string, unknown>[]).map(mapComplaint), total, matched, page, categories };
+  } catch (error) {
+    console.error("Reading complaint register failed:", error);
+    complaintsReadFailed = true;
+    throw new Error("The complaint records could not be read. Check /api/health and the database connection.");
   }
 }

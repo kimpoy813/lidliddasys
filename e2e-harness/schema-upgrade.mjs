@@ -67,7 +67,7 @@ check(
   "a server whose first request is /api/health never attempted the upgrade"
 );
 
-const setup = await fetch(`${BASE}/api/setup?token=harness-token`);
+const setup = await fetch(`${BASE}/api/setup`, { headers: { "X-Setup-Token": "harness-token" } });
 const setupBody = await setup.json();
 check(
   "re-running setup reports the same failure, not a generic error",

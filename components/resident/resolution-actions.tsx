@@ -15,14 +15,14 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function submit(status: "Closed" | "Reopened", text: string) {
+  async function submit(status: "Closed" | "Reopened") {
     setPending(true);
     setError("");
     try {
-      const response = await fetch(`/api/complaints/${complaintId}`, {
+      const response = await fetch(`/api/complaints/${complaintId}/resolution`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "status", status, remarks: text }),
+        body: JSON.stringify({ status }),
       });
       const data = await response.json();
       if (!response.ok || !data.ok) {
@@ -50,7 +50,7 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
         <Button
           size="sm"
           disabled={pending}
-          onClick={() => submit("Closed", "Complainant confirmed the resolution.")}
+          onClick={() => submit("Closed")}
         >
           <ThumbsUp size={14} aria-hidden="true" />
           Confirm Resolution
@@ -60,7 +60,7 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
           variant="secondary"
           disabled={pending}
           onClick={() =>
-            submit("Reopened", "Complainant reported that the issue persists after resolution.")
+            submit("Reopened")
           }
         >
           <RotateCcw size={14} aria-hidden="true" />

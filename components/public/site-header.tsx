@@ -14,6 +14,7 @@ const navItems = [
   { href: "/ordinances", label: "Ordinances" },
   { href: "/about", label: "About" },
   { href: "/help", label: "Help" },
+  { href: "/install", label: "Install app" },
 ];
 
 export function SiteHeader() {
@@ -43,12 +44,12 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {navItems.map((item) => {
             // "/" matches exactly; every other href also lights its children.
             const active =
               pathname === item.href ||
-              (item.href !== "/" && pathname.startsWith(item.href));
+              (item.href !== "/" && pathname.startsWith(item.href + "/"));
             return (
               <Link
                 key={item.href}
@@ -66,7 +67,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 md:flex">
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
           {/* A sixth nav item leaves no room for this beside the links at the
               medium breakpoint; "Track" in the nav is the same destination, so
               the duplicate button waits until there is space for it. */}
@@ -88,7 +89,7 @@ export function SiteHeader() {
         <button
           ref={triggerRef}
           type="button"
-          className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-tint-100 md:hidden"
+          className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-tint-100 lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-navigation"
@@ -101,7 +102,7 @@ export function SiteHeader() {
       {open && (
         <nav
           id="mobile-navigation"
-          className="nav-drop border-t border-border-tint bg-tint-50 px-5 pb-4 md:hidden"
+          className="nav-drop border-t border-border-tint bg-tint-50 px-5 pb-4 lg:hidden"
           aria-label="Mobile"
         >
           <ul className="divide-y divide-border">
@@ -112,13 +113,13 @@ export function SiteHeader() {
                   onClick={close}
                   aria-current={
                     pathname === item.href ||
-                    (item.href !== "/" && pathname.startsWith(item.href))
+                    (item.href !== "/" && pathname.startsWith(item.href + "/"))
                       ? "page"
                       : undefined
                   }
                   className={`flex min-h-11 items-center text-[14px] ${
                     pathname === item.href ||
-                    (item.href !== "/" && pathname.startsWith(item.href))
+                    (item.href !== "/" && pathname.startsWith(item.href + "/"))
                       ? "font-semibold text-accent-700"
                       : "text-text-secondary"
                   }`}
@@ -132,14 +133,14 @@ export function SiteHeader() {
             <Link
               href="/track"
               onClick={close}
-              className="inline-flex h-9 items-center justify-center rounded-md border border-border-strong bg-surface text-[13px] font-medium text-text-primary"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-border-strong bg-surface text-[13px] font-medium text-text-primary"
             >
               Track
             </Link>
             <Link
               href="/sign-in"
               onClick={close}
-              className="inline-flex h-9 items-center justify-center rounded-md bg-primary text-[13px] font-medium text-white"
+              className="inline-flex h-11 items-center justify-center rounded-md bg-primary text-[13px] font-medium text-white"
             >
               Sign in
             </Link>

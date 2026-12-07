@@ -6,12 +6,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  UploadCloud,
-  X,
   FileCheck2,
   AlertCircle,
   Printer,
   Pencil,
+  Copy,
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,8 +23,7 @@ import { usePathname } from "next/navigation";
 const steps = [
   { number: 1, title: "Complaint information", short: "Information" },
   { number: 2, title: "Incident details", short: "Incident" },
-  { number: 3, title: "Supporting evidence", short: "Evidence" },
-  { number: 4, title: "Review and submit", short: "Review" },
+  { number: 3, title: "Review and submit", short: "Review" },
 ];
 
 const categories = [
@@ -57,7 +55,10 @@ type FormState = {
   priority: string;
 };
 
-const today = new Date().toISOString().slice(0, 10);
+function localToday() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 /**
  * Remount the form when the page changes.
@@ -109,9 +110,10 @@ function ComplaintFormState({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
   const [savedId, setSavedId] = useState("");
   const session = useSession();
-  const [files, setFiles] = useState<string[]>([]);
+  const today = localToday();
   const [confirmed, setConfirmed] = useState(false);
   const [errors, setErrors] = useState<SummaryError[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
@@ -194,7 +196,7 @@ function ComplaintFormState({
         push("location", "Enter where the incident happened");
     }
 
-    if (target === 4) {
+    if (target === 3) {
       if (!confirmed)
         push("confirm", "Confirm that the information provided is correct");
     }
@@ -206,13 +208,13 @@ function ComplaintFormState({
     setStep(target);
     setErrors([]);
     setSubmitError("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    requestAnimationFrame(() => document.getElementById("filing-step-heading")?.focus());
   }
 
   function next() {
     const found = validateStep(step);
     if (found.length === 0) {
-      goTo(Math.min(4, step + 1));
+      goTo(Math.min(3, step + 1));
       return;
     }
     setErrors(found);
@@ -235,14 +237,23 @@ function ComplaintFormState({
     return {
       1: validateStep(1).length === 0,
       2: validateStep(2).length === 0,
-      3: true,
     } as Record<number, boolean>;
   }, [form]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function submitComplaint() {
-    const found = validateStep(4);
-    setErrors(found);
-    if (found.length > 0) return;
+    if (submitting) return;
+    // The progress list allows jumping directly to review. Validate every
+    // required step again before sending, not just the confirmation checkbox.
+    for (const target of [1, 2, 3]) {
+      const found = validateStep(target);
+      if (found.length > 0) {
+        setStep(target);
+        setErrors(found);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+    }
+    setErrors([]);
 
     setSubmitting(true);
     setSubmitError("");
@@ -265,7 +276,6 @@ function ComplaintFormState({
           personsInvolved: form.personsInvolved,
           priority: form.priority,
           channel: mode === "walk-in" ? "Walk-in" : "Online",
-          attachments: files,
         }),
       });
       const data = await response.json();
@@ -313,16 +323,33 @@ function ComplaintFormState({
             <p className="text-[13px] font-medium text-text-secondary">
               Tracking number
             </p>
-            <p className="tnum mt-1 font-heading text-[32px] font-bold leading-none text-brand-navy">
+            <p className="tnum mt-1 break-all font-heading text-[22px] font-bold leading-snug text-brand-navy sm:text-[26px]">
               {trackingNumber}
             </p>
             <p className="mt-2 text-[14px] text-text-secondary">
-              Write this down. You will need it to track the complaint or follow
-              up with your barangay office.
+              Keep this number private and save it somewhere safe. Anyone with it can check the complaint status.
             </p>
+            <Button
+              type="button"
+              variant="secondary"
+              className="mt-3"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(trackingNumber);
+                  setCopyMessage("Tracking number copied.");
+                } catch {
+                  setCopyMessage("Could not copy. Please select and copy the number above.");
+                }
+              }}
+            >
+              <Copy size={15} aria-hidden="true" /> Copy tracking number
+            </Button>
+            {copyMessage && <p role="status" className="mt-2 text-[13px] text-text-secondary">{copyMessage}</p>}
           </div>
 
+          {savedId && <p className="mt-6 text-[14px] text-text-secondary">You can add supporting evidence now or later from the complaint details page.</p>}
           <div className="mt-6 flex flex-wrap gap-2.5">
+            {savedId && <Link href={`${mode === "walk-in" ? "/admin" : "/resident"}/complaints/${savedId}#supporting-evidence`} className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium text-text-primary hover:bg-surface-muted">Add supporting evidence</Link>}
             <Link
               href={
                 !savedId
@@ -331,19 +358,15 @@ function ComplaintFormState({
                     ? `/admin/complaints/${savedId}`
                     : `/resident/complaints/${savedId}`
               }
+              className="inline-flex min-h-10 items-center justify-center rounded-md border border-primary bg-primary px-4 text-[14px] font-medium text-white hover:bg-primary-hover"
             >
-              <Button size="lg">View complaint status</Button>
+              View complaint status
             </Link>
-            <Link href={savedId ? `/print/complaint?id=${savedId}` : "/track"}>
-              <Button variant="secondary" size="lg">
-                <Printer size={16} aria-hidden="true" />
-                Print acknowledgment
-              </Button>
+            <Link href={savedId ? `/print/complaint?id=${savedId}` : "/track"} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
+              <Printer size={16} aria-hidden="true" /> Print acknowledgment
             </Link>
-            <Link href="/track">
-              <Button variant="secondary" size="lg">
-                Track later
-              </Button>
+            <Link href="/track" className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
+              Track later
             </Link>
           </div>
         </div>
@@ -387,7 +410,7 @@ function ComplaintFormState({
         <ol>
           {steps.map((s) => {
             const isCurrent = step === s.number;
-            const isDone = s.number < 4 && completed[s.number] && s.number < step;
+            const isDone = s.number < 3 && completed[s.number] && s.number < step;
             return (
               <li key={s.number} className="border-b border-border last:border-b-0">
                 <button
@@ -437,7 +460,7 @@ function ComplaintFormState({
                         In progress
                       </span>
                     ) : (
-                      <span className="text-text-faint">Not started</span>
+                      <span className="text-text-secondary">Not started</span>
                     )}
                   </span>
                 </button>
@@ -453,7 +476,7 @@ function ComplaintFormState({
         noValidate
         className="rounded-lg border border-border bg-surface p-5 shadow-xs sm:p-6"
       >
-        <h2 className="text-[18px] font-semibold text-text-primary">
+        <h2 id="filing-step-heading" tabIndex={-1} className="text-[18px] font-semibold text-text-primary">
           {steps[step - 1].title}
         </h2>
         <p className="mt-1 text-[14px] text-text-secondary">
@@ -472,7 +495,7 @@ function ComplaintFormState({
                   checked={form.anonymous}
                   onChange={(e) => update("anonymous", e.target.checked)}
                   label="File this complaint anonymously"
-                  description="Your name, contact number, and address will be hidden from barangay personnel. Status updates will not reach you."
+                  description="Your name, contact number, and address are not included in the complaint shown to staff. This complaint remains linked to your account so you can view it and receive in-system updates. Details you enter may still identify you."
                 />
               )}
 
@@ -797,73 +820,16 @@ function ComplaintFormState({
 
           {step === 3 && (
             <>
-              <div>
-                <Label optional>Supporting evidence</Label>
-                <p className="mb-3 text-[14px] leading-relaxed text-text-secondary">
-                  Photographs or documents that support the complaint. JPG, PNG,
-                  or PDF, up to 5 MB each.
-                </p>
-                <label
-                  htmlFor="evidence"
-                  className="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-border-strong bg-[var(--gray-50)] px-6 py-10 transition-colors hover:border-accent-500 hover:bg-accent-50/50 focus-within:border-accent-500 focus-within:bg-accent-50"
-                >
-                  <UploadCloud size={28} className="text-brand-navy" aria-hidden="true" />
-                  <span className="text-[15px] font-semibold text-text-primary">
-                    Select files to upload
-                  </span>
-                  <span className="text-[14px] text-text-secondary">
-                    or drag and drop them here
-                  </span>
-                  <input
-                    id="evidence"
-                    type="file"
-                    multiple
-                    accept=".jpg,.jpeg,.png,.pdf"
-                    className="sr-only"
-                    onChange={(e) => {
-                      const names = Array.from(e.target.files ?? []).map((f) => f.name);
-                      setFiles((prev) => [...prev, ...names]);
-                    }}
-                  />
-                </label>
+              <div className="flex items-start gap-3 rounded-md border border-[var(--info-200)] bg-info-50 p-4">
+                <Info size={20} className="mt-0.5 shrink-0 text-info-700" aria-hidden="true" />
+                <div>
+                  <h3 className="font-semibold text-text-primary">Share evidence with your barangay</h3>
+                  <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+                    After submitting, open the complaint to add optional JPEG, PNG, or PDF files (up to 2 MB each). You can also bring evidence to your barangay office.
+                  </p>
+                </div>
               </div>
 
-              {files.length > 0 && (
-                <ul className="space-y-2">
-                  {files.map((name, i) => (
-                    <li
-                      key={`${name}-${i}`}
-                      className="flex items-center justify-between gap-3 border border-border bg-surface px-4 py-3"
-                    >
-                      <span className="truncate text-[15px] text-text-primary">{name}</span>
-                      <button
-                        type="button"
-                        onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-text-secondary hover:text-brand-red"
-                        aria-label={`Remove ${name}`}
-                      >
-                        <X size={17} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className="flex items-start gap-2.5 rounded-md border border-[var(--info-200)] bg-info-50 px-3 py-2.5">
-                <span className="flex h-[1.625em] shrink-0 items-center text-info-700">
-                  <Info size={18} aria-hidden="true" />
-                </span>
-                <p className="text-[14px] leading-relaxed text-text-secondary">
-                  Evidence is optional, but it helps the barangay assess the
-                  complaint faster. Do not upload documents unrelated to the
-                  concern.
-                </p>
-              </div>
-            </>
-          )}
-
-          {step === 4 && (
-            <>
               {outstanding.length > 0 && (
                 <div className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
                   <p className="text-[15px] font-semibold text-[#93370D]">
@@ -915,11 +881,6 @@ function ComplaintFormState({
                     value: form.personsInvolved || "None named",
                   },
                   { step: 2, label: "Urgency", value: form.priority },
-                  {
-                    step: 3,
-                    label: "Attachments",
-                    value: files.length ? `${files.length} file(s)` : "None",
-                  },
                 ].map((row) => (
                   <div
                     key={row.label}
@@ -992,12 +953,13 @@ function ComplaintFormState({
             onClick={back}
             disabled={step === 1}
             size="lg"
+            className="min-h-11"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Back
           </Button>
           {!lastStep ? (
-            <Button type="button" onClick={next} size="lg">
+            <Button type="button" onClick={next} size="lg" className="min-h-11">
               Continue
               <ArrowRight size={16} aria-hidden="true" />
             </Button>
@@ -1007,7 +969,7 @@ function ComplaintFormState({
               onClick={submitComplaint}
               disabled={submitting}
               size="lg"
-              className="min-w-[200px]"
+              className="min-h-11 min-w-[200px]"
             >
               <Check size={17} aria-hidden="true" />
               {submitting

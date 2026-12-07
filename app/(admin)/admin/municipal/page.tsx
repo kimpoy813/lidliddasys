@@ -1,3 +1,5 @@
+import { getSession } from "@/lib/session-server";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import Link from "next/link";
@@ -60,6 +62,9 @@ export default async function MunicipalOverviewPage({
 }: {
   searchParams: Promise<{ range?: string; barangay?: string }>;
 }) {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  if (session.role !== "super_admin") redirect("/admin/barangay");
   const params = await searchParams;
   const range = params.range === "all" ? "all" : params.range ?? "90";
   const barangayFilter = params.barangay ?? "all";

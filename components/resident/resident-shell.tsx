@@ -14,6 +14,7 @@ import { BrandLockup } from "@/components/brand/lockup";
 const navItems = [
   { href: "/resident", label: "My Complaints" },
   { href: "/resident/file", label: "File a Complaint" },
+  { href: "/resident/notifications", label: "Notifications" },
   { href: "/track", label: "Track Complaint" },
   { href: "/help", label: "Help" },
 ];
@@ -27,7 +28,7 @@ function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
-export function ResidentShell({ children }: { children: ReactNode }) {
+export function ResidentShell({ children, unreadNotifications = 0 }: { children: ReactNode; unreadNotifications?: number }) {
   const session = useSession();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -52,7 +53,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
               <BrandLockup size="sm" showMunicipality />
             </Link>
 
-            <nav className="hidden items-center gap-1 md:flex" aria-label="Resident navigation">
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Resident navigation">
               {navItems.map((item) => {
                 const active = pathname === item.href;
                 return (
@@ -73,22 +74,10 @@ export function ResidentShell({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="flex items-center gap-2">
-              {/*
-                This was a <button> with no onClick and an unconditional red dot:
-                it looked like a live notification control, did nothing when
-                pressed, and claimed unread work on every visit. Notifications
-                are not addressed to an account (the table has no recipient
-                column), so there is nothing honest to count for a resident — and
-                their updates live on each complaint record. The control now goes
-                there and carries no badge until a resident-scoped store exists.
-              */}
-              <Tooltip label="Your complaint updates" side="bottom-end">
-                <Link
-                  href="/resident#resident-records"
-                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
-                  aria-label="Your complaint updates"
-                >
+              <Tooltip label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : "Notifications"} side="bottom-end">
+                <Link href="/resident/notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]" aria-label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : "Notifications"}>
                   <Bell size={16} aria-hidden="true" />
+                  {unreadNotifications > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand-red" aria-hidden="true" />}
                 </Link>
               </Tooltip>
               <div ref={userRef} className="relative hidden sm:block">
@@ -131,7 +120,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
               <Tooltip label={menuOpen ? "Close menu" : "Open menu"} side="bottom-end">
                 <button
                   type="button"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] md:hidden"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-expanded={menuOpen}
                   aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -143,13 +132,13 @@ export function ResidentShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {menuOpen && (
-          <nav className="nav-drop space-y-0.5 border-t border-border bg-surface px-4 py-2 md:hidden" aria-label="Mobile resident navigation">
+          <nav className="nav-drop space-y-0.5 border-t border-border bg-surface px-4 py-2 lg:hidden" aria-label="Mobile resident navigation">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`block rounded-md px-2 py-2 text-[13px] ${
+                className={`flex min-h-11 items-center rounded-md px-2 py-2 text-[14px] ${
                   pathname === item.href
                     ? "bg-[var(--gray-100)] font-semibold text-text-primary"
                     : "text-text-secondary"
@@ -158,6 +147,7 @@ export function ResidentShell({ children }: { children: ReactNode }) {
                 {item.label}
               </Link>
             ))}
+            <Link href="/install" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-md px-2 text-[14px] text-text-secondary hover:bg-tint-50">Install BaraAction</Link>
             <SignOutButton className="mt-2 flex w-full items-center gap-2 border-t border-border px-3 py-2.5 pt-3 text-left text-[14px] text-text-secondary">
               <LogOut size={16} aria-hidden="true" /> Sign out
             </SignOutButton>

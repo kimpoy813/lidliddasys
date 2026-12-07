@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 /**
  * PATCH /api/users/[id] — update an account's name, email, role, or barangay.
  *
- * Administrators may edit any account. A resident may edit only their own name
+ * The municipal office may edit accounts. Other users may edit only their own name
  * and email, and may never change a role — otherwise anyone could promote
  * themselves to super administrator by calling this endpoint directly.
  */
@@ -27,7 +27,7 @@ export async function PATCH(
     );
   }
 
-  const isAdmin = session.role !== "resident";
+  const isAdmin = session.role === "super_admin";
   if (!isAdmin && session.userId !== id) {
     return NextResponse.json(
       { ok: false, error: "You can only change your own account." },
@@ -53,7 +53,7 @@ export async function PATCH(
 
   if (!isAdmin && body.role) {
     return NextResponse.json(
-      { ok: false, error: "Only an administrator can change a role." },
+      { ok: false, error: "Only the municipal office can change a role." },
       { status: 403 }
     );
   }
@@ -206,9 +206,9 @@ export async function DELETE(
       { status: 401 }
     );
   }
-  if (session.role === "resident") {
+  if (session.role !== "super_admin") {
     return NextResponse.json(
-      { ok: false, error: "Only an administrator can remove an account." },
+      { ok: false, error: "Only the municipal office can remove an account." },
       { status: 403 }
     );
   }

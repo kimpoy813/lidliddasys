@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!session || session.role === "resident") {
+  if (!session || session.role !== "super_admin") {
     return NextResponse.json({ error: "Administrator sign-in required." }, { status: 401 });
   }
   if (!isDatabaseConfigured()) {
@@ -37,21 +37,15 @@ export async function POST(request: Request) {
   try {
     const sql = getSql()!;
     const rows = (await sql`
-      SELECT id, email, barangay_id FROM users WHERE id = ${userId} LIMIT 1
-    `) as Array<{ id: string; email: string; barangay_id: string | null }>;
+      SELECT id, email, barangay_id, role, password_hash FROM users WHERE id = ${userId} LIMIT 1
+    `) as Array<{ id: string; email: string; barangay_id: string | null; role: string; password_hash: string | null }>;
     const account = rows[0];
     if (!account) {
       return NextResponse.json({ error: "Account not found." }, { status: 404 });
     }
 
-    if (
-      session.role === "barangay_admin" &&
-      account.barangay_id !== session.barangayId
-    ) {
-      return NextResponse.json(
-        { error: "You can only invite accounts in your own barangay." },
-        { status: 403 }
-      );
+    if (account.role === "resident" || account.password_hash) {
+      return NextResponse.json({ error: "Invitations are only for staff accounts that have not set a password." }, { status: 409 });
     }
 
     const invite = await issueInvite(account.id);

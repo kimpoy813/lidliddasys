@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { EmptyTrayIllustration } from "@/components/graphics/illustrations";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getBarangays, getComplaints } from "@/lib/repository";
+import { getBarangays, getComplaints, getResidentComplaintIds } from "@/lib/repository";
 import { barangayLabel, residentComplaints } from "@/lib/dataset";
-import { currentResident } from "@/lib/resident-session";
+import { getSession } from "@/lib/session-server";
 
 export const metadata: Metadata = {
   title: "My Complaints | BaraAction",
@@ -15,18 +15,18 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const openStatuses = ["Submitted", "Under Review", "Assigned", "In Progress", "Reopened"];
+const openStatuses = ["Submitted", "Under Review", "Assigned", "Hearing Scheduled", "In Progress", "Reopened"];
 
 export default async function ResidentDashboardPage() {
-  const [complaints, barangays, resident] = await Promise.all([
-    getComplaints(),
+  const resident = await getSession();
+  const [complaints, barangays] = await Promise.all([
+    getComplaints({ residentUserId: resident?.userId ?? "" }),
     getBarangays(),
-    currentResident(),
   ]);
 
-  // Strictly the records filed by the signed-in resident. A fresh deployment
-  // shows the empty state, which is the honest thing to show.
-  const myComplaints = residentComplaints(complaints, resident.name);
+  // Only records linked to this account, never records matched by name.
+  const ownedIds = await getResidentComplaintIds(resident?.userId ?? "");
+  const myComplaints = residentComplaints(complaints, ownedIds);
 
   const open = myComplaints.filter((c) => openStatuses.includes(c.status));
   const inProgress = myComplaints.filter((c) =>
@@ -186,7 +186,7 @@ export default async function ResidentDashboardPage() {
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden overflow-hidden rounded-lg border border-border bg-surface shadow-xs md:block">
+            <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface shadow-xs xl:block">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -261,13 +261,13 @@ export default async function ResidentDashboardPage() {
             </div>
 
             {/* Mobile cards */}
-            <ul className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs md:hidden">
+            <ul className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs xl:hidden">
               {myComplaints.map((c) => {
                 const latest = c.timeline[c.timeline.length - 1];
                 return (
                   <li key={c.id} className="px-4 py-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="tnum text-[14px] font-semibold text-brand-blue">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="tnum min-w-0 break-all text-[14px] font-semibold text-brand-blue">
                         {c.trackingNumber}
                       </span>
                       <StatusBadge status={c.status} />
@@ -283,7 +283,7 @@ export default async function ResidentDashboardPage() {
                     </p>
                     <Link
                       href={`/resident/complaints/${c.id}`}
-                      className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+                      className="mt-3 inline-flex min-h-11 items-center gap-1 text-[14px] font-medium text-brand-blue hover:underline"
                     >
                       View details
                       <ArrowRight size={14} aria-hidden="true" />
@@ -301,7 +301,7 @@ export default async function ResidentDashboardPage() {
           Need assistance?
         </h2>
         <p className="mt-1 text-[15px] leading-relaxed text-text-secondary">
-          For questions about a complaint, contact your barangay office or the
+          Older or walk-in complaints may not appear here because they were not linked to an account. Use your tracking number to check their status, or contact your barangay office or the
           Municipal Office at{" "}
           <a
             href="tel:+63776330100"

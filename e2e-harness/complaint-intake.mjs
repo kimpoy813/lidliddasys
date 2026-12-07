@@ -127,9 +127,8 @@ check(
 
 // --- 3. A write proves it is readable ---------------------------------------
 check(
-  "the endpoint reads the record back before confirming it",
-  /SELECT id, tracking_number FROM complaints WHERE id = \$\{id\}/.test(complaints) &&
-    /could not be read back/.test(complaints)
+  "the endpoint confirms the inserted record from the atomic write",
+  /WITH created AS/.test(complaints) && /SELECT id, tracking_number FROM created/.test(complaints) && /if \(!stored.length\)/.test(complaints)
 );
 
 check(
@@ -161,7 +160,7 @@ check(
 
 check(
   "the register shows an error, not an empty list, when the read failed",
-  /complaints\.length === 0 && complaintsReadFaulty\(\)/.test(register)
+  /getComplaintRegister/.test(register) && /throw new Error\("The complaint records could not be read/.test(repository)
 );
 
 const health = read("app/api/health/route.ts");
@@ -209,7 +208,9 @@ check(
 check(
   "the print acknowledgment requires a session and is scoped",
   /getSession\(\)/.test(printComplaint) &&
-    /session\.role === "super_admin" \|\| c\.barangayId === session\.barangayId/.test(printComplaint)
+    /session\.role === "super_admin"/.test(printComplaint) &&
+    /c\.barangayId === session\.barangayId/.test(printComplaint) &&
+    /ownedIds\.has\(c\.id\)/.test(printComplaint)
 );
 
 check(

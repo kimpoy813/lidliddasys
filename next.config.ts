@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { resolve } from "node:path";
 
 const nextConfig: NextConfig = {
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   // Harness only. `npm run dev:pg` sets BARAACTION_PG_STUB=1 to run the real
   // routes against a local PostgreSQL engine (see e2e-harness/pglite-driver.cjs);
   // the alias below swaps the hosted driver for it. Without the variable —

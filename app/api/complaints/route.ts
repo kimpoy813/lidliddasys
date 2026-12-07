@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { randomBytes, randomUUID } from "node:crypto";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
@@ -30,10 +31,7 @@ function describeWriteFailure(error: unknown): { message: string; status: number
     };
   }
   return {
-    message:
-      error instanceof Error
-        ? error.message
-        : "The complaint could not be saved.",
+    message: "The complaint could not be saved. Please try again or contact the municipal office.",
     status: 500,
   };
 }
@@ -81,15 +79,9 @@ interface ComplaintPayload {
   attachments?: string[];
 }
 
-function nextTrackingNumber(existing: string[]): string {
-  const year = new Date().getFullYear();
-  const prefix = `BA-${year}-`;
-  const numbers = existing
-    .filter((t) => t.startsWith(prefix))
-    .map((t) => parseInt(t.slice(prefix.length), 10))
-    .filter((n) => Number.isFinite(n));
-  const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
-  return `${prefix}${String(next).padStart(4, "0")}`;
+/** The number is also a public lookup secret; never use a sequence. */
+function newTrackingNumber(): string {
+  return `BA-${new Date().getFullYear()}-${randomBytes(16).toString("hex").toUpperCase()}`;
 }
 
 export async function POST(request: Request) {
@@ -98,6 +90,12 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  // This endpoint stores JSON, not file contents. Never claim an attachment
+  // was uploaded when only a filename was sent by an older client.
+  if (body.attachments !== undefined && (!Array.isArray(body.attachments) || body.attachments.length > 0)) {
+    return NextResponse.json({ ok: false, error: "Submit the complaint first, then upload evidence from its detail page." }, { status: 400 });
   }
 
   const required = ["category", "title", "description", "barangayId", "location"];
@@ -203,11 +201,8 @@ export async function POST(request: Request) {
 
   try {
     const sql = getSql()!;
-    const existing = (await sql`SELECT tracking_number FROM complaints`) as Array<{
-      tracking_number: string;
-    }>;
-    const trackingNumber = nextTrackingNumber(existing.map((r) => r.tracking_number));
-    const id = `cmp-${Date.now().toString(36)}`;
+    const trackingNumber = newTrackingNumber();
+    const id = `cmp-${randomUUID()}`;
     const today = new Date().toISOString().slice(0, 10);
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
     const channel = body.channel ?? "Online";
@@ -222,78 +217,57 @@ export async function POST(request: Request) {
       ? "Anonymous Resident"
       : (signedInName ?? body.complainantName);
 
-    await sql`
-      INSERT INTO complaints (
-        id, tracking_number, title, category, status, channel, date_filed,
-        updated_at, barangay_id, complainant_name, complainant_contact,
-        complainant_address, description, incident_date, incident_location,
-        landmark, persons_involved, priority, is_anonymous
-      ) VALUES (
-        ${id}, ${trackingNumber}, ${body.title}, ${body.category}, 'Submitted',
-        ${channel}, ${today}, ${today}, ${body.barangayId}, ${complainantName},
-        ${anonymous ? "Not provided" : body.contact},
-        ${anonymous ? "Not provided" : body.address}, ${body.description},
-        ${body.incidentDate || null}, ${incidentLocation}, ${body.landmark ?? null},
-        ${body.personsInvolved?.trim() || null},
-        ${body.priority ?? "Normal"}, ${anonymous}
-      )`;
-
-    await sql`
-      INSERT INTO timeline_entries (
-        id, complaint_id, date, status, title, description, actor, actor_role
-      ) VALUES (
-        ${`${id}-tl-1`}, ${id}, ${timestamp}, 'Submitted',
-        ${channel === "Walk-in" ? "Walk-in complaint recorded" : "Complaint submitted online"},
-        ${channel === "Walk-in"
-          ? "Complaint recorded at the barangay hall by the Barangay Administrator."
-          : "Complaint received through the BaraAction resident portal."},
-        ${complainantName}, ${channel === "Walk-in" ? "Barangay Administrator" : "Resident"}
-      )`;
-
-    if (body.attachments?.length) {
-      for (let i = 0; i < body.attachments.length; i++) {
-        await sql`
-          INSERT INTO attachments (id, complaint_id, name, type, size, uploaded_at)
-          VALUES (
-            ${`${id}-ev-${i + 1}`}, ${id}, ${body.attachments[i]},
-            'application/octet-stream', 'Uploaded file', ${today}
-          )`;
-      }
-    }
-
-    await sql`
-      INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
-      VALUES (
-        ${`aud-${Date.now().toString(36)}`}, ${timestamp}, ${complainantName},
-        ${channel === "Walk-in" ? "Barangay Administrator" : "Resident"},
-        ${channel === "Walk-in" ? "Record walk-in complaint" : "File complaint"},
-        ${trackingNumber}, 'server', ${`${channel} complaint submitted under ${body.category}`}
-      )`;
-
-    // Prove the record is readable before telling the clerk it was recorded.
-    // Every write above is a separate statement, so a partial save is possible;
-    // the confirmation screen links to the detail page, and that link must not
-    // be the first place the failure shows up as a not-found page.
+    // A single statement commits the record, history, audit and notifications
+    // together. Any failed insert rolls back the entire filing.
     const stored = (await sql`
-      SELECT id, tracking_number FROM complaints WHERE id = ${id} LIMIT 1
+      WITH created AS (
+        INSERT INTO complaints (
+          id, tracking_number, public_tracking_enabled, title, category, status, channel, date_filed,
+          updated_at, barangay_id, complainant_name, complainant_contact,
+          complainant_address, description, incident_date, incident_location,
+          landmark, persons_involved, priority, is_anonymous, resident_user_id
+        ) VALUES (
+          ${id}, ${trackingNumber}, TRUE, ${body.title}, ${body.category}, 'Submitted',
+          ${channel}, ${today}, ${today}, ${body.barangayId}, ${complainantName},
+          ${anonymous ? "Not provided" : body.contact}, ${anonymous ? "Not provided" : body.address},
+          ${body.description}, ${body.incidentDate || null}, ${incidentLocation}, ${body.landmark ?? null},
+          ${body.personsInvolved?.trim() || null}, ${body.priority ?? "Normal"}, ${anonymous},
+          ${channel === "Online" && session?.role === "resident" ? session.userId : null}
+        ) RETURNING id, tracking_number, barangay_id
+      ), timeline AS (
+        INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
+        SELECT ${`${id}-tl-1`}, id, ${timestamp}, 'Submitted',
+          ${channel === "Walk-in" ? "Walk-in complaint recorded" : "Complaint submitted online"},
+          ${channel === "Walk-in" ? "Complaint recorded at the barangay hall." : "Complaint received through the resident portal."},
+          ${channel === "Walk-in" ? (session?.name ?? "Staff") : complainantName},
+          ${channel === "Walk-in" ? "Staff" : "Resident"}
+        FROM created RETURNING id
+      ), audit AS (
+        INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
+        SELECT ${`aud-${randomUUID()}`}, ${timestamp},
+          ${channel === "Walk-in" ? (session?.name ?? "Staff") : complainantName},
+          ${channel === "Walk-in" ? (session?.role ?? "Staff") : "Resident"},
+          ${channel === "Walk-in" ? "Record walk-in complaint" : "File complaint"},
+          tracking_number, 'server', ${`${channel} complaint submitted under ${body.category}`}
+        FROM created RETURNING id
+      ), notices AS (
+        INSERT INTO notifications (id, recipient_user_id, title, message, date, read, type, complaint_id)
+        SELECT ${`ntf-${randomUUID()}-`} || u.id, u.id, 'New complaint',
+          'A new complaint needs review.', ${timestamp}, FALSE, 'status', c.id
+        FROM created c JOIN users u ON u.active = TRUE AND
+          (u.role = 'super_admin' OR (u.role = 'barangay_admin' AND u.barangay_id = c.barangay_id))
+        RETURNING id
+      )
+      SELECT id, tracking_number FROM created
     `) as Array<{ id: string; tracking_number: string }>;
-    if (!stored.length) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "The complaint was written but could not be read back, so it has not been confirmed. Check /api/health before recording it again.",
-        },
-        { status: 503 }
-      );
-    }
+    if (!stored.length) throw new Error("Complaint could not be confirmed.");
 
     return NextResponse.json({
       ok: true,
       persisted: true,
       trackingNumber: stored[0].tracking_number,
       id: stored[0].id,
-    });
+    }, { headers: { "Cache-Control": "no-store, private" } });
   } catch (error) {
     const failure = describeWriteFailure(error);
     console.error("Recording a complaint failed:", error);

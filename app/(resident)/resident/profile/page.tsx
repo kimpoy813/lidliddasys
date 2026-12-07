@@ -44,31 +44,11 @@ export default async function ResidentProfilePage() {
 
       <ProfileForm user={account} barangays={barangays} />
 
-      {/*
-        These switches used to look saved but nothing was stored. They are shown
-        as a description of what the office sends, without a false save action.
-      */}
-      <section className="rounded-lg border border-border bg-surface shadow-xs">
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="text-[15px] font-semibold text-text-primary">Notifications you receive</h2>
-          <p className="mt-0.5 text-[12.5px] text-text-muted">
-            Always on for the account linked to your complaints.
-          </p>
-        </div>
-        <ul className="divide-y divide-border">
-          <li className="px-5 py-3.5">
-            <p className="text-[13.5px] font-medium text-text-primary">Complaint status updates</p>
-            <p className="mt-0.5 text-[12.5px] text-text-muted">
-              Sent whenever your complaint moves to a new status.
-            </p>
-          </li>
-          <li className="px-5 py-3.5">
-            <p className="text-[13.5px] font-medium text-text-primary">Resolution notifications</p>
-            <p className="mt-0.5 text-[12.5px] text-text-muted">
-              Sent when your complaint is marked resolved.
-            </p>
-          </li>
-        </ul>
+      <section className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
+        <h2 className="text-[15px] font-semibold text-text-primary">Complaint updates</h2>
+        <p className="mt-1 text-[14px] text-text-secondary">
+          In-system notifications appear when staff update a complaint linked to your account. Email notifications are not available.
+        </p>
       </section>
 
       <PasswordForm idPrefix="profile" title="Account security" />

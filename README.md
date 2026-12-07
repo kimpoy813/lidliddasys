@@ -1,258 +1,116 @@
 # BaraAction
 
-**Community Complaint Handling System for the Municipality of Lidlidda, Ilocos Sur**
+Community complaint handling for the Municipality of Lidlidda, Ilocos Sur.
+The application has public, resident, barangay administrator, and municipal
+administrator workspaces. Public tracking uses a private tracking number and
+returns only basic status information.
 
-BaraAction is a centralized, multi-barangay community complaint handling system for the Municipality of Lidlidda, Ilocos Sur, operating under the supervision of the DILG Municipal Office.
+## Requirements and development
 
-## Architecture
-
-Three-role access model:
-
-1. **DILG Municipal Office: Super Administrator.** Municipal oversight, analytics, reports, barangay and user management, audit trail.
-2. **Barangay Administrator.** Complaint validation, walk-in recording, personnel assignment, action documentation, status updates.
-3. **Resident.** Online complaint filing, tracking, evidence upload, status monitoring, resolution feedback.
-
-## Modules
-
-- Public institutional website (home, about, how to file, tracking, help, privacy)
-- Authentication (sign in, registration, password recovery)
-- Resident portal (my complaints, four-step filing, complaint detail, profile)
-- Barangay administrator workspace (operational dashboard, complaint records, reports)
-- DILG super administrator workspace (municipal overview, analytics, barangay monitoring, user management)
-- Ordinance directory (municipal and barangay ordinances, the barangay each one covers, and the penalty per offense)
-- Complaint management (filterable records, case detail, documented actions, vertical timeline)
-- Personnel assignment and action documentation
-- Notifications and audit trail
-- Descriptive analytics with accessible tabular alternatives
-- A4 printable complaint acknowledgments and municipal reports
-
-## Design system
-
-- Institutional palette derived from the supplied Lidlidda municipal seal
-- Public Sans typography with tabular numerals for data
-- CSS custom property design tokens mapped to Tailwind CSS v4
-- WCAG 2.2 AA oriented: visible focus, semantic status labels, reduced-motion support
-- Restrained borders, 4 to 8px radii, no gradients, no decorative illustrations
-
-## Technology
-
-- Next.js 15 (App Router) + React 19
-- TypeScript
-- Tailwind CSS v4
-- Recharts (descriptive charts only)
-- Lucide icons
-
-## Development
+- Node.js 20.9 or later
+- PostgreSQL (Neon-compatible connection)
+- A high-entropy `SETUP_TOKEN` for initial setup and schema maintenance
 
 ```bash
-npm install
+npm ci
+cp .env.example .env.local   # fill in DATABASE_URL and SETUP_TOKEN locally
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. There are no default accounts or demonstration
+passwords. With no database, public reference information may still render, but
+account and complaint writes are unavailable. Never deploy the bundled municipal
+branding without the appropriate authorization.
 
-### Demonstration accounts
+## First-time setup and upgrades
 
-Any password is accepted in the demonstration build.
+Configure `DATABASE_URL` and `SETUP_TOKEN`, then open `/setup` to create the
+first administrator. Accounts use real passwords. Additional staff accounts are
+created through invitations; residents may register themselves.
 
-| Role | Email |
-| --- | --- |
-| Super Administrator | admin@lidlidda.gov.ph |
-| Barangay Administrator | poblacion@lidlidda.gov.ph |
-| Resident | juan.delacruz@example.com |
+Schema upgrades are additive and run on first database use. `/api/health` reports
+connection and schema status. To explicitly rerun the schema upgrade, send a
+GET request to `/api/setup` with the setup token in the `X-Setup-Token` header,
+not a URL parameter. Keep this token secret and do not expose it in logs.
 
-## Production build
+The optional `ENABLE_DATABASE_RESET=1` enables the destructive **POST-only**
+`/api/setup/reset` endpoint. Its JSON body requires the setup token, the literal
+confirmation `reset`, and the new administrator's name, email, and password.
+The reset drops all records, sessions, and audit history; it is not a backup or
+migration tool. Leave the flag disabled except during a planned reset, and
+verify a restorable backup before enabling it. Disable the flag immediately
+afterwards. The endpoint has no GET reset path.
+
+## Install on a phone
+
+BaraAction is an installable web app, not an app-store package or APK. On an
+HTTPS deployment, open `/install` for Android and iOS instructions. Compatible
+Android browsers may show an install button; on iPhone use Safari's Share → Add
+to Home Screen. Browser support and prompts vary. After installation the app
+still requires internet access. The service worker does not cache complaint,
+account, or API responses; when navigation fails offline it shows only a generic
+connection message. Sign out on shared devices. Test on real iOS and Android
+hardware before rollout.
+
+## Workflows and privacy
+
+- Residents file online; staff can record a walk-in. The form has three steps.
+- New online complaints are linked to the signed-in resident account, including
+  anonymous filings. The account association is kept out of staff complaint data.
+- Each new complaint has a random private tracking number. Anyone who knows it
+  can check basic status, so it must be shared only with authorized people.
+  Public lookups use POST, do not return case narratives or hearing details, and
+  are not cached. The homepage does not publish individual complaints.
+- Predictable older numbers are not accepted by public lookup. A staff member
+  responsible for the complaint can link an unlinked complaint to a resident
+  account or reissue a tracking number **only after verifying identity and
+  authority through the office's approved process**. Staff attest the check and
+  record its method; the system itself does not verify identity. Reissue
+  invalidates the former public number and retains the original reference for
+  staff searching. Existing account links cannot be silently reassigned.
+- Signed-in owners and authorized staff can upload JPEG, PNG, and PDF evidence
+  from the complaint detail page after filing. Files are stored in the database,
+  limited to five files of 2 MB each per complaint, and downloaded only by
+  authorized users. Legacy filename-only entries are marked unavailable. Files
+  are **not virus-scanned**; recipients should use approved malware protection
+  and open only files they trust. Deployments should set backup, retention,
+  storage-capacity, and malware-scanning policies before relying on uploads.
+- In-system notifications are addressed to individual accounts; legacy shared
+  notifications without a recipient remain hidden. Filing alerts appropriate
+  staff, and staff status changes alert the linked resident. Email delivery and
+  editable notification preferences are not implemented.
+- Password recovery is not implemented; the existing recovery page is pending
+  replacement. Do not rely on it to send email.
+
+## Build and checks
 
 ```bash
+npm run lint
 npm run build
-npm start
+npm audit
 ```
 
-## Branding
+Integration checks use an isolated local PGlite database, not production data:
 
-The municipal seal is stored at `public/images/lidlidda-seal.webp` and used without alteration. Municipal branding should only be deployed to production after the necessary authorization has been obtained.
-
-## Notes
-
-This demonstration uses the repository layer with a bundled reference dataset when no database is configured. All records are visibly labeled as thesis sample data. All analytics are descriptive and derived from the recorded complaint data; no predictive or automated assessments are produced.
-
-## Database (Neon PostgreSQL)
-
-The application uses Neon PostgreSQL through the `@neondatabase/serverless`
-driver. Connection is configured with the `DATABASE_URL` environment
-variable (with `POSTGRES_URL` and `DATABASE_URL_UNPOOLED` as fallbacks).
-
-When no database is configured, the app serves the bundled reference dataset
-so the interface remains fully demonstrable. When `DATABASE_URL` is present,
-the repository layer reads live records from Neon.
-
-### Environment variables
-
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | Neon pooled connection string |
-| `DATABASE_URL_UNPOOLED` | Optional direct connection for long operations |
-| `SETUP_TOKEN` | Token required by the setup endpoint |
-
-### Initialize the schema and seed data
-
-After deploying with `DATABASE_URL` configured, call the setup endpoint once:
-
-```
-GET /api/setup?token=YOUR_SETUP_TOKEN
-```
-
-Use `&reset=1` to drop and recreate all tables. The seed is idempotent: it
-only inserts when the tables are empty.
-
-### Emptying a working deployment
-
-`POST /api/setup/reset` (or `GET` with query parameters, for use from a
-browser) drops every record table, re-seeds only the reference barangay list,
-and creates a single Super Administrator. It is gated by `SETUP_TOKEN` and
-requires `confirm=reset`.
-
-```
-GET /api/setup/reset?token=YOUR_SETUP_TOKEN&confirm=reset
-```
-
-The `GET` form generates the password and returns it once with
-`Cache-Control: no-store`; copy it at that moment, sign in at `/sign-in`, and
-change it from Admin → Security. `POST` accepts `name`, `email` and `password`
-if you would rather choose them yourself. `e2e-harness/reset.mjs` verifies the
-wipe and the new account against PGlite.
-
-This is destructive by design: it also drops `audit_trail`. Do not run it on a
-deployment whose records are still needed.
-
-Health check:
-
-```
-GET /api/health
-```
-
-### Upgrading an existing deployment
-
-`CREATE TABLE IF NOT EXISTS` never alters a table that already exists, so every
-column added after a table's first release is also listed in the additive
-migrations in `lib/schema.ts`. They run on boot, so a deployment created by an
-earlier build upgrades itself the first time it connects.
-
-`GET /api/health` reports the result. `"status": "ok"` means the schema is
-current. `"status": "schema_outdated"` means the database is reachable but
-missing fields this build writes — complaints cannot be recorded in that state,
-and health lists exactly which columns are missing. Re-running the setup
-endpoint applies them:
-
-`"status": "schema_upgrade_failed"` is the other case, and retrying does not fix
-it: the upgrade ran and the database rejected one statement (a role without the
-privilege, a lock, an unsupported type). Health then adds `failedStatement` and
-`upgradeError`, and setup reports the same pair, so the person reading it can see
-what to change instead of re-running the upgrade forever.
-
-```
-GET /api/setup?token=YOUR_SETUP_TOKEN
-```
-
-The same check is what makes an interrupted or partial upgrade visible instead
-of silent: a write that names a missing column fails, and the failure is
-reported as a deployment problem rather than as a complaint that could not be
-saved.
-
-### Verifying the complaint flow locally
-
-The complaint flow — sign in, record a walk-in, open the detail page and the
-printable acknowledgment — can be exercised without a hosted database, against
-a local PostgreSQL engine (PGlite):
-
-```
-npm run dev:pg          # real routes, local PostgreSQL stand-in
+```bash
+npm ci --prefix e2e-harness
+DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token npm run dev:pg
+# In another terminal:
+node e2e-harness/resident-ownership.mjs
 node e2e-harness/complaint-flow.mjs
+node e2e-harness/register-pagination.mjs  # use a fresh test server for role-scope checks
+# Optional browser smoke test; supply an installed Chromium executable:
+CHROMIUM_PATH=/path/to/chromium node e2e-harness/mobile-pwa.mjs
 ```
 
-`BARA_PGLITE_LEGACY=1` starts from the schema of an earlier release, which is
-how the upgrade path is tested. `BARA_PGLITE_FAIL_MIGRATION=1` simulates a
-migration statement the database rejects, whose diagnostics are checked by:
+The PGlite driver is enabled only by `dev:pg`. Start with
+`BARA_PGLITE_LEGACY=1` to test an old schema upgrade. Keep test databases,
+secrets, uploaded evidence, and generated artifacts out of Git.
 
-```
-node e2e-harness/schema-upgrade.mjs
-```
+## Operations and limitations
 
-Neither the scripts nor the driver are part of a normal build or deployment; see
-`e2e-harness/pglite-driver.cjs`.
-
-### Schema
-
-`barangays`, `personnel`, `users`, `complaints`, `attachments`,
-`actions_taken`, `timeline_entries`, `notifications`, `audit_trail`,
-`ordinances`.
-
-### Ordinances
-
-`/ordinances` is a public directory of the municipal and barangay ordinances
-residents are held to. For each one it shows the barangay it covers, the
-penalty for the first, second, and third offense (fine, imprisonment, community
-service), how it is enforced, and the legal basis. The page filters by barangay,
-so a resident sees their own barangay's ordinances followed by the municipal
-ones that apply everywhere.
-
-The municipal office records, amends, repeals, and restores ordinances from
-**Admin → Ordinances**. Barangay administrators read the directory but cannot
-edit it.
-
-The rules the form enforces come from the Local Government Code and are
-checked again in `lib/ordinance-validation.ts`:
-
-| Enacting body | Fine cap | Imprisonment cap | Basis |
-| --- | --- | --- | --- |
-| Sangguniang Barangay | ₱1,000 | 30 days | RA 7160 §391(a)(14) |
-| Sangguniang Bayan | ₱2,500 | 180 days | RA 7160 §447(a)(1)(iii) |
-
-A municipal ordinance applies to every barangay and cannot be attached to one;
-a barangay ordinance must name its barangay. Repealed ordinances are kept and
-marked, so a violation that happened earlier can still be checked against the
-penalty that applied at the time.
-
-The reference ordinances shipped with the seed follow the pattern Philippine
-municipalities use but are **not certified texts**. The directory labels them as
-reference copies; the certified number and penalty come from the Office of the
-Sangguniang Bayan, and the admin screen is where those values are entered.
-
-Complaint submissions through the resident and walk-in forms are persisted to
-Neon through `POST /api/complaints`, which also writes the initial timeline
-entry and audit record.
-
-### User accounts and barangay assignment
-
-**Admin → Users** creates resident, barangay administrator, and super
-administrator accounts. Each barangay administrator is tied to the one barangay
-they manage: the form requires the assignment, and `POST /api/users` and
-`PATCH /api/users/[id]` enforce the same rule so a direct call cannot skip it.
-A barangay has one administrator at a time, and only the municipal office may
-change a barangay assignment. Super administrators are municipality-wide and
-carry no barangay.
-
-New staff accounts receive a one-time invitation link (valid 72 hours, shown
-once, copyable from the page) rather than a password chosen by whoever created
-them; the account holder sets their own password.
-
-`e2e-harness/user-accounts.mjs` guards these rules together with the dialog
-focus behaviour described in `components/ui/dialog.tsx`.
-
-## Deployment (Vercel)
-
-The project is imported into Vercel and connected to the GitHub repository.
-Pushes to `main` deploy to production.
-
-## Design direction and quality gate
-
-The interface follows `DESIGN.md`: civic documentary language for a
-Philippine municipal records office, with ENERGY 1, RHYTHM 2, and MOTION 1.
-The anti-slop rulebook (`miqdadbadjuber/anti-slop`) is used as a design filter
-rather than a visual style. The audit and Delivery Gate report are in
-`anti-slop/`:
-
-- `audit-001-2026-12-02.md` lists findings and fixes.
-- `audit-001-2026-12-02-delivery.md` records the PASS/FAIL Delivery Gate
-  evidence, including build, lint, TypeScript, route, API, and accessibility
-  checks.
+Configure tested database backups, restoration, access controls, retention, and
+monitoring appropriate to sensitive government records. This repository does
+not provision those services. Analytics are descriptive. Complaint detail and resident/register reads are scoped in the database. The
+complaint register filters, sorts, and paginates on the server; some overview and
+reporting pages still aggregate entire datasets in application memory.

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "1. Information we collect",
-    body: "When you file a complaint through BaraAction, we collect the information you provide, including your name, contact number, address, complaint details, incident information, and supporting evidence. If you file anonymously, personal contact details are not required, but the complaint details and incident information are still recorded.",
+    body: "When you file a complaint through BaraAction, we collect the information you provide, including your name, contact number, address, complaint details, and incident information. If you file anonymously, personal contact details are not required, but the complaint details and incident information are still recorded.",
   },
   {
     title: "2. Purpose of collection",
@@ -16,7 +16,7 @@ const sections = [
   },
   {
     title: "3. Access and disclosure",
-    body: "Complaint information is accessible only to authorized personnel involved in handling the complaint: the Barangay Administrator of the concerned barangay, assigned personnel, and the DILG Municipal Office for oversight purposes. Barangay-specific access controls limit records to the concerned barangay.",
+    body: "Complaint details are available to the linked resident and authorized staff, including the concerned barangay and municipal office. Anyone with a current private tracking number can see basic status information, so keep that number confidential.",
   },
   {
     title: "4. Data retention",
@@ -28,7 +28,7 @@ const sections = [
   },
   {
     title: "6. Security measures",
-    body: "BaraAction implements role-based access control, authenticated sessions, and audit trails of significant system actions. Access to complaint records is logged and monitored. Users are responsible for keeping their account credentials confidential.",
+    body: "BaraAction uses authenticated sessions, role-based access controls, and audit records for certain changes. Keep account credentials and tracking numbers confidential. Uploaded files are not automatically virus-scanned.",
   },
   {
     title: "7. Contact",

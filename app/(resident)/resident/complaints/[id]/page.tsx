@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
-  Paperclip,
   CheckCircle2,
   MapPin,
   Calendar,
@@ -12,7 +11,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getBarangays, getComplaintById } from "@/lib/repository";
+import { getBarangays, getComplaintById, getResidentComplaintIds } from "@/lib/repository";
+import { getSession } from "@/lib/session-server";
+import { Evidence } from "@/components/complaint/evidence";
 import { ResolutionActions } from "@/components/resident/resolution-actions";
 
 export const metadata: Metadata = {
@@ -31,7 +32,10 @@ export default async function ResidentComplaintDetailPage({
     getComplaintById(id),
     getBarangays(),
   ]);
-  if (!complaint) notFound();
+  const session = await getSession();
+  if (!session || session.role !== "resident") notFound();
+  const ownedIds = await getResidentComplaintIds(session.userId);
+  if (!complaint || !ownedIds.has(id)) notFound();
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   return (
@@ -46,7 +50,7 @@ export default async function ResidentComplaintDetailPage({
 
       <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="tnum text-[14px] font-semibold text-brand-blue">
+          <span className="tnum min-w-0 break-all text-[14px] font-semibold text-brand-blue">
             {complaint.trackingNumber}
           </span>
           <StatusBadge status={complaint.status} />
@@ -237,31 +241,10 @@ export default async function ResidentComplaintDetailPage({
         </dl>
       </div>
 
-      {complaint.evidence.length > 0 && (
-        <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
-          <h2 className="text-[15px] font-semibold text-text-primary">
-            Supporting evidence
-          </h2>
-          <ul className="mt-3.5 space-y-2">
-            {complaint.evidence.map((file) => (
-              <li
-                key={file.id}
-                className="flex items-center justify-between gap-3 rounded-md border border-border bg-[#F9FAFB] px-3.5 py-2.5"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Paperclip size={15} className="text-text-muted shrink-0" aria-hidden="true" />
-                  <span className="text-[14px] text-text-primary truncate">
-                    {file.name}
-                  </span>
-                </div>
-                <span className="tnum text-[12.5px] text-text-muted shrink-0">
-                  {file.size}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
+        <h2 id="supporting-evidence" tabIndex={-1} className="mb-3 scroll-mt-6 text-[15px] font-semibold text-text-primary">Supporting evidence</h2>
+        <Evidence complaintId={complaint.id} files={complaint.evidence} />
+      </div>
 
       <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
         <h2 className="text-[15px] font-semibold text-text-primary">

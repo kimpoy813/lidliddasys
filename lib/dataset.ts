@@ -143,11 +143,8 @@ export function barangayLabel(barangays: Barangay[], id: string): string {
  * for any account and no fallback population: a blank name matches nothing, so
  * a lost session shows an empty dashboard rather than someone else's records.
  */
-export function residentComplaints(list: Complaint[], name: string) {
-  const normalise = (v: string) => v.trim().toLowerCase();
-  const who = normalise(name);
-  if (!who) return [];
+export function residentComplaints(list: Complaint[], ownedIds: ReadonlySet<string>) {
   return list
-    .filter((c) => normalise(c.complainantName) === who)
+    .filter((c) => ownedIds.has(c.id))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }

@@ -128,7 +128,6 @@ export function StatusDonut({
   data: Array<{ status: string; count: number; color: string }>;
 }) {
   const total = data.reduce((sum, d) => sum + d.count, 0);
-  let cumulative = 0;
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
 
@@ -140,8 +139,8 @@ export function StatusDonut({
           {data.map((slice, sliceIndex) => {
             const fraction = total === 0 ? 0 : slice.count / total;
             const dash = fraction * circumference;
+            const cumulative = total === 0 ? 0 : data.slice(0, sliceIndex).reduce((sum, item) => sum + item.count, 0) / total;
             const offset = circumference * 0.25 - cumulative * circumference;
-            cumulative += fraction;
             if (slice.count === 0) return null;
             return (
               <circle

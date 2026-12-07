@@ -152,7 +152,6 @@ const filing = await api("/api/complaints", {
     landmark: "Near the chapel",
     priority: "Normal",
     channel: "Walk-in",
-    attachments: ["photo.jpg"],
   },
 });
 check(
@@ -267,6 +266,15 @@ if (inviteToken) {
     body: { email: staffEmail, password: "Barangay-2026!" },
     cookies: barangayAdmin,
   });
+
+  for (const restricted of ["/admin/municipal", "/admin/users", "/admin/barangays", "/admin/audit", "/print/report?report=audit-trail"]) {
+    const result = await page(restricted, barangayAdmin);
+    check(`barangay staff cannot access ${restricted}`, (result.status >= 300 && result.status < 400) || (result.text.includes("/admin/barangay") && /NEXT_REDIRECT|http-equiv="refresh"/.test(result.text)), `status ${result.status}`);
+  }
+  check("barangay staff cannot list all users", (await api("/api/users", { cookies: barangayAdmin })).status === 403);
+  check("barangay staff cannot promote themselves", (await api(`/api/users/${created.json.id}`, { method: "PATCH", cookies: barangayAdmin, body: { role: "super_admin" } })).status === 403);
+  check("barangay staff cannot delete an account", (await api(`/api/users/${created.json.id}`, { method: "DELETE", cookies: barangayAdmin })).status === 403);
+  check("barangay staff cannot issue password invitations", (await api("/api/auth/invite", { method: "POST", cookies: barangayAdmin, body: { userId: created.json.id } })).status === 401);
 
   const foreign = await page(`/admin/complaints/${id}`, barangayAdmin);
   check(
@@ -469,13 +477,11 @@ if (id) {
     );
 
     const tracked = await api(
-      `/api/track?number=${encodeURIComponent(named.json?.trackingNumber ?? "")}`
+      "/api/track", { method: "POST", body: { number: named.json?.trackingNumber ?? "" } }
     );
     check(
-      "the complainant can see the hearing date with only a tracking number",
-      tracked.json?.complaint?.hearing?.at === "2026-12-15 14:00" &&
-        tracked.json?.complaint?.hearing?.where === "Barangay Hall, Session Room",
-      JSON.stringify(tracked.json?.complaint?.hearing ?? null)
+      "public tracking shows the hearing status but not private hearing details",
+      tracked.json?.complaint?.status === "Hearing Scheduled" && !tracked.json?.complaint?.hearing
     );
     check(
       "the tracking payload still carries no complainant identity",
@@ -543,8 +549,8 @@ check(
   "an arbitrary string could be written into status"
 );
 check(
-  "the hearing date reaches the complainant's tracking page",
-  /hearingAt/.test(source("app/api/track/route.ts")) && /result\.hearing/.test(trackSource)
+  "public tracking does not expose hearing details",
+  !/hearingAt/.test(source("app/api/track/route.ts")) && !/result\.hearing/.test(trackSource)
 );
 
 // Persons involved: optional in the form, stored, and printed.

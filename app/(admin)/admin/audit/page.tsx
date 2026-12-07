@@ -1,3 +1,5 @@
+import { getSession } from "@/lib/session-server";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
@@ -12,6 +14,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AuditTrailPage() {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  if (session.role !== "super_admin") redirect("/admin/barangay");
   const auditTrail = await getAuditTrail();
 
   return (

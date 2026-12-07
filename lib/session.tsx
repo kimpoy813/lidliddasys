@@ -102,6 +102,8 @@ export function SessionProvider({
     }
     try {
       const raw = localStorage.getItem("baraaction-session");
+      // Local storage is only available after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (raw) setSession(JSON.parse(raw));
     } catch {
       /* ignore malformed session */

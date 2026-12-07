@@ -311,6 +311,35 @@ export async function POST(request: Request) {
     `) as Array<{ id: string; tracking_number: string }>;
     if (!stored.length) throw new Error("Complaint could not be confirmed.");
 
+    /**
+     * Keep a signed-in resident's profile in step with what they just filed.
+     *
+     * The form opens pre-filled from the profile, so a resident only ever types
+     * these when the stored value is wrong or out of date. Saving it back here
+     * — rather than in the browser after the redirect — means the correction
+     * cannot be lost to a closed tab, and the next complaint is pre-filled with
+     * what they actually wrote.
+     *
+     * Skipped for an anonymous filing: there is nothing to sync when the whole
+     * point was to keep those details out of the record, and skipped for
+     * walk-ins, where these fields describe the person at the counter rather
+     * than the account that recorded them.
+     */
+    if (
+      channel === "Online" &&
+      !anonymous &&
+      session?.role === "resident" &&
+      body.contact?.trim()
+    ) {
+      await sql`
+        UPDATE users SET
+          contact = ${body.contact.trim()},
+          address = ${body.address?.trim() || null},
+          barangay_id = COALESCE(${body.barangayId || null}, barangay_id)
+        WHERE id = ${session.userId}
+      `;
+    }
+
     // Each person in its own row, so the barangay can read, filter and print the
     // list as data rather than parsing one free-text blob. Failure here rolls
     // back the filing, because a complaint that silently lost the people it

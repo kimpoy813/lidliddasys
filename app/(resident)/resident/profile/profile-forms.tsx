@@ -11,7 +11,12 @@ import type { Barangay, User } from "@/lib/types";
  *
  * The fields used to be static defaults inside a server component, so "Save
  * Changes" only flashed a message. They are now bound to the signed-in account
- * and PATCH it through the users API.
+ * and POST it through the account API.
+ *
+ * Contact, address and barangay are editable by the resident because they are
+ * what the complaint form fills in for them. While they were office-managed and
+ * read-only, a resident who signed up themselves had no way to tell the system
+ * their number, so every complaint asked for it again.
  */
 export function ProfileForm({
   user,
@@ -35,6 +40,13 @@ export function ProfileForm({
         body: JSON.stringify({
           name: `${data.get("firstName") ?? ""} ${data.get("lastName") ?? ""}`.trim(),
           email: String(data.get("email") ?? user.email),
+          contact: String(data.get("contact") ?? ""),
+          address: String(data.get("address") ?? ""),
+          // The resident's home barangay. Sent for residents only; the API
+          // ignores it for staff accounts.
+          ...(user.role === "resident"
+            ? { barangayId: String(data.get("barangayId") ?? "") }
+            : {}),
         }),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
@@ -93,18 +105,24 @@ export function ProfileForm({
           <Label htmlFor="profile-contact">Mobile number</Label>
           <Input
             id="profile-contact"
+            name="contact"
+            type="tel"
+            inputMode="tel"
             defaultValue={user.contact ?? ""}
             className="tnum"
-            readOnly
+            placeholder="09XX XXX XXXX"
+            autoComplete="tel"
           />
         </div>
         <div>
           <Label htmlFor="profile-barangay">Barangay</Label>
           <Select
             id="profile-barangay"
+            name="barangayId"
             defaultValue={user.barangayId ?? ""}
-            disabled
+            disabled={user.role !== "resident"}
           >
+            <option value="">Not set</option>
             {barangays.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -116,14 +134,17 @@ export function ProfileForm({
           <Label htmlFor="profile-address">Home address</Label>
           <Input
             id="profile-address"
+            name="address"
             defaultValue={user.address ?? ""}
-            readOnly
+            placeholder="Purok, street, or sitio"
+            autoComplete="street-address"
           />
         </div>
       </div>
       <p className="mt-3 text-[12.5px] text-text-muted">
-        Contact number, barangay, and address are changed by your barangay
-        office so complaints stay matched to the right record.
+        Your name, contact number, address and barangay are filled in
+        automatically when you file a complaint, so you do not have to type them
+        again. Keep them current.
       </p>
       </div>
       <div className="flex items-center justify-end gap-3 border-t border-border px-5 py-4">

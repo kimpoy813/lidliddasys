@@ -5,19 +5,26 @@ import { SignOutButton } from "@/components/ui/sign-out-button";
 import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useCallback, type ReactNode } from "react";
-import { Bell, ChevronDown, LogOut, UserCircle2, Menu, X, FileText, HelpCircle } from "lucide-react";
+import { Bell, ChevronDown, LogOut, UserCircle2, FileText, HelpCircle } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
 
+/**
+ * Desktop header links.
+ *
+ * Three, not five. On a phone the bottom bar already carries Home, My
+ * Complaints, File, Notifications and Profile, so repeating the same five in a
+ * hamburger drawer underneath them made the mobile header a menu that opened
+ * onto the menu you could already see. The drawer is gone; Help lives in the
+ * account menu, which is where a rarely-used link belongs.
+ */
 const navItems = [
-  { href: "/resident", label: "My Complaints" },
+  { href: "/resident", label: "My Complaints", exact: true },
   { href: "/resident/file", label: "File a Complaint" },
   { href: "/resident/notifications", label: "Notifications" },
-  { href: "/track", label: "Track Complaint" },
-  { href: "/help", label: "Help" },
 ];
 
 /** First letters of the first and last name parts, for the avatar disc. */
@@ -32,7 +39,6 @@ function initials(name: string): string {
 export function ResidentShell({ children, unreadNotifications = 0 }: { children: ReactNode; unreadNotifications?: number }) {
   const session = useSession();
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
@@ -56,7 +62,9 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
 
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Resident navigation">
               {navItems.map((item) => {
-                const active = pathname === item.href;
+                const active = item.exact
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}
@@ -118,42 +126,11 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                   </>
                 )}
               </div>
-              <Tooltip label={menuOpen ? "Close menu" : "Open menu"} side="bottom-end">
-                <button
-                  type="button"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
-                  onClick={() => setMenuOpen((v) => !v)}
-                  aria-expanded={menuOpen}
-                  aria-label={menuOpen ? "Close menu" : "Open menu"}
-                >
-                  {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-                </button>
-              </Tooltip>
+
             </div>
           </div>
         </div>
-        {menuOpen && (
-          <nav className="nav-drop max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain space-y-0.5 border-t border-border bg-surface px-4 py-2 lg:hidden" aria-label="Mobile resident navigation">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={`flex min-h-11 items-center rounded-md px-2 py-2 text-[14px] ${
-                  pathname === item.href
-                    ? "bg-[var(--gray-100)] font-semibold text-text-primary"
-                    : "text-text-secondary"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link href="/install" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-md px-2 text-[14px] text-text-secondary hover:bg-tint-50">Install BaraAction</Link>
-            <SignOutButton className="mt-2 flex w-full items-center gap-2 border-t border-border px-3 py-2.5 pt-3 text-left text-[14px] text-text-secondary">
-              <LogOut size={16} aria-hidden="true" /> Sign out
-            </SignOutButton>
-          </nav>
-        )}
+
       </header>
 
       {/* The bottom padding on a phone clears the fixed bottom navigation, so

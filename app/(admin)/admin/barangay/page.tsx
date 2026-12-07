@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { RefreshRecords } from "@/components/ui/refresh-records";
-import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import Link from "next/link";
 import {
   FilePlus2,
@@ -11,16 +10,14 @@ import {
   CheckCircle2,
   Eye,
   Printer,
+  ArrowRight,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Marker } from "@/components/ui/page";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { Button } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
-import { ChartPanel } from "@/components/charts/chart-card";
-import { MonthlyFrequencyChart, CategoryBarChart, StatusDonut } from "@/components/charts/monthly-chart";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { monthlyFrequency, countByCategory } from "@/lib/dataset";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 import { scopeFor, scopeComplaints } from "@/lib/scope";
@@ -28,8 +25,6 @@ import { scopeFor, scopeComplaints } from "@/lib/scope";
 export const metadata: Metadata = {
   title: "Barangay Overview | BaraAction",
 };
-
-const statusColors = STATUS_CHART_COLORS;
 
 export const dynamic = "force-dynamic";
 
@@ -65,12 +60,6 @@ export default async function BarangayOverviewPage() {
       c.status
     )
   );
-  const statusData = Object.entries(statusColors).map(([status, color]) => ({
-    status: status === "Assigned" ? "Assigned (legacy)" : status,
-    color,
-    count: local.filter((c) => c.status === status).length,
-  }));
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -270,51 +259,27 @@ export default async function BarangayOverviewPage() {
         </section>
       </div>
 
-      <div className="grid xl:grid-cols-2 gap-6">
-        <ChartPanel
-          title="Monthly complaint frequency"
-          description={`Complaints received in Barangay ${barangayName}`}
-          summary={
-            local.length
-              ? `${local.length} ${local.length === 1 ? "record spans" : "records span"} the last six months for this barangay.`
-              : "No complaints have been filed in this barangay in the last six months."
-          }
-        >
-          <MonthlyFrequencyChart data={monthlyFrequency(local)} />
-        </ChartPanel>
-        <ChartPanel
-          title="Complaint status distribution"
-          description="Current records in this barangay"
-          summary={
-            local.length
-              ? `Of ${local.length} records, ${statusData
-                  .filter((s) => s.count > 0)
-                  .sort((a, b) => b.count - a.count)
-                  .map((s) => `${s.count} ${s.status.toLowerCase()}`)
-                  .join(", ")}.`
-              : "There are no records to break down by status yet."
-          }
-        >
-          <StatusDonut data={statusData.filter((s) => s.count > 0)} />
-        </ChartPanel>
-      </div>
+      {/*
+        Charts are not the point of this page.
 
-      <ChartPanel
-        title="Category distribution"
-        description="Reported complaints by category"
-        summary={
-          local.length
-            ? (() => {
-                const top = countByCategory(local)[0];
-                return top
-                  ? `${top.category} leads this barangay with ${top.count} ${top.count === 1 ? "record" : "records"}.`
-                  : "No categories have been reported yet.";
-              })()
-            : "No categories have been reported in this barangay yet."
-        }
-      >
-        <CategoryBarChart data={countByCategory(local)} />
-      </ChartPanel>
+        The three chart panels that used to sit here pushed the register — the
+        actual work: a new complaint to review, a hearing this week — below the
+        fold on every screen. A barangay administrator opens the workspace to see
+        what needs them today, not to read a donut. Descriptions of the same
+        records live on the analytics page.
+      */}
+      {local.length > 0 && (
+        <p className="flex flex-wrap items-center justify-between gap-2 border-y border-border-tint py-2 text-[14px] text-text-muted">
+          <span>Figures cover every record in this barangay.</span>
+          <Link
+            href="/admin/analytics"
+            className="inline-flex min-h-9 items-center gap-1.5 font-medium text-brand-blue hover:underline"
+          >
+            Open analytics
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

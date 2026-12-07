@@ -1,7 +1,6 @@
 import { getSession } from "@/lib/session-server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import Link from "next/link";
 import {
   Building2,
@@ -14,24 +13,13 @@ import {
   FilePlus2,
   Eye,
   Printer,
+  ArrowRight,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
-import { ChartPanel } from "@/components/charts/chart-card";
-import {
-  MonthlyFrequencyChart,
-  CategoryBarChart,
-  BarangayBarChart,
-  StatusDonut,
-  AgeingChart,
-} from "@/components/charts/monthly-chart";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  countByCategory,
-  countByBarangay,
-  monthlyFrequency,
-} from "@/lib/dataset";
+import { countByBarangay } from "@/lib/dataset";
 import { getBarangays, getComplaints, getUsers } from "@/lib/repository";
 import { FirstRunPanel } from "@/components/admin/first-run-panel";
 import { OverviewFilters } from "@/components/admin/overview-filters";
@@ -40,8 +28,6 @@ import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 export const metadata: Metadata = {
   title: "Municipal Overview | BaraAction",
 };
-
-const statusColors = STATUS_CHART_COLORS;
 
 export const dynamic = "force-dynamic";
 
@@ -92,52 +78,11 @@ export default async function MunicipalOverviewPage({
   ).length;
   const resolved = complaints.filter((c) => c.status === "Resolved").length;
   const barangayRows = countByBarangay(complaints, barangays);
-  const categoryData = countByCategory(complaints);
   // A brand-new deployment has nothing to chart. Showing six zeroes over two
   // blank tables reads as a broken page, so the empty case gets a checklist
   // instead and the analytics return on the first real record.
   const isEmptyRegister = allComplaints.length === 0;
   const staffCount = users.filter((u) => u.role !== "resident").length;
-  // Ageing: how long the still-open records have been open. One bucket per
-  // record, so the bars sum to the open count rather than double-counting.
-  const OPEN_STATUSES = [
-    "Submitted",
-    "Under Review",
-    "Reopened",
-    "Assigned",
-    "Hearing Scheduled",
-    "In Progress",
-  ];
-  const today = new Date();
-  const ageing = [
-    { bucket: "0–7 days", count: 0 },
-    { bucket: "8–30 days", count: 0 },
-    { bucket: "31–90 days", count: 0 },
-    { bucket: "Over 90 days", count: 0 },
-  ];
-  for (const c of complaints) {
-    if (!OPEN_STATUSES.includes(c.status)) continue;
-    const filed = new Date(c.dateFiled);
-    if (Number.isNaN(filed.getTime())) continue;
-    const days = Math.floor((today.getTime() - filed.getTime()) / 86_400_000);
-    const i = days <= 7 ? 0 : days <= 30 ? 1 : days <= 90 ? 2 : 3;
-    ageing[i].count += 1;
-  }
-  const openCount = ageing.reduce((sum, b) => sum + b.count, 0);
-  const oldest = ageing[3].count;
-  const ageingSummary =
-    openCount === 0
-      ? "No open records, so there is no backlog to age."
-      : oldest === 0
-        ? `All ${openCount} open records are under 90 days old.`
-        : `${oldest} of ${openCount} open records have been open more than 90 days.`;
-
-  const statusData = Object.entries(statusColors).map(([status, color]) => ({
-    status: status === "Assigned" ? "Assigned (legacy)" : status,
-    color,
-    count: complaints.filter((c) => c.status === status).length,
-  }));
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -182,56 +127,35 @@ export default async function MunicipalOverviewPage({
       )}
 
       {complaints.length > 0 && (
-      <div className="space-y-6">
-      <StatRow>
-        <Stat label="Participating Barangays" value={barangays.length} detail="All active" icon={Building2} accent="navy" />
-        <Stat label="Total Complaints" value={total} detail="Current period" icon={FileText} accent="blue" />
-        <Stat label="Pending Complaints" value={pending} detail="Submitted or under review" icon={Clock3} accent="gold" />
-        <Stat label="In Progress" value={inProgress} detail="Being acted on" icon={Loader} accent="blue" />
-        <Stat label="Resolved Complaints" value={resolved} detail="Completed records" icon={CheckCircle2} accent="green" />
-      </StatRow>
-
-      <div className="grid xl:grid-cols-[1.5fr_1fr] gap-6">
-        <ChartPanel
-          title="Monthly complaint frequency"
-          description="Complaints received by submission channel"
-        >
-          <MonthlyFrequencyChart data={monthlyFrequency(complaints)} />
-        </ChartPanel>
-
-        <ChartPanel
-          title="Complaint status distribution"
-          description="Current status of all recorded complaints"
-        >
-          <StatusDonut data={statusData.filter((s) => s.count > 0)} />
-        </ChartPanel>
-      </div>
-
-      <div className="grid xl:grid-cols-2 gap-6">
-        <ChartPanel
-          title="Backlog ageing"
-          description="How long open records have been open"
-          summary={ageingSummary}
-        >
-          <AgeingChart data={ageing} />
-        </ChartPanel>
-        <ChartPanel
-          title="Complaint distribution by barangay"
-          description="Total complaints per participating barangay"
-        >
-          <BarangayBarChart data={barangayRows.map((r) => ({ barangay: r.barangay, total: r.total }))} />
-        </ChartPanel>
-      </div>
-
-      <ChartPanel
-        title="Most frequently reported categories"
-        description="Complaint volume by category"
-      >
-        <CategoryBarChart data={categoryData} />
-      </ChartPanel>
-      </div>
+        /* Five figures and nothing else. This used to carry six charts as well,
+           which made the overview a second copy of Data Analytics: a person
+           opening the workspace to answer "how much came in this month" had to
+           scroll past a donut, an ageing chart, a per-barangay bar chart and a
+           category chart to reach the register. The charts live on
+           /admin/analytics, which is linked in the header below. */
+        <StatRow>
+          <Stat label="Barangays" value={barangays.length} detail="Participating" icon={Building2} accent="navy" />
+          <Stat label="Total Complaints" value={total} detail="Current period" icon={FileText} accent="blue" />
+          <Stat label="Pending" value={pending} detail="Awaiting review" icon={Clock3} accent="gold" />
+          <Stat label="In Progress" value={inProgress} detail="Being acted on" icon={Loader} accent="blue" />
+          <Stat label="Resolved" value={resolved} detail="Completed" icon={CheckCircle2} accent="green" />
+        </StatRow>
       )}
 
+      {complaints.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border-tint py-2">
+          <p className="text-[14px] text-text-muted">
+            Figures cover the selected period. Charts and breakdowns are in Analytics.
+          </p>
+          <Link
+            href="/admin/analytics"
+            className="inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline"
+          >
+            Open Data Analytics
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
 
       {/* Barangay monitoring table: central element */}
       <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">

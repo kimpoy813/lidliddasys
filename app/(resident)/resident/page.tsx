@@ -83,7 +83,7 @@ export default async function ResidentDashboardPage() {
                 {needsYou.map((c) => (
                   <li key={c.id}>
                     <Link
-                      href={`/resident/complaints/${c.id}`}
+                      href={`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${c.id}`)}`}
                       className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--warning-700)] hover:underline"
                     >
                       {c.trackingNumber}: {c.title}
@@ -207,7 +207,7 @@ export default async function ResidentDashboardPage() {
                       <tr key={c.id}>
                         <td className="tnum whitespace-nowrap font-semibold text-brand-blue">
                           <Link
-                            href={`/resident/complaints/${c.id}`}
+                            href={`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${c.id}`)}`}
                             className="hover:underline"
                           >
                             {c.trackingNumber}
@@ -215,7 +215,7 @@ export default async function ResidentDashboardPage() {
                         </td>
                         <td className="max-w-[300px]">
                           <Link
-                            href={`/resident/complaints/${c.id}`}
+                            href={`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${c.id}`)}`}
                             className="block truncate font-medium text-text-primary hover:underline"
                             title={c.title}
                           >
@@ -242,7 +242,7 @@ export default async function ResidentDashboardPage() {
                         <td className="text-right">
                           <RowActions>
                             <RowActionLink
-                              href={`/resident/complaints/${c.id}`}
+                              href={`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${c.id}`)}`}
                               label={`Open ${c.trackingNumber}`}
                               icon={Eye}
                               tone="primary"
@@ -284,7 +284,7 @@ export default async function ResidentDashboardPage() {
                       {latest?.title ?? "No updates yet"}
                     </p>
                     <Link
-                      href={`/resident/complaints/${c.id}`}
+                      href={`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${c.id}`)}`}
                       className="mt-3 inline-flex min-h-11 items-center gap-1 text-[14px] font-medium text-brand-blue hover:underline"
                     >
                       View details

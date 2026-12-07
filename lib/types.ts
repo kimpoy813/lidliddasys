@@ -11,16 +11,74 @@ export type Role = "super_admin" | "barangay_admin" | "resident";
  * a legacy value kept to faithfully read existing complaints and timelines;
  * it cannot be selected for new status updates.
  */
-export type ComplaintStatus =
-  | "Submitted"
-  | "Under Review"
+/**
+ * The complaint life cycle. Exactly four primary statuses, in the order they
+ * happen: a record is received, reviewed, acted on, and closed out.
+ *
+ * Hearings are *not* statuses. A hearing is an event that happens while a
+ * complaint is `In Progress`; making it a status forced every hearing-bound
+ * complaint off the main four-stage path, which is why the previous model had
+ * nine values. A complaint awaiting a hearing is still `In Progress` — it has a
+ * hearing scheduled against it, which the tracking view shows separately.
+ *
+ * Values written by earlier releases (`Assigned`, `Hearing Scheduled`,
+ * `Closed`, `Rejected`, `Reopened`) are still read so an existing database is
+ * not corrupted, but they are never offered for a new update. `normalizeStatus`
+ * maps each onto one of the four.
+ */
+export type ComplaintStatus = "Submitted" | "Under Review" | "In Progress" | "Resolved";
+
+/** The shipped statuses, in workflow order. The only values a form may offer. */
+export const COMPLAINT_STATUSES: ComplaintStatus[] = [
+  "Submitted",
+  "Under Review",
+  "In Progress",
+  "Resolved",
+];
+
+/**
+ * Statuses that earlier releases stored. Read-only: a database created before
+ * this model still contains them, and a complaint must not vanish because its
+ * status is no longer selectable.
+ */
+export type LegacyComplaintStatus =
   | "Assigned"
   | "Hearing Scheduled"
-  | "In Progress"
-  | "Resolved"
   | "Closed"
   | "Rejected"
   | "Reopened";
+
+export type AnyComplaintStatus = ComplaintStatus | LegacyComplaintStatus;
+
+/**
+ * Maps any stored status onto the four-stage model.
+ *
+ * The legacy values are not noise to be dropped: each carried a real outcome.
+ * `Rejected` and `Closed` both mean the case is finished, so they read as
+ * `Resolved` in the four-stage bar, while the original wording survives in the
+ * timeline entry that recorded it.
+ */
+export function normalizeStatus(status: string): ComplaintStatus {
+  switch (status) {
+    case "Under Review":
+    case "Assigned":
+      return "Under Review";
+    case "In Progress":
+    case "Reopened":
+      return "In Progress";
+    case "Resolved":
+    case "Closed":
+    case "Rejected":
+      return "Resolved";
+    default:
+      return "Submitted";
+  }
+}
+
+/** True when a stored status predates the four-stage model. */
+export function isLegacyStatus(status: string): status is LegacyComplaintStatus {
+  return !COMPLAINT_STATUSES.includes(status as ComplaintStatus);
+}
 
 export type Channel = "Online" | "Walk-in";
 
@@ -71,7 +129,12 @@ export interface User {
 export interface TimelineEntry {
   id: string;
   date: string;
-  status: ComplaintStatus;
+  /**
+   * What was recorded at that moment, verbatim. This is where a legacy value
+   * such as `Rejected` survives: the complaint's own status is normalised to
+   * the four-stage model, but the history still says what was recorded.
+   */
+  status: AnyComplaintStatus;
   title: string;
   description: string;
   actor: string;
@@ -93,6 +156,20 @@ export interface Attachment {
   size: string;
   uploadedAt: string;
   available?: boolean;
+}
+
+/**
+ * One person named in a complaint. Every field except the involvement role is
+ * optional: the spec forbids requiring identification, and a witness is often
+ * a description ("the man who sells fruit outside the market") rather than a
+ * name.
+ */
+export interface PersonInvolved {
+  id: string;
+  name?: string;
+  address?: string;
+  involvement: "Person complained against" | "Witness" | "Other involved person";
+  details?: string;
 }
 
 export interface Complaint {
@@ -122,6 +199,13 @@ export interface Complaint {
    * records names as written on the blotter, not as structured identities.
    */
   personsInvolved?: string;
+  /**
+   * The answer to "does this complaint involve another person or group?".
+   * `undefined` on records filed before the question existed.
+   */
+  involvesOthers?: "Yes" | "No" | "Unknown";
+  /** The structured list, when the answer was Yes. */
+  persons?: PersonInvolved[];
   /** Set when a hearing is called: the date, time, and place on the notice. */
   hearingAt?: string;
   hearingWhere?: string;

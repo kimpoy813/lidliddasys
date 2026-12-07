@@ -5,6 +5,10 @@ import { SignOutButton } from "@/components/ui/sign-out-button";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  CalendarClock,
+  UserRound,
+  ShieldCheck,
+  Tags,
   LayoutDashboard,
   FileText,
   Building2,
@@ -52,6 +56,7 @@ const superAdminNav: NavGroup[] = [
     label: "Complaint Records",
     items: [
       { href: "/admin/complaints", label: "Complaint Management", icon: FileText },
+      { href: "/admin/hearings", label: "Hearing Calendar", icon: CalendarClock },
       { href: "/admin/barangays", label: "Participating Barangays", icon: Building2 },
       { href: "/admin/ordinances", label: "Ordinances", icon: Scale },
     ],
@@ -67,6 +72,9 @@ const superAdminNav: NavGroup[] = [
     label: "Administration",
     items: [
       { href: "/admin/users", label: "User Management", icon: Users },
+      { href: "/admin/residents", label: "Resident Records", icon: UserRound },
+      { href: "/admin/permissions", label: "Access Permissions", icon: ShieldCheck },
+      { href: "/admin/categories", label: "Complaint Categories", icon: Tags },
       { href: "/admin/notifications", label: "Notifications", icon: Bell },
       { href: "/admin/settings", label: "System Settings", icon: Settings },
     ],
@@ -79,6 +87,7 @@ const barangayNav: NavGroup[] = [
     items: [
       { href: "/admin/barangay", label: "Barangay Overview", icon: LayoutDashboard },
       { href: "/admin/complaints", label: "Complaint Records", icon: FileText },
+      { href: "/admin/hearings", label: "Hearing Calendar", icon: CalendarClock },
     ],
   },
   {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession, type SessionUser } from "./session-server";
+import { currentSessionHash, getSession, type SessionUser } from "./session-server";
 
 /**
  * Shared API access rules.
@@ -62,4 +62,38 @@ export function maySeeBarangay(session: SessionUser, barangayId: string): boolea
   if (session.role === "super_admin") return true;
   if (session.role === "barangay_admin") return session.barangayId === barangayId;
   return false;
+}
+
+/* ------------------------------------------------------------------ */
+/* Complaint access verification (spec §5)                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Requires a live access grant for one complaint.
+ *
+ * Every route that renders or mutates an individual complaint must call this.
+ * A staff session is not enough on its own: the spec forbids opening a
+ * complaint without its tracking number, so "I am the barangay administrator"
+ * and "I live in this barangay" are necessary but not sufficient.
+ *
+ * The 403 body is deliberately identical to the 404 body a missing record
+ * produces, so an unauthorised probe cannot tell a real complaint from an
+ * imaginary one.
+ */
+export async function requireComplaintAccess(complaintId: string): Promise<Guarded> {
+  const session = await getSession();
+  if (!session) return { response: unauthenticated() };
+  const sessionHash = await currentSessionHash();
+  if (!sessionHash) return { response: unauthenticated() };
+
+  const { hasGrant } = await import("./complaint-access");
+  if (!(await hasGrant(sessionHash, complaintId))) {
+    return {
+      response: NextResponse.json(
+        { ok: false, error: "Verify the tracking number before opening this complaint." },
+        { status: 403, headers: { "Cache-Control": "no-store, private" } }
+      ),
+    };
+  }
+  return { session };
 }

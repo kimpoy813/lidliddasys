@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -11,8 +11,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PersonsList } from "@/components/complaint/persons-list";
 import { getBarangays, getComplaintById, getResidentComplaintIds } from "@/lib/repository";
-import { getSession } from "@/lib/session-server";
+import { getHearingsForComplaint } from "@/lib/hearings";
+import { formatHearingDate } from "@/lib/hearing-format";
+import { currentSessionHash, getSession } from "@/lib/session-server";
+import { hasGrant } from "@/lib/complaint-access";
 import { Evidence } from "@/components/complaint/evidence";
 import { ResolutionActions } from "@/components/resident/resolution-actions";
 
@@ -36,7 +40,27 @@ export default async function ResidentComplaintDetailPage({
   if (!session || session.role !== "resident") notFound();
   const ownedIds = await getResidentComplaintIds(session.userId);
   if (!complaint || !ownedIds.has(id)) notFound();
+
+  // Spec §5: even the owner must present the tracking number. Owning a record
+  // is what decides whether verification can succeed; it is not a substitute
+  // for verifying, because a shared or left-open device would otherwise expose
+  // every complaint the account holds.
+  const sessionHash = await currentSessionHash();
+  const verified =
+    sessionHash ? await hasGrant(sessionHash, complaint.id) : false;
+  if (!verified) {
+    redirect(`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${id}`)}`);
+  }
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
+
+  // The resident sees the date of the next sitting, and nothing else about it:
+  // internal remarks and attendance notes are working notes, not a notice. The
+  // complaint row's hearing_at is kept in step by the hearings route; this read
+  // makes the line survive a rescheduled hearing.
+  const hearings = await getHearingsForComplaint(complaint.id);
+  const nextHearing = hearings.find(
+    (h) => h.status === "Scheduled" || h.status === "Rescheduled"
+  );
 
   return (
     <div className="max-w-3xl mx-auto space-y-5">
@@ -85,24 +109,13 @@ export default async function ResidentComplaintDetailPage({
           </span>
         </div>
         <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            "Submitted",
-            "Under review",
-            "Hearing",
-            "In progress",
-          ].map((label, index) => {
-            const stageOrder = [
-              "Submitted",
-              "Under Review",
-                "Hearing Scheduled",
-              "In Progress",
-            ];
-            const settled = ["Resolved", "Closed"].includes(complaint.status);
-            const stageIndex = settled
-              ? stageOrder.length
-              : stageOrder.indexOf(complaint.status);
-            const reached = settled || index <= stageIndex;
-            const current = !settled && index === stageIndex;
+          {["Submitted", "Under review", "In progress", "Resolved"].map((label, index) => {
+            const stageOrder = ["Submitted", "Under Review", "In Progress", "Resolved"];
+            // The four stages are the state, so "Resolved" is the fourth step
+            // rather than a step beyond the bar.
+            const stageIndex = stageOrder.indexOf(complaint.status);
+            const reached = index <= stageIndex;
+            const current = index === stageIndex;
             return (
               <li key={label} className="flex items-start gap-2.5 sm:block">
                 <span
@@ -143,20 +156,14 @@ export default async function ResidentComplaintDetailPage({
           </p>
           <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
             {complaint.status === "Resolved"
-              ? "Confirm whether the concern was fixed. If it is still there, reopen the complaint and the barangay will review it again."
-              : complaint.status === "Closed"
-                ? "This complaint is closed. If the concern returns, file a new complaint or contact your barangay office."
-                : complaint.status === "Rejected"
-                  ? "The complaint was not accepted. The reason is shown on this page. Contact the barangay office if you need clarification."
-                  : complaint.status === "Submitted"
-                    ? "The barangay will review the details, usually within a few working days."
-                    : complaint.status === "Under Review"
-                      ? "The barangay will confirm the details and decide who handles the case."
-                      : complaint.status === "Assigned"
-                        ? "This complaint has a legacy status. Contact your barangay office for an update."
-                        : complaint.status === "Hearing Scheduled"
-                          ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
-                          : "Work is underway. A resolution will be recorded once the concern is addressed."}
+              ? "The concern has been addressed. The resolution and the actions taken are recorded below."
+              : complaint.status === "Submitted"
+                ? "The barangay will review the details, usually within a few working days."
+                : complaint.status === "Under Review"
+                  ? "The barangay is validating the details and deciding the next step."
+                  : complaint.hearingAt
+                    ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
+                    : "Work is underway. A resolution will be recorded once the concern is addressed."}
           </p>
         </div>
       </section>
@@ -214,17 +221,12 @@ export default async function ResidentComplaintDetailPage({
               {complaint.updatedAt}
             </dd>
           </div>
-          {complaint.personsInvolved && (
+          {(complaint.persons?.length || complaint.involvesOthers || complaint.personsInvolved) && (
             <div className="sm:col-span-2">
-              <dt className="text-[12.5px] font-medium text-text-muted">
-                Persons involved
-              </dt>
-              <dd className="mt-1 whitespace-pre-wrap text-[14px] text-text-primary">
-                {complaint.personsInvolved}
-              </dd>
+              <PersonsList complaint={complaint} tone="quiet" />
             </div>
           )}
-          {complaint.status === "Hearing Scheduled" && complaint.hearingAt && (
+          {complaint.hearingAt && (
             <div className="sm:col-span-2">
               <dt className="text-[12.5px] font-medium text-text-muted">
                 Hearing
@@ -234,6 +236,12 @@ export default async function ResidentComplaintDetailPage({
                 {" · "}
                 {complaint.hearingWhere ?? "Barangay Hall"}
               </dd>
+              {nextHearing && (
+                <p className="mt-1 text-[13px] text-text-secondary">
+                  Scheduled for {formatHearingDate(nextHearing.hearingAt)}. Bring
+                  the acknowledgment slip with the tracking number.
+                </p>
+              )}
             </div>
           )}
         </dl>

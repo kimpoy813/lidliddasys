@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/public-sans";
 import "./globals.css";
 import { InstallProvider } from "@/components/pwa/install-provider";
 

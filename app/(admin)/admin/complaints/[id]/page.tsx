@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
   Printer,
@@ -12,12 +12,16 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PersonsList } from "@/components/complaint/persons-list";
 import { Marker } from "@/components/ui/page";
 import { complaintsReadFaulty, getBarangays, getComplaintById } from "@/lib/repository";
+import { getHearingsForComplaint } from "@/lib/hearings";
+import { HearingPanel } from "@/components/complaint/hearing-panel";
 import { Evidence } from "@/components/complaint/evidence";
 import { LegacyAccess } from "@/components/admin/legacy-access";
 import { ComplaintActions } from "@/components/complaint/complaint-actions";
-import { getSession } from "@/lib/session-server";
+import { currentSessionHash, getSession } from "@/lib/session-server";
+import { hasGrant } from "@/lib/complaint-access";
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
@@ -78,10 +82,11 @@ export default async function ComplaintDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [complaint, barangays, session] = await Promise.all([
+  const [complaint, barangays, session, hearings] = await Promise.all([
     getComplaintById(id),
     getBarangays(),
     getSession(),
+    getHearingsForComplaint(id),
   ]);
 
   // "Not found" must mean the record does not exist. When the read itself
@@ -94,6 +99,22 @@ export default async function ComplaintDetailsPage({
     );
   }
   if (!complaint) notFound();
+
+  // Spec §5: no individual complaint may be viewed without its tracking
+  // number, for any role. The role and barangay checks below are still made —
+  // they decide *which* complaints a person is allowed to verify — but they are
+  // not sufficient, so a live grant is required before a single field renders.
+  //
+  // A session without a grant is sent to the verification page rather than told
+  // "not found": the complaint may well exist, and the person may well be
+  // entitled to it. Sending them to verify is both honest and the only way
+  // through.
+  const sessionHash = await currentSessionHash();
+  const verified =
+    session && sessionHash ? await hasGrant(sessionHash, complaint.id) : false;
+  if (!verified) {
+    redirect(`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${id}`)}`);
+  }
 
   // A barangay administrator's workspace is one barangay. The register and the
   // API already enforced that; this page did not, so guessing a complaint id in
@@ -210,14 +231,9 @@ export default async function ComplaintDetailsPage({
               out entirely when nobody was named, rather than printing "None
               provided" on every street-lighting record.
             */}
-            {complaint.personsInvolved && (
+            {(complaint.persons?.length || complaint.involvesOthers || complaint.personsInvolved) && (
               <div className="mt-4 rounded-md border border-border bg-[#F9FAFB] px-4 py-3">
-                <p className="text-[12.5px] font-medium text-text-muted">
-                  Persons involved
-                </p>
-                <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-text-primary">
-                  {complaint.personsInvolved}
-                </p>
+                <PersonsList complaint={complaint} tone="quiet" />
               </div>
             )}
           </Section>
@@ -228,33 +244,18 @@ export default async function ComplaintDetailsPage({
             line in the case sidebar. The date is the thing both parties need;
             it should not be something a clerk reads out of a timeline entry.
           */}
-          {complaint.status === "Hearing Scheduled" && complaint.hearingAt && (
-            <Section
-              title="Hearing called"
-              description="Both parties are asked to appear before the barangay"
-            >
-              <div className="rounded-md border border-[var(--tint-300)] bg-tint-25 px-4 py-3.5">
-                <dl className="grid gap-4 sm:grid-cols-[1fr_1fr_auto]">
-                  <Field label="Date and time" value={complaint.hearingAt} mono />
-                  <Field label="Venue" value={complaint.hearingWhere ?? "Barangay Hall"} />
-                  <div>
-                    <dt className="text-[12.5px] font-medium text-text-muted">
-                      Parties
-                    </dt>
-                    <dd className="mt-1 text-[14px] text-text-primary">
-                      Complainant
-                      {complaint.personsInvolved ? ", and the persons named above" : ""}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-3 border-t border-border-tint pt-3 text-[14px] leading-relaxed text-text-secondary">
-                  Record what happened at the hearing in Documented actions, then
-                  set the outcome: Resolved if the parties agreed, or In Progress
-                  if the barangay has to act on the settlement.
-                </p>
-              </div>
-            </Section>
-          )}
+          {/*
+            Hearings (spec §7). A real list rather than the single "date called"
+            line this page used to print: the barangay often needs a second
+            sitting, and a cancelled hearing must stay visible as cancelled
+            instead of being erased.
+          */}
+          <Section
+            title="Hearings"
+            description="Scheduled sittings of this case, and what came of them"
+          >
+            <HearingPanel complaintId={complaint.id} hearings={hearings} />
+          </Section>
 
           <div id="supporting-evidence" tabIndex={-1} className="scroll-mt-6">
             <Section title="Evidence attachments" description="Files related to this complaint">

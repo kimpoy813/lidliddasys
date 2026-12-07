@@ -118,7 +118,10 @@ export function Checkbox({
       <input
         id={id}
         type="checkbox"
-        className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer sm:h-4 sm:w-4 rounded-[4px] border-border-strong accent-[var(--accent-600)]"
+        // The checkbox is a control, not an icon beside text: `self-start` keeps
+        // it on the first line without a fixed pixel nudge that breaks when the
+        // label wraps to three lines.
+        className="h-5 w-5 shrink-0 cursor-pointer self-start sm:h-4 sm:w-4 rounded-[4px] border-border-strong accent-[var(--accent-600)]"
         {...props}
       />
       <span>

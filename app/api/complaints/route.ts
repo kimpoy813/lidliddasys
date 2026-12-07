@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { allocateTrackingNumber } from "@/lib/tracking";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { getCategoryNames } from "@/lib/config";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
 import { getSession } from "@/lib/session-server";
@@ -74,14 +76,18 @@ interface ComplaintPayload {
   landmark?: string;
   /** The other people named in the complaint: the subject, and any witnesses. */
   personsInvolved?: string;
+  /** The Yes/No/Unknown answer to whether anyone else is involved. */
+  involvesOthers?: "Yes" | "No" | "Unknown";
+  /** The structured list, sent when the answer is Yes. */
+  persons?: Array<{
+    name?: string;
+    address?: string;
+    involvement?: string;
+    details?: string;
+  }>;
   priority?: string;
   channel?: "Online" | "Walk-in";
   attachments?: string[];
-}
-
-/** The number is also a public lookup secret; never use a sequence. */
-function newTrackingNumber(): string {
-  return `BA-${new Date().getFullYear()}-${randomBytes(16).toString("hex").toUpperCase()}`;
 }
 
 export async function POST(request: Request) {
@@ -103,6 +109,20 @@ export async function POST(request: Request) {
   if (missing.length) {
     return NextResponse.json(
       { ok: false, error: `Missing required fields: ${missing.join(", ")}` },
+      { status: 400 }
+    );
+  }
+
+  // The category must be one the municipal office currently offers. A form left
+  // open overnight after a category was switched off would otherwise file a
+  // record the reports cannot group.
+  const knownCategories = await getCategoryNames();
+  if (!knownCategories.includes(String(body.category))) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "That category is not available. Reload the form and choose again.",
+      },
       { status: 400 }
     );
   }
@@ -199,9 +219,37 @@ export async function POST(request: Request) {
     );
   }
 
+  // Persons involved are optional, but their shape is not: reject anything that
+  // would not fit the table rather than silently dropping a name the
+  // complainant took the trouble to type.
+  const INVOLVEMENTS = ["Person complained against", "Witness", "Other involved person"] as const;
+  if (body.involvesOthers !== undefined && !["Yes", "No", "Unknown"].includes(body.involvesOthers)) {
+    return NextResponse.json({ ok: false, error: "Choose Yes, No, or Unknown for persons involved." }, { status: 400 });
+  }
+  if (body.persons !== undefined && !Array.isArray(body.persons)) {
+    return NextResponse.json({ ok: false, error: "Persons involved must be a list." }, { status: 400 });
+  }
+  if (Array.isArray(body.persons) && body.persons.length > 20) {
+    return NextResponse.json({ ok: false, error: "A complaint can name up to 20 people." }, { status: 400 });
+  }
+  const persons = (body.persons ?? []).map((person) => ({
+    name: (person.name ?? "").trim().slice(0, 160),
+    address: (person.address ?? "").trim().slice(0, 240),
+    involvement: INVOLVEMENTS.includes(person.involvement as (typeof INVOLVEMENTS)[number])
+      ? (person.involvement as string)
+      : "Person complained against",
+    details: (person.details ?? "").trim().slice(0, 400),
+  }));
+
   try {
     const sql = getSql()!;
-    const trackingNumber = newTrackingNumber();
+    // The number is also a lookup secret: cryptographically random, drawn from
+    // an alphabet with no O/0 or I/1, and checked against the table so a
+    // collision can never surface as a duplicate record.
+    const trackingNumber = await allocateTrackingNumber(async (candidate) => {
+      const clash = await sql`SELECT 1 FROM complaints WHERE tracking_number = ${candidate} LIMIT 1`;
+      return clash.length > 0;
+    });
     const id = `cmp-${randomUUID()}`;
     const today = new Date().toISOString().slice(0, 10);
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
@@ -225,13 +273,14 @@ export async function POST(request: Request) {
           id, tracking_number, public_tracking_enabled, title, category, status, channel, date_filed,
           updated_at, barangay_id, complainant_name, complainant_contact,
           complainant_address, description, incident_date, incident_location,
-          landmark, persons_involved, priority, is_anonymous, resident_user_id
+          landmark, persons_involved, involves_others, priority, is_anonymous, resident_user_id
         ) VALUES (
           ${id}, ${trackingNumber}, TRUE, ${body.title}, ${body.category}, 'Submitted',
           ${channel}, ${today}, ${today}, ${body.barangayId}, ${complainantName},
           ${anonymous ? "Not provided" : body.contact}, ${anonymous ? "Not provided" : body.address},
           ${body.description}, ${body.incidentDate || null}, ${incidentLocation}, ${body.landmark ?? null},
-          ${body.personsInvolved?.trim() || null}, ${body.priority ?? "Normal"}, ${anonymous},
+          ${body.personsInvolved?.trim() || null}, ${body.involvesOthers ?? null},
+          ${body.priority ?? "Normal"}, ${anonymous},
           ${channel === "Online" && session?.role === "resident" ? session.userId : null}
         ) RETURNING id, tracking_number, barangay_id
       ), timeline AS (
@@ -261,6 +310,21 @@ export async function POST(request: Request) {
       SELECT id, tracking_number FROM created
     `) as Array<{ id: string; tracking_number: string }>;
     if (!stored.length) throw new Error("Complaint could not be confirmed.");
+
+    // Each person in its own row, so the barangay can read, filter and print the
+    // list as data rather than parsing one free-text blob. Failure here rolls
+    // back the filing, because a complaint that silently lost the people it
+    // named is worse than one that was not filed at all.
+    for (const person of persons) {
+      if (!person.name && !person.address && !person.details) continue;
+      await sql`
+        INSERT INTO complaint_persons (id, complaint_id, name, address, involvement, details)
+        VALUES (
+          ${`per-${randomUUID()}`}, ${stored[0].id},
+          ${person.name || null}, ${person.address || null},
+          ${person.involvement}, ${person.details || null}
+        )`;
+    }
 
     return NextResponse.json({
       ok: true,

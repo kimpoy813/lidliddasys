@@ -51,14 +51,11 @@ export default async function BarangayOverviewPage() {
   const barangayName = barangay?.name ?? "your barangay";
   const newComplaints = local.filter((c) => c.status === "Submitted");
   const underReview = local.filter((c) => c.status === "Under Review");
-  const scheduled = local.filter((c) => c.status === "Hearing Scheduled");
+  // Hearings are counted from the hearing fields, not from a status: a
+  // complaint awaiting a hearing is still "In Progress" in the four-stage model.
+  const scheduled = local.filter((c) => Boolean(c.hearingAt));
   const inProgress = local.filter((c) => c.status === "In Progress");
-  // "Resolved" and "Closed" are both finished work: a closed case needed no
-  // further action, and counting only the first left a card that read 0 while
-  // the register showed finished records.
-  const resolved = local.filter(
-    (c) => c.status === "Resolved" || c.status === "Closed"
-  );
+  const resolved = local.filter((c) => c.status === "Resolved");
   const hearings = local
     .filter((c) => Boolean(c.hearingAt))
     .sort((a, b) => (a.hearingAt ?? "").localeCompare(b.hearingAt ?? ""))
@@ -149,7 +146,7 @@ export default async function BarangayOverviewPage() {
                 {attention.map((c) => (
                   <tr key={c.id}>
                     <td className="tnum font-medium text-brand-blue">
-                      <Link href={`/admin/complaints/${c.id}`} className="hover:underline">
+                      <Link href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`} className="hover:underline">
                         {c.trackingNumber}
                       </Link>
                     </td>
@@ -163,7 +160,7 @@ export default async function BarangayOverviewPage() {
                     <td className="text-right">
                       <RowActions>
                         <RowActionLink
-                          href={`/admin/complaints/${c.id}`}
+                          href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`}
                           label={`Open ${c.trackingNumber}`}
                           icon={Eye}
                           tone="primary"
@@ -217,7 +214,7 @@ export default async function BarangayOverviewPage() {
                       {entry.description}
                     </p>
                     <p className="mt-1 text-[12.5px] text-text-muted">
-                      <Link href={`/admin/complaints/${entry.complaintId}`} className="tnum text-brand-blue hover:underline">
+                      <Link href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${entry.complaintId}`)}`} className="tnum text-brand-blue hover:underline">
                         {entry.trackingNumber}
                       </Link>{" "}
                       · {entry.actor} ({entry.actorRole})
@@ -252,7 +249,7 @@ export default async function BarangayOverviewPage() {
                 <li key={c.id} className="px-5 py-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <Link
-                      href={`/admin/complaints/${c.id}`}
+                      href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`}
                       className="tnum text-[13px] font-medium text-brand-blue hover:underline"
                     >
                       {c.trackingNumber}

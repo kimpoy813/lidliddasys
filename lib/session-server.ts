@@ -66,6 +66,19 @@ export async function createSession(user: SessionUser): Promise<void> {
   );
 }
 
+/**
+ * The digest of the current session cookie, or null.
+ *
+ * Access grants are keyed to this rather than to the user id, so two sessions
+ * of the same account (a clerk's desktop and their phone) do not share a grant:
+ * verifying a complaint on one device must not unlock it on the other.
+ */
+export async function currentSessionHash(): Promise<string | null> {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  return token ? sessionDigest(token) : null;
+}
+
 /** Resolves the signed-in user, or null. Touches the database only when needed. */
 export async function getSession(): Promise<SessionUser | null> {
   if (!isDatabaseConfigured()) return null;

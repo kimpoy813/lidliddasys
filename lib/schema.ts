@@ -121,6 +121,121 @@ export const schemaStatements: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_actions_complaint ON actions_taken(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_attachments_complaint ON attachments(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_trail(timestamp DESC)`,
+  // --- Configuration (spec §8, §9) ---------------------------------------
+  //
+  // Two tables an administrator edits, so the municipality can add a category
+  // or narrow a role's reach without a deployment.
+  //
+  // `complaint_categories` is deliberately *not* a foreign key target from
+  // complaints: a record keeps the category name it was filed under, so renaming
+  // a category in 2027 does not rewrite what 400 complaints said in 2026. The
+  // table governs what can be *chosen*, and the register groups by the stored
+  // text.
+  //
+  // `access_permissions` is a role capability matrix, not per-person grants:
+  // the spec forbids extra roles and departmental routing, so the only sensible
+  // thing to configure is what each of the three roles may do.
+  `CREATE TABLE IF NOT EXISTS complaint_categories (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    description TEXT,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS access_permissions (
+    role TEXT NOT NULL,
+    capability TEXT NOT NULL,
+    allowed BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_by TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (role, capability)
+  )`,
+
+  // --- Hearings (spec §7) -----------------------------------------------
+  //
+  // A hearing is an event, not a status. The complaint's status still moves
+  // through the four spec stages; a hearing has its own life (Scheduled →
+  // Rescheduled / Conducted / Cancelled) and a complaint may hold several over
+  // time. Keeping them in their own table is what makes "additional hearings"
+  // and the calendar possible without inventing a fifth complaint status.
+  //
+  // `hearing_at` is a real timestamp so the conflict check can compare ranges;
+  // the legacy TEXT column on `complaints` remains for the one-line summary the
+  // register prints.
+  `CREATE TABLE IF NOT EXISTS hearings (
+    id TEXT PRIMARY KEY,
+    complaint_id TEXT NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    barangay_id TEXT NOT NULL REFERENCES barangays(id),
+    status TEXT NOT NULL DEFAULT 'Scheduled',
+    hearing_at TIMESTAMPTZ NOT NULL,
+    duration_minutes INTEGER NOT NULL DEFAULT 60,
+    venue TEXT NOT NULL,
+    purpose TEXT NOT NULL,
+    attendees TEXT,
+    remarks TEXT,
+    outcome TEXT,
+    attendance_note TEXT,
+    rescheduled_from_id TEXT,
+    cancellation_reason TEXT,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_hearings_complaint ON hearings(complaint_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_hearings_schedule ON hearings(barangay_id, hearing_at)`,
+
+  // --- Persons involved (spec §3) --------------------------------------
+  //
+  // A complaint may name several people, each with a name, an address, an
+  // involvement role and a note. All four fields are optional: the spec forbids
+  // requiring identification, and a witness is often a description rather than
+  // a name.
+  //
+  // `involvement_answer` records the Yes/No/Unknown answer itself, because
+  // "no other person involved" and "not known whether anyone else was
+  // involved" are different facts about a case and neither is an empty list.
+  `CREATE TABLE IF NOT EXISTS complaint_persons (
+    id TEXT PRIMARY KEY,
+    complaint_id TEXT NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    name TEXT,
+    address TEXT,
+    involvement TEXT NOT NULL DEFAULT 'Person complained against',
+    details TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_persons_complaint ON complaint_persons(complaint_id)`,
+
+  // --- Complaint access verification (spec §5) -------------------------
+  //
+  // A grant is the only thing that unlocks an individual complaint. It is
+  // session-bound (the session cookie's digest), complaint-specific, and
+  // expires, so possession of a tracking number alone never becomes standing
+  // access and a copied cookie cannot be paired with a stolen grant.
+  `CREATE TABLE IF NOT EXISTS complaint_access_grants (
+    id TEXT PRIMARY KEY,
+    session_hash TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    complaint_id TEXT NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL DEFAULT 'view',
+    granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    UNIQUE (session_hash, complaint_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_grants_session ON complaint_access_grants(session_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_grants_expiry ON complaint_access_grants(expires_at)`,
+
+  // Failed-attempt monitoring. Counted per user, not per IP: a shared barangay
+  // terminal has one address for every clerk.
+  `CREATE TABLE IF NOT EXISTS complaint_verification_attempts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    attempted TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    succeeded BOOLEAN NOT NULL DEFAULT FALSE
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_attempts_user ON complaint_verification_attempts(user_id, created_at DESC)`,
+
   `CREATE TABLE IF NOT EXISTS user_sessions (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -208,6 +323,9 @@ const migrations = [
   // the notice is printed from; persons_involved is what the barangay reads
   // before a hearing to know who to summon.
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS persons_involved TEXT`,
+  // The Yes/No/Unknown answer. NULL on older rows means "not recorded"; the
+  // form writes all three values explicitly for new complaints.
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS involves_others TEXT`,
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS hearing_at TEXT`,
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS hearing_where TEXT`,
 
@@ -253,6 +371,7 @@ const requiredColumns: Array<{ table: string; column: string }> = [
   { table: "complaints", column: "resolution" },
   { table: "complaints", column: "rejection_reason" },
   { table: "complaints", column: "persons_involved" },
+  { table: "complaints", column: "involves_others" },
   { table: "complaints", column: "hearing_at" },
   { table: "complaints", column: "hearing_where" },
   { table: "attachments", column: "content" },
@@ -358,5 +477,6 @@ export async function dropSchema(): Promise<void> {
   if (!sql) throw new Error("DATABASE_URL is not configured");
   await sql.query(`DROP TABLE IF EXISTS
     user_sessions, ordinances, audit_trail, notifications, timeline_entries,
+    access_permissions, complaint_categories, hearings, complaint_persons, complaint_access_grants, complaint_verification_attempts,
     actions_taken, attachments, complaints, users, personnel, barangays CASCADE`);
 }

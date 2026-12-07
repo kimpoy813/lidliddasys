@@ -84,7 +84,7 @@ export default async function PrintReportPage({
   const categoryData = countByCategory(complaints);
   const total = complaints.length;
   const resolved = complaints.filter((c) => c.status === "Resolved").length;
-  const closed = complaints.filter((c) => c.status === "Closed").length;
+  const closed = 0;
   const pending = complaints.filter((c) =>
     ["Submitted", "Under Review", "Reopened"].includes(c.status)
   ).length;

@@ -46,6 +46,7 @@ function mapComplaint(row: Record<string, unknown>): Complaint {
     incidentLocation: row.incident_location as string,
     landmark: (row.landmark as string) ?? undefined,
     personsInvolved: (row.persons_involved as string) ?? undefined,
+    involvesOthers: (row.involves_others as Complaint["involvesOthers"]) ?? undefined,
     hearingAt: (row.hearing_at as string) ?? undefined,
     hearingWhere: (row.hearing_where as string) ?? undefined,
     assignedTo: (row.assigned_to as string) ?? undefined,
@@ -333,7 +334,43 @@ export async function getComplaints(filter: { id?: string; barangayId?: string; 
 
 export async function getComplaintById(id: string): Promise<Complaint | undefined> {
   const all = await getComplaints({ id, strict: true });
-  return all[0];
+  const complaint = all[0];
+  if (!complaint) return undefined;
+
+  // The structured persons list is read only for a single record. The register
+  // never needs it, and joining it into a list query would multiply rows for
+  // every complaint that names three people.
+  const sql = getSql();
+  if (sql) {
+    try {
+      const rows = (await sql`
+        SELECT id, name, address, involvement, details
+        FROM complaint_persons WHERE complaint_id = ${id}
+        ORDER BY created_at ASC, id ASC`) as Array<{
+        id: string;
+        name: string | null;
+        address: string | null;
+        involvement: string;
+        details: string | null;
+      }>;
+      complaint.persons = rows.map((row) => ({
+        id: String(row.id),
+        name: row.name ?? undefined,
+        address: row.address ?? undefined,
+        involvement: row.involvement as Complaint["persons"] extends (infer P)[] | undefined
+          ? P extends { involvement: infer I }
+            ? I
+            : never
+          : never,
+        details: row.details ?? undefined,
+      }));
+    } catch {
+      // A deployment that has not run the upgrade yet has no such table; the
+      // record still renders, just without the list.
+      complaint.persons = undefined;
+    }
+  }
+  return complaint;
 }
 
 export async function getComplaintByTracking(trackingNumber: string): Promise<Complaint | undefined> {
@@ -422,6 +459,34 @@ export async function getResidentComplaintIds(userId: string): Promise<Set<strin
     console.error("Reading resident complaint ownership failed:", error);
     throw new Error("Complaint ownership could not be read.");
   }
+}
+
+/**
+ * How many complaints each resident account has filed.
+ *
+ * One grouped query rather than one per resident: the resident records page
+ * lists every account, and a query per row is the classic way to make a page
+ * that is fine with five residents and unusable with five hundred.
+ */
+export async function getResidentComplaintCounts(): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if ((await readState()) !== "live") return counts;
+  try {
+    const sql = getSql()!;
+    const rows = await sql`
+      SELECT resident_user_id, COUNT(*)::int AS n
+        FROM complaints
+       WHERE resident_user_id IS NOT NULL
+       GROUP BY resident_user_id`;
+    for (const row of rows) {
+      counts.set(String(row.resident_user_id), Number(row.n) || 0);
+    }
+  } catch (error) {
+    // A count that cannot be read is not a reason to hide the accounts: the
+    // page shows them with no figure rather than failing.
+    console.error("Reading resident complaint counts failed:", error);
+  }
+  return counts;
 }
 
 /** A bounded, scoped register read. Search, counts, sorting, and paging happen in PostgreSQL. */

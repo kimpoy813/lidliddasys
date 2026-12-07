@@ -1,22 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { maySeeBarangay, requireStaff } from "@/lib/api-guard";
-import type { ComplaintStatus } from "@/lib/types";
+import { maySeeBarangay, requireComplaintAccess, requireStaff } from "@/lib/api-guard";
+import { COMPLAINT_STATUSES, type ComplaintStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-/** Every state a complaint can be moved to. An unknown string is refused. */
-const STATUSES: ComplaintStatus[] = [
-  "Submitted",
-  "Under Review",
-  "Hearing Scheduled",
-  "In Progress",
-  "Resolved",
-  "Closed",
-  "Rejected",
-  "Reopened",
-];
+/**
+ * Every state a complaint can be moved to. An unknown string is refused.
+ *
+ * Exactly four, per the thesis scope. A hearing is an event recorded against an
+ * `In Progress` complaint, not a fifth stage — see the hearing action below.
+ */
+const STATUSES: ComplaintStatus[] = COMPLAINT_STATUSES;
 
 interface UpdatePayload {
   action: "status" | "hearing";
@@ -88,6 +84,12 @@ export async function POST(
     const sql = getSql()!;
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
     const today = new Date().toISOString().slice(0, 10);
+
+    // Spec §5: an individual complaint is never available without its tracking
+    // number, for any role. The session proves who is asking; the grant proves
+    // the number was verified for this complaint on this session.
+    const access = await requireComplaintAccess(id);
+    if ("response" in access) return access.response;
 
     const existing = (await sql`
       SELECT tracking_number, barangay_id FROM complaints WHERE id = ${id}

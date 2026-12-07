@@ -14,9 +14,15 @@ import {
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconRow } from "@/components/ui/page";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
 import type { Barangay } from "@/lib/types";
+import {
+  PersonsInvolved,
+  type InvolvementAnswer,
+  type PersonInvolved,
+} from "@/components/complaint/persons-involved";
 import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
 
@@ -51,7 +57,6 @@ type FormState = {
   barangayId: string;
   location: string;
   landmark: string;
-  personsInvolved: string;
   priority: string;
 };
 
@@ -84,6 +89,12 @@ export function ComplaintForm(props: {
   walkInBarangayId?: string;
   /** Pre-selected but still editable (the municipal office). */
   defaultBarangayId?: string;
+  /**
+   * The category names currently offered, read from the configuration table by
+   * the page. Optional so an older caller keeps the built-in list rather than
+   * rendering an empty select.
+   */
+  categories?: string[];
 }) {
   const pathname = usePathname();
   return <ComplaintFormState key={pathname} {...props} />;
@@ -96,6 +107,7 @@ function ComplaintFormState({
   backLabel = "Back to My Complaints",
   walkInBarangayId,
   defaultBarangayId,
+  categories: configuredCategories,
 }: {
   /** Participating barangays, loaded live by the page that renders the form. */
   barangays: Barangay[];
@@ -104,6 +116,7 @@ function ComplaintFormState({
   backLabel?: string;
   walkInBarangayId?: string;
   defaultBarangayId?: string;
+  categories?: string[];
 }) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
@@ -131,9 +144,13 @@ function ComplaintFormState({
     barangayId: walkInBarangayId ?? defaultBarangayId ?? "",
     location: "",
     landmark: "",
-    personsInvolved: "",
     priority: "Normal",
   });
+  // The persons-involved answer and its list live outside FormState because
+  // they are a list, not a field: keeping them beside the flat state avoids
+  // spreading and re-keying the whole form on every keystroke in a name box.
+  const [involvesOthers, setInvolvesOthers] = useState<InvolvementAnswer>("No");
+  const [persons, setPersons] = useState<PersonInvolved[]>([]);
 
   /**
    * The barangay this form records for, when it is fixed.
@@ -273,7 +290,30 @@ function ComplaintFormState({
           barangayId: form.barangayId,
           location: composedLocation,
           landmark: form.landmark,
-          personsInvolved: form.personsInvolved,
+          // Kept as a readable summary for search, the printed slip, and any
+          // consumer that predates the structured table. The structured rows
+          // are the source of truth.
+          personsInvolved:
+            involvesOthers === "Yes"
+              ? persons
+                  .map((person) =>
+                    [person.name, person.address, person.involvement, person.details]
+                      .filter(Boolean)
+                      .join(" — "),
+                  )
+                  .filter(Boolean)
+                  .join("\n")
+              : "",
+          involvesOthers,
+          persons:
+            involvesOthers === "Yes"
+              ? persons.map(({ name, address, involvement, details }) => ({
+                  name,
+                  address,
+                  involvement,
+                  details,
+                }))
+              : [],
           priority: form.priority,
           channel: mode === "walk-in" ? "Walk-in" : "Online",
         }),
@@ -355,14 +395,25 @@ function ComplaintFormState({
                 !savedId
                   ? "/track"
                   : mode === "walk-in"
-                    ? `/admin/complaints/${savedId}`
+                    ? `/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${savedId}`)}`
                     : `/resident/complaints/${savedId}`
               }
               className="inline-flex min-h-10 items-center justify-center rounded-md border border-primary bg-primary px-4 text-[14px] font-medium text-white hover:bg-primary-hover"
             >
               View complaint status
             </Link>
-            <Link href={savedId ? `/print/complaint?id=${savedId}` : "/track"} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
+            <Link
+              href={
+                savedId
+                  ? mode === "walk-in"
+                    ? `/print/complaint?id=${savedId}`
+                    : `/resident/verify?next=${encodeURIComponent(`/print/complaint?id=${savedId}`)}`
+                  : "/track"
+              }
+            /* A resident's acknowledgment is unlocked by the tracking number
+               they were just given, so they are sent through verification with
+               the number already on screen. Staff printing a walk-in form are
+               already inside a verified workspace. */ className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
               <Printer size={16} aria-hidden="true" /> Print acknowledgment
             </Link>
             <Link href="/track" className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
@@ -564,7 +615,7 @@ function ComplaintFormState({
                   aria-invalid={errors.some((e) => e.field === "category")}
                 >
                   <option value="">Select a category</option>
-                  {categories.map((c) => (
+                  {(configuredCategories?.length ? configuredCategories : categories).map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -737,25 +788,12 @@ function ComplaintFormState({
                 do not need it, and requiring it would put a name-shaped hole in
                 every street-lighting complaint.
               */}
-              <div>
-                <Label htmlFor="personsInvolved" optional>
-                  Persons involved
-                </Label>
-                <Textarea
-                  id="personsInvolved"
-                  value={form.personsInvolved}
-                  onChange={(e) => update("personsInvolved", e.target.value)}
-                  aria-describedby="personsInvolved-hint"
-                  rows={3}
-                  placeholder="For example: the person complained about, and any witnesses. One name per line."
-                />
-                <FieldHint>
-                  <span id="personsInvolved-hint">
-                    Optional. Add this when the complaint is about a person&apos;s
-                    conduct, so the barangay knows who to call to a hearing
-                  </span>
-                </FieldHint>
-              </div>
+              <PersonsInvolved
+                answer={involvesOthers}
+                onAnswerChange={setInvolvesOthers}
+                people={persons}
+                onChange={setPersons}
+              />
 
               <fieldset>
                 <legend className="mb-2 block text-[15px] font-semibold text-text-primary">
@@ -820,14 +858,13 @@ function ComplaintFormState({
 
           {step === 3 && (
             <>
-              <div className="flex items-start gap-3 rounded-md border border-[var(--info-200)] bg-info-50 p-4">
-                <Info size={20} className="mt-0.5 shrink-0 text-info-700" aria-hidden="true" />
-                <div>
+              <div className="rounded-md border border-[var(--info-200)] bg-info-50 p-4">
+                <IconRow icon={<Info size={18} aria-hidden="true" className="text-info-700" />}>
                   <h3 className="font-semibold text-text-primary">Share evidence with your barangay</h3>
                   <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
                     After submitting, open the complaint to add optional JPEG, PNG, or PDF files (up to 2 MB each). You can also bring evidence to your barangay office.
                   </p>
-                </div>
+                </IconRow>
               </div>
 
               {outstanding.length > 0 && (
@@ -878,7 +915,21 @@ function ComplaintFormState({
                   {
                     step: 2,
                     label: "Persons involved",
-                    value: form.personsInvolved || "None named",
+                    value:
+                      involvesOthers === "No"
+                        ? "No other person involved"
+                        : involvesOthers === "Unknown"
+                          ? "Not known yet"
+                          : persons.length
+                            ? persons
+                                .map(
+                                  (person, index) =>
+                                    `${index + 1}. ${person.name || "Unnamed"}${
+                                      person.involvement ? ` — ${person.involvement}` : ""
+                                    }`,
+                                )
+                                .join("; ")
+                            : "Yes, but no names given yet",
                   },
                   { step: 2, label: "Urgency", value: form.priority },
                 ].map((row) => (

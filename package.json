@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "dev:pg": "BARAACTION_PG_STUB=1 next dev --webpack"
+    "dev:pg": "BARAACTION_PG_STUB=1 next dev --webpack",
+    "schema:export": "node scripts/export-schema.mjs"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",

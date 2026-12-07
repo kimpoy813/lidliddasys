@@ -82,6 +82,27 @@ hardware before rollout.
 - Password recovery is not implemented; the existing recovery page is pending
   replacement. Do not rely on it to send email.
 
+## Schema artifact and deployment
+
+`db/schema.sql` is the complete DDL — every table and every upgrade statement,
+in the order the application runs them. It is generated from `lib/schema.ts` and
+is safe to run twice:
+
+```bash
+npm run schema:export                       # regenerate after changing lib/schema.ts
+psql "$DATABASE_URL" -f db/schema.sql       # apply to an empty database
+```
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel + Neon procedure,
+the environment variables, and the post-deploy verification list. See
+[docs/SPEC-COMPLIANCE.md](docs/SPEC-COMPLIANCE.md) for how the implementation
+maps onto the thesis specification.
+
+The system has no default accounts and no demonstration data: a fresh deployment
+starts at zero records and the first administrator is created at `/setup`. Any
+screenshot or figure in project documentation that shows filled registers is a
+fictional demonstration dataset, and is labelled as such.
+
 ## Build and checks
 
 ```bash

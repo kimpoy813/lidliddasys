@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { requireStaff } from "@/lib/api-guard";
+import { maySeeBarangay, requireStaff } from "@/lib/api-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -54,9 +54,17 @@ export async function POST(
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
     const today = new Date().toISOString().slice(0, 10);
 
-    const existing = (await sql`SELECT tracking_number FROM complaints WHERE id = ${id}`) as Array<{
-      tracking_number: string;
-    }>;
+    const existing = (await sql`
+      SELECT tracking_number, barangay_id FROM complaints WHERE id = ${id}
+    `) as Array<{ tracking_number: string; barangay_id: string }>;
+    // Same rule as the detail page: an action on a complaint is only available
+    // to the office responsible for it.
+    if (existing.length > 0 && !maySeeBarangay(guarded.session, existing[0].barangay_id)) {
+      return NextResponse.json(
+        { ok: false, error: "This complaint belongs to another barangay." },
+        { status: 403 }
+      );
+    }
     if (existing.length === 0) {
       return NextResponse.json({ error: "Complaint not found" }, { status: 404 });
     }

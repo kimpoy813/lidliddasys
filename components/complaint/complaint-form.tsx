@@ -73,6 +73,15 @@ export function ComplaintForm(props: {
   mode?: "resident" | "walk-in";
   backHref?: string;
   backLabel?: string;
+  /**
+   * The barangay a walk-in is recorded for. A barangay administrator may only
+   * file for their own barangay, so the page passes it and the field is locked;
+   * `barangayId` used to default to a hardcoded "brgy-poblacion", which filed
+   * every walk-in — whoever took it — against Poblacion.
+   */
+  walkInBarangayId?: string;
+  /** Pre-selected but still editable (the municipal office). */
+  defaultBarangayId?: string;
 }) {
   const pathname = usePathname();
   return <ComplaintFormState key={pathname} {...props} />;
@@ -83,12 +92,16 @@ function ComplaintFormState({
   mode = "resident",
   backHref = "/resident",
   backLabel = "Back to My Complaints",
+  walkInBarangayId,
+  defaultBarangayId,
 }: {
   /** Participating barangays, loaded live by the page that renders the form. */
   barangays: Barangay[];
   mode?: "resident" | "walk-in";
   backHref?: string;
   backLabel?: string;
+  walkInBarangayId?: string;
+  defaultBarangayId?: string;
 }) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
@@ -110,7 +123,9 @@ function ComplaintFormState({
     title: "",
     description: "",
     incidentDate: "",
-    barangayId: "brgy-poblacion",
+    // A locked barangay (barangay administrator) or none until chosen (municipal
+    // staff, resident). Never a guessed default.
+    barangayId: walkInBarangayId ?? defaultBarangayId ?? "",
     location: "",
     landmark: "",
     priority: "Normal",
@@ -588,13 +603,24 @@ function ComplaintFormState({
                     value={form.barangayId}
                     onChange={(e) => update("barangayId", e.target.value)}
                     aria-invalid={errors.some((e) => e.field === "barangayId")}
+                    disabled={Boolean(walkInBarangayId)}
                   >
+                    {!walkInBarangayId && (
+                      <option value="">Select a barangay</option>
+                    )}
                     {barangays.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name}
                       </option>
                     ))}
                   </Select>
+                  {walkInBarangayId && (
+                    <FieldHint>
+                      Your account is assigned to this barangay, so walk-ins are
+                      recorded here. The municipal office can file for any
+                      barangay.
+                    </FieldHint>
+                  )}
                 </div>
               </div>
 

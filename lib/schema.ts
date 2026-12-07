@@ -146,17 +146,92 @@ export const schemaStatements: string[] = [
 ];
 
 /**
- * Additive migrations. Each one is safe to run on every boot: they only add
- * what is missing, so an existing municipal database is upgraded in place
- * rather than dropped and re-seeded.
+ * Additive migrations.
+ *
+ * These are what actually upgrade a live municipal database. CREATE TABLE IF
+ * NOT EXISTS above is a no-op against a table that already exists, so it can
+ * never add a column to one — every column introduced after a table's first
+ * release has to appear here as well, or deployments created before that
+ * release keep the old shape.
+ *
+ * That is not cosmetic. A complaints table without landmark, priority or
+ * is_anonymous accepts no complaint at all: the insert names those columns,
+ * so every walk-in and every online filing failed with "column … does not
+ * exist", and the missing row surfaced afterwards as a not-found page. Reads
+ * kept working, which made it look like a display fault.
+ *
+ * Rules for this list:
+ *   - IF NOT EXISTS on every statement, so it is safe on every boot;
+ *   - never rename or drop: an upgrade must not destroy a column that holds
+ *     records somebody still needs;
+ *   - a NOT NULL column added to a populated table needs a DEFAULT, which is
+ *     why the backfills below are written that way.
  */
 const migrations = [
+  // Grouped as they were introduced, so the shape of a deployment can be read
+  // off this list.
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_sign_in_at TIMESTAMPTZ`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token_hash TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_expires_at TIMESTAMPTZ`,
+
+  // Complaint intake. Without these three the POST fails outright.
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS landmark TEXT`,
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'Normal'`,
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS is_anonymous BOOLEAN NOT NULL DEFAULT FALSE`,
+  // Case management, added when assignment and resolution were built.
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS assigned_to TEXT`,
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS assigned_personnel_id TEXT`,
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS resolution TEXT`,
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS resolution_date DATE`,
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS rejection_reason TEXT`,
+
+  // The timeline a complaint is followed through.
+  `ALTER TABLE timeline_entries ADD COLUMN IF NOT EXISTS actor_role TEXT NOT NULL DEFAULT 'Resident'`,
+
+  // The barangay register, which the filing form depends on.
+  `ALTER TABLE barangays ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE`,
+  `ALTER TABLE barangays ADD COLUMN IF NOT EXISTS population INTEGER NOT NULL DEFAULT 0`,
 ];
+
+/**
+ * Columns a read or write depends on, checked on every boot.
+ *
+ * createSchema() is not silent about a half-upgraded database: it reports the
+ * columns it expected and did not find, so first-run setup and the health check
+ * can name a real problem instead of letting records fail one at a time.
+ */
+const requiredColumns: Array<{ table: string; column: string }> = [
+  { table: "complaints", column: "landmark" },
+  { table: "complaints", column: "priority" },
+  { table: "complaints", column: "is_anonymous" },
+  { table: "complaints", column: "assigned_personnel_id" },
+  { table: "complaints", column: "resolution" },
+  { table: "complaints", column: "rejection_reason" },
+  { table: "timeline_entries", column: "actor_role" },
+  { table: "users", column: "password_hash" },
+  { table: "users", column: "invite_token_hash" },
+];
+
+/** Columns that should exist but do not. Empty when the schema is current. */
+export async function missingColumns(): Promise<string[]> {
+  const sql = getSql();
+  if (!sql) return [];
+  try {
+    const rows = (await sql`
+      SELECT table_name, column_name
+      FROM information_schema.columns
+      WHERE table_schema = 'public'
+    `) as Array<{ table_name: string; column_name: string }>;
+    const present = new Set(rows.map((r) => `${r.table_name}.${r.column_name}`));
+    return requiredColumns
+      .filter((c) => !present.has(`${c.table}.${c.column}`))
+      .map((c) => `${c.table}.${c.column}`);
+  } catch {
+    return [];
+  }
+}
 
 export async function createSchema(): Promise<void> {
   const sql = getSql();
@@ -164,8 +239,19 @@ export async function createSchema(): Promise<void> {
   for (const statement of schemaStatements) {
     await sql.query(statement);
   }
+  // Migrations run second: some of them alter tables the statements above have
+  // just created for the first time, and both orders are safe.
   for (const statement of migrations) {
     await sql.query(statement);
+  }
+  const missing = await missingColumns();
+  if (missing.length) {
+    // Loud, because every write naming one of these columns fails — and the
+    // failure used to appear as a not-found page after submitting a form.
+    throw new Error(
+      `The database schema is out of date; missing ${missing.join(", ")}. ` +
+        `Run the setup endpoint again to finish the upgrade.`
+    );
   }
 }
 

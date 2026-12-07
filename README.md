@@ -131,6 +131,43 @@ Health check:
 GET /api/health
 ```
 
+### Upgrading an existing deployment
+
+`CREATE TABLE IF NOT EXISTS` never alters a table that already exists, so every
+column added after a table's first release is also listed in the additive
+migrations in `lib/schema.ts`. They run on boot, so a deployment created by an
+earlier build upgrades itself the first time it connects.
+
+`GET /api/health` reports the result. `"status": "ok"` means the schema is
+current. `"status": "schema_outdated"` means the database is reachable but
+missing fields this build writes — complaints cannot be recorded in that state,
+and health lists exactly which columns are missing. Re-running the setup
+endpoint applies them:
+
+```
+GET /api/setup?token=YOUR_SETUP_TOKEN
+```
+
+The same check is what makes an interrupted or partial upgrade visible instead
+of silent: a write that names a missing column fails, and the failure is
+reported as a deployment problem rather than as a complaint that could not be
+saved.
+
+### Verifying the complaint flow locally
+
+The complaint flow — sign in, record a walk-in, open the detail page and the
+printable acknowledgment — can be exercised without a hosted database, against
+a local PostgreSQL engine (PGlite):
+
+```
+npm run dev:pg          # real routes, local PostgreSQL stand-in
+node e2e-harness/complaint-flow.mjs
+```
+
+`BARA_PGLITE_LEGACY=1` starts from the schema of an earlier release, which is
+how the upgrade path is tested. Neither the script nor the driver is part of a
+normal build or deployment; see `e2e-harness/pglite-driver.cjs`.
+
 ### Schema
 
 `barangays`, `personnel`, `users`, `complaints`, `attachments`,

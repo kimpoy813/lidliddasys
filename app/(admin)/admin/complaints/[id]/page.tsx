@@ -16,15 +16,18 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Marker } from "@/components/ui/page";
 import {
+  complaintsReadFaulty,
   getBarangays,
   getComplaintById,
   getPersonnel as getPersonnelList,
 } from "@/lib/repository";
 import { ComplaintActions } from "@/components/complaint/complaint-actions";
+import { getSession } from "@/lib/session-server";
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
 };
+
 
 export const dynamic = "force-dynamic";
 
@@ -65,12 +68,33 @@ export default async function ComplaintDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [complaint, personnelList, barangays] = await Promise.all([
+  const [complaint, personnelList, barangays, session] = await Promise.all([
     getComplaintById(id),
     getPersonnelList(),
     getBarangays(),
+    getSession(),
   ]);
+
+  // "Not found" must mean the record does not exist. When the read itself
+  // failed, showing 404 told the person their complaint had disappeared — the
+  // record was there, the query was not answering. Fail loudly instead, so the
+  // error boundary reports a storage fault rather than a missing page.
+  if (!complaint && complaintsReadFaulty()) {
+    throw new Error(
+      "The complaint records could not be read. Check /api/health and the database connection."
+    );
+  }
   if (!complaint) notFound();
+
+  // A barangay administrator's workspace is one barangay. The register and the
+  // API already enforced that; this page did not, so guessing a complaint id in
+  // the URL showed another barangay's complainant, address, and contact number.
+  if (
+    session?.role === "barangay_admin" &&
+    session.barangayId !== complaint.barangayId
+  ) {
+    notFound();
+  }
 
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
   const assigned = personnelList.find(

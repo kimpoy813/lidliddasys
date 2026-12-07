@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { PrintControls } from "./print-controls";
+import { getSession } from "@/lib/session-server";
+import { notFound, redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Complaint Acknowledgment | BaraAction",
@@ -15,11 +17,30 @@ export default async function PrintComplaintPage({
   searchParams: Promise<{ id?: string }>;
 }) {
   const { id } = await searchParams;
+
+  // This page prints a complainant's name, address, and contact number, so it
+  // sits behind the same session as the workspace. It used to render for an
+  // anonymous visitor who knew a complaint id.
+  const session = await getSession();
+  if (!session) redirect("/sign-in?next=/admin/complaints");
+  if (session.role === "resident") redirect("/resident");
+
   const [complaints, barangays] = await Promise.all([
     getComplaints(),
     getBarangays(),
   ]);
-  const complaint = complaints.find((c) => c.id === id) ?? complaints[0];
+
+  // Scoped to the office that owns the complaint, like the register and the
+  // detail page.
+  const visible = complaints.filter(
+    (c) =>
+      session.role === "super_admin" || c.barangayId === session.barangayId
+  );
+
+  // Never fall back to an arbitrary record: printing somebody else's complaint
+  // because the id was wrong is worse than printing nothing.
+  const complaint = id ? visible.find((c) => c.id === id) : undefined;
+  if (!complaint) notFound();
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   return (

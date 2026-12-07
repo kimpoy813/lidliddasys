@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { usableAdministrators } from "@/lib/accounts";
+import { missingColumns } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,27 @@ export async function GET() {
 
   try {
     const sql = getSql()!;
+
+    // An out-of-date schema is its own condition: the connection is fine and the
+    // tables are there, but writes naming the newer columns fail. Reporting
+    // "ok" here is what let a broken deployment look healthy while every
+    // complaint submission was rejected.
+    const outdated = await missingColumns();
+    if (outdated.length) {
+      return NextResponse.json(
+        {
+          status: "schema_outdated",
+          database: "connected",
+          ready: false,
+          missing: outdated,
+          setup:
+            "The database is missing fields this build writes, so complaints cannot be recorded. Run the setup endpoint again (/api/setup?token=…) to finish the upgrade.",
+          timestamp: new Date().toISOString(),
+        },
+        { status: 503 }
+      );
+    }
+
     const rows = (await sql`
       SELECT
         (SELECT COUNT(*)::int FROM complaints) AS complaints,

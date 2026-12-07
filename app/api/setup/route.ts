@@ -5,6 +5,8 @@ import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { hashPassword, passwordProblem } from "@/lib/password";
 import { usableAdministrators } from "@/lib/accounts";
 import { retireSampleData } from "@/lib/retire-sample-data";
+import { resetBootstrapCheck } from "@/lib/bootstrap";
+import { missingColumns } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +58,10 @@ export async function GET(request: Request) {
 
     const reset = searchParams.get("reset") === "1";
     if (reset) await dropSchema();
+    // This endpoint is also the documented way to complete an interrupted or
+    // out-of-date upgrade, so it must re-check the schema rather than trust a
+    // cached answer from an earlier boot.
+    resetBootstrapCheck();
     await createSchema();
     const result = await seedDatabase();
 
@@ -74,6 +80,9 @@ export async function GET(request: Request) {
           ? "POST this endpoint with name, email and password to create the first administrator."
           : "An administrator exists. Create further accounts from Admin → Users.",
       database: version[0]?.version?.split(" ").slice(0, 2).join(" "),
+      // Empty means the upgrade finished. Anything listed here is a column that
+      // could not be added, and the reason complaints would still be refused.
+      missingColumns: await missingColumns(),
     });
   } catch (error) {
     return NextResponse.json(
@@ -132,6 +141,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    resetBootstrapCheck();
     await createSchema();
     await seedDatabase();
     const sql = getSql()!;

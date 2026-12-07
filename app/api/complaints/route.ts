@@ -1,10 +1,42 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { getComplaints } from "@/lib/repository";
+import { getBarangays, getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
 import { getSession } from "@/lib/session-server";
 
 export const dynamic = "force-dynamic";
+
+/** Postgres SQLSTATE for "column does not exist" and friends. */
+const SCHEMA_ERROR_CODES = new Set(["42P01", "42703", "42P10"]);
+
+/**
+ * Turns a driver error into something a clerk can act on.
+ *
+ * The raw string ("column \"landmark\" of relation \"complaints\" does not
+ * exist") was being shown verbatim in the form's error box, which tells the
+ * person nothing they can do and looks like the complaint was at fault. It is a
+ * deployment problem, and it should say so.
+ */
+function describeWriteFailure(error: unknown): { message: string; status: number } {
+  const code =
+    typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code?: unknown }).code)
+      : "";
+  if (SCHEMA_ERROR_CODES.has(code)) {
+    return {
+      message:
+        "The database is missing a field this form writes. This is a deployment problem, not a problem with the complaint: run the setup endpoint again to complete the schema upgrade, then retry.",
+      status: 503,
+    };
+  }
+  return {
+    message:
+      error instanceof Error
+        ? error.message
+        : "The complaint could not be saved.",
+    status: 500,
+  };
+}
 
 /**
  * Returns complaint records to staff only. These rows carry complainants'
@@ -70,7 +102,22 @@ export async function POST(request: Request) {
   const missing = required.filter((key) => !body[key as keyof ComplaintPayload]);
   if (missing.length) {
     return NextResponse.json(
-      { error: `Missing required fields: ${missing.join(", ")}` },
+      { ok: false, error: `Missing required fields: ${missing.join(", ")}` },
+      { status: 400 }
+    );
+  }
+
+  // A barangay id that does not exist makes the insert fail on the foreign key
+  // after the clerk has filled four steps. It also produces a record that no
+  // barangay register can display, which reads as a lost complaint.
+  const knownBarangay = (await getBarangays()).some((b) => b.id === body.barangayId);
+  if (!knownBarangay) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "The selected barangay is not registered in this system. Choose a participating barangay, or add it in Admin → Barangays first.",
+      },
       { status: 400 }
     );
   }
@@ -83,6 +130,35 @@ export async function POST(request: Request) {
     const guarded = await requireStaff();
     if ("response" in guarded) return guarded.response;
     session = guarded.session;
+
+    // A barangay administrator records walk-ins for their own barangay. The
+    // form locks the field, but a direct POST would otherwise file a complaint
+    // into another barangay — where it would also be invisible to the admin who
+    // created it, since their register is scoped to their own barangay.
+    if (
+      session.role === "barangay_admin" &&
+      session.barangayId &&
+      body.barangayId !== session.barangayId
+    ) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "A walk-in can only be recorded for your own barangay. Contact the municipal office for another barangay.",
+        },
+        { status: 403 }
+      );
+    }
+    if (session.role === "barangay_admin" && !session.barangayId) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Your account has no barangay assigned, so it cannot record complaints yet. Ask the municipal office to assign one in Admin → Users.",
+        },
+        { status: 403 }
+      );
+    }
   }
 
   if (!isDatabaseConfigured()) {
@@ -167,19 +243,36 @@ export async function POST(request: Request) {
         ${trackingNumber}, 'server', ${`${channel} complaint submitted under ${body.category}`}
       )`;
 
+    // Prove the record is readable before telling the clerk it was recorded.
+    // Every write above is a separate statement, so a partial save is possible;
+    // the confirmation screen links to the detail page, and that link must not
+    // be the first place the failure shows up as a not-found page.
+    const stored = (await sql`
+      SELECT id, tracking_number FROM complaints WHERE id = ${id} LIMIT 1
+    `) as Array<{ id: string; tracking_number: string }>;
+    if (!stored.length) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "The complaint was written but could not be read back, so it has not been confirmed. Check /api/health before recording it again.",
+        },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json({
       ok: true,
       persisted: true,
-      trackingNumber,
-      id,
+      trackingNumber: stored[0].tracking_number,
+      id: stored[0].id,
     });
   } catch (error) {
+    const failure = describeWriteFailure(error);
+    console.error("Recording a complaint failed:", error);
     return NextResponse.json(
-      {
-        ok: false,
-        error: error instanceof Error ? error.message : "Failed to save complaint",
-      },
-      { status: 500 }
+      { ok: false, persisted: false, error: failure.message },
+      { status: failure.status }
     );
   }
 }

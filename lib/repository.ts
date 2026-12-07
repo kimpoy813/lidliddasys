@@ -62,13 +62,39 @@ function formatDate(value: unknown): string {
   return String(value).slice(0, 10);
 }
 
-async function liveDatabase(): Promise<boolean> {
-  if (!(await isDatabaseAvailable())) return false;
-  return ensureDatabaseReady();
+/**
+ * Whether reads may use the database at all.
+ *
+ * Two distinct answers, because they mean different things to the UI:
+ *   "unavailable" — no database configured, or the connection failed. Records
+ *                   cannot be shown and saying "no records" would be a lie.
+ *   "error" — the database is reachable but a read failed (a query error, an
+ *             out-of-date schema). Also not "no records", and not something a
+ *             reload fixes by itself.
+ */
+type ReadState = "live" | "unavailable" | "error";
+
+async function readState(): Promise<ReadState> {
+  if (!(await isDatabaseAvailable())) return "unavailable";
+  return (await ensureDatabaseReady()) ? "live" : "error";
+}
+
+/**
+ * Whether the last complaint read failed, so a page can say so instead of
+ * rendering an empty register. Reset on every successful read.
+ *
+ * A module-level flag rather than a thrown error: complaints are read by server
+ * components, where a throw becomes a generic error page; "could not read the
+ * records" is the accurate message and the surrounding workspace still works.
+ */
+let complaintsReadFailed = false;
+export function complaintsReadFaulty(): boolean {
+  return complaintsReadFailed;
 }
 
 export async function getBarangays(): Promise<Barangay[]> {
-  if (!(await liveDatabase())) return referenceBarangays;
+  const state = await readState();
+  if (state !== "live") return referenceBarangays;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM barangays ORDER BY name`) as Record<string, unknown>[];
@@ -97,7 +123,7 @@ export async function getBarangays(): Promise<Barangay[]> {
  * municipal office changes an entry, that entry only exists in the database.
  */
 export async function getOrdinances(): Promise<Ordinance[]> {
-  if (!(await liveDatabase())) return referenceOrdinances;
+  if ((await readState()) !== "live") return referenceOrdinances;
   const sql = getSql()!;
   try {
     const rows = (await sql`
@@ -166,7 +192,7 @@ function normalisePenalties(value: unknown): OrdinancePenalty[] {
 }
 
 export async function getPersonnel(): Promise<Personnel[]> {
-  if (!(await liveDatabase())) return [];
+  if ((await readState()) !== "live") return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM personnel ORDER BY name`) as Record<string, unknown>[];
@@ -188,7 +214,7 @@ export async function getPersonnel(): Promise<Personnel[]> {
  * page from loading the whole staff directory just to display one profile.
  */
 export async function getUserById(id: string): Promise<User | null> {
-  if (!(await liveDatabase())) return null;
+  if ((await readState()) !== "live") return null;
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM users WHERE id = ${id} LIMIT 1`) as Record<string, unknown>[];
@@ -211,7 +237,7 @@ export async function getUserById(id: string): Promise<User | null> {
 }
 
 export async function getUsers(): Promise<User[]> {
-  if (!(await liveDatabase())) return [];
+  if ((await readState()) !== "live") return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM users ORDER BY created_at`) as Record<string, unknown>[];
@@ -232,7 +258,11 @@ export async function getUsers(): Promise<User[]> {
 }
 
 export async function getComplaints(): Promise<Complaint[]> {
-  if (!(await liveDatabase())) return [];
+  const state = await readState();
+  if (state !== "live") {
+    complaintsReadFailed = state === "error";
+    return [];
+  }
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM complaints ORDER BY date_filed DESC, id`) as Record<string, unknown>[];
@@ -279,8 +309,13 @@ export async function getComplaints(): Promise<Complaint[]> {
         }));
     }
 
+    complaintsReadFailed = false;
     return complaintList;
-  } catch {
+  } catch (error) {
+    // Was a silent empty list. That is what made a failed read look like an
+    // empty register, and a missing row look like a deleted record.
+    console.error("Reading complaints failed:", error);
+    complaintsReadFailed = true;
     return [];
   }
 }
@@ -298,7 +333,7 @@ export async function getComplaintByTracking(trackingNumber: string): Promise<Co
 }
 
 export async function getNotifications(): Promise<NotificationItem[]> {
-  if (!(await liveDatabase())) return [];
+  if ((await readState()) !== "live") return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM notifications ORDER BY date DESC`) as Record<string, unknown>[];
@@ -328,7 +363,7 @@ export async function getNotifications(): Promise<NotificationItem[]> {
  * every admin page render.
  */
 export async function getUnreadNotificationCount(): Promise<number> {
-  if (!(await liveDatabase())) return 0;
+  if ((await readState()) !== "live") return 0;
   const sql = getSql()!;
   try {
     const rows = (await sql`
@@ -343,7 +378,7 @@ export async function getUnreadNotificationCount(): Promise<number> {
 }
 
 export async function getAuditTrail(): Promise<AuditEntry[]> {
-  if (!(await liveDatabase())) return [];
+  if ((await readState()) !== "live") return [];
   const sql = getSql()!;
   try {
     const rows = (await sql`SELECT * FROM audit_trail ORDER BY timestamp DESC`) as Record<string, unknown>[];

@@ -119,7 +119,7 @@ export default async function PrintComplaintPage({
                   ? [["Persons Involved", complaint.personsInvolved]]
                   : []),
                 ["Current Status", complaint.status],
-                ...(complaint.status === "Hearing Scheduled" && complaint.hearingAt
+                ...(Boolean(complaint.hearingAt) && complaint.hearingAt
                   ? [
                       ["Hearing", complaint.hearingAt],
                       ["Venue", complaint.hearingWhere ?? "Barangay Hall"],

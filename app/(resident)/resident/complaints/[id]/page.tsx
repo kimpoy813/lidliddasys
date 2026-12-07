@@ -143,20 +143,14 @@ export default async function ResidentComplaintDetailPage({
           </p>
           <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
             {complaint.status === "Resolved"
-              ? "Confirm whether the concern was fixed. If it is still there, reopen the complaint and the barangay will review it again."
-              : complaint.status === "Closed"
-                ? "This complaint is closed. If the concern returns, file a new complaint or contact your barangay office."
-                : complaint.status === "Rejected"
-                  ? "The complaint was not accepted. The reason is shown on this page. Contact the barangay office if you need clarification."
-                  : complaint.status === "Submitted"
-                    ? "The barangay will review the details, usually within a few working days."
-                    : complaint.status === "Under Review"
-                      ? "The barangay will confirm the details and decide who handles the case."
-                      : complaint.status === "Assigned"
-                        ? "This complaint has a legacy status. Contact your barangay office for an update."
-                        : complaint.status === "Hearing Scheduled"
-                          ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
-                          : "Work is underway. A resolution will be recorded once the concern is addressed."}
+              ? "The concern has been addressed. The resolution and the actions taken are recorded below."
+              : complaint.status === "Submitted"
+                ? "The barangay will review the details, usually within a few working days."
+                : complaint.status === "Under Review"
+                  ? "The barangay is validating the details and deciding the next step."
+                  : complaint.hearingAt
+                    ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
+                    : "Work is underway. A resolution will be recorded once the concern is addressed."}
           </p>
         </div>
       </section>
@@ -224,7 +218,7 @@ export default async function ResidentComplaintDetailPage({
               </dd>
             </div>
           )}
-          {complaint.status === "Hearing Scheduled" && complaint.hearingAt && (
+          {complaint.hearingAt && (
             <div className="sm:col-span-2">
               <dt className="text-[12.5px] font-medium text-text-muted">
                 Hearing

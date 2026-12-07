@@ -228,7 +228,7 @@ export default async function ComplaintDetailsPage({
             line in the case sidebar. The date is the thing both parties need;
             it should not be something a clerk reads out of a timeline entry.
           */}
-          {complaint.status === "Hearing Scheduled" && complaint.hearingAt && (
+          {complaint.hearingAt && (
             <Section
               title="Hearing called"
               description="Both parties are asked to appear before the barangay"

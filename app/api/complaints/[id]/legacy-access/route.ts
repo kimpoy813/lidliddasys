@@ -1,7 +1,8 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { requireStaff, maySeeBarangay } from "@/lib/api-guard";
 import { getSql } from "@/lib/db";
+import { generateTrackingNumber } from "@/lib/tracking";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       if (!rows.length) return NextResponse.json({ ok: false, error: "The complaint is already linked, or the resident account was not found or is inactive." }, { status: 409 });
       return NextResponse.json({ ok: true, message: "Complaint linked to the resident account." }, { headers: { "Cache-Control": "no-store" } });
     }
-    const number = `BA-${new Date().getFullYear()}-${randomBytes(16).toString("hex").toUpperCase()}`;
+    const number = generateTrackingNumber();
     const rows = await sql`
       WITH changed AS (
         UPDATE complaints SET previous_tracking_number = COALESCE(previous_tracking_number, tracking_number),

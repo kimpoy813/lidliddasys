@@ -1,4 +1,4 @@
-import type { ComplaintStatus } from "@/lib/types";
+import { normalizeStatus, type ComplaintStatus } from "@/lib/types";
 
 /**
  * Status is a small tinted chip with a dot. Low-chroma tint, saturated dot,
@@ -8,49 +8,49 @@ const statusStyles: Record<
   ComplaintStatus,
   { text: string; bg: string; border: string; dot: string }
 > = {
+  // The open half of the life cycle is one blue progression deepening as the
+  // record is worked, so the badge, the chart and the tracking bar agree.
+  // "In Progress" is the only step that leaves the blue family: it means the
+  // office is actively acting, which the gold-adjacent warning step signals.
   Submitted: {
     text: "var(--accent-700)",
     bg: "var(--accent-50)",
     border: "var(--accent-100)",
-    dot: "var(--accent-500)",
+    dot: "var(--accent-400)",
   },
-  // Under Review and Assigned used to be purple and teal. They are steps of
-  // the same open-complaint progression the charts draw, so the badge, the
-  // chart and the status diagram now agree: one status, one family.
   "Under Review": {
     text: "var(--accent-700)",
     bg: "var(--accent-100)",
     border: "var(--accent-200)",
     dot: "var(--accent-600)",
   },
-  Assigned: {
-    text: "var(--navy-700)",
-    bg: "var(--tint-100)",
-    border: "var(--tint-300)",
-    dot: "var(--navy-700)",
-  },
-  // A hearing is an appointment, not progress the office has made, so it is the
-  // one chip that stays on bare white with a steel rule: it reads as a date in
-  // the calendar rather than as another shade of "being worked on". Steel is
-  // the quiet half of the blue family (DESIGN.md), already used for the
-  // walk-in series on the analytics page.
-  "Hearing Scheduled": {
-    text: "var(--steel-600)",
-    bg: "var(--surface)",
-    border: "var(--tint-300)",
-    dot: "var(--steel-500)",
-  },
   "In Progress": {
     text: "var(--warning-700)",
     bg: "var(--warning-50)",
     border: "var(--warning-200)",
-    dot: "#DC9A0B",
+    dot: "var(--warning-600)",
   },
   Resolved: {
     text: "var(--success-700)",
     bg: "var(--success-50)",
     border: "var(--success-200)",
-    dot: "#12A45C",
+    dot: "var(--success-600)",
+  },
+};
+
+/** A chip for a value a historical timeline entry recorded. */
+const legacyStyles: Record<string, { text: string; bg: string; border: string; dot: string }> = {
+  Assigned: {
+    text: "var(--accent-700)",
+    bg: "var(--tint-100)",
+    border: "var(--tint-300)",
+    dot: "var(--accent-700)",
+  },
+  "Hearing Scheduled": {
+    text: "var(--info-700)",
+    bg: "var(--info-50)",
+    border: "var(--info-200)",
+    dot: "var(--info-600)",
   },
   Closed: {
     text: "var(--gray-600)",
@@ -65,18 +65,26 @@ const statusStyles: Record<
     dot: "var(--danger-600)",
   },
   Reopened: {
-    text: "#9A4A07",
-    bg: "#FFF6ED",
-    border: "#FADDC0",
-    dot: "#E07D22",
+    text: "var(--warning-700)",
+    bg: "var(--warning-50)",
+    border: "var(--warning-200)",
+    dot: "var(--warning-600)",
   },
 };
 
-export function StatusBadge({ status }: { status: ComplaintStatus }) {
-  const style = statusStyles[status];
+/**
+ * A status chip.
+ *
+ * `status` is either one of the four current stages or a value a historical
+ * timeline entry recorded (`LegacyStatusChip` renders those). A legacy value
+ * passed here is normalised first, so a stale string can never render as a
+ * chip with no style.
+ */
+export function StatusBadge({ status }: { status: string }) {
+  const style = statusStyles[normalizeStatus(status)] ?? statusStyles.Submitted;
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-md border px-2 py-[3px] text-[12.5px] font-medium leading-4 whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 rounded-sm border px-2 py-[3px] text-[12.5px] font-medium leading-4 whitespace-nowrap"
       style={{
         color: style.text,
         backgroundColor: style.bg,
@@ -88,7 +96,30 @@ export function StatusBadge({ status }: { status: ComplaintStatus }) {
         style={{ backgroundColor: style.dot }}
         aria-hidden="true"
       />
-      {status === "Assigned" ? "Assigned (legacy)" : status}
+      {status}
+    </span>
+  );
+}
+
+/**
+ * A chip for a status a *timeline entry* recorded. Historical values keep their
+ * original wording, because the history is a record of what happened, not a
+ * view that can be rewritten.
+ */
+export function LegacyStatusChip({ status }: { status: string }) {
+  const style = legacyStyles[status];
+  if (!style) return <StatusBadge status={status} />;
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-sm border px-2 py-[3px] text-[12.5px] font-medium leading-4 whitespace-nowrap"
+      style={{ color: style.text, backgroundColor: style.bg, borderColor: style.border }}
+    >
+      <span
+        className="h-1.5 w-1.5 shrink-0 rounded-full"
+        style={{ backgroundColor: style.dot }}
+        aria-hidden="true"
+      />
+      {status}
     </span>
   );
 }
@@ -109,30 +140,23 @@ export function ChannelLabel({ channel }: { channel: "Online" | "Walk-in" }) {
  * Canonical chart colours for each status. Chart pages import this instead of
  * keeping private copies, so a status has one colour everywhere.
  */
-export const STATUS_CHART_COLORS: Record<ComplaintStatus, string> = {
-  // The open half of the lifecycle is one blue family, deepening as the record
-  // moves toward resolution: light = just filed, darkest = being worked. That
-  // reads as progress on a chart without needing a legend, and it keeps the
-  // chart in the product's own palette instead of borrowing a purple and a
-  // teal that appear nowhere else in the interface.
-  //
-  // The four end states keep their semantic colours, because they mean
-  // something the reader already knows: green = done, grey = filed away,
-  // red = refused. Recolouring those blue would make the chart prettier and
-  // less true.
-  //
-  // Every value here is a token (see app/globals.css), and every one clears
-  // 3:1 on white, which is the floor for a chart mark.
+export const STATUS_CHART_COLORS: Record<string, string> = {
+  // Four stages, one reading direction: light = just filed, deepest = resolved.
+  // "In Progress" is the single step that leaves the blue family, because it is
+  // the only one where the office is actively acting.
   Submitted: "var(--accent-400)",
   "Under Review": "var(--accent-600)",
-  Assigned: "var(--navy-700)",
-  // Steel, not another accent step: the hearing is the one stage where the
-  // office waits on people rather than doing work, and it should not be
-  // mistaken for a deeper shade of "in progress" on the donut.
-  "Hearing Scheduled": "var(--steel-500)",
-  "In Progress": "var(--info-600)",
+  "In Progress": "var(--warning-600)",
   Resolved: "var(--success-600)",
+  // Historical values, kept so a chart of an older database still renders.
+  Assigned: "var(--accent-700)",
+  "Hearing Scheduled": "var(--info-600)",
   Closed: "var(--gray-400)",
   Rejected: "var(--danger-600)",
   Reopened: "var(--warning-700)",
 };
+
+/** Chart colour for any status string, current or historical. */
+export function statusChartColor(status: string): string {
+  return STATUS_CHART_COLORS[status] ?? STATUS_CHART_COLORS[normalizeStatus(status)] ?? "var(--gray-400)";
+}

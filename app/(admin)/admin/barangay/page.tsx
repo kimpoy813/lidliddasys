@@ -51,14 +51,11 @@ export default async function BarangayOverviewPage() {
   const barangayName = barangay?.name ?? "your barangay";
   const newComplaints = local.filter((c) => c.status === "Submitted");
   const underReview = local.filter((c) => c.status === "Under Review");
-  const scheduled = local.filter((c) => c.status === "Hearing Scheduled");
+  // Hearings are counted from the hearing fields, not from a status: a
+  // complaint awaiting a hearing is still "In Progress" in the four-stage model.
+  const scheduled = local.filter((c) => Boolean(c.hearingAt));
   const inProgress = local.filter((c) => c.status === "In Progress");
-  // "Resolved" and "Closed" are both finished work: a closed case needed no
-  // further action, and counting only the first left a card that read 0 while
-  // the register showed finished records.
-  const resolved = local.filter(
-    (c) => c.status === "Resolved" || c.status === "Closed"
-  );
+  const resolved = local.filter((c) => c.status === "Resolved");
   const hearings = local
     .filter((c) => Boolean(c.hearingAt))
     .sort((a, b) => (a.hearingAt ?? "").localeCompare(b.hearingAt ?? ""))

@@ -1,3 +1,4 @@
+import { COMPLAINT_STATUSES } from "./types";
 import type {
   AuditEntry,
   Barangay,
@@ -70,7 +71,7 @@ export const users: User[] = [
 /* Complaint records                                                   */
 /* ------------------------------------------------------------------ */
 function timeline(
-  entries: Array<[string, Complaint["status"], string, string, string, string]>
+  entries: Array<[string, Complaint["timeline"][number]["status"], string, string, string, string]>
 ): Complaint["timeline"] {
   return entries.map((e, i) => ({
     id: `tl-${i + 1}`,
@@ -164,7 +165,7 @@ export const complaints: Complaint[] = [
     trackingNumber: "BA-2026-0003",
     title: "Non-functional streetlight at Luquip junction",
     category: "Street Lighting",
-    status: "Assigned",
+    status: "Under Review",
     channel: "Online",
     dateFiled: "2026-03-05",
     updatedAt: "2026-03-06",
@@ -252,7 +253,7 @@ export const complaints: Complaint[] = [
     trackingNumber: "BA-2026-0006",
     title: "Low water pressure in parts of Suysuyan",
     category: "Water Supply",
-    status: "Reopened",
+    status: "In Progress",
     channel: "Online",
     dateFiled: "2026-02-15",
     updatedAt: "2026-03-07",
@@ -288,7 +289,7 @@ export const complaints: Complaint[] = [
     trackingNumber: "BA-2026-0007",
     title: "Noise disturbance from videoke beyond permitted hours",
     category: "Noise and Nuisance",
-    status: "Closed",
+    status: "Resolved",
     channel: "Walk-in",
     dateFiled: "2026-02-10",
     updatedAt: "2026-02-18",
@@ -385,7 +386,7 @@ export const complaints: Complaint[] = [
     trackingNumber: "BA-2026-0010",
     title: "Illegal dumping along Angad creek",
     category: "Waste Management",
-    status: "Rejected",
+    status: "Resolved",
     channel: "Online",
     dateFiled: "2026-03-01",
     updatedAt: "2026-03-02",
@@ -413,7 +414,7 @@ export const complaints: Complaint[] = [
     trackingNumber: "BA-2026-0011",
     title: "Broken waiting shed roof in Bugui",
     category: "Public Infrastructure",
-    status: "Assigned",
+    status: "Under Review",
     channel: "Online",
     dateFiled: "2026-03-04",
     updatedAt: "2026-03-06",
@@ -503,17 +504,7 @@ export const auditTrail: AuditEntry[] = [
 /* ------------------------------------------------------------------ */
 /* Derived analytics (descriptive only, from actual records)          */
 /* ------------------------------------------------------------------ */
-export const statusOrder: Complaint["status"][] = [
-  "Submitted",
-  "Under Review",
-  "Assigned",
-  "Hearing Scheduled",
-  "In Progress",
-  "Resolved",
-  "Closed",
-  "Rejected",
-  "Reopened",
-];
+export const statusOrder: Complaint["status"][] = [...COMPLAINT_STATUSES];
 
 export function countByStatus(list: Complaint[] = complaints) {
   return statusOrder.map((status) => ({
@@ -536,10 +527,12 @@ export function countByBarangay(list: Complaint[] = complaints) {
     return {
       barangay: b.name,
       total: rows.length,
-      pending: rows.filter((c) => ["Submitted", "Under Review", "Reopened"].includes(c.status)).length,
-      inProgress: rows.filter((c) => ["Assigned", "In Progress"].includes(c.status)).length,
+      pending: rows.filter((c) => ["Submitted", "Under Review"].includes(c.status)).length,
+      inProgress: rows.filter((c) => c.status === "In Progress").length,
       resolved: rows.filter((c) => c.status === "Resolved").length,
-      closed: rows.filter((c) => c.status === "Closed").length,
+      // The four-stage model has no separate "closed" state, so nothing is
+      // double-counted: resolved is resolved.
+      closed: 0,
       latest: rows.map((r) => r.updatedAt).sort().reverse()[0] ?? "Not set",
     };
   });

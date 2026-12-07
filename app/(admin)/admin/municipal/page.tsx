@@ -9,7 +9,6 @@ import {
   Clock3,
   Loader,
   CheckCircle2,
-  Archive,
   Download,
   FolderOpen,
   FilePlus2,
@@ -89,10 +88,9 @@ export default async function MunicipalOverviewPage({
     ["Submitted", "Under Review", "Reopened"].includes(c.status)
   ).length;
   const inProgress = complaints.filter((c) =>
-    ["Assigned", "In Progress"].includes(c.status)
+    c.status === "In Progress"
   ).length;
   const resolved = complaints.filter((c) => c.status === "Resolved").length;
-  const closed = complaints.filter((c) => c.status === "Closed").length;
   const barangayRows = countByBarangay(complaints, barangays);
   const categoryData = countByCategory(complaints);
   // A brand-new deployment has nothing to chart. Showing six zeroes over two
@@ -188,10 +186,9 @@ export default async function MunicipalOverviewPage({
       <StatRow>
         <Stat label="Participating Barangays" value={barangays.length} detail="All active" icon={Building2} accent="navy" />
         <Stat label="Total Complaints" value={total} detail="Current period" icon={FileText} accent="blue" />
-        <Stat label="Pending Complaints" value={pending} detail="Submitted, review, reopened" icon={Clock3} accent="gold" />
-        <Stat label="In Progress" value={inProgress} detail="Ongoing and legacy records" icon={Loader} accent="blue" />
-        <Stat label="Resolved Complaints" value={resolved} detail="Awaiting confirmation" icon={CheckCircle2} accent="green" />
-        <Stat label="Closed Complaints" value={closed} detail="Completed records" icon={Archive} accent="navy" />
+        <Stat label="Pending Complaints" value={pending} detail="Submitted or under review" icon={Clock3} accent="gold" />
+        <Stat label="In Progress" value={inProgress} detail="Being acted on" icon={Loader} accent="blue" />
+        <Stat label="Resolved Complaints" value={resolved} detail="Completed records" icon={CheckCircle2} accent="green" />
       </StatRow>
 
       <div className="grid xl:grid-cols-[1.5fr_1fr] gap-6">

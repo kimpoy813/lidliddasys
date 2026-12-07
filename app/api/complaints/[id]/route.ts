@@ -2,21 +2,17 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { maySeeBarangay, requireStaff } from "@/lib/api-guard";
-import type { ComplaintStatus } from "@/lib/types";
+import { COMPLAINT_STATUSES, type ComplaintStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-/** Every state a complaint can be moved to. An unknown string is refused. */
-const STATUSES: ComplaintStatus[] = [
-  "Submitted",
-  "Under Review",
-  "Hearing Scheduled",
-  "In Progress",
-  "Resolved",
-  "Closed",
-  "Rejected",
-  "Reopened",
-];
+/**
+ * Every state a complaint can be moved to. An unknown string is refused.
+ *
+ * Exactly four, per the thesis scope. A hearing is an event recorded against an
+ * `In Progress` complaint, not a fifth stage — see the hearing action below.
+ */
+const STATUSES: ComplaintStatus[] = COMPLAINT_STATUSES;
 
 interface UpdatePayload {
   action: "status" | "hearing";

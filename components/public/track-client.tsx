@@ -113,20 +113,10 @@ export function TrackClientView() {
     ? result.status === "Submitted"
       ? "The barangay will review the details and may contact you."
       : result.status === "Under Review"
-        ? "The barangay will confirm the details and decide who handles the case."
-        : result.status === "Assigned"
-          ? "The barangay office is handling the case and logs each action it takes."
-          : result.status === "Hearing Scheduled"
-            ? "Contact your barangay office for the hearing details, or sign in to view your complaint."
-            : result.status === "In Progress"
-            ? "Work continues. A resolution will be recorded when done."
-            : result.status === "Resolved"
-              ? "Confirm the resolution, or reopen the complaint if the problem remains."
-              : result.status === "Closed"
-                ? "No further action is needed. Contact the barangay to file again."
-                : result.status === "Reopened"
-                  ? "The barangay will review the concern again and record the next update."
-                  : "Contact the barangay office for the reason and next options."
+        ? "The barangay is validating the details and will record the next step."
+        : result.status === "In Progress"
+          ? "Work continues. A resolution will be recorded when it is done."
+          : "The complaint is resolved. The resolution is recorded on the case."
     : "";
 
   return (
@@ -278,7 +268,7 @@ export function TrackClientView() {
                             {i === 0 ? <CheckCircle2 size={15} /> : <span className="h-2 w-2 rounded-full bg-current" />}
                           </span>
                           <div className="min-w-0 pt-0.5">
-                            <p className="text-[14px] font-semibold leading-snug text-text-primary">{update.status === "Assigned" ? "Assigned (legacy)" : update.status}</p>
+                            <p className="text-[14px] font-semibold leading-snug text-text-primary">{update.status === "Under Review" ? "Assigned (legacy)" : update.status}</p>
                             <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">{eventMeaning[update.status]}</p>
                             <p className="tnum mt-1.5 text-[12px] text-text-muted">Recorded {update.date}</p>
                           </div>

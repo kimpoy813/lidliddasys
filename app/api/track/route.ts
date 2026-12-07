@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/lib/bootstrap";
 import { getSql } from "@/lib/db";
 import type { ComplaintStatus } from "@/lib/types";
+import { isValidTrackingNumber, normalizeTrackingNumber } from "@/lib/tracking";
+import { COMPLAINT_STATUSES } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +18,11 @@ export interface TrackedComplaint {
 }
 
 // Timeline descriptions, actors and other case details are never public.
-const publicStatuses = new Set<ComplaintStatus>([
-  "Submitted", "Under Review", "Assigned", "Hearing Scheduled", "In Progress",
-  "Resolved", "Closed", "Rejected", "Reopened",
+// Public tracking reports the four current stages plus any historical value a
+// stored timeline entry may still carry, so an older record is not blanked.
+const publicStatuses = new Set<string>([
+  ...COMPLAINT_STATUSES,
+  "Assigned", "Hearing Scheduled", "Closed", "Rejected", "Reopened",
 ]);
 
 const headers = { "Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer" };
@@ -45,11 +49,10 @@ export async function POST(request: Request) {
   if (typeof number !== "string" || number.length > 100 || !/^[A-Za-z0-9\s-]+$/.test(number)) {
     return reply({ found: false, error: "Enter a valid tracking number." }, 400);
   }
-  const normalized = number.toUpperCase().replace(/[\s-]/g, "");
-  if (!/^BA\d{4}[A-F0-9]{32}$/.test(normalized)) {
+  const canonical = normalizeTrackingNumber(number);
+  if (!isValidTrackingNumber(canonical)) {
     return reply({ found: false });
   }
-  const canonical = `BA-${normalized.slice(2, 6)}-${normalized.slice(6)}`;
   try {
     const sql = getSql();
     if (!sql || !(await ensureDatabaseReady())) {

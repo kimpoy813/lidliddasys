@@ -32,16 +32,16 @@
 
      50-200 are surfaces, 300-400 are borders and chart marks, 500-600 are
      controls, 700-900 are text on light ground and structural fields.        */
-  --accent-50: #EEF4FF;
-  --accent-100: #DCE7FE;
-  --accent-200: #C3D6FD;
-  --accent-300: #A9C2F2;
-  --accent-400: #5E86E0;
-  --accent-500: #3B6FE0;
-  --accent-600: #2551B8;
-  --accent-700: #1C3E90;
-  --accent-800: #162F6E;
-  --accent-900: #10224F;
+  --accent-50: #EFF3FB;
+  --accent-100: #DDE5F6;
+  --accent-200: #C2D0EE;
+  --accent-300: #9EB3E1;
+  --accent-400: #6B8BD0;
+  --accent-500: #3D63B4;
+  --accent-600: #2346A0;   /* Institutional Blue — the action colour */
+  --accent-700: #1C3A85;
+  --accent-800: #152E6B;
+  --accent-900: #10184A;   /* Municipal Navy */
 
   /* Informational blue — a second voice, not a second accent.
      The action blue above means "you can press this". It must not also mean
@@ -61,56 +61,61 @@
      but --color-brand-navy was aliased to neutral gray-900, so the printed
      report header was near-black rather than navy. This restores the colour
      the design document actually specifies, at the same contrast (16.8:1). */
-  --navy-600: #1E3A78;
-  --navy-700: #172B5C;
-  --navy-800: #10184A;
-  --navy-900: #0A1030;
+  --navy-600: #1B2A6B;
+  --navy-700: #15205A;
+  --navy-800: #10184A;   /* Municipal Navy — the institutional field */
+  --navy-900: #0A1032;
 
   /* Steel — a desaturated blue for chart series that must read as quiet
      alongside the saturated action colour. Same hue, half the saturation. */
   --steel-500: #4E7CC9;
   --steel-600: #3A62A8;
 
+  /* Heritage Gold — restrained accent, never a fill behind text. */
+  --gold-400: #EFCB63;
+  --gold-500: #E6B932;
+  --gold-700: #A07E15;
+
   /* Semantics — matched saturation so no one status shouts */
-  --success-50: #ECFDF3;
-  --success-200: #ABEFC6;
-  --success-600: #067647;
-  --success-700: #085D3A;
+  --success-50: #EDF5EF;
+  --success-200: #BFD9C6;
+  --success-600: #28734A;   /* Agricultural Green */
+  --success-700: #1E5A39;
   --warning-50: #FFFAEB;
   --warning-200: #FEDF89;
   --warning-600: #B54708;
   --warning-700: #93370D;
-  --danger-50: #FEF3F2;
-  --danger-200: #FECDCA;
-  --danger-600: #B42318;
-  --danger-700: #912018;
+  --danger-50: #FAECEE;
+  --danger-200: #EFC4C8;
+  --danger-600: #B4232D;   /* Municipal Red */
+  --danger-700: #8F1B23;
 
   /* 30% — tinted civic surfaces. Cool blue-grey steps, one family, so a
      page can alternate ground, panel and band without changing hue. */
-  --tint-25: #F7F9FD;
-  --tint-50: #EDF2FA;
-  --tint-100: #E2EAF7;
-  --tint-200: #D3E0F3;
-  --tint-300: #BACEE9;
-  --tint-400: #8FAFD6;
+  --tint-25: #F8F9FC;
+  --tint-50: #EFF3FB;
+  --tint-100: #E4EAF7;
+  --tint-200: #D4DEF1;
+  --tint-300: #BCCBE9;
+  --tint-400: #93AAD9;
 
   /* Surfaces (the 60%) */
-  --background: #F4F7FC;
-  --surface: #FFFFFF;
+  --background: #F5F6F8;   /* Application Background */
+  --surface: #FFFFFF;      /* Surface */
   --surface-raised: #FFFFFF;
   --surface-muted: var(--tint-50);
   --surface-sunken: var(--tint-100);
   --surface-tint: var(--tint-100);
   --surface-tint-strong: var(--tint-200);
-  --border: var(--gray-200);
-  --border-strong: var(--gray-300);
-  --border-tint: #C9D8EE;
+  --border: #DDE2E9;        /* Border — spec */
+  --border-strong: #C6CEDA;
+  --border-tint: #CBD8EC;
 
   /* Text — four steps, each with a job */
-  --text-primary: var(--gray-900);
-  --text-secondary: var(--gray-600);
-  --text-muted: var(--gray-500);
-  --text-faint: var(--gray-400);
+  --text-primary: #182230;   /* Primary Text — spec */
+  --text-secondary: #526071; /* Secondary Text — spec */
+  --text-muted: #66748A;
+  --text-faint: #98A2B3;
 
   /* Interactive */
   --primary: var(--accent-600);
@@ -128,11 +133,12 @@
   --danger: var(--danger-600);
   --info: var(--info-600);
 
-  /* Structural fields. The sidebar and footer are the same blue on purpose:
-     one field, one meaning ("this is the system's chrome"), not two brands. */
-  --field: var(--accent-600);
-  --field-hover: var(--accent-700);
-  --field-inset: var(--navy-700);
+  /* Structural fields. Navy is the institution's field; blue is its action
+     colour. Sidebar and footer share one field so the chrome reads as one. */
+  --field: var(--navy-800);
+  --field-hover: var(--navy-700);
+  --field-inset: var(--navy-900);
+  --field-line: #2A3568;
 
   /* Text-on-semantic — the only colours allowed on a filled semantic button.
      The skill's token layer names these `on-primary` / `on-danger`; keeping
@@ -152,10 +158,10 @@
   --container-public: 1200px;
   --container-resident: 1120px;
 
-  /* Radius — one scale, tuned to 6/8px. Modern, not pill-shaped. */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Radius — spec: 4-8px. Nothing rounder than a control. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
   /* Elevation — four levels, all very low contrast */
   --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
@@ -249,16 +255,17 @@
   --color-warning-50: var(--warning-50);
   --color-danger-50: var(--danger-50);
 
+  /* Public Sans — the spec's typeface. One family for the whole interface:
+     a civic typeface with open apertures that stays legible at the 12-13px
+     sizes a records table needs for metadata. */
   --font-sans:
-    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
-  --font-heading:
-    "Inter Tight Variable", "Inter Tight", "Inter Variable", -apple-system,
-    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Public Sans Variable", "Public Sans", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: var(--font-sans);
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);

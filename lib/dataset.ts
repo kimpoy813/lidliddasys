@@ -1,3 +1,4 @@
+import { COMPLAINT_STATUSES } from "./types";
 import type {
   AuditEntry,
   Barangay,
@@ -53,17 +54,7 @@ export async function loadWorkspace(): Promise<WorkspaceData> {
 /* Derived analytics                                                   */
 /* ------------------------------------------------------------------ */
 
-export const statusOrder: Complaint["status"][] = [
-  "Submitted",
-  "Under Review",
-  "Assigned",
-  "Hearing Scheduled",
-  "In Progress",
-  "Resolved",
-  "Closed",
-  "Rejected",
-  "Reopened",
-];
+export const statusOrder: Complaint["status"][] = [...COMPLAINT_STATUSES];
 
 export function countByStatus(list: Complaint[]) {
   return statusOrder.map((status) => ({
@@ -94,10 +85,10 @@ export function countByBarangay(list: Complaint[], barangays: Barangay[]) {
         ["Submitted", "Under Review", "Reopened"].includes(c.status)
       ).length,
       inProgress: rows.filter((c) =>
-        ["Assigned", "Hearing Scheduled", "In Progress"].includes(c.status)
+        c.status === "In Progress"
       ).length,
       resolved: rows.filter((c) => c.status === "Resolved").length,
-      closed: rows.filter((c) => c.status === "Closed").length,
+      closed: 0,
       latest: rows.map((r) => r.updatedAt).sort().reverse()[0] ?? "Not set",
     };
   });

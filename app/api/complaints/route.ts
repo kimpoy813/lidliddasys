@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { allocateTrackingNumber } from "@/lib/tracking";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
@@ -77,11 +78,6 @@ interface ComplaintPayload {
   priority?: string;
   channel?: "Online" | "Walk-in";
   attachments?: string[];
-}
-
-/** The number is also a public lookup secret; never use a sequence. */
-function newTrackingNumber(): string {
-  return `BA-${new Date().getFullYear()}-${randomBytes(16).toString("hex").toUpperCase()}`;
 }
 
 export async function POST(request: Request) {
@@ -201,7 +197,13 @@ export async function POST(request: Request) {
 
   try {
     const sql = getSql()!;
-    const trackingNumber = newTrackingNumber();
+    // The number is also a lookup secret: cryptographically random, drawn from
+    // an alphabet with no O/0 or I/1, and checked against the table so a
+    // collision can never surface as a duplicate record.
+    const trackingNumber = await allocateTrackingNumber(async (candidate) => {
+      const clash = await sql`SELECT 1 FROM complaints WHERE tracking_number = ${candidate} LIMIT 1`;
+      return clash.length > 0;
+    });
     const id = `cmp-${randomUUID()}`;
     const today = new Date().toISOString().slice(0, 10);
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");

@@ -75,6 +75,15 @@ interface ComplaintPayload {
   landmark?: string;
   /** The other people named in the complaint: the subject, and any witnesses. */
   personsInvolved?: string;
+  /** The Yes/No/Unknown answer to whether anyone else is involved. */
+  involvesOthers?: "Yes" | "No" | "Unknown";
+  /** The structured list, sent when the answer is Yes. */
+  persons?: Array<{
+    name?: string;
+    address?: string;
+    involvement?: string;
+    details?: string;
+  }>;
   priority?: string;
   channel?: "Online" | "Walk-in";
   attachments?: string[];
@@ -195,6 +204,28 @@ export async function POST(request: Request) {
     );
   }
 
+  // Persons involved are optional, but their shape is not: reject anything that
+  // would not fit the table rather than silently dropping a name the
+  // complainant took the trouble to type.
+  const INVOLVEMENTS = ["Person complained against", "Witness", "Other involved person"] as const;
+  if (body.involvesOthers !== undefined && !["Yes", "No", "Unknown"].includes(body.involvesOthers)) {
+    return NextResponse.json({ ok: false, error: "Choose Yes, No, or Unknown for persons involved." }, { status: 400 });
+  }
+  if (body.persons !== undefined && !Array.isArray(body.persons)) {
+    return NextResponse.json({ ok: false, error: "Persons involved must be a list." }, { status: 400 });
+  }
+  if (Array.isArray(body.persons) && body.persons.length > 20) {
+    return NextResponse.json({ ok: false, error: "A complaint can name up to 20 people." }, { status: 400 });
+  }
+  const persons = (body.persons ?? []).map((person) => ({
+    name: (person.name ?? "").trim().slice(0, 160),
+    address: (person.address ?? "").trim().slice(0, 240),
+    involvement: INVOLVEMENTS.includes(person.involvement as (typeof INVOLVEMENTS)[number])
+      ? (person.involvement as string)
+      : "Person complained against",
+    details: (person.details ?? "").trim().slice(0, 400),
+  }));
+
   try {
     const sql = getSql()!;
     // The number is also a lookup secret: cryptographically random, drawn from
@@ -227,13 +258,14 @@ export async function POST(request: Request) {
           id, tracking_number, public_tracking_enabled, title, category, status, channel, date_filed,
           updated_at, barangay_id, complainant_name, complainant_contact,
           complainant_address, description, incident_date, incident_location,
-          landmark, persons_involved, priority, is_anonymous, resident_user_id
+          landmark, persons_involved, involves_others, priority, is_anonymous, resident_user_id
         ) VALUES (
           ${id}, ${trackingNumber}, TRUE, ${body.title}, ${body.category}, 'Submitted',
           ${channel}, ${today}, ${today}, ${body.barangayId}, ${complainantName},
           ${anonymous ? "Not provided" : body.contact}, ${anonymous ? "Not provided" : body.address},
           ${body.description}, ${body.incidentDate || null}, ${incidentLocation}, ${body.landmark ?? null},
-          ${body.personsInvolved?.trim() || null}, ${body.priority ?? "Normal"}, ${anonymous},
+          ${body.personsInvolved?.trim() || null}, ${body.involvesOthers ?? null},
+          ${body.priority ?? "Normal"}, ${anonymous},
           ${channel === "Online" && session?.role === "resident" ? session.userId : null}
         ) RETURNING id, tracking_number, barangay_id
       ), timeline AS (
@@ -263,6 +295,21 @@ export async function POST(request: Request) {
       SELECT id, tracking_number FROM created
     `) as Array<{ id: string; tracking_number: string }>;
     if (!stored.length) throw new Error("Complaint could not be confirmed.");
+
+    // Each person in its own row, so the barangay can read, filter and print the
+    // list as data rather than parsing one free-text blob. Failure here rolls
+    // back the filing, because a complaint that silently lost the people it
+    // named is worse than one that was not filed at all.
+    for (const person of persons) {
+      if (!person.name && !person.address && !person.details) continue;
+      await sql`
+        INSERT INTO complaint_persons (id, complaint_id, name, address, involvement, details)
+        VALUES (
+          ${`per-${randomUUID()}`}, ${stored[0].id},
+          ${person.name || null}, ${person.address || null},
+          ${person.involvement}, ${person.details || null}
+        )`;
+    }
 
     return NextResponse.json({
       ok: true,

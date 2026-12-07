@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { getBarangays, getComplaints, getResidentComplaintIds } from "@/lib/repository";
+import {
+  getBarangays,
+  getComplaintById,
+  getComplaints,
+  getResidentComplaintIds,
+} from "@/lib/repository";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { PrintControls } from "./print-controls";
 import { currentSessionHash, getSession } from "@/lib/session-server";
@@ -43,8 +48,13 @@ export default async function PrintComplaintPage({
 
   // Never fall back to an arbitrary record: printing somebody else's complaint
   // because the id was wrong is worse than printing nothing.
-  const complaint = id ? visible.find((c) => c.id === id) : undefined;
-  if (!complaint) notFound();
+  const listed = id ? visible.find((c) => c.id === id) : undefined;
+  if (!listed) notFound();
+
+  // Re-read through the single-record query, which also loads the structured
+  // persons list. The printed form names the people involved, and the list is
+  // not joined into the register query.
+  const complaint = (await getComplaintById(listed.id)) ?? listed;
 
   // Spec §5 covers the printed acknowledgment too: it carries the tracking
   // number, complainant name, address and contact. A grant is required, so a
@@ -57,6 +67,19 @@ export default async function PrintComplaintPage({
     redirect(`${back}?next=${encodeURIComponent(`/print/complaint?id=${complaint.id}`)}`);
   }
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
+
+  // One line per person: name, involvement, and any detail the complainant
+  // added. Falls back to the legacy free-text field for older records.
+  const printablePersons =
+    complaint.persons && complaint.persons.length > 0
+      ? complaint.persons
+          .map((person) => {
+            const head = [person.name, person.address].filter(Boolean).join(" — ");
+            const tail = [person.involvement, person.details].filter(Boolean).join("; ");
+            return `• ${head || "Person not named"} (${tail})`;
+          })
+          .join("\n")
+      : complaint.personsInvolved;
 
   return (
     <div className="min-h-screen bg-[#ECEEF2] py-8 print:bg-white print:py-0">
@@ -127,8 +150,8 @@ export default async function PrintComplaintPage({
                 // Printed only when somebody was named. An acknowledgment for
                 // a broken street lamp should not carry an empty row that says
                 // the complainant failed to fill something in.
-                ...(complaint.personsInvolved
-                  ? [["Persons Involved", complaint.personsInvolved]]
+                ...(printablePersons
+                  ? [["Persons Involved", printablePersons]]
                   : []),
                 ["Current Status", complaint.status],
                 ...(Boolean(complaint.hearingAt) && complaint.hearingAt

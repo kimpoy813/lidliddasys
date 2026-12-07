@@ -36,7 +36,7 @@ export default async function StaffVerifyPage({
   return (
     <div className="mx-auto max-w-[720px] py-6">
       <div className="mb-6">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-accent-700">
+        <p className="text-[12.5px] font-semibold text-accent-700">
           Access control
         </p>
         <h2 className="mt-1.5 text-[22px] font-semibold tracking-[-0.01em] text-text-primary">

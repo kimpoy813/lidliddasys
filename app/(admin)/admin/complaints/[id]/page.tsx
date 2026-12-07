@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PersonsList } from "@/components/complaint/persons-list";
 import { Marker } from "@/components/ui/page";
 import { complaintsReadFaulty, getBarangays, getComplaintById } from "@/lib/repository";
 import { Evidence } from "@/components/complaint/evidence";
@@ -227,14 +228,9 @@ export default async function ComplaintDetailsPage({
               out entirely when nobody was named, rather than printing "None
               provided" on every street-lighting record.
             */}
-            {complaint.personsInvolved && (
+            {(complaint.persons?.length || complaint.involvesOthers || complaint.personsInvolved) && (
               <div className="mt-4 rounded-md border border-border bg-[#F9FAFB] px-4 py-3">
-                <p className="text-[12.5px] font-medium text-text-muted">
-                  Persons involved
-                </p>
-                <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-text-primary">
-                  {complaint.personsInvolved}
-                </p>
+                <PersonsList complaint={complaint} tone="quiet" />
               </div>
             )}
           </Section>

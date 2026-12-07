@@ -158,6 +158,20 @@ export interface Attachment {
   available?: boolean;
 }
 
+/**
+ * One person named in a complaint. Every field except the involvement role is
+ * optional: the spec forbids requiring identification, and a witness is often
+ * a description ("the man who sells fruit outside the market") rather than a
+ * name.
+ */
+export interface PersonInvolved {
+  id: string;
+  name?: string;
+  address?: string;
+  involvement: "Person complained against" | "Witness" | "Other involved person";
+  details?: string;
+}
+
 export interface Complaint {
   id: string;
   trackingNumber: string;
@@ -185,6 +199,13 @@ export interface Complaint {
    * records names as written on the blotter, not as structured identities.
    */
   personsInvolved?: string;
+  /**
+   * The answer to "does this complaint involve another person or group?".
+   * `undefined` on records filed before the question existed.
+   */
+  involvesOthers?: "Yes" | "No" | "Unknown";
+  /** The structured list, when the answer was Yes. */
+  persons?: PersonInvolved[];
   /** Set when a hearing is called: the date, time, and place on the notice. */
   hearingAt?: string;
   hearingWhere?: string;

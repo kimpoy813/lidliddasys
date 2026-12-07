@@ -17,6 +17,11 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
 import type { Barangay } from "@/lib/types";
+import {
+  PersonsInvolved,
+  type InvolvementAnswer,
+  type PersonInvolved,
+} from "@/components/complaint/persons-involved";
 import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
 
@@ -51,7 +56,6 @@ type FormState = {
   barangayId: string;
   location: string;
   landmark: string;
-  personsInvolved: string;
   priority: string;
 };
 
@@ -131,9 +135,13 @@ function ComplaintFormState({
     barangayId: walkInBarangayId ?? defaultBarangayId ?? "",
     location: "",
     landmark: "",
-    personsInvolved: "",
     priority: "Normal",
   });
+  // The persons-involved answer and its list live outside FormState because
+  // they are a list, not a field: keeping them beside the flat state avoids
+  // spreading and re-keying the whole form on every keystroke in a name box.
+  const [involvesOthers, setInvolvesOthers] = useState<InvolvementAnswer>("No");
+  const [persons, setPersons] = useState<PersonInvolved[]>([]);
 
   /**
    * The barangay this form records for, when it is fixed.
@@ -273,7 +281,30 @@ function ComplaintFormState({
           barangayId: form.barangayId,
           location: composedLocation,
           landmark: form.landmark,
-          personsInvolved: form.personsInvolved,
+          // Kept as a readable summary for search, the printed slip, and any
+          // consumer that predates the structured table. The structured rows
+          // are the source of truth.
+          personsInvolved:
+            involvesOthers === "Yes"
+              ? persons
+                  .map((person) =>
+                    [person.name, person.address, person.involvement, person.details]
+                      .filter(Boolean)
+                      .join(" — "),
+                  )
+                  .filter(Boolean)
+                  .join("\n")
+              : "",
+          involvesOthers,
+          persons:
+            involvesOthers === "Yes"
+              ? persons.map(({ name, address, involvement, details }) => ({
+                  name,
+                  address,
+                  involvement,
+                  details,
+                }))
+              : [],
           priority: form.priority,
           channel: mode === "walk-in" ? "Walk-in" : "Online",
         }),
@@ -748,25 +779,12 @@ function ComplaintFormState({
                 do not need it, and requiring it would put a name-shaped hole in
                 every street-lighting complaint.
               */}
-              <div>
-                <Label htmlFor="personsInvolved" optional>
-                  Persons involved
-                </Label>
-                <Textarea
-                  id="personsInvolved"
-                  value={form.personsInvolved}
-                  onChange={(e) => update("personsInvolved", e.target.value)}
-                  aria-describedby="personsInvolved-hint"
-                  rows={3}
-                  placeholder="For example: the person complained about, and any witnesses. One name per line."
-                />
-                <FieldHint>
-                  <span id="personsInvolved-hint">
-                    Optional. Add this when the complaint is about a person&apos;s
-                    conduct, so the barangay knows who to call to a hearing
-                  </span>
-                </FieldHint>
-              </div>
+              <PersonsInvolved
+                answer={involvesOthers}
+                onAnswerChange={setInvolvesOthers}
+                people={persons}
+                onChange={setPersons}
+              />
 
               <fieldset>
                 <legend className="mb-2 block text-[15px] font-semibold text-text-primary">
@@ -889,7 +907,21 @@ function ComplaintFormState({
                   {
                     step: 2,
                     label: "Persons involved",
-                    value: form.personsInvolved || "None named",
+                    value:
+                      involvesOthers === "No"
+                        ? "No other person involved"
+                        : involvesOthers === "Unknown"
+                          ? "Not known yet"
+                          : persons.length
+                            ? persons
+                                .map(
+                                  (person, index) =>
+                                    `${index + 1}. ${person.name || "Unnamed"}${
+                                      person.involvement ? ` — ${person.involvement}` : ""
+                                    }`,
+                                )
+                                .join("; ")
+                            : "Yes, but no names given yet",
                   },
                   { step: 2, label: "Urgency", value: form.priority },
                 ].map((row) => (

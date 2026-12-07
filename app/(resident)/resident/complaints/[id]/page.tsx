@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PersonsList } from "@/components/complaint/persons-list";
 import { getBarangays, getComplaintById, getResidentComplaintIds } from "@/lib/repository";
 import { currentSessionHash, getSession } from "@/lib/session-server";
 import { hasGrant } from "@/lib/complaint-access";
@@ -209,14 +210,9 @@ export default async function ResidentComplaintDetailPage({
               {complaint.updatedAt}
             </dd>
           </div>
-          {complaint.personsInvolved && (
+          {(complaint.persons?.length || complaint.involvesOthers || complaint.personsInvolved) && (
             <div className="sm:col-span-2">
-              <dt className="text-[12.5px] font-medium text-text-muted">
-                Persons involved
-              </dt>
-              <dd className="mt-1 whitespace-pre-wrap text-[14px] text-text-primary">
-                {complaint.personsInvolved}
-              </dd>
+              <PersonsList complaint={complaint} tone="quiet" />
             </div>
           )}
           {complaint.hearingAt && (

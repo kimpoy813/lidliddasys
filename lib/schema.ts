@@ -121,6 +121,27 @@ export const schemaStatements: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_actions_complaint ON actions_taken(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_attachments_complaint ON attachments(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_trail(timestamp DESC)`,
+  // --- Persons involved (spec §3) --------------------------------------
+  //
+  // A complaint may name several people, each with a name, an address, an
+  // involvement role and a note. All four fields are optional: the spec forbids
+  // requiring identification, and a witness is often a description rather than
+  // a name.
+  //
+  // `involvement_answer` records the Yes/No/Unknown answer itself, because
+  // "no other person involved" and "not known whether anyone else was
+  // involved" are different facts about a case and neither is an empty list.
+  `CREATE TABLE IF NOT EXISTS complaint_persons (
+    id TEXT PRIMARY KEY,
+    complaint_id TEXT NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    name TEXT,
+    address TEXT,
+    involvement TEXT NOT NULL DEFAULT 'Person complained against',
+    details TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_persons_complaint ON complaint_persons(complaint_id)`,
+
   // --- Complaint access verification (spec §5) -------------------------
   //
   // A grant is the only thing that unlocks an individual complaint. It is
@@ -238,6 +259,9 @@ const migrations = [
   // the notice is printed from; persons_involved is what the barangay reads
   // before a hearing to know who to summon.
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS persons_involved TEXT`,
+  // The Yes/No/Unknown answer. NULL on older rows means "not recorded"; the
+  // form writes all three values explicitly for new complaints.
+  `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS involves_others TEXT`,
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS hearing_at TEXT`,
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS hearing_where TEXT`,
 
@@ -283,6 +307,7 @@ const requiredColumns: Array<{ table: string; column: string }> = [
   { table: "complaints", column: "resolution" },
   { table: "complaints", column: "rejection_reason" },
   { table: "complaints", column: "persons_involved" },
+  { table: "complaints", column: "involves_others" },
   { table: "complaints", column: "hearing_at" },
   { table: "complaints", column: "hearing_where" },
   { table: "attachments", column: "content" },
@@ -388,5 +413,6 @@ export async function dropSchema(): Promise<void> {
   if (!sql) throw new Error("DATABASE_URL is not configured");
   await sql.query(`DROP TABLE IF EXISTS
     user_sessions, ordinances, audit_trail, notifications, timeline_entries,
+    complaint_persons, complaint_access_grants, complaint_verification_attempts,
     actions_taken, attachments, complaints, users, personnel, barangays CASCADE`);
 }

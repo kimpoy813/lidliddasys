@@ -2,19 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, FileText, PlusCircle, Bell, UserRound } from "lucide-react";
+import { FileText, PlusCircle, Bell, UserRound } from "lucide-react";
 
 /**
  * The resident bottom navigation (spec §12).
  *
- * Five destinations, reachable with a thumb: Home, My Complaints, File,
- * Notifications, Profile. On a phone this bar IS the menu — there is no
- * hamburger drawer competing with it (see resident-shell) — and the spec asks
- * for it by name.
+ * Four destinations, reachable with a thumb: My Complaints, File, Alerts,
+ * Profile. The dashboard IS My Complaints, so there is no separate "Home" tab
+ * (see the note below the list).
+ *
+ * On a phone this bar IS the menu — there is no hamburger drawer competing with
+ * it (see resident-shell) — and the spec asks for it by name.
  *
  * Rules this follows:
  *  - icons are 22px line icons from the same set as the rest of the product,
  *    never emoji;
+ *  - labels are one short word and never wrap. "My Complaints" is two words, so
+ *    it is shown as "Complaints": a wrapping label made its icon sit higher
+ *    than the other four, which read as a misaligned bar. The full name stays
+ *    as the accessible name;
  *  - the active item is marked by a filled navy label plus a top rule, not by a
  *    coloured pill that would turn the bar into five buttons;
  *  - it is a landmark (`<nav>`) with an accessible name, and the current page
@@ -24,28 +30,45 @@ import { Home, FileText, PlusCircle, Bell, UserRound } from "lucide-react";
  *    bar never covers the last line of a page.
  */
 
+/**
+ * One entry per destination.
+ *
+ * This list used to carry both "Home" and "My Complaints", pointing at the same
+ * `/resident` page — two tabs that did the same thing, which is why nothing on
+ * the bar distinguished them. The dashboard is titled "My complaints" and lists
+ * exactly the complaints this resident filed, so there is no homepage to go
+ * back to: the list IS the home. Removing the duplicate gives the remaining
+ * four destinations more room, which is also what lets the labels stay on one
+ * line.
+ */
 const items = [
-  { href: "/resident", label: "Home", icon: Home, exact: true },
-  { href: "/resident", label: "My Complaints", icon: FileText, exact: true, match: "/resident" },
-  { href: "/resident/file", label: "File", icon: PlusCircle },
-  { href: "/resident/notifications", label: "Notifications", icon: Bell },
-  { href: "/resident/profile", label: "Profile", icon: UserRound },
+  {
+    href: "/resident",
+    label: "Complaints",
+    accessibleName: "My Complaints",
+    icon: FileText,
+    exact: true,
+  },
+  { href: "/resident/file", label: "File", accessibleName: "File a complaint", icon: PlusCircle },
+  { href: "/resident/notifications", label: "Alerts", accessibleName: "Notifications", icon: Bell },
+  { href: "/resident/profile", label: "Profile", accessibleName: "My Profile", icon: UserRound },
 ];
 
 export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotifications?: number }) {
   const pathname = usePathname();
 
-  // "Home" and "My Complaints" are the same destination (the resident
-  // dashboard lists the complaints). Showing both is what the spec asks for, so
-  // Home is marked active on the dashboard and My Complaints is marked active
-  // on a complaint's own page — the two labels then read as what they are: the
-  // overview and the list within it.
-  const active = (href: string, exact?: boolean) => {
-    if (href === "/resident") return pathname === "/resident";
-    if (href === "/resident/file") return pathname.startsWith("/resident/file");
-    if (href === "/resident/notifications") return pathname.startsWith("/resident/notifications");
-    if (href === "/resident/profile") return pathname.startsWith("/resident/profile");
-    return exact ? pathname === href : pathname.startsWith(href);
+  /**
+   * Whether an entry is the current page.
+   *
+   * My Complaints covers the dashboard and a single complaint's page, because
+   * opening a record is still being inside the list rather than a new place in
+   * the product.
+   */
+  const isCurrent = (href: string, exact?: boolean) => {
+    if (href === "/resident") {
+      return pathname === "/resident" || pathname.startsWith("/resident/complaints");
+    }
+    return exact ? pathname === href : pathname.startsWith(href + "/") || pathname === href;
   };
 
   return (
@@ -56,16 +79,12 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
       <ul className="mx-auto flex max-w-[1120px] items-stretch">
         {items.map((item) => {
           const Icon = item.icon;
-          // "My Complaints" is highlighted when a resident is inside a specific
-          // complaint, where Home would otherwise be the only lit item.
-          const isActive =
-            item.label === "My Complaints"
-              ? pathname.startsWith("/resident/complaints")
-              : active(item.href, item.exact);
+          const isActive = isCurrent(item.href, item.exact);
           return (
             <li key={item.label} className="flex-1">
               <Link
                 href={item.href}
+                aria-label={item.accessibleName}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11.5px] ${
                   isActive
@@ -81,7 +100,7 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
                 )}
                 <span className="relative">
                   <Icon size={22} strokeWidth={isActive ? 2.2 : 1.8} aria-hidden="true" />
-                  {item.label === "Notifications" && unreadNotifications > 0 && (
+                  {item.label === "Alerts" && unreadNotifications > 0 && (
                     <span
                       aria-hidden="true"
                       className="absolute -right-1 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-600 px-1 text-[10px] font-semibold leading-none text-white"
@@ -90,8 +109,8 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
                     </span>
                   )}
                 </span>
-                <span className="leading-none">{item.label}</span>
-                {item.label === "Notifications" && unreadNotifications > 0 && (
+                <span className="whitespace-nowrap leading-none">{item.label}</span>
+                {item.label === "Alerts" && unreadNotifications > 0 && (
                   <span className="sr-only">{unreadNotifications} unread</span>
                 )}
               </Link>

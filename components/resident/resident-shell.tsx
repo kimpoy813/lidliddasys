@@ -11,6 +11,7 @@ import { RouteFocus } from "@/components/ui/route-focus";
 import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
+import { BaraActionMark } from "@/components/brand/mark";
 
 /**
  * Desktop header links.
@@ -145,7 +146,12 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
 
       <footer className="mb-[calc(56px+env(safe-area-inset-bottom))] mt-8 bg-primary text-white lg:mb-0">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>BaraAction · Municipality of Lidlidda, Ilocos Sur</p>
+          {/* The seal above is the municipality's; this mark is the
+              software's. They are different things and both belong here. */}
+          <p className="flex items-center gap-2">
+            <BaraActionMark size={18} />
+            <span>BaraAction · Municipality of Lidlidda, Ilocos Sur</span>
+          </p>
           <p className="flex items-center gap-1.5">
             <FileText size={13} aria-hidden="true" />
             For assistance, call{" "}

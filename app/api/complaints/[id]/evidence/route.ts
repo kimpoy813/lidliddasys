@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/session-server";
+import { currentSessionHash, getSession } from "@/lib/session-server";
 import { getSql } from "@/lib/db";
 import { mayAccessEvidence } from "@/lib/evidence-access";
 
@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const sql = getSql();
   if (!sql) return NextResponse.json({ ok: false, error: "Database unavailable." }, { status: 503 });
   try {
-    if (!(await mayAccessEvidence(session, id))) return NextResponse.json({ ok: false, error: "Complaint not found." }, { status: 404 });
+    if (!(await mayAccessEvidence(session, id, await currentSessionHash()))) return NextResponse.json({ ok: false, error: "Complaint not found." }, { status: 404 });
     if (!request.headers.get("content-type")?.toLowerCase().startsWith("multipart/form-data;")) {
       return NextResponse.json({ ok: false, error: "Choose a file to upload." }, { status: 400 });
     }

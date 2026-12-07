@@ -121,6 +121,36 @@ export const schemaStatements: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_actions_complaint ON actions_taken(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_attachments_complaint ON attachments(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_trail(timestamp DESC)`,
+  // --- Complaint access verification (spec §5) -------------------------
+  //
+  // A grant is the only thing that unlocks an individual complaint. It is
+  // session-bound (the session cookie's digest), complaint-specific, and
+  // expires, so possession of a tracking number alone never becomes standing
+  // access and a copied cookie cannot be paired with a stolen grant.
+  `CREATE TABLE IF NOT EXISTS complaint_access_grants (
+    id TEXT PRIMARY KEY,
+    session_hash TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    complaint_id TEXT NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL DEFAULT 'view',
+    granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    UNIQUE (session_hash, complaint_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_grants_session ON complaint_access_grants(session_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_grants_expiry ON complaint_access_grants(expires_at)`,
+
+  // Failed-attempt monitoring. Counted per user, not per IP: a shared barangay
+  // terminal has one address for every clerk.
+  `CREATE TABLE IF NOT EXISTS complaint_verification_attempts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    attempted TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    succeeded BOOLEAN NOT NULL DEFAULT FALSE
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_attempts_user ON complaint_verification_attempts(user_id, created_at DESC)`,
+
   `CREATE TABLE IF NOT EXISTS user_sessions (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

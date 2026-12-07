@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/session-server";
+import { currentSessionHash, getSession } from "@/lib/session-server";
 import { getSql } from "@/lib/db";
 import { mayAccessEvidence } from "@/lib/evidence-access";
 
@@ -11,7 +11,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const sql = getSql();
   if (!sql) return NextResponse.json({ error: "Database unavailable." }, { status: 503 });
   try {
-    if (!(await mayAccessEvidence(session, id))) return NextResponse.json({ error: "File not found." }, { status: 404 });
+    if (!(await mayAccessEvidence(session, id, await currentSessionHash()))) return NextResponse.json({ error: "File not found." }, { status: 404 });
     const rows = await sql`SELECT name, encode(content, 'base64') AS data FROM attachments WHERE id = ${attachmentId} AND complaint_id = ${id} AND content IS NOT NULL`;
     if (!rows.length) return NextResponse.json({ error: "File not found." }, { status: 404 });
     const filename = String(rows[0].name).replace(/[\u0000-\u001f\u007f/\\]/g, "_").slice(0, 150);

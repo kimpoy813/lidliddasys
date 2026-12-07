@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getBarangays, getComplaints, getResidentComplaintIds } from "@/lib/repository";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { PrintControls } from "./print-controls";
-import { getSession } from "@/lib/session-server";
+import { currentSessionHash, getSession } from "@/lib/session-server";
+import { hasGrant } from "@/lib/complaint-access";
 import { notFound, redirect } from "next/navigation";
 
 export const metadata: Metadata = {
@@ -44,6 +45,17 @@ export default async function PrintComplaintPage({
   // because the id was wrong is worse than printing nothing.
   const complaint = id ? visible.find((c) => c.id === id) : undefined;
   if (!complaint) notFound();
+
+  // Spec §5 covers the printed acknowledgment too: it carries the tracking
+  // number, complainant name, address and contact. A grant is required, so a
+  // guessed id in the query string cannot print somebody else's form.
+  const sessionHash = await currentSessionHash();
+  const verified = sessionHash ? await hasGrant(sessionHash, complaint.id) : false;
+  if (!verified) {
+    const back =
+      session.role === "resident" ? "/resident/verify" : "/admin/complaints/verify";
+    redirect(`${back}?next=${encodeURIComponent(`/print/complaint?id=${complaint.id}`)}`);
+  }
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   return (

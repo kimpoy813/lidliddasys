@@ -339,7 +339,7 @@ export default async function MunicipalOverviewPage({
               {complaints.slice(0, 6).map((c) => (
                 <tr key={c.id}>
                   <td className="tnum font-medium text-brand-blue">
-                    <Link href={`/admin/complaints/${c.id}`} className="hover:underline">
+                    <Link href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`} className="hover:underline">
                       {c.trackingNumber}
                     </Link>
                   </td>
@@ -354,7 +354,7 @@ export default async function MunicipalOverviewPage({
                   <td className="text-right">
                     <RowActions>
                       <RowActionLink
-                        href={`/admin/complaints/${c.id}`}
+                        href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`}
                         label={`Open ${c.trackingNumber}`}
                         icon={Eye}
                         tone="primary"

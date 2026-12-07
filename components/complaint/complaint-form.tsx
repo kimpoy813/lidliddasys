@@ -355,14 +355,25 @@ function ComplaintFormState({
                 !savedId
                   ? "/track"
                   : mode === "walk-in"
-                    ? `/admin/complaints/${savedId}`
+                    ? `/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${savedId}`)}`
                     : `/resident/complaints/${savedId}`
               }
               className="inline-flex min-h-10 items-center justify-center rounded-md border border-primary bg-primary px-4 text-[14px] font-medium text-white hover:bg-primary-hover"
             >
               View complaint status
             </Link>
-            <Link href={savedId ? `/print/complaint?id=${savedId}` : "/track"} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
+            <Link
+              href={
+                savedId
+                  ? mode === "walk-in"
+                    ? `/print/complaint?id=${savedId}`
+                    : `/resident/verify?next=${encodeURIComponent(`/print/complaint?id=${savedId}`)}`
+                  : "/track"
+              }
+            /* A resident's acknowledgment is unlocked by the tracking number
+               they were just given, so they are sent through verification with
+               the number already on screen. Staff printing a walk-in form are
+               already inside a verified workspace. */ className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
               <Printer size={16} aria-hidden="true" /> Print acknowledgment
             </Link>
             <Link href="/track" className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">

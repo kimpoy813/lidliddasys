@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
   Printer,
@@ -17,7 +17,8 @@ import { complaintsReadFaulty, getBarangays, getComplaintById } from "@/lib/repo
 import { Evidence } from "@/components/complaint/evidence";
 import { LegacyAccess } from "@/components/admin/legacy-access";
 import { ComplaintActions } from "@/components/complaint/complaint-actions";
-import { getSession } from "@/lib/session-server";
+import { currentSessionHash, getSession } from "@/lib/session-server";
+import { hasGrant } from "@/lib/complaint-access";
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
@@ -94,6 +95,22 @@ export default async function ComplaintDetailsPage({
     );
   }
   if (!complaint) notFound();
+
+  // Spec §5: no individual complaint may be viewed without its tracking
+  // number, for any role. The role and barangay checks below are still made —
+  // they decide *which* complaints a person is allowed to verify — but they are
+  // not sufficient, so a live grant is required before a single field renders.
+  //
+  // A session without a grant is sent to the verification page rather than told
+  // "not found": the complaint may well exist, and the person may well be
+  // entitled to it. Sending them to verify is both honest and the only way
+  // through.
+  const sessionHash = await currentSessionHash();
+  const verified =
+    session && sessionHash ? await hasGrant(sessionHash, complaint.id) : false;
+  if (!verified) {
+    redirect(`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${id}`)}`);
+  }
 
   // A barangay administrator's workspace is one barangay. The register and the
   // API already enforced that; this page did not, so guessing a complaint id in

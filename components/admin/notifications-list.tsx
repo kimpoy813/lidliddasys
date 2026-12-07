@@ -84,7 +84,7 @@ export function NotificationsList({ initial, workspace = "admin" }: { initial: N
                   <div className="mt-1.5 flex items-center gap-3">
                     {n.complaintId && (
                       <Link
-                        href={`/${workspace}/complaints/${n.complaintId}`}
+                        href={`/${workspace === "resident" ? "resident" : "admin/complaints"}/verify?next=${encodeURIComponent(`/${workspace}/complaints/${n.complaintId}`)}`}
                         className="text-[13px] font-medium text-brand-blue underline underline-offset-4"
                       >
                         View complaint

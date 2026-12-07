@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -12,7 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaintById, getResidentComplaintIds } from "@/lib/repository";
-import { getSession } from "@/lib/session-server";
+import { currentSessionHash, getSession } from "@/lib/session-server";
+import { hasGrant } from "@/lib/complaint-access";
 import { Evidence } from "@/components/complaint/evidence";
 import { ResolutionActions } from "@/components/resident/resolution-actions";
 
@@ -36,6 +37,17 @@ export default async function ResidentComplaintDetailPage({
   if (!session || session.role !== "resident") notFound();
   const ownedIds = await getResidentComplaintIds(session.userId);
   if (!complaint || !ownedIds.has(id)) notFound();
+
+  // Spec §5: even the owner must present the tracking number. Owning a record
+  // is what decides whether verification can succeed; it is not a substitute
+  // for verifying, because a shared or left-open device would otherwise expose
+  // every complaint the account holds.
+  const sessionHash = await currentSessionHash();
+  const verified =
+    sessionHash ? await hasGrant(sessionHash, complaint.id) : false;
+  if (!verified) {
+    redirect(`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${id}`)}`);
+  }
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   return (
@@ -85,24 +97,13 @@ export default async function ResidentComplaintDetailPage({
           </span>
         </div>
         <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            "Submitted",
-            "Under review",
-            "Hearing",
-            "In progress",
-          ].map((label, index) => {
-            const stageOrder = [
-              "Submitted",
-              "Under Review",
-                "Hearing Scheduled",
-              "In Progress",
-            ];
-            const settled = ["Resolved", "Closed"].includes(complaint.status);
-            const stageIndex = settled
-              ? stageOrder.length
-              : stageOrder.indexOf(complaint.status);
-            const reached = settled || index <= stageIndex;
-            const current = !settled && index === stageIndex;
+          {["Submitted", "Under review", "In progress", "Resolved"].map((label, index) => {
+            const stageOrder = ["Submitted", "Under Review", "In Progress", "Resolved"];
+            // The four stages are the state, so "Resolved" is the fourth step
+            // rather than a step beyond the bar.
+            const stageIndex = stageOrder.indexOf(complaint.status);
+            const reached = index <= stageIndex;
+            const current = index === stageIndex;
             return (
               <li key={label} className="flex items-start gap-2.5 sm:block">
                 <span

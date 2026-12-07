@@ -146,7 +146,7 @@ export default async function BarangayOverviewPage() {
                 {attention.map((c) => (
                   <tr key={c.id}>
                     <td className="tnum font-medium text-brand-blue">
-                      <Link href={`/admin/complaints/${c.id}`} className="hover:underline">
+                      <Link href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`} className="hover:underline">
                         {c.trackingNumber}
                       </Link>
                     </td>
@@ -160,7 +160,7 @@ export default async function BarangayOverviewPage() {
                     <td className="text-right">
                       <RowActions>
                         <RowActionLink
-                          href={`/admin/complaints/${c.id}`}
+                          href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`}
                           label={`Open ${c.trackingNumber}`}
                           icon={Eye}
                           tone="primary"
@@ -214,7 +214,7 @@ export default async function BarangayOverviewPage() {
                       {entry.description}
                     </p>
                     <p className="mt-1 text-[12.5px] text-text-muted">
-                      <Link href={`/admin/complaints/${entry.complaintId}`} className="tnum text-brand-blue hover:underline">
+                      <Link href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${entry.complaintId}`)}`} className="tnum text-brand-blue hover:underline">
                         {entry.trackingNumber}
                       </Link>{" "}
                       · {entry.actor} ({entry.actorRole})
@@ -249,7 +249,7 @@ export default async function BarangayOverviewPage() {
                 <li key={c.id} className="px-5 py-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <Link
-                      href={`/admin/complaints/${c.id}`}
+                      href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`}
                       className="tnum text-[13px] font-medium text-brand-blue hover:underline"
                     >
                       {c.trackingNumber}

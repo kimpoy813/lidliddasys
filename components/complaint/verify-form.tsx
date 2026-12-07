@@ -1,0 +1,155 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+/**
+ * Tracking-number verification form.
+ *
+ * Shared by the staff and resident shells: the requirement is the same for both
+ * (spec §5), and only the wording of the surrounding page differs.
+ *
+ * Notes on the implementation:
+ *
+ * - The field is a `text` input with `autoCapitalize`, not a password input.
+ *   Masking would make an eight-character code impossible to check against the
+ *   printed acknowledgment, and the number is already treated as a secret by
+ *   the server (never in a URL, never in a log).
+ * - `autocomplete="off"` and a `POST` keep it out of URL histories and form
+ *   autofill.
+ * - Errors are announced politely and focus returns to the field, so a keyboard
+ *   or screen-reader user is not stranded after a failure.
+ * - The number is never echoed back on error: repeating a mistyped secret on
+ *   screen is how it ends up in a screenshot.
+ */
+export function VerifyForm({
+  next,
+  purpose = "view",
+  title = "Verify the tracking number",
+  description,
+}: {
+  next: string;
+  purpose?: "view" | "manage";
+  title?: string;
+  description?: string;
+}) {
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const response = await fetch("/api/complaints/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ trackingNumber: value, purpose }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        complaintId?: string;
+      };
+      if (response.ok && data.ok) {
+        // The grant is set server-side; a full navigation is what makes the
+        // destination page read it.
+        router.replace(next);
+        router.refresh();
+        return;
+      }
+      setAttempts((n) => n + 1);
+      setError(data.error ?? "That tracking number could not be verified.");
+      setValue("");
+      inputRef.current?.focus();
+    } catch {
+      setError("The system could not be reached. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mx-auto w-full max-w-[420px]">
+      <div className="border border-border bg-surface">
+        <div className="flex items-center gap-2.5 border-b border-border bg-tint-50 px-5 py-3.5">
+          <KeyRound size={16} className="text-accent-600" aria-hidden="true" />
+          <h1 className="text-[15px] font-semibold text-text-primary">{title}</h1>
+        </div>
+
+        <div className="px-5 py-5">
+          <p className="text-[13.5px] leading-relaxed text-text-secondary">
+            {description ??
+              "Enter the tracking number printed on the acknowledgment. It has the form BA-XXXX-XXXX."}
+          </p>
+
+          <label
+            htmlFor="tracking-number"
+            className="mt-4 block text-[12.5px] font-semibold text-text-primary"
+          >
+            Tracking number
+          </label>
+          <input
+            ref={inputRef}
+            id="tracking-number"
+            name="trackingNumber"
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={16}
+            value={value}
+            onChange={(e) => setValue(e.target.value.toUpperCase())}
+            aria-describedby="tracking-help"
+            aria-invalid={error ? true : undefined}
+            aria-errormessage={error ? "tracking-error" : undefined}
+            placeholder="BA-XXXX-XXXX"
+            className="mt-1.5 h-11 w-full rounded-sm border border-border-strong bg-surface px-3 font-mono text-[16px] tracking-[0.08em] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
+          />
+          <p id="tracking-help" className="mt-2 text-[12.5px] leading-relaxed text-text-muted">
+            The dashes are optional. Letters and numbers only.
+          </p>
+
+          {error && (
+            <div
+              id="tracking-error"
+              role="alert"
+              className="mt-3 flex items-start gap-2 border-l-2 border-l-danger-600 bg-danger-50 px-3 py-2 text-[13px] text-danger-700"
+            >
+              <Lock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>
+                {error}
+                {attempts >= 3 && " Check the acknowledgment, or contact the barangay office."}
+              </span>
+            </div>
+          )}
+
+          <Button type="submit" disabled={busy || !value.trim()} className="mt-4 w-full">
+            {busy ? "Verifying…" : "Verify and open"}
+          </Button>
+        </div>
+
+        <div className="flex items-start gap-2 border-t border-border bg-tint-25 px-5 py-3.5">
+          <ShieldCheck size={14} className="mt-0.5 shrink-0 text-accent-600" aria-hidden="true" />
+          <p className="text-[12.5px] leading-relaxed text-text-muted">
+            Every complaint is opened with its tracking number, for residents and
+            staff alike. Keep the number private: without it this record cannot be
+            displayed.
+          </p>
+        </div>
+      </div>
+    </form>
+  );
+}

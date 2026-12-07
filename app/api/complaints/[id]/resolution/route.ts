@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
 import { getSession } from "@/lib/session-server";
+import { requireComplaintAccess } from "@/lib/api-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid request body." }, { status: 400 });
   }
-  if (status !== "Closed" && status !== "Reopened") {
+  // A resident confirms or reopens — the four-stage model calls both outcomes
+  // "Resolved" and "In Progress" respectively.
+  if (status !== "Resolved" && status !== "In Progress") {
     return NextResponse.json({ ok: false, error: "Choose to confirm or reopen the complaint." }, { status: 400 });
   }
 
@@ -26,9 +29,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
   const today = new Date().toISOString().slice(0, 10);
-  const description = status === "Closed"
+  const confirmed = status === "Resolved";
+  const description = confirmed
     ? "Complainant confirmed the resolution."
     : "Complainant reported that the issue persists after resolution.";
+  // Spec §5: responding to a resolution is an action on an individual
+  // complaint, so the tracking number must have been verified on this session.
+  const access = await requireComplaintAccess(id);
+  if ("response" in access) return access.response;
+
   // One statement makes the conditional transition and its timeline entry atomic.
   try {
     const rows = await sql`
@@ -38,18 +47,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         RETURNING id, tracking_number, barangay_id
       ), timeline AS (
         INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-        SELECT ${randomUUID()}, id, ${timestamp}, ${status}, ${status === "Closed" ? "Resolution confirmed" : "Complaint reopened"},
+        SELECT ${randomUUID()}, id, ${timestamp}, ${status}, ${confirmed ? "Resolution confirmed" : "Complaint reopened"},
                ${description}, 'Resident', 'Resident' FROM changed
         RETURNING complaint_id
       ), audit AS (
         INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
-        SELECT ${randomUUID()}, ${timestamp}, 'Resident', 'Resident', ${status === "Closed" ? "Confirm resolution" : "Reopen complaint"},
+        SELECT ${randomUUID()}, ${timestamp}, 'Resident', 'Resident', ${confirmed ? "Confirm resolution" : "Reopen complaint"},
                tracking_number, 'server', ${description} FROM changed
         RETURNING id
       ), notices AS (
         INSERT INTO notifications (id, recipient_user_id, title, message, date, read, type, complaint_id)
         SELECT ${`ntf-${randomUUID()}-`} || u.id, u.id, 'Resident response',
-          ${status === "Closed" ? "The resident confirmed the resolution." : "The resident reopened a complaint."},
+          ${confirmed ? "The resident confirmed the resolution." : "The resident reopened a complaint."},
           ${timestamp}, FALSE, 'feedback', c.id
         FROM changed c JOIN users u ON u.active = TRUE AND
           (u.role = 'super_admin' OR (u.role = 'barangay_admin' AND u.barangay_id = c.barangay_id))

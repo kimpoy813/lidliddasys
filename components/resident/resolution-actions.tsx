@@ -15,7 +15,7 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function submit(status: "Closed" | "Reopened") {
+  async function submit(status: "Resolved" | "In Progress") {
     setPending(true);
     setError("");
     try {
@@ -30,7 +30,7 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
       }
       setMessage(
         data.persisted
-          ? status === "Closed"
+          ? status === "Resolved"
             ? "Thank you. The complaint has been confirmed as resolved."
             : "The complaint has been reopened. The barangay will review it again."
           : "Recorded for this session."
@@ -50,7 +50,7 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
         <Button
           size="sm"
           disabled={pending}
-          onClick={() => submit("Closed")}
+          onClick={() => submit("Resolved")}
         >
           <ThumbsUp size={14} aria-hidden="true" />
           Confirm Resolution
@@ -60,7 +60,7 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
           variant="secondary"
           disabled={pending}
           onClick={() =>
-            submit("Reopened")
+            submit("In Progress")
           }
         >
           <RotateCcw size={14} aria-hidden="true" />

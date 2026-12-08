@@ -10,6 +10,10 @@ import {
   type CapabilityKey,
 } from "@/lib/config";
 import type { Role } from "@/lib/types";
+import {
+  getInterfaceTranslationsEnabled,
+  setInterfaceTranslationsEnabled,
+} from "@/lib/system-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +44,7 @@ export async function POST(request: Request) {
     role?: string;
     capability?: string;
     allowed?: boolean;
+    enabled?: boolean;
   };
   try {
     body = await request.json();
@@ -194,6 +199,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true }, { headers: NO_STORE });
     }
 
+    if (body.action === "interface-translations") {
+      if (typeof body.enabled !== "boolean") {
+        return NextResponse.json(
+          { ok: false, error: "Choose whether interface translations should be enabled." },
+          { status: 400, headers: NO_STORE }
+        );
+      }
+      await setInterfaceTranslationsEnabled(body.enabled, session.name);
+      await audit(
+        body.enabled ? "Enable interface translations" : "Disable interface translations",
+        body.enabled
+          ? "Tagalog and Iloko interface translations enabled"
+          : "Tagalog and Iloko interface translations disabled"
+      );
+      return NextResponse.json(
+        { ok: true, enabled: body.enabled },
+        { headers: NO_STORE }
+      );
+    }
+
     return NextResponse.json(
       { ok: false, error: "Unknown configuration action." },
       { status: 400, headers: NO_STORE }
@@ -211,7 +236,11 @@ export async function GET() {
   const guard = await requireSuperAdmin();
   if ("response" in guard) return guard.response;
   return NextResponse.json(
-    { ok: true, categories: await getCategories(true) },
+    {
+      ok: true,
+      categories: await getCategories(true),
+      translationsEnabled: await getInterfaceTranslationsEnabled(),
+    },
     { headers: NO_STORE }
   );
 }

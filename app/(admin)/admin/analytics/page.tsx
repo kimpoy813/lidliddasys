@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/card";
 import Link from "next/link";
@@ -20,6 +21,8 @@ import { getBarangays, getComplaints } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 import { scopeFor, scopeBarangays, scopeComplaints } from "@/lib/scope";
 import type { Complaint } from "@/lib/types";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Data Analytics | BaraAction",
@@ -58,61 +61,143 @@ function topEntry(rows: Array<{ label: string; value: number }>) {
   return sorted[0] && sorted[0].value > 0 ? sorted[0] : null;
 }
 
-function channelSummary(complaints: Complaint[]): string {
-  if (!complaints.length) return "No complaints have been filed yet, so there is nothing to compare.";
+function channelSummary(complaints: Complaint[]): ReactNode {
+  if (!complaints.length) {
+    return <LocalizedText>No complaints have been filed yet, so there is nothing to compare.</LocalizedText>;
+  }
   const online = complaints.filter((c) => c.channel === "Online").length;
   const walkIn = complaints.length - online;
-  if (online === walkIn) return `Split evenly: ${online} filed online and ${walkIn} filed in person.`;
+  if (online === walkIn) {
+    return (
+      <LocalizedText
+        message="Even split: {online} filed {onlineLabel} and {walkIn} filed {walkInLabel}."
+        values={{ online, walkIn, onlineLabel: "Online", walkInLabel: "Walk-in" }}
+        translateValueKeys={["onlineLabel", "walkInLabel"]}
+      />
+    );
+  }
   const lead = online > walkIn ? "Online" : "Walk-in";
   const share = Math.round((Math.max(online, walkIn) / complaints.length) * 100);
-  return `${lead} filing leads at ${share}% of ${complaints.length} records (${online} online, ${walkIn} walk-in).`;
+  return (
+    <LocalizedText
+      message="{channel} filing leads at {share}% of {total} records ({online} {onlineLabel}, {walkIn} {walkInLabel})."
+      values={{ channel: lead, share, total: complaints.length, online, walkIn, onlineLabel: "Online", walkInLabel: "Walk-in" }}
+      translateValueKeys={["channel", "onlineLabel", "walkInLabel"]}
+    />
+  );
 }
 
-function frequencySummary(rows: Array<{ month: string; online: number; walkIn: number }>): string {
+function frequencySummary(rows: Array<{ month: string; online: number; walkIn: number }>): ReactNode {
   // The buckets always span the last six months, so an empty range is a real
   // answer: nobody has filed since the window opened.
-  if (!rows.length) return "No complaints in this period.";
+  if (!rows.length) return <LocalizedText>No complaints in this period.</LocalizedText>;
   const totals = rows.map((r) => ({ label: r.month, value: r.online + r.walkIn }));
   const peak = topEntry(totals);
   const total = totals.reduce((sum, r) => sum + r.value, 0);
-  return peak
-    ? `${total} complaints across the last ${rows.length} months; ${peak.label} is the busiest at ${peak.value}.`
-    : `No complaints filed in the last ${rows.length} months.`;
+  if (!peak) {
+    return (
+      <LocalizedText
+        message="No complaints filed in the last {months} months."
+        values={{ months: rows.length }}
+      />
+    );
+  }
+  const [month, year] = peak.label.split(" ");
+  return (
+    <LocalizedText
+      message="{total} complaints across the last {months} months; {month} {year} is the busiest at {count}."
+      values={{ total, months: rows.length, month, year, count: peak.value }}
+      translateValueKeys={["month"]}
+    />
+  );
 }
 
-function coverageSummary(barangays: { name: string }[], counts: Record<string, number>): string {
+function coverageSummary(barangays: { name: string }[], counts: Record<string, number>): ReactNode {
   const covered = barangays.filter((b) => (counts[b.name] ?? 0) > 0);
   if (barangays.length === 1) {
     const only = barangays[0];
-    const n = counts[only.name] ?? 0;
-    return n === 0
-      ? `Barangay ${only.name} has no records yet.`
-      : `Barangay ${only.name} holds ${n} ${n === 1 ? "record" : "records"}.`;
+    const count = counts[only.name] ?? 0;
+    return count === 0 ? (
+      <LocalizedText
+        message="Barangay {barangay} has no records yet."
+        values={{ barangay: only.name }}
+      />
+    ) : (
+      <LocalizedText
+        message={count === 1 ? "Barangay {barangay} holds {count} record." : "Barangay {barangay} holds {count} records."}
+        values={{ barangay: only.name, count }}
+      />
+    );
   }
   if (!covered.length) {
-    return `None of the ${barangays.length} participating barangays has a record yet.`;
+    return (
+      <LocalizedText
+        message="None of the {total} participating barangays has a record yet."
+        values={{ total: barangays.length }}
+      />
+    );
   }
   const top = topEntry(covered.map((b) => ({ label: b.name, value: counts[b.name] ?? 0 })));
   const quiet = barangays.length - covered.length;
-  const verb = covered.length === 1 ? "has" : "have";
-  return `${covered.length} of ${barangays.length} ${barangays.length === 1 ? "barangay" : "barangays"} ${verb} records${top ? `; ${top.label} has the most at ${top.value}` : ""}${quiet ? `, and ${quiet} ${quiet === 1 ? "has" : "have"} none` : ""}.`;
+  return (
+    <>
+      <LocalizedText
+        message="Records are available in {covered} of {total} participating barangays; the most are in {barangay}, with {count}."
+        values={{
+          covered: covered.length,
+          total: barangays.length,
+          barangay: top?.label ?? "",
+          count: top?.value ?? 0,
+        }}
+      />
+      {quiet === 1 && (
+        <>
+          {" "}
+          <LocalizedText>No records are available in one other barangay.</LocalizedText>
+        </>
+      )}
+      {quiet > 1 && (
+        <>
+          {" "}
+          <LocalizedText
+            message="No records are available in {count} other barangays."
+            values={{ count: quiet }}
+          />
+        </>
+      )}
+    </>
+  );
 }
 
-function categorySummary(rows: Array<{ category: string; count: number }>): string {
+function categorySummary(rows: Array<{ category: string; count: number }>): ReactNode {
   const top = topEntry(rows.map((r) => ({ label: r.category, value: r.count })));
-  return top
-    ? `${top.label} is the most reported category with ${top.value} ${top.value === 1 ? "record" : "records"}.`
-    : "No categories have been reported yet.";
+  if (!top) return <LocalizedText>No categories have been reported yet.</LocalizedText>;
+  return (
+    <LocalizedText
+      message={top.value === 1
+        ? "{category} is the most reported category, with {count} complaint."
+        : "{category} is the most reported category, with {count} complaints."}
+      values={{ category: top.label, count: top.value }}
+    />
+  );
 }
 
-function statusSummary(rows: Array<{ status: string; count: number }>): string {
+function statusSummary(rows: Array<{ status: string; count: number }>): ReactNode {
   const present = rows.filter((r) => r.count > 0);
-  if (!present.length) return "There are no complaints to break down by status.";
+  if (!present.length) {
+    return <LocalizedText>There are no complaints to break down by status.</LocalizedText>;
+  }
   const top = topEntry(present.map((r) => ({ label: r.status, value: r.count })));
   const total = present.reduce((sum, r) => sum + r.count, 0);
-  return top
-    ? `Of ${total} complaints, ${top.value} are ${top.label.toLowerCase()} — the largest group.`
-    : "There are no complaints to break down by status.";
+  return top ? (
+    <LocalizedText
+      message="{count} of {total} complaints have the status {status}, the largest group."
+      values={{ count: top.value, total, status: top.label }}
+      translateValueKeys={["status"]}
+    />
+  ) : (
+    <LocalizedText>There are no complaints to break down by status.</LocalizedText>
+  );
 }
 
 export default async function AnalyticsPage() {
@@ -145,9 +230,14 @@ export default async function AnalyticsPage() {
       <PageHeader
         title="Data analytics"
         description={
-          isMunicipal
-            ? "Figures from the complaint records of every participating barangay."
-            : `Figures from the complaint records of Barangay ${barangays[0]?.name ?? "—"} only.`
+          isMunicipal ? (
+            <LocalizedText>Figures from the complaint records of every participating barangay.</LocalizedText>
+          ) : (
+            <LocalizedText
+              message="Figures from the complaint records of Barangay {barangay} only."
+              values={{ barangay: barangays[0]?.name ?? "—" }}
+            />
+          )
         }
       >
         <AnalyticsPeriodSelect complaints={complaints} />
@@ -157,19 +247,19 @@ export default async function AnalyticsPage() {
         <section className="rounded-lg border border-border bg-surface px-6 py-12 text-center shadow-xs">
           <EmptyTrayIllustration className="mx-auto w-full max-w-[200px]" />
           <h2 className="mt-5 font-heading text-[20px] font-semibold text-text-primary">
-            Nothing to analyse yet
-          </h2>
+            <LocalizedText>Nothing to analyse yet
+          </LocalizedText></h2>
           <p className="mx-auto mt-2 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
-            These figures are built from complaint records. Once the first one is
+            <LocalizedText>These figures are built from complaint records. Once the first one is
             filed — online by a resident, or encoded at the hall — every panel on
             this page fills in on its own.
-          </p>
+          </LocalizedText></p>
           <Link
             href="/admin/complaints/new"
             className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-[14px] font-medium text-white transition-colors hover:bg-primary-hover"
           >
-            Encode a walk-in complaint
-          </Link>
+            <LocalizedText>Encode a walk-in complaint
+          </LocalizedText></Link>
         </section>
       )}
 
@@ -201,8 +291,8 @@ export default async function AnalyticsPage() {
             </div>
             <p className="mt-3 text-[12.5px] text-text-muted">
               <span className="tnum font-semibold text-text-primary">{complaints.length}</span>{" "}
-              records in total.
-            </p>
+              <LocalizedText>records in total.
+            </LocalizedText></p>
           </div>
         </ChartPanel>
       </div>
@@ -243,12 +333,12 @@ export default async function AnalyticsPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Barangay</th>
-                  <th className="text-right">Total</th>
-                  <th className="text-right">Pending</th>
-                  <th className="text-right">In Progress</th>
-                  <th className="text-right">Resolved</th>
-                  <th className="text-right">Closed</th>
+                  <th><LocalizedText>Barangay</LocalizedText></th>
+                  <th className="text-right"><LocalizedText>Total</LocalizedText></th>
+                  <th className="text-right"><LocalizedText>Pending</LocalizedText></th>
+                  <th className="text-right"><LocalizedText>In Progress</LocalizedText></th>
+                  <th className="text-right"><LocalizedText>Resolved</LocalizedText></th>
+                  <th className="text-right"><LocalizedText>Closed</LocalizedText></th>
                 </tr>
               </thead>
               <tbody>
@@ -269,9 +359,9 @@ export default async function AnalyticsPage() {
       </div>
 
       <p className="border-t border-border pt-4 text-[12px] text-text-muted">
-        Descriptive figures only, drawn from recorded complaints. No predictive or
+        <LocalizedText>Descriptive figures only, drawn from recorded complaints. No predictive or
         automated assessments are generated.
-      </p>
+      </LocalizedText></p>
       </>
       )}
     </div>

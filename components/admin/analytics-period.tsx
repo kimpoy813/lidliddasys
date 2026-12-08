@@ -5,6 +5,8 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import type { Complaint } from "@/lib/types";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 /**
  * Reporting-period control for the analytics page.
@@ -14,6 +16,7 @@ import type { Complaint } from "@/lib/types";
  * exported CSV covers, and the option text matches the data actually present.
  */
 export function AnalyticsPeriodSelect({ complaints }: { complaints: Complaint[] }) {
+  const t = useTranslation();
   const months = useMemo(() => {
     const seen = Array.from(new Set(complaints.map((c) => c.dateFiled.slice(0, 7))));
     seen.sort((a, b) => b.localeCompare(a));
@@ -31,12 +34,12 @@ export function AnalyticsPeriodSelect({ complaints }: { complaints: Complaint[] 
   return (
     <div className="flex items-center gap-2">
       <Select
-        aria-label="Reporting period"
+        aria-label={t("Reporting period")}
         className="h-9 w-[200px] text-[14px]"
         value={period}
         onChange={(e) => setPeriod(e.target.value)}
       >
-        <option value="all">All recorded periods</option>
+        <option value="all" data-localize-option="true">All recorded periods</option>
         {months.map((m) => (
           <option key={m} value={m}>
             {new Date(`${m}-01T00:00:00`).toLocaleDateString("en-PH", {
@@ -49,8 +52,8 @@ export function AnalyticsPeriodSelect({ complaints }: { complaints: Complaint[] 
       <a href={href} download>
         <Button variant="secondary">
           <Download size={15} aria-hidden="true" />
-          Export Data
-        </Button>
+          <LocalizedText>Export Data
+        </LocalizedText></Button>
       </a>
     </div>
   );

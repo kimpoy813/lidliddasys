@@ -181,12 +181,11 @@ export async function POST(request: Request) {
     }
   }
 
-  // The barangay is the first half of the incident location, and it is decided
-  // by the record, not by the clerk. The form shows it as a fixed prefix; this
-  // is the same rule enforced where it cannot be edited away, so a walk-in
-  // recorded by a barangay administrator is located in that barangay even if
-  // the request was written by hand. A municipal-office walk-in keeps the
-  // location exactly as typed, because that office records for any barangay.
+  // The form keeps the barangay selector separate from the street/place field,
+  // then combines them in the submitted location so the user does not have to
+  // type the barangay twice. For a barangay-admin walk-in, the session's
+  // assigned barangay is authoritative; enforce that prefix here as well so a
+  // hand-written request cannot put the record elsewhere.
   let incidentLocation = body.location.trim();
   if (
     body.channel === "Walk-in" &&

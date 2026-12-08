@@ -61,7 +61,7 @@ export function OverviewFilters({
         onChange={(e) => apply("range", e.target.value)}
       >
         {RANGES.map((r) => (
-          <option key={r.value} value={r.value}>
+          <option key={r.value} value={r.value} data-localize-option="true">
             {r.label}
           </option>
         ))}
@@ -72,7 +72,7 @@ export function OverviewFilters({
         value={barangay}
         onChange={(e) => apply("barangay", e.target.value)}
       >
-        <option value="all">All barangays</option>
+        <option value="all" data-localize-option="true">All barangays</option>
         {barangays.map((b) => (
           <option key={b.id} value={b.id}>
             {b.name}

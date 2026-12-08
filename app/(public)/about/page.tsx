@@ -9,6 +9,8 @@ import {
   PointList,
 } from "@/components/ui/page";
 import { RecordsShieldIllustration } from "@/components/graphics/illustrations";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "About BaraAction | Municipality of Lidlidda",
@@ -62,8 +64,8 @@ export default function AboutPage() {
             />
 
             <h2 className="mt-8 text-[22px] font-semibold tracking-[-0.022em] text-text-primary">
-              What it does
-            </h2>
+              <LocalizedText>What it does
+            </LocalizedText></h2>
             <PointList
               className="mt-4"
               points={[
@@ -87,17 +89,17 @@ export default function AboutPage() {
             <div className="border-t border-border pt-4">
               <RecordsShieldIllustration className="mx-auto w-full max-w-[190px]" />
               <h2 className="mt-4 text-[14px] font-semibold text-text-primary">
-                Personal information and tracking
-              </h2>
+                <LocalizedText>Personal information and tracking
+              </LocalizedText></h2>
               <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-                A linked resident and authorized staff can access complaint
+                <LocalizedText>A linked resident and authorized staff can access complaint
                 details within their permissions. For records with public
                 tracking enabled, anyone with a valid number can see a limited
                 status summary; it does not show contact details or case descriptions.
-              </p>
+              </LocalizedText></p>
               <ArrowLink href="/privacy" className="mt-3">
-                Privacy notice
-              </ArrowLink>
+                <LocalizedText>Privacy notice
+              </LocalizedText></ArrowLink>
             </div>
           </aside>
         </div>
@@ -116,12 +118,12 @@ export default function AboutPage() {
               >
                 <div>
                   <h3 className="text-[14px] font-semibold text-text-primary">
-                    {role.title}
+                    <LocalizedText>{role.title}</LocalizedText>
                   </h3>
-                  <p className="mt-0.5 text-[12.5px] text-text-muted">{role.tag}</p>
+                  <p className="mt-0.5 text-[12.5px] text-text-muted"><LocalizedText>{role.tag}</LocalizedText></p>
                 </div>
                 <p className="text-[14px] leading-relaxed text-text-secondary">
-                  {role.body}
+                  <LocalizedText>{role.body}</LocalizedText>
                 </p>
               </li>
             ))}
@@ -133,9 +135,9 @@ export default function AboutPage() {
           <dl className="mt-5 grid gap-x-8 sm:grid-cols-2">
             {principles.map(([title, description]) => (
               <div key={title} className="border-b border-border py-3">
-                <dt className="text-[13px] font-semibold text-text-primary">{title}</dt>
+                <dt className="text-[13px] font-semibold text-text-primary"><LocalizedText>{title}</LocalizedText></dt>
                 <dd className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-                  {description}
+                  <LocalizedText>{description}</LocalizedText>
                 </dd>
               </div>
             ))}

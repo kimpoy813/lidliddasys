@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AuditClientView } from "@/components/admin/audit-client";
 import { getAuditTrail } from "@/lib/repository";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Audit Trail | BaraAction",
@@ -28,8 +30,8 @@ export default async function AuditTrailPage() {
         <a href="/api/export/audit" download>
           <Button variant="secondary">
             <Download size={15} aria-hidden="true" />
-            Export Log
-          </Button>
+            <LocalizedText>Export Log
+          </LocalizedText></Button>
         </a>
       </PageHeader>
 

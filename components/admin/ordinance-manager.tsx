@@ -11,6 +11,8 @@ import { OrdinanceStatusBadge } from "@/components/ordinance/ordinance-card";
 import { useToast } from "@/components/ui/toast";
 import { ordinanceCaps, ordinanceLegalBasis, offenseLabels } from "@/lib/ordinances";
 import type { Barangay, Category, Ordinance, OrdinancePenalty, OrdinanceStatus } from "@/lib/types";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 const categories: Category[] = [
   "Road and Drainage",
@@ -168,11 +170,6 @@ export function OrdinanceManager({
         return b.updatedAt.localeCompare(a.updatedAt);
       });
   }, [rows, query, scope]);
-
-  const scopeLabel = (o: Ordinance) =>
-    o.enactingBody === "Sangguniang Bayan"
-      ? "All barangays"
-      : barangays.find((b) => b.id === o.barangayId)?.name ?? "Not set";
 
   /** The live cap shown under the penalty fields; follows the enacting body. */
   const currentCap =
@@ -404,16 +401,16 @@ export function OrdinanceManager({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <h1 className="text-[23px] font-semibold leading-[1.18] tracking-[-0.022em] text-text-primary">
-              Ordinances
-            </h1>
+              <LocalizedText>Ordinances
+            </LocalizedText></h1>
             <p className="on-tint-secondary mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-secondary">
-              The municipal and barangay ordinances residents are held to, with
-              the penalty each one imposes. Published at{" "}
+              <LocalizedText>The municipal and barangay ordinances residents are held to, with
+              the penalty each one imposes. Published at</LocalizedText>{" "}
               <a href="/ordinances" className="font-medium text-brand-blue hover:underline">
-                /ordinances
-              </a>
-              .
-            </p>
+                <LocalizedText>/ordinances
+              </LocalizedText></a>
+              <LocalizedText>.
+            </LocalizedText></p>
           </div>
           <Button
             onClick={() => {
@@ -422,8 +419,8 @@ export function OrdinanceManager({
             }}
           >
             <Plus size={15} aria-hidden="true" />
-            Add ordinance
-          </Button>
+            <LocalizedText>Add ordinance
+          </LocalizedText></Button>
         </div>
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-[12.5px]">
           {[
@@ -461,9 +458,9 @@ export function OrdinanceManager({
           onChange={(e) => setScope(e.target.value)}
           className="w-full sm:w-[220px]"
         >
-          <option value="all">All ordinances</option>
-          <option value="municipal">Municipal only</option>
-          <option value="barangay">Barangay ordinances only</option>
+          <option value="all" data-localize-option="true">All ordinances</option>
+          <option value="municipal" data-localize-option="true">Municipal only</option>
+          <option value="barangay" data-localize-option="true">Barangay ordinances only</option>
           {activeBarangays.map((b) => (
             <option key={b.id} value={b.id}>
               {b.name}
@@ -471,7 +468,7 @@ export function OrdinanceManager({
           ))}
         </Select>
         <p className="text-[12.5px] text-text-muted sm:ml-auto" aria-live="polite">
-          {filtered.length} of {rows.length}
+          {filtered.length} <LocalizedText>of </LocalizedText>{rows.length}
         </p>
       </div>
 
@@ -480,12 +477,12 @@ export function OrdinanceManager({
           <table className="data-table">
             <thead>
               <tr>
-                <th>Ordinance</th>
-                <th>Applies to</th>
-                <th>Subject</th>
-                <th>First offense</th>
-                <th>Status</th>
-                <th className="text-right">Actions</th>
+                <th><LocalizedText>Ordinance</LocalizedText></th>
+                <th><LocalizedText>Applies to</LocalizedText></th>
+                <th><LocalizedText>Subject</LocalizedText></th>
+                <th><LocalizedText>First offense</LocalizedText></th>
+                <th><LocalizedText>Status</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
             <tbody>
@@ -505,7 +502,13 @@ export function OrdinanceManager({
                         {o.title}
                       </span>
                     </td>
-                    <td className="text-text-secondary">{scopeLabel(o)}</td>
+                    <td className="text-text-secondary">
+                      {o.enactingBody === "Sangguniang Bayan" ? (
+                        <LocalizedText>All barangays</LocalizedText>
+                      ) : (
+                        barangays.find((b) => b.id === o.barangayId)?.name ?? <LocalizedText>Not set</LocalizedText>
+                      )}
+                    </td>
                     <td className="text-text-secondary">{o.category}</td>
                     <td className="text-text-secondary">
                       {first ? (
@@ -513,18 +516,18 @@ export function OrdinanceManager({
                           <span className="tnum font-medium text-text-primary">
                             {first.fineCentavos !== null
                               ? `₱${(first.fineCentavos / 100).toLocaleString("en-PH")}`
-                              : "No fine"}
+                              : <LocalizedText>No fine</LocalizedText>}
                           </span>
                           {/* The highest fine is the ceiling, not what anyone
                               is quoted first. Both are kept: the first offense
                               is what a resident is told, the ceiling is what the
                               law allows. */}
                           <span className="mt-0.5 block text-[12px] text-text-muted">
-                            highest is ₱{(highest / 100).toLocaleString("en-PH")}
+                            <LocalizedText>highest is ₱</LocalizedText>{(highest / 100).toLocaleString("en-PH")}
                           </span>
                         </>
                       ) : (
-                        <span className="text-[12px] text-text-muted">No penalty set</span>
+                        <span className="text-[12px] text-text-muted"><LocalizedText>No penalty set</LocalizedText></span>
                       )}
                     </td>
                     <td>
@@ -562,8 +565,8 @@ export function OrdinanceManager({
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-[14px] text-text-muted">
-                    No ordinance matches this search.
-                  </td>
+                    <LocalizedText>No ordinance matches this search.
+                  </LocalizedText></td>
                 </tr>
               )}
             </tbody>
@@ -581,8 +584,8 @@ export function OrdinanceManager({
           <form className="space-y-4" onSubmit={save}>
             <div>
               <Label htmlFor="ord-number" required>
-                Ordinance number
-              </Label>
+                <LocalizedText>Ordinance number
+              </LocalizedText></Label>
               <Input
                 id="ord-number"
                 value={editing.number}
@@ -594,8 +597,8 @@ export function OrdinanceManager({
 
             <div>
               <Label htmlFor="ord-title" required>
-                Title
-              </Label>
+                <LocalizedText>Title
+              </LocalizedText></Label>
               <Input
                 id="ord-title"
                 value={editing.title}
@@ -607,8 +610,8 @@ export function OrdinanceManager({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="ord-body" required>
-                  Enacted by
-                </Label>
+                  <LocalizedText>Enacted by
+                </LocalizedText></Label>
                 <Select
                   id="ord-body"
                   value={editing.enactingBody}
@@ -626,15 +629,15 @@ export function OrdinanceManager({
               </div>
               <div>
                 <Label htmlFor="ord-barangay" required={editing.enactingBody === "Sangguniang Barangay"}>
-                  Barangay covered
-                </Label>
+                  <LocalizedText>Barangay covered
+                </LocalizedText></Label>
                 <Select
                   id="ord-barangay"
                   value={editing.barangayId}
                   onChange={(e) => setEditing({ ...editing, barangayId: e.target.value })}
                   disabled={editing.enactingBody === "Sangguniang Bayan"}
                 >
-                  <option value="">
+                  <option value="" data-localize-option="true">
                     {editing.enactingBody === "Sangguniang Bayan" ? "All barangays" : "Choose a barangay"}
                   </option>
                   {activeBarangays.map((b) => (
@@ -649,8 +652,8 @@ export function OrdinanceManager({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="ord-subject" required>
-                  Subject
-                </Label>
+                  <LocalizedText>Subject
+                </LocalizedText></Label>
                 <Select
                   id="ord-subject"
                   value={editing.category}
@@ -667,8 +670,8 @@ export function OrdinanceManager({
               </div>
               <div>
                 <Label htmlFor="ord-status" required>
-                  Status
-                </Label>
+                  <LocalizedText>Status
+                </LocalizedText></Label>
                 <Select
                   id="ord-status"
                   value={editing.status}
@@ -677,7 +680,7 @@ export function OrdinanceManager({
                   }
                 >
                   {statuses.map((s) => (
-                    <option key={s} value={s}>
+                    <option key={s} value={s} data-localize-option="true">
                       {s}
                     </option>
                   ))}
@@ -688,8 +691,8 @@ export function OrdinanceManager({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="ord-enacted" required>
-                  Date enacted
-                </Label>
+                  <LocalizedText>Date enacted
+                </LocalizedText></Label>
                 <Input
                   id="ord-enacted"
                   type="date"
@@ -700,8 +703,8 @@ export function OrdinanceManager({
               </div>
               <div>
                 <Label htmlFor="ord-effective" required>
-                  Effectivity date
-                </Label>
+                  <LocalizedText>Effectivity date
+                </LocalizedText></Label>
                 <Input
                   id="ord-effective"
                   type="date"
@@ -716,8 +719,8 @@ export function OrdinanceManager({
 
             <div>
               <Label htmlFor="ord-summary" required>
-                What it requires or prohibits
-              </Label>
+                <LocalizedText>What it requires or prohibits
+              </LocalizedText></Label>
               <Textarea
                 id="ord-summary"
                 value={editing.summary}
@@ -729,13 +732,13 @@ export function OrdinanceManager({
 
             <fieldset className="rounded-md border border-border px-3.5 pb-3.5 pt-2">
               <legend className="px-1 text-[13px] font-medium text-text-primary">
-                Penalties
-              </legend>
+                <LocalizedText>Penalties
+              </LocalizedText></legend>
               <FieldHint>
-                Fine up to ₱{(currentCap.fineCentavos / 100).toLocaleString("en-PH")} and
-                imprisonment up to {currentCap.imprisonmentDays} days for this enacting
+                <LocalizedText>Fine up to ₱</LocalizedText>{(currentCap.fineCentavos / 100).toLocaleString("en-PH")} <LocalizedText>and
+                imprisonment up to </LocalizedText>{currentCap.imprisonmentDays} <LocalizedText>days for this enacting
                 body. Leave a field blank when the ordinance imposes none.
-              </FieldHint>
+              </LocalizedText></FieldHint>
               <div className="mt-3 space-y-3">
                 {editing.penalties.map((p) => (
                   <div key={p.offense} className="grid gap-2 rounded-md bg-[var(--gray-50)] p-2.5 sm:grid-cols-[100px_1fr_1fr_1fr]">
@@ -747,8 +750,8 @@ export function OrdinanceManager({
                         htmlFor={`fine-${p.offense}`}
                         className="mb-1 block text-[11.5px] font-medium text-text-muted"
                       >
-                        Fine (₱)
-                      </label>
+                        <LocalizedText>Fine (₱)
+                      </LocalizedText></label>
                       <Input
                         id={`fine-${p.offense}`}
                         value={p.fine}
@@ -762,8 +765,8 @@ export function OrdinanceManager({
                         htmlFor={`days-${p.offense}`}
                         className="mb-1 block text-[11.5px] font-medium text-text-muted"
                       >
-                        Imprisonment (days)
-                      </label>
+                        <LocalizedText>Imprisonment (days)
+                      </LocalizedText></label>
                       <Input
                         id={`days-${p.offense}`}
                         value={p.days}
@@ -777,8 +780,8 @@ export function OrdinanceManager({
                         htmlFor={`hours-${p.offense}`}
                         className="mb-1 block text-[11.5px] font-medium text-text-muted"
                       >
-                        Community service (h)
-                      </label>
+                        <LocalizedText>Community service (h)
+                      </LocalizedText></label>
                       <Input
                         id={`hours-${p.offense}`}
                         value={p.hours}
@@ -792,8 +795,8 @@ export function OrdinanceManager({
                         htmlFor={`additional-${p.offense}`}
                         className="mb-1 block text-[11.5px] font-medium text-text-muted"
                       >
-                        Additional consequence
-                      </label>
+                        <LocalizedText>Additional consequence
+                      </LocalizedText></label>
                       <Input
                         id={`additional-${p.offense}`}
                         value={p.additional}
@@ -819,8 +822,8 @@ export function OrdinanceManager({
 
             <div>
               <Label htmlFor="ord-enforcement" required>
-                How it is enforced
-              </Label>
+                <LocalizedText>How it is enforced
+              </LocalizedText></Label>
               <Textarea
                 id="ord-enforcement"
                 value={editing.enforcement}
@@ -828,21 +831,21 @@ export function OrdinanceManager({
                 rows={2}
                 required
               />
-              <FieldHint>Who issues the citation, and where a contested case goes</FieldHint>
+              <FieldHint><LocalizedText>Who issues the citation, and where a contested case goes</LocalizedText></FieldHint>
             </div>
 
             {error && (
               <p className="text-[12.5px] font-medium text-[var(--danger-700)]" role="alert">
-                {error}
+                <LocalizedText>{error}</LocalizedText>
               </p>
             )}
 
             <div className="flex justify-end gap-2">
               <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(null)}>
-                Cancel
-              </Button>
+                <LocalizedText>Cancel
+              </LocalizedText></Button>
               <Button type="submit" size="sm" disabled={saving}>
-                {saving ? "Saving…" : editing.id ? "Save changes" : "Add ordinance"}
+                <LocalizedText>{saving ? "Saving…" : editing.id ? "Save changes" : "Add ordinance"}</LocalizedText>
               </Button>
             </div>
           </form>

@@ -3,13 +3,15 @@ import { SiteFooter } from "@/components/public/site-footer";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { StorageNotice } from "@/components/ui/storage-notice";
 import { isDatabaseConfigured } from "@/lib/db";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
+        <LocalizedText>Skip to main content
+      </LocalizedText></a>
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <RouteFocus targetId="main-content" />

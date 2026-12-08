@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/field";
 import { trackingKey } from "@/lib/tracking-format";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Delete a complaint record.
@@ -84,8 +86,8 @@ export function DeleteComplaint({
     <>
       <Button variant="outline-danger" size="sm" onClick={() => setOpen(true)}>
         <Trash2 size={14} aria-hidden="true" />
-        Delete
-      </Button>
+        <LocalizedText>Delete
+      </LocalizedText></Button>
 
       <Dialog
         open={open}
@@ -94,23 +96,23 @@ export function DeleteComplaint({
       >
         <div className="space-y-4">
           <p className="text-[14px] leading-relaxed text-text-secondary">
-            This removes <span className="tnum font-semibold text-text-primary">{trackingNumber}</span>{" "}
-            and its case details and timeline from active records. A deletion
+            <LocalizedText>This removes </LocalizedText><span className="tnum font-semibold text-text-primary">{trackingNumber}</span>{" "}
+            <LocalizedText>and its case details and timeline from active records. A deletion
             audit entry is written. Complaints with a hearing, recorded actions,
             evidence, or a concluded status are not eligible for deletion.
             Existing in-system
             notifications may remain without a complaint link. This cannot be
             undone in BaraAction; deployment backups, if configured, are handled
             separately.
-          </p>
+          </LocalizedText></p>
           <p className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5 text-[14px] leading-relaxed text-[var(--warning-700)]">
-            If the complaint is finished with, close or reject it instead — a
+            <LocalizedText>If the complaint is finished with, close or reject it instead — a
             record that is kept is evidence that the office acted.
-          </p>
+          </LocalizedText></p>
           <div>
             <Label htmlFor="confirm-tracking" required>
-              Type the tracking number to confirm
-            </Label>
+              <LocalizedText>Type the tracking number to confirm
+            </LocalizedText></Label>
             <Input
               id="confirm-tracking"
               value={typed}
@@ -125,33 +127,33 @@ export function DeleteComplaint({
             />
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
               <p id="confirm-tracking-help" className="text-[12.5px] text-text-muted">
-                Dashes and capitals are optional.
-              </p>
+                <LocalizedText>Dashes and capitals are optional.
+              </LocalizedText></p>
               <button
                 type="button"
                 onClick={() => setTyped(trackingNumber)}
                 className="text-[12.5px] font-medium text-accent-700 underline decoration-accent-300 underline-offset-2 hover:decoration-accent-600"
               >
-                Use the number above
-              </button>
+                <LocalizedText>Use the number above
+              </LocalizedText></button>
             </div>
           </div>
           {error && (
             <p role="alert" className="text-[14px] text-[var(--danger-700)]">
-              {error}
+              <LocalizedText>{error}</LocalizedText>
             </p>
           )}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={close} disabled={pending}>
-              Cancel
-            </Button>
+              <LocalizedText>Cancel
+            </LocalizedText></Button>
             <Button
               variant="destructive"
               size="sm"
               onClick={confirm}
               disabled={pending || !matches}
             >
-              {pending ? "Deleting…" : "Delete record"}
+              <LocalizedText>{pending ? "Deleting…" : "Delete record"}</LocalizedText>
             </Button>
           </div>
         </div>

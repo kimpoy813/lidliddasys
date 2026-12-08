@@ -7,6 +7,8 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label, FieldHint } from "@/components/ui/field";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * First-run setup form.
@@ -69,14 +71,14 @@ export function SetupForm() {
             <CheckCircle2 size={20} className="text-[var(--success-600)]" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
-            Setup complete
-          </h2>
+            <LocalizedText>Setup complete
+          </LocalizedText></h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-            Sign in with the email and password you just set.
-          </p>
+            <LocalizedText>Sign in with the email and password you just set.
+          </LocalizedText></p>
           <Button className="mt-6" fullWidth size="lg" onClick={() => router.push("/sign-in")}>
-            Continue to sign in
-          </Button>
+            <LocalizedText>Continue to sign in
+          </LocalizedText></Button>
         </div>
       </AuthShell>
     );
@@ -88,12 +90,12 @@ export function SetupForm() {
       subtitle="Create the first administrator account. This page stops working once an administrator exists."
     >
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
-        First administrator
-      </h2>
+        <LocalizedText>First administrator
+      </LocalizedText></h2>
       <p className="mt-1 text-[14px] leading-relaxed text-text-muted">
-        The setup token is the value of <code className="font-mono text-[12px]">SETUP_TOKEN</code> in
+        <LocalizedText>The setup token is the value of </LocalizedText><code className="font-mono text-[12px]">SETUP_TOKEN</code> <LocalizedText>in
         this deployment&apos;s environment. It is used once and never stored.
-      </p>
+      </LocalizedText></p>
 
       <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
         {error && (
@@ -102,28 +104,28 @@ export function SetupForm() {
             className="flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
           >
             <AlertCircle size={15} className="mt-0.5 shrink-0 text-brand-red" aria-hidden="true" />
-            <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
+            <p className="text-[12.5px] leading-5 text-[var(--danger-700)]"><LocalizedText>{error}</LocalizedText></p>
           </div>
         )}
 
         <div>
           <Label htmlFor="token" required>
-            Setup token
-          </Label>
+            <LocalizedText>Setup token
+          </LocalizedText></Label>
           <Input id="token" name="token" type="password" autoComplete="off" required />
         </div>
 
         <div>
           <Label htmlFor="setup-name" required>
-            Full name
-          </Label>
+            <LocalizedText>Full name
+          </LocalizedText></Label>
           <Input id="setup-name" name="name" autoComplete="name" required />
         </div>
 
         <div>
           <Label htmlFor="setup-email" required>
-            Official email address
-          </Label>
+            <LocalizedText>Official email address
+          </LocalizedText></Label>
           <Input
             id="setup-email"
             name="email"
@@ -136,8 +138,8 @@ export function SetupForm() {
 
         <div>
           <Label htmlFor="setup-password" required>
-            Password
-          </Label>
+            <LocalizedText>Password
+          </LocalizedText></Label>
           <Input
             id="setup-password"
             name="password"
@@ -146,13 +148,13 @@ export function SetupForm() {
             minLength={10}
             required
           />
-          <FieldHint>At least 10 characters, stored only as a one-way hash</FieldHint>
+          <FieldHint><LocalizedText>At least 10 characters, stored only as a one-way hash</LocalizedText></FieldHint>
         </div>
 
         <div>
           <Label htmlFor="setup-confirm" required>
-            Confirm password
-          </Label>
+            <LocalizedText>Confirm password
+          </LocalizedText></Label>
           <Input
             id="setup-confirm"
             name="confirm"
@@ -164,15 +166,15 @@ export function SetupForm() {
         </div>
 
         <Button type="submit" fullWidth size="lg" disabled={loading}>
-          {loading ? "Creating account…" : "Create administrator"}
+          <LocalizedText>{loading ? "Creating account…" : "Create administrator"}</LocalizedText>
         </Button>
       </form>
 
       <p className="mt-6 text-center text-[13px] text-text-secondary">
-        Already set up?{" "}
+        <LocalizedText>Already set up?</LocalizedText>{" "}
         <Link href="/sign-in" className="font-semibold text-brand-blue hover:underline">
-          Sign in
-        </Link>
+          <LocalizedText>Sign in
+        </LocalizedText></Link>
       </p>
     </AuthShell>
   );

@@ -10,6 +10,8 @@ import {
   offenseLabels,
 } from "@/lib/ordinances";
 import { firstOffense, highestFine } from "@/components/ordinance/penalty-summary";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Ordinance surfaces shared by the public directory, the complaint record, and
@@ -48,6 +50,17 @@ const statusStyles: Record<OrdinanceStatus, { text: string; bg: string; border: 
   },
 };
 
+function ScopeText({ scope }: { scope: string }) {
+  if (scope === "All barangays") return <LocalizedText>All barangays</LocalizedText>;
+  if (scope === "Barangay not set") {
+    return <><LocalizedText>Barangay </LocalizedText><LocalizedText>not set</LocalizedText></>;
+  }
+  if (scope.startsWith("Barangay ")) {
+    return <><LocalizedText>Barangay </LocalizedText>{scope.slice("Barangay ".length)}</>;
+  }
+  return scope;
+}
+
 export function OrdinanceStatusBadge({ status }: { status: OrdinanceStatus }) {
   const style = statusStyles[status];
   return (
@@ -64,7 +77,7 @@ export function OrdinanceStatusBadge({ status }: { status: OrdinanceStatus }) {
         style={{ backgroundColor: style.dot }}
         aria-hidden="true"
       />
-      {status}
+      <LocalizedText>{status}</LocalizedText>
     </span>
   );
 }
@@ -78,13 +91,13 @@ export function PenaltyTable({ ordinance }: { ordinance: Ordinance }) {
   return (
     <div className="overflow-x-auto rounded-md border border-border-tint">
       <table className="w-full border-collapse text-left text-[13px]">
-        <caption className="sr-only">Penalties for {ordinance.number}, by offense</caption>
+        <caption className="sr-only"><LocalizedText>Penalties for </LocalizedText>{ordinance.number}<LocalizedText>, by offense</LocalizedText></caption>
         <thead>
           <tr className="border-b border-border bg-[var(--gray-50)]">
-            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted">Offense</th>
-            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted">Fine</th>
-            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted">Imprisonment</th>
-            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted">Community service</th>
+            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted"><LocalizedText>Offense</LocalizedText></th>
+            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted"><LocalizedText>Fine</LocalizedText></th>
+            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted"><LocalizedText>Imprisonment</LocalizedText></th>
+            <th scope="col" className="px-3 py-2 text-[11.5px] font-medium text-text-muted"><LocalizedText>Community service</LocalizedText></th>
           </tr>
         </thead>
         <tbody>
@@ -118,68 +131,68 @@ function FullOrdinance({ ordinance, scope }: { ordinance: Ordinance; scope: stri
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <dt className="text-[12px] font-medium text-text-muted">Applies to</dt>
-          <dd className="mt-0.5 text-[14px] text-text-primary">{scope}</dd>
+          <dt className="text-[12px] font-medium text-text-muted"><LocalizedText>Applies to</LocalizedText></dt>
+          <dd className="mt-0.5 text-[14px] text-text-primary"><ScopeText scope={scope} /></dd>
         </div>
         <div>
-          <dt className="text-[12px] font-medium text-text-muted">Subject</dt>
+          <dt className="text-[12px] font-medium text-text-muted"><LocalizedText>Subject</LocalizedText></dt>
           <dd className="mt-0.5 text-[14px] text-text-primary">{ordinance.category}</dd>
         </div>
         <div>
-          <dt className="text-[12px] font-medium text-text-muted">Enacted</dt>
+          <dt className="text-[12px] font-medium text-text-muted"><LocalizedText>Enacted</LocalizedText></dt>
           <dd className="mt-0.5 text-[14px] tnum text-text-primary">{ordinance.dateEnacted}</dd>
         </div>
         <div>
           <dt className="text-[12px] font-medium text-text-muted">
-            {repealed ? "Repealed" : "Effective"}
+            <LocalizedText>{repealed ? "Repealed" : "Effective"}</LocalizedText>
           </dt>
           <dd className="mt-0.5 text-[14px] tnum text-text-primary">{ordinance.effectivityDate}</dd>
         </div>
       </div>
 
       <div>
-        <dt className="text-[12px] font-medium text-text-muted">What it requires</dt>
+        <dt className="text-[12px] font-medium text-text-muted"><LocalizedText>What it requires</LocalizedText></dt>
         <dd className="mt-1 text-[14px] leading-relaxed text-text-secondary">{ordinance.summary}</dd>
       </div>
 
       <div>
-        <dt className="text-[12px] font-medium text-text-muted">Penalty by offense</dt>
+        <dt className="text-[12px] font-medium text-text-muted"><LocalizedText>Penalty by offense</LocalizedText></dt>
         <dd className="mt-1.5">
           <PenaltyTable ordinance={ordinance} />
         </dd>
         <p className="mt-2 text-[14px] leading-relaxed text-text-muted">
-          Only a court imposes imprisonment; community service may replace a fine.
-        </p>
+          <LocalizedText>Only a court imposes imprisonment; community service may replace a fine.
+        </LocalizedText></p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <dt className="text-[12px] font-medium text-text-muted">Who enforces it</dt>
+          <dt className="text-[12px] font-medium text-text-muted"><LocalizedText>Who enforces it</LocalizedText></dt>
           <dd className="mt-1 text-[14px] leading-relaxed text-text-secondary">{ordinance.enforcement}</dd>
         </div>
         <div>
-          <dt className="text-[12px] font-medium text-text-muted">Where it comes from</dt>
+          <dt className="text-[12px] font-medium text-text-muted"><LocalizedText>Where it comes from</LocalizedText></dt>
           <dd className="mt-1 text-[14px] leading-relaxed text-text-secondary">{ordinance.legalBasis}</dd>
         </div>
       </div>
 
       {repealed && (
         <p className="rounded-md border border-[var(--danger-200)] bg-danger-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--danger-700)]">
-          This ordinance has been repealed. It is kept on file so that a violation committed while
+          <LocalizedText>This ordinance has been repealed. It is kept on file so that a violation committed while
           it was in force can still be checked against the penalty that applied at the time. The
           barangay cannot cite it today.
-        </p>
+        </LocalizedText></p>
       )}
       {ordinance.status === "Approved" && (
         <p className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--warning-700)]">
-          Approved and posted, but not yet in force. A violation cannot be cited under this
+          <LocalizedText>Approved and posted, but not yet in force. A violation cannot be cited under this
           ordinance before its effectivity date.
-        </p>
+        </LocalizedText></p>
       )}
       {ordinance.status === "Draft" && (
         <p className="rounded-md border border-border-tint bg-tint-50 px-3.5 py-2.5 text-[14px] leading-relaxed text-text-secondary">
-          Draft. Listed for reference only; it has no effect until the sanggunian passes it.
-        </p>
+          <LocalizedText>Draft. Listed for reference only; it has no effect until the sanggunian passes it.
+        </LocalizedText></p>
       )}
     </div>
   );
@@ -233,12 +246,12 @@ export function OrdinanceRow({
             <span className="text-[12.5px] text-text-muted">{ordinance.category}</span>
           </span>
         </th>
-        <td className="px-4 py-3 align-top text-[13.5px] text-text-secondary">{scope}</td>
+        <td className="px-4 py-3 align-top text-[13.5px] text-text-secondary"><ScopeText scope={scope} /></td>
         <td className="whitespace-nowrap px-4 py-3 align-top text-[13.5px]">
-          <span className="tnum font-medium text-text-primary">{firstOffense(ordinance)}</span>
+          <span className="tnum font-medium text-text-primary"><LocalizedText>{firstOffense(ordinance)}</LocalizedText></span>
         </td>
         <td className="whitespace-nowrap px-4 py-3 align-top text-[13.5px]">
-          <span className="tnum text-text-secondary">{highestFine(ordinance)}</span>
+          <span className="tnum text-text-secondary"><LocalizedText>{highestFine(ordinance)}</LocalizedText></span>
         </td>
         <td className="px-4 py-3 text-right align-top">
           <button
@@ -248,7 +261,7 @@ export function OrdinanceRow({
             aria-controls={panelId}
             className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
           >
-            {open ? "Hide" : "Read everything"}
+            <LocalizedText>{open ? "Hide" : "Read everything"}</LocalizedText>
             <ChevronDown
               size={14}
               strokeWidth={2}

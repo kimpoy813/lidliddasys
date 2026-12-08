@@ -1,6 +1,8 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 /**
  * Persons involved (spec §3).
@@ -69,6 +71,7 @@ export function PersonsInvolved({
   people: PersonInvolved[];
   onChange: (people: PersonInvolved[]) => void;
 }) {
+  const t = useTranslation();
   const add = () => onChange([...people, newPerson()]);
   const remove = (key: string) => onChange(people.filter((p) => p.key !== key));
   const patch = (key: string, changes: Partial<PersonInvolved>) =>
@@ -78,12 +81,12 @@ export function PersonsInvolved({
     <div>
       <fieldset>
         <legend className="block text-[14px] font-semibold text-text-primary">
-          Does this complaint involve another person or group of individuals?
-        </legend>
+          <LocalizedText>Does this complaint involve another person or group of individuals?
+        </LocalizedText></legend>
         <p className="mt-1 text-[14px] leading-relaxed text-text-muted">
-          Answer honestly. &ldquo;Unknown&rdquo; is a valid answer when you do not
+          <LocalizedText>Answer honestly. &ldquo;Unknown&rdquo; is a valid answer when you do not
           know who was involved.
-        </p>
+        </LocalizedText></p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           {(["Yes", "No", "Unknown"] as InvolvementAnswer[]).map((option) => (
             <label
@@ -102,7 +105,7 @@ export function PersonsInvolved({
                 onChange={() => onAnswerChange(option)}
                 className="h-4 w-4 accent-[var(--accent-600)]"
               />
-              {option}
+              {t(option)}
             </label>
           ))}
         </div>
@@ -112,20 +115,25 @@ export function PersonsInvolved({
         <div className="mt-4 border-l-2 border-l-accent-200 pl-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-[13px] font-semibold text-text-primary">
-              People involved
-            </p>
+              <LocalizedText>People involved
+            </LocalizedText></p>
             <p className="text-[12.5px] text-text-muted">
-              {people.length === 0
-                ? "No names added yet"
-                : `${people.length} ${people.length === 1 ? "person" : "people"}`}
+              {people.length === 0 ? (
+                <LocalizedText>No names added yet</LocalizedText>
+              ) : (
+                <LocalizedText
+                  message={people.length === 1 ? "{count} person" : "{count} people"}
+                  values={{ count: people.length }}
+                />
+              )}
             </p>
           </div>
 
           {people.length === 0 && (
             <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
-              You can add a person now, or leave this blank and let the barangay
+              <LocalizedText>You can add a person now, or leave this blank and let the barangay
               record who was involved during review.
-            </p>
+            </LocalizedText></p>
           )}
 
           <ul className="mt-3 space-y-3">
@@ -133,7 +141,7 @@ export function PersonsInvolved({
               <li key={person.key} className="border border-border bg-surface p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[12.5px] font-semibold text-text-muted">
-                    Person {index + 1}
+                    <LocalizedText>Person </LocalizedText>{index + 1}
                   </p>
                   <button
                     type="button"
@@ -141,40 +149,40 @@ export function PersonsInvolved({
                     className="inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[12.5px] font-medium text-danger-700 hover:bg-danger-50"
                   >
                     <Trash2 size={13} aria-hidden="true" />
-                    Remove
-                  </button>
+                    <LocalizedText>Remove
+                  </LocalizedText></button>
                 </div>
 
                 <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor={`${person.key}-name`} className={LABEL}>
-                      Full name <span className="font-normal text-text-muted">(if known)</span>
+                      <LocalizedText>Full name </LocalizedText><span className="font-normal text-text-muted"><LocalizedText>(if known)</LocalizedText></span>
                     </label>
                     <input
                       id={`${person.key}-name`}
                       value={person.name}
                       onChange={(e) => patch(person.key, { name: e.target.value })}
-                      placeholder="Leave blank if unknown"
+                      placeholder={t("Leave blank if unknown")}
                       className={`${FIELD} h-10`}
                     />
                   </div>
                   <div>
                     <label htmlFor={`${person.key}-address`} className={LABEL}>
-                      Address or location{" "}
-                      <span className="font-normal text-text-muted">(if known)</span>
+                      <LocalizedText>Address or location</LocalizedText>{" "}
+                      <span className="font-normal text-text-muted"><LocalizedText>(if known)</LocalizedText></span>
                     </label>
                     <input
                       id={`${person.key}-address`}
                       value={person.address}
                       onChange={(e) => patch(person.key, { address: e.target.value })}
-                      placeholder="Purok, street, or landmark"
+                      placeholder={t("Purok, street, or landmark")}
                       className={`${FIELD} h-10`}
                     />
                   </div>
                   <div>
                     <label htmlFor={`${person.key}-involvement`} className={LABEL}>
-                      Involvement
-                    </label>
+                      <LocalizedText>Involvement
+                    </LocalizedText></label>
                     <select
                       id={`${person.key}-involvement`}
                       value={person.involvement}
@@ -187,28 +195,28 @@ export function PersonsInvolved({
                     >
                       {INVOLVEMENTS.map((option) => (
                         <option key={option} value={option}>
-                          {option}
+                          {t(option)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
                     <label htmlFor={`${person.key}-details`} className={LABEL}>
-                      Additional information
-                    </label>
+                      <LocalizedText>Additional information
+                    </LocalizedText></label>
                     <input
                       id={`${person.key}-details`}
                       value={person.details}
                       onChange={(e) => patch(person.key, { details: e.target.value })}
-                      placeholder="Anything the barangay should know"
+                      placeholder={t("Anything the barangay should know")}
                       className={`${FIELD} h-10`}
                     />
                   </div>
                 </div>
                 <p className="mt-2.5 text-[14px] leading-relaxed text-text-muted">
-                  Allegations are treated as unverified until the barangay
+                  <LocalizedText>Allegations are treated as unverified until the barangay
                   reviews them. Personal information is not published.
-                </p>
+                </LocalizedText></p>
               </li>
             ))}
           </ul>
@@ -219,8 +227,8 @@ export function PersonsInvolved({
             className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
           >
             <Plus size={14} aria-hidden="true" />
-            Add a person
-          </button>
+            <LocalizedText>Add a person
+          </LocalizedText></button>
         </div>
       )}
     </div>

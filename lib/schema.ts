@@ -123,8 +123,9 @@ export const schemaStatements: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_trail(timestamp DESC)`,
   // --- Configuration (spec §8, §9) ---------------------------------------
   //
-  // Two tables an administrator edits, so the municipality can add a category
-  // or narrow a role's reach without a deployment.
+  // Configuration tables an administrator edits, so the municipality can add a
+  // category, narrow a role's reach, or control interface translations without
+  // a deployment.
   //
   // `complaint_categories` is deliberately *not* a foreign key target from
   // complaints: a record keeps the category name it was filed under, so renaming
@@ -150,6 +151,13 @@ export const schemaStatements: string[] = [
     updated_by TEXT,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (role, capability)
+  )`,
+  // Municipality-wide switches; no user preference belongs in this table.
+  `CREATE TABLE IF NOT EXISTS system_settings (
+    key TEXT PRIMARY KEY,
+    value BOOLEAN NOT NULL,
+    updated_by TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
 
   // --- Hearings (spec §7) -----------------------------------------------
@@ -380,6 +388,10 @@ const requiredColumns: Array<{ table: string; column: string }> = [
   { table: "timeline_entries", column: "actor_role" },
   { table: "users", column: "password_hash" },
   { table: "users", column: "invite_token_hash" },
+  { table: "system_settings", column: "key" },
+  { table: "system_settings", column: "value" },
+  { table: "system_settings", column: "updated_by" },
+  { table: "system_settings", column: "updated_at" },
 ];
 
 /** Columns that should exist but do not. Empty when the schema is current. */
@@ -476,7 +488,7 @@ export async function dropSchema(): Promise<void> {
   const sql = getSql();
   if (!sql) throw new Error("DATABASE_URL is not configured");
   await sql.query(`DROP TABLE IF EXISTS
-    user_sessions, ordinances, audit_trail, notifications, timeline_entries,
+    user_sessions, system_settings, ordinances, audit_trail, notifications, timeline_entries,
     access_permissions, complaint_categories, hearings, complaint_persons, complaint_access_grants, complaint_verification_attempts,
     actions_taken, attachments, complaints, users, personnel, barangays CASCADE`);
 }

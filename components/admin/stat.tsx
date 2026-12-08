@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { LocalizedText } from "@/components/i18n/language-provider";
 
 /**
  * Metric strip. One bordered surface, divided by hairlines — a single object,
@@ -49,7 +50,7 @@ export function Stat({
   return (
     <div className="border-b border-r border-border-tint px-4 py-3.5 last:border-r-0 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r xl:border-b-0 xl:[&:nth-child(2n)]:border-r">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-medium leading-tight text-text-secondary">{label}</p>
+        <p className="text-[11px] font-medium leading-tight text-text-secondary"><LocalizedText>{label}</LocalizedText></p>
         {Icon && (
           <Icon
             size={14}
@@ -62,7 +63,7 @@ export function Stat({
       <p className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
         {value}
       </p>
-      {detail && <p className="on-tint-muted mt-1.5 truncate text-[11px]">{detail}</p>}
+      {detail && <p className="on-tint-muted mt-1.5 truncate text-[11px]"><LocalizedText>{detail}</LocalizedText></p>}
     </div>
   );
 }

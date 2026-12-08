@@ -12,6 +12,8 @@ import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
 import { BaraActionMark } from "@/components/brand/mark";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { useTranslation , LocalizedText} from "@/components/i18n/language-provider";
 
 /**
  * Desktop header links.
@@ -54,6 +56,7 @@ function initials(name: string): string {
 export function ResidentShell({ children, unreadNotifications = 0 }: { children: ReactNode; unreadNotifications?: number }) {
   const session = useSession();
   const pathname = usePathname();
+  const t = useTranslation();
   const [userOpen, setUserOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -82,16 +85,16 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
   return (
     <div className="min-h-screen bg-background">
       <a href="#resident-main" className="skip-link">
-        Skip to main content
-      </a>
+        <LocalizedText>Skip to main content
+      </LocalizedText></a>
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
           <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
-            <Link href="/resident" aria-label="BaraAction resident home" className="min-w-0">
+            <Link href="/resident" aria-label={t("BaraAction resident home")} className="min-w-0">
               <BrandLockup size="sm" showSubtitle={false} showMunicipality />
             </Link>
 
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Resident navigation">
+            <nav className="hidden items-center gap-1 lg:flex" aria-label={t("Resident navigation")}>
               {navItems.map((item) => {
                 const active = item.exact
                   ? pathname === item.href
@@ -107,26 +110,27 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                         : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
                     }`}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 );
               })}
             </nav>
 
             <div className="flex items-center gap-2">
-              <Tooltip label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : "Notifications"} side="bottom-end">
-                <Link href="/resident/notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]" aria-label={unreadNotifications ? `Notifications, ${unreadNotifications} unread` : "Notifications"}>
+              <LanguageSwitcher responsive />
+              <Tooltip label={unreadNotifications ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}` : t("Notifications")} side="bottom-end">
+                <Link href="/resident/notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]" aria-label={unreadNotifications ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}` : t("Notifications")}>
                   <Bell size={16} aria-hidden="true" />
                   {unreadNotifications > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand-red" aria-hidden="true" />}
                 </Link>
               </Tooltip>
-              <Tooltip label="Account" side="bottom-end">
+              <Tooltip label={t("Account")} side="bottom-end">
                 <button
                   ref={mobileTriggerRef}
                   type="button"
                   onClick={() => setMobileOpen(true)}
                   className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 sm:hidden"
-                  aria-label="Account and settings"
+                  aria-label={t("Account and settings")}
                   aria-expanded={mobileOpen}
                   aria-controls="resident-mobile-account"
                 >
@@ -158,13 +162,13 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                         <p className="truncate text-[11px] text-text-muted">{session.email}</p>
                       </div>
                       <Link href="/resident/profile" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
-                        <UserCircle2 size={14} aria-hidden="true" /> My profile
+                        <UserCircle2 size={14} aria-hidden="true" /> {t("My profile")}
                       </Link>
                       <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
-                        <HelpCircle size={14} aria-hidden="true" /> Help and support
+                        <HelpCircle size={14} aria-hidden="true" /> {t("Help and support")}
                       </Link>
                       <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)] pt-2">
-                        <LogOut size={14} aria-hidden="true" /> Sign out
+                        <LogOut size={14} aria-hidden="true" /> {t("Sign out")}
                       </SignOutButton>
                     </div>
                   </>
@@ -193,7 +197,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
               role="dialog"
               aria-modal="true"
               id="resident-mobile-account"
-              aria-label="Account menu"
+              aria-label={t("Account menu")}
               className="sheet-up absolute inset-x-0 bottom-0 rounded-t-xl border-t border-border bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl outline-none"
             >
               <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
@@ -206,19 +210,19 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                     <p className="truncate text-[11.5px] text-text-muted">{session.email}</p>
                   </div>
                 </div>
-                <Tooltip label="Close menu" side="bottom-end">
+                <Tooltip label={t("Close menu")} side="bottom-end">
                   <button
                     type="button"
                     onClick={closeMobile}
                     className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-1"
-                    aria-label="Close account menu"
+                    aria-label={t("Close account menu")}
                   >
                     <X size={18} aria-hidden="true" />
                   </button>
                 </Tooltip>
               </div>
 
-              <nav aria-label="Account" className="px-2 py-1.5">
+              <nav aria-label={t("Account")} className="px-2 py-1.5">
                 {accountItems.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -229,7 +233,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                       className="flex min-h-[48px] items-center gap-3 rounded-md px-3 text-[13.5px] font-medium text-text-secondary hover:bg-[var(--gray-100)]"
                     >
                       <Icon size={17} aria-hidden="true" />
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   );
                 })}
@@ -237,7 +241,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
 
               <div className="border-t border-border px-2 pt-1.5">
                 <SignOutButton className="flex min-h-[48px] w-full items-center gap-3 rounded-md px-3 text-left text-[13.5px] font-medium text-text-secondary hover:bg-[var(--gray-100)]">
-                  <LogOut size={17} aria-hidden="true" /> Sign out
+                  <LogOut size={17} aria-hidden="true" /> {t("Sign out")}
                 </SignOutButton>
               </div>
             </div>
@@ -262,17 +266,17 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
               software's. They are different things and both belong here. */}
           <p className="flex items-center gap-2">
             <BaraActionMark size={18} />
-            <span>BaraAction · Municipality of Lidlidda, Ilocos Sur</span>
+            <span><LocalizedText>BaraAction · Municipality of Lidlidda, Ilocos Sur</LocalizedText></span>
           </p>
           <p className="flex items-center gap-1.5">
             <FileText size={13} aria-hidden="true" />
-            For assistance, call{" "}
+            <LocalizedText>For assistance, call</LocalizedText>{" "}
             <a
               href="tel:+63776330100"
               className="tnum text-white/90 underline decoration-white/40 underline-offset-2 transition-colors hover:text-white hover:decoration-white"
             >
-              (077) 633-0100
-            </a>
+              <LocalizedText>(077) 633-0100
+            </LocalizedText></a>
           </p>
         </div>
       </footer>

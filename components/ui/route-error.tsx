@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { RotateCw, Home, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Shared failure panel for route-level error boundaries.
@@ -29,38 +31,38 @@ export function RouteError({
   return (
     <div className="mx-auto max-w-[560px] px-5 py-16 sm:px-8">
       <div className="rise rounded-lg border border-border bg-surface p-6 shadow-xs sm:p-8">
-        <p className="section-mark">Something went wrong</p>
+        <p className="section-mark"><LocalizedText>Something went wrong</LocalizedText></p>
         <h1 className="mt-3 text-[24px] font-semibold leading-tight tracking-[-0.025em] text-text-primary">
-          This page could not load
-        </h1>
+          <LocalizedText>This page could not load
+        </LocalizedText></h1>
         <p className="mt-2.5 text-[14px] leading-relaxed text-text-secondary">
-          This page could not load its records. Please try again; if the problem
+          <LocalizedText>This page could not load its records. Please try again; if the problem
           continues, contact the municipal office. A submission is only confirmed
           when you receive a successful confirmation.
-        </p>
+        </LocalizedText></p>
 
         <div className="mt-5 flex flex-wrap gap-2">
           <Button onClick={() => reset()}>
             <RotateCw size={15} aria-hidden="true" />
-            Try again
-          </Button>
+            <LocalizedText>Try again
+          </LocalizedText></Button>
           <Link href="/">
             <Button variant="secondary">
               <Home size={15} aria-hidden="true" />
-              Homepage
-            </Button>
+              <LocalizedText>Homepage
+            </LocalizedText></Button>
           </Link>
           <Link href="/help">
             <Button variant="ghost">
               <LifeBuoy size={15} aria-hidden="true" />
-              Get help
-            </Button>
+              <LocalizedText>Get help
+            </LocalizedText></Button>
           </Link>
         </div>
 
         {error.digest && (
           <p className="mt-6 border-t border-border-tint pt-3 text-[11.5px] text-text-faint">
-            Reference for support:{" "}
+            <LocalizedText>Reference for support:</LocalizedText>{" "}
             <span className="tnum select-all text-text-muted">{error.digest}</span>
           </p>
         )}

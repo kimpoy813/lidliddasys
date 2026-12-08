@@ -1,4 +1,5 @@
 import { normalizeStatus, type ComplaintStatus } from "@/lib/types";
+import { LocalizedText } from "@/components/i18n/language-provider";
 
 /**
  * Status is a small tinted chip with a dot. Low-chroma tint, saturated dot,
@@ -96,7 +97,7 @@ export function StatusBadge({ status }: { status: string }) {
         style={{ backgroundColor: style.dot }}
         aria-hidden="true"
       />
-      {status}
+      <LocalizedText>{status}</LocalizedText>
     </span>
   );
 }
@@ -119,7 +120,7 @@ export function LegacyStatusChip({ status }: { status: string }) {
         style={{ backgroundColor: style.dot }}
         aria-hidden="true"
       />
-      {status}
+      <LocalizedText>{status}</LocalizedText>
     </span>
   );
 }
@@ -131,7 +132,7 @@ export function ChannelLabel({ channel }: { channel: "Online" | "Walk-in" }) {
         className="h-1 w-1 rounded-full bg-[var(--gray-300)]"
         aria-hidden="true"
       />
-      {channel}
+      <LocalizedText>{channel}</LocalizedText>
     </span>
   );
 }

@@ -25,6 +25,8 @@ import {
 } from "@/components/complaint/persons-involved";
 import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 const steps = [
   { number: 1, title: "Complaint information", short: "Information" },
@@ -138,6 +140,7 @@ function ComplaintFormState({
     barangayId: string;
   };
 }) {
+  const t = useTranslation();
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -182,17 +185,14 @@ function ComplaintFormState({
    * The barangay this form records for, when it is fixed.
    *
    * A barangay administrator's walk-in can only be filed in their own barangay,
-   * so the select is locked and the incident location is written as
-   * "Barangay <name>, <the street they type>". The location field used to be a
-   * bare free-text box even though the barangay above it was already decided:
-   * the clerk had to retype the barangay name into it, and a clerk who typed
-   * nothing but "near the hall" produced a record whose location could not be
-   * placed in any barangay. The office that owns the record is now the first
-   * half of its location, and cannot be edited away.
+   * so the select is locked. The location field collects the street or sitio;
+   * the selected barangay is combined with it when the record is saved, so the
+   * clerk does not have to type the same barangay into two controls.
    */
   const lockedBarangay = walkInBarangayId
     ? barangays.find((b) => b.id === walkInBarangayId)
     : undefined;
+  const selectedBarangay = barangays.find((b) => b.id === form.barangayId);
 
   /**
    * Whether the form actually opened with details from the resident's profile.
@@ -208,10 +208,11 @@ function ComplaintFormState({
     ].filter(Boolean) as string[]
   );
   const prefilledAny = prefilledFields.length > 0;
+  const translatedPrefilledFields = prefilledFields.map((field) => t(field));
 
-  /** What is stored as the incident location: the barangay, then the place. */
-  const composedLocation = lockedBarangay
-    ? `Barangay ${lockedBarangay.name}${form.location.trim() ? `, ${form.location.trim()}` : ""}`
+  /** Store the selected barangay with the incident place; do not ask for it twice. */
+  const composedLocation = selectedBarangay
+    ? `Barangay ${selectedBarangay.name}${form.location.trim() ? `, ${form.location.trim()}` : ""}`
     : form.location.trim();
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -391,26 +392,26 @@ function ComplaintFormState({
             </span>
             <div>
               <h1 className="font-heading text-[28px] font-bold leading-tight text-brand-navy">
-                {mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted"}
+                {t(mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted")}
               </h1>
               <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
-                {mode === "walk-in"
+                {t(mode === "walk-in"
                   ? "The complaint is now in the record. Issue the printed acknowledgment with the tracking number to the complainant."
-                  : "Your complaint is now in the record. Keep the tracking number below to follow its progress."}
+                  : "Your complaint is now in the record. Keep the tracking number below to follow its progress.")}
               </p>
             </div>
           </div>
 
           <div className="mt-7 rounded-md border border-border bg-[var(--gray-50)] px-5 py-4">
             <p className="text-[13px] font-medium text-text-secondary">
-              Tracking number
-            </p>
+              <LocalizedText>Tracking number
+            </LocalizedText></p>
             <p className="tnum mt-1 break-all font-heading text-[22px] font-bold leading-snug text-brand-navy sm:text-[26px]">
               {trackingNumber}
             </p>
             <p className="mt-2 text-[14px] text-text-secondary">
-              Keep this number private and save it somewhere safe. Anyone with it can see a limited public status summary.
-            </p>
+              <LocalizedText>Keep this number private and save it somewhere safe. Anyone with it can see a limited public status summary.
+            </LocalizedText></p>
             <Button
               type="button"
               variant="secondary"
@@ -424,14 +425,14 @@ function ComplaintFormState({
                 }
               }}
             >
-              <Copy size={15} aria-hidden="true" /> Copy tracking number
-            </Button>
-            {copyMessage && <p role="status" className="mt-2 text-[13px] text-text-secondary">{copyMessage}</p>}
+              <Copy size={15} aria-hidden="true" /> <LocalizedText>Copy tracking number
+            </LocalizedText></Button>
+            {copyMessage && <p role="status" className="mt-2 text-[13px] text-text-secondary"><LocalizedText>{copyMessage}</LocalizedText></p>}
           </div>
 
-          {savedId && <p className="mt-6 text-[14px] text-text-secondary">You can add supporting evidence now or later from the complaint details page.</p>}
+          {savedId && <p className="mt-6 text-[14px] text-text-secondary"><LocalizedText>You can add supporting evidence now or later from the complaint details page.</LocalizedText></p>}
           <div className="mt-6 flex flex-wrap gap-2.5">
-            {savedId && <Link href={`${mode === "walk-in" ? "/admin" : "/resident"}/complaints/${savedId}#supporting-evidence`} className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium text-text-primary hover:bg-surface-muted">Add supporting evidence</Link>}
+            {savedId && <Link href={`${mode === "walk-in" ? "/admin" : "/resident"}/complaints/${savedId}#supporting-evidence`} className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium text-text-primary hover:bg-surface-muted"><LocalizedText>Add supporting evidence</LocalizedText></Link>}
             <Link
               href={
                 !savedId
@@ -442,8 +443,8 @@ function ComplaintFormState({
               }
               className="inline-flex min-h-10 items-center justify-center rounded-md border border-primary bg-primary px-4 text-[14px] font-medium text-white hover:bg-primary-hover"
             >
-              View complaint status
-            </Link>
+              <LocalizedText>View complaint status
+            </LocalizedText></Link>
             <Link
               href={
                 savedId
@@ -456,18 +457,17 @@ function ComplaintFormState({
                they were just given, so they are sent through verification with
                the number already on screen. Staff printing a walk-in form are
                already inside a verified workspace. */ className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
-              <Printer size={16} aria-hidden="true" /> Print acknowledgment
-            </Link>
+              <Printer size={16} aria-hidden="true" /> <LocalizedText>Print acknowledgment
+            </LocalizedText></Link>
             <Link href="/track" className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
-              Track later
-            </Link>
+              <LocalizedText>Track later
+            </LocalizedText></Link>
           </div>
         </div>
       </div>
     );
   }
 
-  const selectedBarangay = barangays.find((b) => b.id === form.barangayId);
   const lastStep = step === steps.length;
 
   // Fields that still need attention, shown on the review step
@@ -483,23 +483,23 @@ function ComplaintFormState({
         className="inline-flex items-center gap-1.5 text-[14px] font-medium text-text-secondary hover:text-brand-navy"
       >
         <ArrowLeft size={16} aria-hidden="true" />
-        {backLabel}
+        <LocalizedText>{backLabel}</LocalizedText>
       </Link>
 
       <div>
-        <p className="eyebrow">{mode === "walk-in" ? "Walk-in intake" : "Resident portal"}</p>
+        <p className="eyebrow">{t(mode === "walk-in" ? "Walk-in intake" : "Resident portal")}</p>
         <h1 className="mt-2 font-heading text-[32px] font-bold tracking-tight text-brand-navy">
-          {mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint"}
+          {t(mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint")}
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
-          {mode === "walk-in"
+          {t(mode === "walk-in"
             ? "Encode the details given by the resident. An acknowledgment with a tracking number is generated after submission."
-            : "Provide accurate details so your barangay can review and act on the concern. You can move back and forth between steps before submitting."}
+            : "Provide accurate details so your barangay can review and act on the concern. You can move back and forth between steps before submitting.")}
         </p>
       </div>
 
       {/* Task list: GOV.UK pattern. Shows position, completion and what is left. */}
-      <nav aria-label="Filing progress" className="rounded-lg border border-border bg-surface shadow-sm">
+      <nav aria-label={t("Filing progress")} className="rounded-lg border border-border bg-surface shadow-sm">
         <ol>
           {steps.map((s) => {
             const isCurrent = step === s.number;
@@ -533,12 +533,12 @@ function ComplaintFormState({
                           isCurrent ? "text-brand-navy" : "text-text-primary"
                         }`}
                       >
-                        {s.title}
+                        <LocalizedText>{s.title}</LocalizedText>
                       </span>
                       {isCurrent && (
                         <span className="block text-[13px] text-text-secondary">
-                          You are on this step
-                        </span>
+                          <LocalizedText>You are on this step
+                        </LocalizedText></span>
                       )}
                     </span>
                   </span>
@@ -546,14 +546,14 @@ function ComplaintFormState({
                     {isDone ? (
                       <span className="inline-flex items-center gap-1 rounded-md border border-[var(--success-200)] bg-success-50 px-1.5 py-0.5 text-[var(--success-700)]">
                         <Check size={11} strokeWidth={3} aria-hidden="true" />
-                        Completed
-                      </span>
+                        <LocalizedText>Completed
+                      </LocalizedText></span>
                     ) : isCurrent ? (
                       <span className="rounded-md border border-[var(--accent-200)] bg-accent-50 px-1.5 py-0.5 text-accent-700">
-                        In progress
-                      </span>
+                        <LocalizedText>In progress
+                      </LocalizedText></span>
                     ) : (
-                      <span className="text-text-secondary">Not started</span>
+                      <span className="text-text-secondary"><LocalizedText>Not started</LocalizedText></span>
                     )}
                   </span>
                 </button>
@@ -570,10 +570,10 @@ function ComplaintFormState({
         className="rounded-lg border border-border bg-surface p-5 shadow-xs sm:p-6"
       >
         <h2 id="filing-step-heading" tabIndex={-1} className="text-[18px] font-semibold text-text-primary">
-          {steps[step - 1].title}
+          <LocalizedText>{steps[step - 1].title}</LocalizedText>
         </h2>
         <p className="mt-1 text-[14px] text-text-secondary">
-          Step {step} of {steps.length}
+          <LocalizedText>Step </LocalizedText>{step} <LocalizedText>of </LocalizedText>{steps.length}
         </p>
         <hr className="mt-4 border-border" />
 
@@ -597,21 +597,21 @@ function ComplaintFormState({
                   has to be clear that the fields are editable. */}
               {!form.anonymous && mode === "resident" && prefilledAny && (
                 <p className="rounded-md border border-[var(--info-200)] bg-[var(--info-50)] px-3 py-2.5 text-[14px] leading-relaxed text-text-secondary">
-                  Your{" "}
-                  {prefilledFields.length === 1
-                    ? prefilledFields[0]
-                    : `${prefilledFields.slice(0, -1).join(", ")} and ${
-                        prefilledFields[prefilledFields.length - 1]
+                  <LocalizedText>Your</LocalizedText>{" "}
+                  {translatedPrefilledFields.length === 1
+                    ? translatedPrefilledFields[0]
+                    : `${translatedPrefilledFields.slice(0, -1).join(", ")} ${t("and")} ${
+                        translatedPrefilledFields[translatedPrefilledFields.length - 1]
                       }`}{" "}
-                  came from your profile. Change anything that is different for
+                  <LocalizedText>came from your profile. Change anything that is different for
                   this complaint — it is saved back to your profile when you
-                  submit.{" "}
+                  submit.</LocalizedText>{" "}
                   <Link
                     href="/resident/profile"
                     className="font-medium text-brand-blue hover:underline"
                   >
-                    Edit profile
-                  </Link>
+                    <LocalizedText>Edit profile
+                  </LocalizedText></Link>
                 </p>
               )}
 
@@ -630,13 +630,13 @@ function ComplaintFormState({
                       autoComplete="name"
                     />
                     <FieldHint>
-                      <span id="complainantName-hint">As written on a valid ID.</span>
+                      <span id="complainantName-hint"><LocalizedText>As written on a valid ID.</LocalizedText></span>
                     </FieldHint>
                   </div>
                   <div>
                     <Label htmlFor="contact" required>
-                      Contact number
-                    </Label>
+                      <LocalizedText>Contact number
+                    </LocalizedText></Label>
                     <Input
                       id="contact"
                       type="tel"
@@ -650,36 +650,44 @@ function ComplaintFormState({
                       autoComplete="tel"
                     />
                     <FieldHint>
-                      <span id="contact-hint">Used only for complaint updates.</span>
+                      <span id="contact-hint"><LocalizedText>Used only for complaint updates.</LocalizedText></span>
                     </FieldHint>
                   </div>
                   <div className="sm:col-span-2">
                     <Label htmlFor="address" required>
-                      Home address
-                    </Label>
+                      <LocalizedText>Complainant&apos;s home address
+                    </LocalizedText></Label>
                     <Input
                       id="address"
                       value={form.address}
                       onChange={(e) => update("address", e.target.value)}
                       aria-invalid={errors.some((e) => e.field === "address")}
+                      aria-describedby="address-hint"
                       placeholder="Purok, street, or sitio"
                       autoComplete="street-address"
                     />
+                    <FieldHint>
+                      <span id="address-hint">
+                        <LocalizedText>The complainant&apos;s residence, not necessarily where the
+                        incident happened. The incident location is entered in
+                        Step 2.
+                      </LocalizedText></span>
+                    </FieldHint>
                   </div>
                 </div>
               )}
 
               <div>
                 <Label htmlFor="category" required>
-                  Complaint category
-                </Label>
+                  <LocalizedText>Complaint category
+                </LocalizedText></Label>
                 <Select
                   id="category"
                   value={form.category}
                   onChange={(e) => update("category", e.target.value)}
                   aria-invalid={errors.some((e) => e.field === "category")}
                 >
-                  <option value="">Select a category</option>
+                  <option value="" data-localize-option="true">Select a category</option>
                   {(configuredCategories?.length ? configuredCategories : categories).map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -687,15 +695,15 @@ function ComplaintFormState({
                   ))}
                 </Select>
                 <FieldHint>
-                  Choose the closest match. The barangay may recategorize it
+                  <LocalizedText>Choose the closest match. The barangay may recategorize it
                   during review.
-                </FieldHint>
+                </LocalizedText></FieldHint>
               </div>
 
               <div>
                 <Label htmlFor="title" required>
-                  Complaint title
-                </Label>
+                  <LocalizedText>Complaint title
+                </LocalizedText></Label>
                 <Input
                   id="title"
                   value={form.title}
@@ -707,16 +715,16 @@ function ComplaintFormState({
                 />
                 <FieldHint>
                   <span id="title-hint">
-                    <span className="tnum">{form.title.length}</span>/120 characters.
+                    <span className="tnum">{form.title.length}</span><LocalizedText>/120 characters.
                     For example: Clogged drainage along the national road.
-                  </span>
+                  </LocalizedText></span>
                 </FieldHint>
               </div>
 
               <div>
                 <Label htmlFor="description" required>
-                  Describe the complaint
-                </Label>
+                  <LocalizedText>Describe the complaint
+                </LocalizedText></Label>
                 <Textarea
                   id="description"
                   value={form.description}
@@ -727,10 +735,10 @@ function ComplaintFormState({
                 />
                 <FieldHint>
                   <span id="description-hint">
-                    Include what you have already reported to the barangay, if
-                    anything. <span className="tnum">{form.description.length}</span>{" "}
-                    characters.
-                  </span>
+                    <LocalizedText>Include what you have already reported to the barangay, if
+                    anything. </LocalizedText><span className="tnum">{form.description.length}</span>{" "}
+                    <LocalizedText>characters.
+                  </LocalizedText></span>
                 </FieldHint>
               </div>
             </>
@@ -741,8 +749,8 @@ function ComplaintFormState({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="incidentDate" required>
-                    Date of incident
-                  </Label>
+                    <LocalizedText>Date of incident
+                  </LocalizedText></Label>
                   <Input
                     id="incidentDate"
                     type="date"
@@ -754,13 +762,13 @@ function ComplaintFormState({
                     className="tnum"
                   />
                   <FieldHint>
-                    <span id="incidentDate-hint">The date cannot be in the future.</span>
+                    <span id="incidentDate-hint"><LocalizedText>The date cannot be in the future.</LocalizedText></span>
                   </FieldHint>
                 </div>
                 <div>
                   <Label htmlFor="barangayId" required>
-                    Barangay where it happened
-                  </Label>
+                    <LocalizedText>Barangay where it happened
+                  </LocalizedText></Label>
                   <Select
                     id="barangayId"
                     value={form.barangayId}
@@ -769,7 +777,7 @@ function ComplaintFormState({
                     disabled={Boolean(walkInBarangayId)}
                   >
                     {!walkInBarangayId && (
-                      <option value="">Select a barangay</option>
+                      <option value="" data-localize-option="true">Select a barangay</option>
                     )}
                     {barangays.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -779,64 +787,44 @@ function ComplaintFormState({
                   </Select>
                   {walkInBarangayId && (
                     <FieldHint>
-                      Your account is assigned to this barangay, so walk-ins are
+                      <LocalizedText>Your account is assigned to this barangay, so walk-ins are
                       recorded here. The municipal office can file for any
                       barangay.
-                    </FieldHint>
+                    </LocalizedText></FieldHint>
                   )}
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="location" required={!lockedBarangay}>
-                  Where did the incident happen?
-                </Label>
-                {/*
-                  The barangay is part of the answer, not a separate question.
-                  When it is locked by the account, it is shown as a fixed
-                  prefix on the field itself, so the clerk can see that the
-                  record will be located in their barangay and only fills in the
-                  street or sitio.
-
-                  The prefix is a label, not a value: a clerk who leaves the
-                  field empty would otherwise see a box that already looks
-                  filled in and step past a required question. "Barangay
-                  Poblacion," is what the record will say; "Street or sitio" is
-                  what is still missing.
-                */}
-                <div className="flex">
-                  {lockedBarangay && (
-                    <span className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-border-strong bg-surface-muted px-3 text-[14px] font-medium text-text-secondary">
-                      Barangay {lockedBarangay.name},
-                    </span>
-                  )}
-                  <Input
-                    id="location"
-                    value={form.location}
-                    onChange={(e) => update("location", e.target.value)}
-                    aria-invalid={errors.some((e) => e.field === "location")}
-                    aria-describedby="location-hint"
-                    placeholder={
-                      lockedBarangay
-                        ? "Street, purok, or sitio"
-                        : "Barangay, street, purok, or specific place"
-                    }
-                    className={lockedBarangay ? "rounded-l-none" : ""}
-                  />
-                </div>
+                <Label htmlFor="location" required>
+                  <LocalizedText>Where did the incident happen?
+                </LocalizedText></Label>
+                {/* The barangay is selected above. This field collects only the
+                    street, purok, sitio, or specific place within it; the
+                    selected barangay is added to the saved location. */}
+                <Input
+                  id="location"
+                  value={form.location}
+                  onChange={(e) => update("location", e.target.value)}
+                  aria-invalid={errors.some((e) => e.field === "location")}
+                  aria-describedby="location-hint"
+                  placeholder="Street, purok, or sitio"
+                />
                 <FieldHint>
                   <span id="location-hint">
-                    {lockedBarangay
-                      ? "The barangay is already set by your account. Be specific enough for personnel to find the place"
-                      : "Include the barangay, and be specific enough for personnel to find the place"}
+                    <LocalizedText>{lockedBarangay
+                      ? "The barangay is already set by your account. Enter only the incident place; it may differ from the complainant’s home address in Step 1"
+                      : selectedBarangay
+                        ? "The selected barangay is included in the record. Enter only the incident place; it may differ from the complainant’s home address in Step 1"
+                        : "Select the barangay above, then enter the incident place. It may differ from the complainant’s home address in Step 1"}</LocalizedText>
                   </span>
                 </FieldHint>
               </div>
 
               <div>
                 <Label htmlFor="landmark" optional>
-                  Nearest landmark
-                </Label>
+                  <LocalizedText>Nearest landmark
+                </LocalizedText></Label>
                 <Input
                   id="landmark"
                   value={form.landmark}
@@ -862,8 +850,8 @@ function ComplaintFormState({
 
               <fieldset>
                 <legend className="mb-2 block text-[15px] font-semibold text-text-primary">
-                  Urgency
-                </legend>
+                  <LocalizedText>Urgency
+                </LocalizedText></legend>
                 <div className="space-y-2.5">
                   {[
                     {
@@ -897,10 +885,10 @@ function ComplaintFormState({
                       />
                       <span>
                         <span className="block text-[15px] font-semibold text-text-primary">
-                          {option.label}
+                          {t(option.label)}
                         </span>
                         <span className="block text-[14px] text-text-secondary">
-                          {option.hint}
+                          {t(option.hint)}
                         </span>
                       </span>
                     </label>
@@ -913,10 +901,10 @@ function ComplaintFormState({
                   <AlertCircle size={18} aria-hidden="true" />
                 </span>
                 <p className="text-[14px] leading-relaxed text-[#93370D]">
-                  For emergencies or immediate threats to life and property,
+                  <LocalizedText>For emergencies or immediate threats to life and property,
                   contact your barangay office or emergency services directly.
                   BaraAction is not an emergency response system.
-                </p>
+                </LocalizedText></p>
               </div>
             </>
           )}
@@ -925,19 +913,19 @@ function ComplaintFormState({
             <>
               <div className="rounded-md border border-[var(--info-200)] bg-info-50 p-4">
                 <IconRow icon={<Info size={18} aria-hidden="true" className="text-info-700" />}>
-                  <h3 className="font-semibold text-text-primary">Share evidence with your barangay</h3>
+                  <h3 className="font-semibold text-text-primary"><LocalizedText>Share evidence with your barangay</LocalizedText></h3>
                   <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-                    After submitting, open the complaint to add optional JPEG, PNG, or PDF files (up to 2 MB each). You can also bring evidence to your barangay office.
-                  </p>
+                    <LocalizedText>After submitting, open the complaint to add optional JPEG, PNG, or PDF files (up to 2 MB each). You can also bring evidence to your barangay office.
+                  </LocalizedText></p>
                 </IconRow>
               </div>
 
               {outstanding.length > 0 && (
                 <div className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
                   <p className="text-[15px] font-semibold text-[#93370D]">
-                    {outstanding.length} item{outstanding.length === 1 ? "" : "s"} still{" "}
-                    {outstanding.length === 1 ? "needs" : "need"} attention before you
-                    can submit.
+                    {t("Items still need attention before you can submit: {count}.", {
+                      count: outstanding.length,
+                    })}
                   </p>
                 </div>
               )}
@@ -947,63 +935,63 @@ function ComplaintFormState({
                   {
                     step: 1,
                     label: "Complainant",
-                    value: form.anonymous ? "Anonymous" : form.complainantName || "Not provided",
+                    value: form.anonymous ? t("Anonymous") : form.complainantName || t("Not provided"),
                   },
                   {
                     step: 1,
                     label: "Contact",
-                    value: form.anonymous ? "Not provided" : form.contact || "Not provided",
+                    value: form.anonymous ? t("Not provided") : form.contact || t("Not provided"),
                   },
-                  { step: 1, label: "Category", value: form.category || "Not selected" },
-                  { step: 1, label: "Title", value: form.title || "Not provided" },
+                  { step: 1, label: "Category", value: form.category || t("Not selected") },
+                  { step: 1, label: "Title", value: form.title || t("Not provided") },
                   {
                     step: 1,
                     label: "Description",
-                    value: form.description || "Not provided",
+                    value: form.description || t("Not provided"),
                   },
                   {
                     step: 2,
                     label: "Date of incident",
-                    value: form.incidentDate || "Not provided",
+                    value: form.incidentDate || t("Not provided"),
                   },
                   {
                     step: 2,
                     label: "Barangay",
-                    value: selectedBarangay?.name ?? "Not selected",
+                    value: selectedBarangay?.name ?? t("Not selected"),
                   },
                   {
                     step: 2,
                     label: "Location",
-                    value: composedLocation || "Not provided",
+                    value: composedLocation || t("Not provided"),
                   },
-                  { step: 2, label: "Landmark", value: form.landmark || "None" },
+                  { step: 2, label: "Landmark", value: form.landmark || t("None") },
                   {
                     step: 2,
                     label: "Persons involved",
                     value:
                       involvesOthers === "No"
-                        ? "No other person involved"
+                        ? t("No other person involved")
                         : involvesOthers === "Unknown"
-                          ? "Not known yet"
+                          ? t("Not known yet")
                           : persons.length
                             ? persons
                                 .map(
                                   (person, index) =>
-                                    `${index + 1}. ${person.name || "Unnamed"}${
+                                    `${index + 1}. ${person.name || t("Unnamed")}${
                                       person.involvement ? ` — ${person.involvement}` : ""
                                     }`,
                                 )
                                 .join("; ")
-                            : "Yes, but no names given yet",
+                            : t("Yes, but no names given yet"),
                   },
-                  { step: 2, label: "Urgency", value: form.priority },
+                  { step: 2, label: "Urgency", value: t(form.priority) },
                 ].map((row) => (
                   <div
                     key={row.label}
                     className="grid gap-1 px-1 py-3 sm:grid-cols-[180px_1fr_auto] sm:items-start sm:gap-4"
                   >
                     <dt className="text-[14px] font-semibold text-text-secondary">
-                      {row.label}
+                      <LocalizedText>{row.label}</LocalizedText>
                     </dt>
                     <dd className="whitespace-pre-wrap text-[15px] text-text-primary">
                       {row.value}
@@ -1014,8 +1002,8 @@ function ComplaintFormState({
                       className="inline-flex items-center gap-1 justify-self-start text-[14px] font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover sm:justify-self-end"
                     >
                       <Pencil size={13} aria-hidden="true" />
-                      Change
-                      <span className="sr-only"> {row.label}</span>
+                      <LocalizedText>Change
+                      </LocalizedText><span className="sr-only"> {t(row.label)}</span>
                     </button>
                   </div>
                 ))}
@@ -1031,9 +1019,9 @@ function ComplaintFormState({
                 }}
                 label={
                   <span className="text-[15px]">
-                    {mode === "walk-in"
+                    <LocalizedText>{mode === "walk-in"
                       ? "I confirm that these details were provided by the complainant and recorded accurately."
-                      : "I confirm that the information provided is true and correct to the best of my knowledge."}
+                      : "I confirm that the information provided is true and correct to the best of my knowledge."}</LocalizedText>
                   </span>
                 }
                 description={
@@ -1052,11 +1040,11 @@ function ComplaintFormState({
               </span>
               <div>
                 <p className="text-[15px] font-semibold text-[#912018]">
-                  The complaint was not submitted
-                </p>
+                  <LocalizedText>The complaint was not submitted
+                </LocalizedText></p>
                 <p className="mt-0.5 text-[14px] text-[#912018]">
-                  {submitError} Your answers are still here. Try again.
-                </p>
+                  <LocalizedText>{submitError}</LocalizedText>{" "}<LocalizedText>Your answers are still here. Try again.
+                </LocalizedText></p>
               </div>
             </div>
           )}
@@ -1072,12 +1060,12 @@ function ComplaintFormState({
             className="min-h-11"
           >
             <ArrowLeft size={16} aria-hidden="true" />
-            Back
-          </Button>
+            <LocalizedText>Back
+          </LocalizedText></Button>
           {!lastStep ? (
             <Button type="button" onClick={next} size="lg" className="min-h-11">
-              Continue
-              <ArrowRight size={16} aria-hidden="true" />
+              <LocalizedText>Continue
+              </LocalizedText><ArrowRight size={16} aria-hidden="true" />
             </Button>
           ) : (
             <Button
@@ -1088,11 +1076,11 @@ function ComplaintFormState({
               className="min-h-11 min-w-[200px]"
             >
               <Check size={17} aria-hidden="true" />
-              {submitting
+              {t(submitting
                 ? "Submitting..."
                 : mode === "walk-in"
                   ? "Record complaint"
-                  : "Submit complaint"}
+                  : "Submit complaint")}
             </Button>
           )}
         </div>

@@ -12,6 +12,7 @@ import {
 } from "react";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 import { IconRow } from "@/components/ui/page";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
 /**
  * Toasts — short, self-clearing confirmations of an action the person just
@@ -165,6 +166,7 @@ function ToastViewport({
   toasts: ToastRecord[];
   onDismiss: (id: number) => void;
 }) {
+  const t = useTranslation();
   return (
     /*
      * `aria-live` lives here, not on each toast, and the region is always in the
@@ -174,7 +176,7 @@ function ToastViewport({
      */
     <div
       role="region"
-      aria-label="Notifications"
+      aria-label={t("Notifications")}
       aria-live="polite"
       aria-atomic="false"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-0 sm:items-end sm:p-5"
@@ -194,6 +196,7 @@ function ToastCard({
   onDismiss: (id: number) => void;
 }) {
   const { icon: Icon, color, accent } = toneStyles[toast.tone];
+  const t = useTranslation();
   return (
     <div
       // Only errors interrupt. "Saved" is not worth cutting off a screen reader.
@@ -210,18 +213,18 @@ function ToastCard({
         icon={<Icon size={16} style={{ color: accent }} aria-hidden="true" />}
       >
         <p className="text-[13.5px] font-medium leading-snug" style={{ color }}>
-          {toast.title}
+          <LocalizedText>{toast.title}</LocalizedText>
         </p>
         {toast.description && (
           <p className="mt-1 text-[13px] leading-snug text-text-secondary">
-            {toast.description}
+            <LocalizedText>{toast.description}</LocalizedText>
           </p>
         )}
       </IconRow>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        aria-label="Dismiss notification"
+        aria-label={t("Dismiss notification")}
         className="-mr-1 inline-flex h-10 w-10 shrink-0 items-center sm:h-7 sm:w-7 justify-center rounded text-text-faint transition-colors hover:bg-[var(--gray-100)] hover:text-text-secondary"
       >
         <X size={13} aria-hidden="true" />

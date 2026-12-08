@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ThumbsUp, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Resolution feedback for residents. Records confirmation or reopening
@@ -53,8 +55,8 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
           onClick={() => submit("Resolved")}
         >
           <ThumbsUp size={14} aria-hidden="true" />
-          Confirm Resolution
-        </Button>
+          <LocalizedText>Confirm Resolution
+        </LocalizedText></Button>
         <Button
           size="sm"
           variant="secondary"
@@ -64,17 +66,17 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
           }
         >
           <RotateCcw size={14} aria-hidden="true" />
-          Reopen Complaint
-        </Button>
+          <LocalizedText>Reopen Complaint
+        </LocalizedText></Button>
       </div>
       {message && (
         <p className="mt-2.5 text-[12.5px] text-brand-green" role="status" aria-live="polite">
-          {message}
+          <LocalizedText>{message}</LocalizedText>
         </p>
       )}
       {error && (
         <p className="mt-2.5 text-[12.5px] text-brand-red" role="alert">
-          {error}
+          <LocalizedText>{error}</LocalizedText>
         </p>
       )}
     </div>

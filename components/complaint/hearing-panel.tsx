@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { formatHearingDate, manilaInputValue } from "@/lib/hearing-format";
 import { IconRow } from "@/components/ui/page";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 /**
  * Hearings on a case (spec §7).
@@ -21,6 +23,14 @@ import { IconRow } from "@/components/ui/page";
 const FIELD =
   "mt-1 w-full rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
 const LABEL = "block text-[12.5px] font-semibold text-text-primary";
+
+const ATTENDANCE_OPTIONS = [
+  "Both parties present",
+  "Complainant present, respondent absent",
+  "Respondent present, complainant absent",
+  "Neither party present",
+  "Only witnesses present",
+] as const;
 
 const STATUS_TONE: Record<string, string> = {
   Scheduled: "bg-accent-50 text-accent-800 border-accent-200",
@@ -40,6 +50,7 @@ export function HearingPanel({
   readOnly?: boolean;
 }) {
   const router = useRouter();
+  const t = useTranslation();
   const [mode, setMode] = useState<"none" | "schedule" | "conduct" | "cancel" | "reschedule">("none");
   const [target, setTarget] = useState<Hearing | undefined>();
   const [busy, setBusy] = useState(false);
@@ -80,12 +91,12 @@ export function HearingPanel({
       }
       toast.success(
         action === "conduct"
-          ? "Hearing recorded."
+          ? t("Hearing recorded.")
           : action === "cancel"
-            ? "Hearing cancelled."
+            ? t("Hearing cancelled.")
             : action === "reschedule"
-              ? "Hearing moved to the new date."
-              : "Hearing scheduled.",
+              ? t("Hearing moved to the new date.")
+              : t("Hearing scheduled."),
       );
       reset();
       router.refresh();
@@ -100,9 +111,9 @@ export function HearingPanel({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-[52ch] text-[14px] leading-relaxed text-text-secondary">
-          A hearing is an event during the case, not a stage of it. The barangay
+          <LocalizedText>A hearing is an event during the case, not a stage of it. The barangay
           may hold as many as the case needs.
-        </p>
+        </LocalizedText></p>
         {!readOnly && mode === "none" && (
           <Button
             type="button"
@@ -116,8 +127,8 @@ export function HearingPanel({
             }}
           >
             <CalendarPlus size={15} aria-hidden="true" />
-            Schedule hearing
-          </Button>
+            <LocalizedText>Schedule hearing
+          </LocalizedText></Button>
         )}
       </div>
 
@@ -127,10 +138,10 @@ export function HearingPanel({
             icon={<AlertTriangle size={14} aria-hidden="true" className="text-gold-700" />}
           >
             <p className="text-[14px] text-text-primary">
-              Next hearing:{" "}
-              <strong className="tnum">{formatHearingDate(live[0].hearingAt)}</strong> at{" "}
-              {live[0].venue}.
-            </p>
+              <LocalizedText>Next hearing:</LocalizedText>{" "}
+              <strong className="tnum">{formatHearingDate(live[0].hearingAt)}</strong> <LocalizedText>at</LocalizedText>{" "}
+              {live[0].venue}<LocalizedText>.
+            </LocalizedText></p>
           </IconRow>
         </div>
       )}
@@ -171,21 +182,23 @@ export function HearingPanel({
           }}
         >
           <p className="text-[13px] font-semibold text-text-primary">
-            {mode === "schedule"
-              ? "New hearing"
-              : mode === "reschedule"
-                ? "Move this hearing"
-                : mode === "conduct"
-                  ? "Record the hearing"
-                  : "Cancel this hearing"}
+            <LocalizedText>
+              {mode === "schedule"
+                ? "New hearing"
+                : mode === "reschedule"
+                  ? "Move this hearing"
+                  : mode === "conduct"
+                    ? "Record the hearing"
+                    : "Cancel this hearing"}
+            </LocalizedText>
           </p>
 
           {(mode === "schedule" || mode === "reschedule") && (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="hearing-when" className={LABEL}>
-                  Date and time
-                </label>
+                  <LocalizedText>Date and time
+                </LocalizedText></label>
                 <input
                   id="hearing-when"
                   type="datetime-local"
@@ -195,13 +208,13 @@ export function HearingPanel({
                   required
                 />
                 <p className="mt-1 text-[12px] text-text-muted">
-                  Philippine time. The barangay cannot hold two hearings at once.
-                </p>
+                  <LocalizedText>Philippine time. The barangay cannot hold two hearings at once.
+                </LocalizedText></p>
               </div>
               <div>
                 <label htmlFor="hearing-duration" className={LABEL}>
-                  Duration
-                </label>
+                  <LocalizedText>Duration
+                </LocalizedText></label>
                 <select
                   id="hearing-duration"
                   value={duration}
@@ -210,15 +223,15 @@ export function HearingPanel({
                 >
                   {[30, 45, 60, 90, 120].map((minutes) => (
                     <option key={minutes} value={minutes}>
-                      {minutes} minutes
+                      {t("{minutes} minutes", { minutes })}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label htmlFor="hearing-venue" className={LABEL}>
-                  Venue
-                </label>
+                  <LocalizedText>Venue
+                </LocalizedText></label>
                 <input
                   id="hearing-venue"
                   value={venue}
@@ -229,8 +242,8 @@ export function HearingPanel({
               </div>
               <div>
                 <label htmlFor="hearing-purpose" className={LABEL}>
-                  Purpose
-                </label>
+                  <LocalizedText>Purpose
+                </LocalizedText></label>
                 <input
                   id="hearing-purpose"
                   value={purpose}
@@ -242,13 +255,13 @@ export function HearingPanel({
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="hearing-attendees" className={LABEL}>
-                  Attendees <span className="font-normal text-text-muted">(optional)</span>
+                  <LocalizedText>Attendees </LocalizedText><span className="font-normal text-text-muted"><LocalizedText>(optional)</LocalizedText></span>
                 </label>
                 <input
                   id="hearing-attendees"
                   value={attendees}
                   onChange={(e) => setAttendees(e.target.value)}
-                  placeholder="Complainant, respondent, witnesses, barangay tanod"
+                  placeholder={t("Complainant, respondent, witnesses, barangay tanod")}
                   maxLength={240}
                   className={`${FIELD} h-10`}
                 />
@@ -260,29 +273,23 @@ export function HearingPanel({
             <div className="mt-3 grid gap-3">
               <div>
                 <label htmlFor="hearing-attendance" className={LABEL}>
-                  Attendance
-                </label>
+                  <LocalizedText>Attendance
+                </LocalizedText></label>
                 <select
                   id="hearing-attendance"
                   value={attendance}
                   onChange={(e) => setAttendance(e.target.value)}
                   className={`${FIELD} h-10`}
                 >
-                  {[
-                    "Both parties present",
-                    "Complainant present, respondent absent",
-                    "Respondent present, complainant absent",
-                    "Neither party present",
-                    "Only witnesses present",
-                  ].map((option) => (
-                    <option key={option}>{option}</option>
+                  {ATTENDANCE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>{t(option)}</option>
                   ))}
                 </select>
               </div>
               <div>
                 <label htmlFor="hearing-outcome" className={LABEL}>
-                  What happened
-                </label>
+                  <LocalizedText>What happened
+                </LocalizedText></label>
                 <textarea
                   id="hearing-outcome"
                   value={outcome}
@@ -290,13 +297,13 @@ export function HearingPanel({
                   rows={3}
                   maxLength={1000}
                   className={`${FIELD} py-2`}
-                  placeholder="The barangay asked the parties to…"
+                  placeholder={t("The barangay asked the parties to…")}
                   required
                 />
                 <p className="mt-1 text-[12px] text-text-muted">
-                  Describe what was discussed and agreed. This does not change the
+                  <LocalizedText>Describe what was discussed and agreed. This does not change the
                   complaint&apos;s status.
-                </p>
+                </LocalizedText></p>
               </div>
             </div>
           )}
@@ -304,8 +311,8 @@ export function HearingPanel({
           {mode === "cancel" && (
             <div className="mt-3">
               <label htmlFor="hearing-reason" className={LABEL}>
-                Reason for cancelling
-              </label>
+                <LocalizedText>Reason for cancelling
+              </LocalizedText></label>
               <textarea
                 id="hearing-reason"
                 value={reason}
@@ -320,25 +327,27 @@ export function HearingPanel({
 
           {error && (
             <p role="alert" className="mt-3 border-l-2 border-l-danger-600 bg-danger-50 px-3 py-2 text-[13px] text-danger-700">
-              {error}
+              <LocalizedText>{error}</LocalizedText>
             </p>
           )}
 
           <div className="mt-3 flex flex-wrap gap-2">
             <Button type="submit" size="sm" disabled={busy}>
-              {busy ? "Saving…" : mode === "conduct" ? "Record hearing" : mode === "cancel" ? "Cancel hearing" : "Save hearing"}
+              <LocalizedText>
+                {busy ? "Saving…" : mode === "conduct" ? "Record hearing" : mode === "cancel" ? "Cancel hearing" : "Save hearing"}
+              </LocalizedText>
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={reset} disabled={busy}>
-              Discard
-            </Button>
+              <LocalizedText>Discard
+            </LocalizedText></Button>
           </div>
         </form>
       )}
 
       {hearings.length === 0 ? (
         <p className="mt-4 border border-dashed border-border-strong px-4 py-6 text-center text-[13px] text-text-muted">
-          No hearings have been called for this complaint.
-        </p>
+          <LocalizedText>No hearings have been called for this complaint.
+        </LocalizedText></p>
       ) : (
         <ol className="mt-4 space-y-3">
           {hearings.map((hearing) => (
@@ -352,31 +361,39 @@ export function HearingPanel({
                     STATUS_TONE[hearing.status] ?? "border-border bg-tint-25 text-text-secondary"
                   }`}
                 >
-                  {hearing.status}
+                  <LocalizedText>{hearing.status}</LocalizedText>
                 </span>
               </div>
               <p className="mt-1 text-[13.5px] text-text-primary">
-                {hearing.purpose} · {hearing.venue}
+                {hearing.purpose} <LocalizedText>· </LocalizedText>{hearing.venue}
               </p>
               {hearing.attendees && (
                 <p className="mt-0.5 text-[13px] text-text-secondary">{hearing.attendees}</p>
               )}
               {hearing.outcome && (
                 <p className="mt-2 border-t border-border pt-2 text-[14px] leading-relaxed text-text-secondary">
-                  <span className="font-medium text-text-primary">Outcome: </span>
+                  <span className="font-medium text-text-primary"><LocalizedText>Outcome: </LocalizedText></span>
                   {hearing.outcome}
-                  {hearing.attendanceNote ? ` (${hearing.attendanceNote})` : ""}
+                  {hearing.attendanceNote && (
+                    <>
+                      {" ("}
+                      {(ATTENDANCE_OPTIONS as readonly string[]).includes(hearing.attendanceNote)
+                        ? <LocalizedText>{hearing.attendanceNote}</LocalizedText>
+                        : hearing.attendanceNote}
+                      )
+                    </>
+                  )}
                 </p>
               )}
               {hearing.cancellationReason && (
                 <p className="mt-2 border-t border-border pt-2 text-[14px] leading-relaxed text-danger-700">
-                  Cancelled: {hearing.cancellationReason}
+                  <LocalizedText>Cancelled: </LocalizedText>{hearing.cancellationReason}
                 </p>
               )}
               {hearing.rescheduledFromId && (
                 <p className="mt-1 text-[12px] text-text-muted">
-                  This hearing replaced an earlier date.
-                </p>
+                  <LocalizedText>This hearing replaced an earlier date.
+                </LocalizedText></p>
               )}
 
               {!readOnly && hearing.status !== "Conducted" && hearing.status !== "Cancelled" && (
@@ -392,8 +409,8 @@ export function HearingPanel({
                     className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
                   >
                     <CheckCircle2 size={13} aria-hidden="true" />
-                    Record outcome
-                  </button>
+                    <LocalizedText>Record outcome
+                  </LocalizedText></button>
                   <button
                     type="button"
                     onClick={() => {
@@ -408,8 +425,8 @@ export function HearingPanel({
                     className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
                   >
                     <CalendarPlus size={13} aria-hidden="true" />
-                    Reschedule
-                  </button>
+                    <LocalizedText>Reschedule
+                  </LocalizedText></button>
                   <button
                     type="button"
                     onClick={() => {
@@ -420,8 +437,8 @@ export function HearingPanel({
                     className="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[12.5px] font-medium text-danger-700 hover:bg-danger-50"
                   >
                     <Ban size={13} aria-hidden="true" />
-                    Cancel
-                  </button>
+                    <LocalizedText>Cancel
+                  </LocalizedText></button>
                 </div>
               )}
             </li>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { AlertCircle } from "lucide-react";
+import { LocalizedText } from "@/components/i18n/language-provider";
 
 export interface SummaryError {
   field: string;
@@ -48,7 +49,7 @@ export function ErrorSummary({
             id="error-summary-title"
             className="font-heading text-[18px] font-bold text-[#912018]"
           >
-            {title}
+            <LocalizedText>{title}</LocalizedText>
           </h2>
           <ul className="mt-2 space-y-1">
             {errors.map((error) => (
@@ -57,7 +58,7 @@ export function ErrorSummary({
                   href={error.href}
                   className="text-[15px] font-medium text-[#912018] underline decoration-1 underline-offset-4 hover:decoration-2"
                 >
-                  {error.message}
+                  <LocalizedText>{error.message}</LocalizedText>
                 </a>
               </li>
             ))}

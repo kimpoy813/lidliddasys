@@ -1,12 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import {
+  isLocale,
+  LANGUAGE_COOKIE,
+  LANGUAGE_STORAGE_KEY,
+  translate,
+  type Locale,
+} from "@/lib/i18n";
 
-/**
- * Last-resort boundary. Reached only when the root layout itself fails, so it
- * has to supply its own <html> and <body> and cannot rely on any component
- * library, font, or global stylesheet.
- */
+function storedLocale(): Locale {
+  const cookieLocale = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${LANGUAGE_COOKIE}=`))
+    ?.slice(LANGUAGE_COOKIE.length + 1);
+  if (isLocale(cookieLocale)) return cookieLocale;
+
+  try {
+    const storageLocale = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (isLocale(storageLocale)) return storageLocale;
+  } catch {
+    // The browser may restrict localStorage; English remains available.
+  }
+  return "en";
+}
+
 export default function GlobalError({
   error,
   reset,
@@ -14,12 +33,31 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [locale, setLocale] = useState<Locale>("en");
+
   useEffect(() => {
     console.error("Root layout error:", error);
+    const saved = storedLocale();
+    const timer = window.setTimeout(() => {
+      setLocale(saved);
+      document.documentElement.lang = saved;
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [error]);
 
+  function changeLocale(nextLocale: Locale) {
+    setLocale(nextLocale);
+    document.documentElement.lang = nextLocale;
+    try {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLocale);
+    } catch {
+      // Keep the cookie even when localStorage is restricted.
+    }
+    document.cookie = `${LANGUAGE_COOKIE}=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  }
+
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body
         style={{
           fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -40,12 +78,27 @@ export default function GlobalError({
             background: "#FFFFFF",
             border: "1px solid #E4E7EC",
             borderRadius: 12,
-            padding: "32px 28px",
+            padding: "24px 28px 32px",
             textAlign: "center",
           }}
         >
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16 }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12 }}>
+              <span>{translate(locale, "Language")}</span>
+              <select
+                value={locale}
+                onChange={(event) => changeLocale(event.target.value as Locale)}
+                aria-label={translate(locale, "Change language")}
+                style={{ minHeight: 36, border: "1px solid #D0D5DD", borderRadius: 6, padding: "0 8px", background: "#FFFFFF" }}
+              >
+                <option value="en">English</option>
+                <option value="tl">Tagalog</option>
+                <option value="ilo">Iloko</option>
+              </select>
+            </label>
+          </div>
           <h1 style={{ fontSize: 20, margin: 0, letterSpacing: "-0.02em" }}>
-            BaraAction could not start
+            {translate(locale, "BaraAction could not start")}
           </h1>
           <p
             style={{
@@ -55,8 +108,7 @@ export default function GlobalError({
               margin: "10px 0 0",
             }}
           >
-            The page failed before it could load. Your complaint records are
-            held on the server and are not affected. Please try again.
+            {translate(locale, "The page failed before it could load. Your complaint records are held on the server and are not affected. Please try again.")}
           </p>
           <button
             type="button"
@@ -74,11 +126,11 @@ export default function GlobalError({
               cursor: "pointer",
             }}
           >
-            Try again
+            {translate(locale, "Try again")}
           </button>
           {error.digest && (
             <p style={{ fontSize: 11.5, color: "#98A2B3", marginTop: 24 }}>
-              Reference: {error.digest}
+              {translate(locale, "Reference:")} {error.digest}
             </p>
           )}
         </div>

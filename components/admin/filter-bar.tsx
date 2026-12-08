@@ -3,6 +3,8 @@
 import { X, SlidersHorizontal } from "lucide-react";
 import { Input, Select } from "@/components/ui/field";
 import { Search } from "lucide-react";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 /**
  * Filter bar for record tables.
@@ -52,6 +54,7 @@ export function FilterBar({
   noun?: string;
   onClearAll: () => void;
 }) {
+  const t = useTranslation();
   const active = filters.filter((f) =>
     f.kind === "search" ? f.value.trim() !== "" : f.value !== "All"
   );
@@ -65,7 +68,7 @@ export function FilterBar({
             return (
               <div key={f.id} className="relative min-w-0 flex-1">
                 <label htmlFor={f.id} className="sr-only">
-                  {f.label}
+                  {t(f.label)}
                 </label>
                 <Search
                   size={15}
@@ -86,7 +89,7 @@ export function FilterBar({
           return (
             <div key={f.id} className={f.width}>
               <label htmlFor={f.id} className="sr-only">
-                {f.label}
+                {t(f.label)}
               </label>
               <Select
                 id={f.id}
@@ -94,10 +97,10 @@ export function FilterBar({
                 value={f.value}
                 onChange={(e) => f.onChange(e.target.value)}
               >
-                <option value="All">{f.allLabel}</option>
+                <option value="All">{t(f.allLabel)}</option>
                 {f.options.map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.label}
+                    {t(o.label)}
                   </option>
                 ))}
               </Select>
@@ -109,9 +112,9 @@ export function FilterBar({
       <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <SlidersHorizontal size={13} className="text-text-muted" aria-hidden="true" />
         <p className="text-[12.5px] text-text-muted" role="status" aria-live="polite">
-          <span className="tnum font-semibold text-text-primary">{resultCount}</span> of{" "}
-          <span className="tnum">{totalCount}</span> {noun}
-          {filtered ? "" : " in total"}
+          <span className="tnum font-semibold text-text-primary">{resultCount}</span> {t("of")} {" "}
+          <span className="tnum">{totalCount}</span> {t(noun)}
+          {filtered ? "" : ` ${t("in total")}`}
         </p>
 
         {/* One chip per active filter, so it is visible what is applied and
@@ -120,7 +123,7 @@ export function FilterBar({
           const label =
             f.kind === "search"
               ? `“${f.value.trim()}”`
-              : (f.options.find((o) => o.value === f.value)?.label ?? f.value);
+              : t(f.options.find((o) => o.value === f.value)?.label ?? f.value);
           return (
             <button
               key={f.id}
@@ -130,7 +133,7 @@ export function FilterBar({
             >
               {label}
               <X size={11} aria-hidden="true" />
-              <span className="sr-only">remove this filter</span>
+              <span className="sr-only"><LocalizedText>remove this filter</LocalizedText></span>
             </button>
           );
         })}
@@ -141,8 +144,8 @@ export function FilterBar({
             onClick={onClearAll}
             className="ml-auto text-[12px] font-semibold text-brand-blue hover:underline"
           >
-            Clear all
-          </button>
+            <LocalizedText>Clear all
+          </LocalizedText></button>
         )}
       </div>
     </div>

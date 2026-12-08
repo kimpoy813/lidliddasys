@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { LocalizedText } from "@/components/i18n/language-provider";
 
 /**
  * Surface primitives. Elevation separates layers; it never decorates.
@@ -97,7 +98,7 @@ export function PageHeader({
   children,
 }: {
   title: string;
-  description?: string;
+  description?: ReactNode;
   eyebrow?: string;
   children?: ReactNode;
 }) {
@@ -105,14 +106,14 @@ export function PageHeader({
     <div className="rounded-lg border border-border-tint bg-tint-50 px-4 py-5 sm:px-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          {eyebrow && <p className="section-mark mb-1.5">{eyebrow}</p>}
+          {eyebrow && <p className="section-mark mb-1.5"><LocalizedText>{eyebrow}</LocalizedText></p>}
           <span className="accent-rule block" aria-hidden="true" />
           <h1 className="mt-3 text-[23px] font-semibold leading-[1.18] tracking-[-0.022em] text-text-primary">
-            {title}
+            <LocalizedText>{title}</LocalizedText>
           </h1>
           {description && (
             <p className="on-tint-secondary mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-secondary">
-              {description}
+              {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
             </p>
           )}
         </div>

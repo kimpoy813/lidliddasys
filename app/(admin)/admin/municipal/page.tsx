@@ -24,6 +24,8 @@ import { getBarangays, getComplaints, getUsers } from "@/lib/repository";
 import { FirstRunPanel } from "@/components/admin/first-run-panel";
 import { OverviewFilters } from "@/components/admin/overview-filters";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Municipal Overview | BaraAction",
@@ -97,8 +99,8 @@ export default async function MunicipalOverviewPage({
         <Link href="/admin/reports">
           <Button variant="secondary">
             <Download size={15} aria-hidden="true" />
-            Export Report
-          </Button>
+            <LocalizedText>Export Report
+          </LocalizedText></Button>
         </Link>
       </PageHeader>
 
@@ -111,18 +113,18 @@ export default async function MunicipalOverviewPage({
       {!isEmptyRegister && complaints.length === 0 && (
         <section className="rounded-lg border border-border-tint bg-tint-25 px-5 py-8 text-center">
           <p className="text-[13.5px] font-medium text-text-primary">
-            Nothing filed in this view
-          </p>
+            <LocalizedText>Nothing filed in this view
+          </LocalizedText></p>
           <p className="mx-auto mt-1 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
-            No complaint matches the current date range and barangay. The
+            <LocalizedText>No complaint matches the current date range and barangay. The
             register itself is not empty.
-          </p>
+          </LocalizedText></p>
           <Link
             href="/admin/municipal?range=all"
             className="mt-2.5 inline-flex text-[13px] font-medium text-brand-blue hover:underline"
           >
-            Clear the filters
-          </Link>
+            <LocalizedText>Clear the filters
+          </LocalizedText></Link>
         </section>
       )}
 
@@ -145,14 +147,14 @@ export default async function MunicipalOverviewPage({
       {complaints.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border-tint py-2">
           <p className="text-[14px] text-text-muted">
-            Figures cover the selected period. Charts and breakdowns are in Analytics.
-          </p>
+            <LocalizedText>Figures cover the selected period. Charts and breakdowns are in Analytics.
+          </LocalizedText></p>
           <Link
             href="/admin/analytics"
             className="inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline"
           >
-            Open Data Analytics
-            <ArrowRight size={14} aria-hidden="true" />
+            <LocalizedText>Open Data Analytics
+            </LocalizedText><ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       )}
@@ -162,31 +164,31 @@ export default async function MunicipalOverviewPage({
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
             <h2 className="text-[15px] font-semibold text-text-primary">
-              Barangay monitoring
-            </h2>
+              <LocalizedText>Barangay monitoring
+            </LocalizedText></h2>
             <p className="mt-0.5 text-[13px] text-text-muted">
-              Complaint handling summary by participating barangay
-            </p>
+              <LocalizedText>Complaint handling summary by participating barangay
+            </LocalizedText></p>
           </div>
           <Link
             href="/admin/barangays"
             className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
           >
-            Manage barangays
-          </Link>
+            <LocalizedText>Manage barangays
+          </LocalizedText></Link>
         </div>
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Barangay</th>
-                <th className="text-right">Total</th>
-                <th className="text-right">Pending</th>
-                <th className="text-right">In Progress</th>
-                <th className="text-right">Resolved</th>
-                <th className="text-right">Closed</th>
-                <th>Latest Activity</th>
-                <th className="text-right">Actions</th>
+                <th><LocalizedText>Barangay</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Total</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Pending</LocalizedText></th>
+                <th className="text-right"><LocalizedText>In Progress</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Resolved</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Closed</LocalizedText></th>
+                <th><LocalizedText>Latest Activity</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
             <tbody className="settle-group">
@@ -224,19 +226,19 @@ export default async function MunicipalOverviewPage({
       <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
         <div className="px-4 py-3 border-b border-border">
           <h2 className="text-[15px] font-semibold text-text-primary">
-            Recent complaint records
-          </h2>
+            <LocalizedText>Recent complaint records
+          </LocalizedText></h2>
         </div>
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Tracking Number</th>
-                <th>Complaint</th>
-                <th>Barangay</th>
-                <th>Date Filed</th>
-                <th>Status</th>
-                <th className="text-right">Actions</th>
+                <th><LocalizedText>Tracking Number</LocalizedText></th>
+                <th><LocalizedText>Complaint</LocalizedText></th>
+                <th><LocalizedText>Barangay</LocalizedText></th>
+                <th><LocalizedText>Date Filed</LocalizedText></th>
+                <th><LocalizedText>Status</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
             <tbody className="settle-group">
@@ -244,18 +246,18 @@ export default async function MunicipalOverviewPage({
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center">
                     <p className="text-[13px] font-medium text-text-secondary">
-                      No complaint records yet
-                    </p>
+                      <LocalizedText>No complaint records yet
+                    </LocalizedText></p>
                     <p className="mx-auto mt-1 max-w-[46ch] text-[12.5px] leading-relaxed text-text-muted">
-                      Records appear here in the order they are filed — online by
+                      <LocalizedText>Records appear here in the order they are filed — online by
                       residents, or encoded at the hall.
-                    </p>
+                    </LocalizedText></p>
                     <Link
                       href="/admin/complaints/new"
                       className="group mt-2.5 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
                     >
-                      Encode the first filing
-                      <span className="nudge-arrow" aria-hidden="true">→</span>
+                      <LocalizedText>Encode the first filing
+                      </LocalizedText><span className="nudge-arrow" aria-hidden="true"><LocalizedText>→</LocalizedText></span>
                     </Link>
                   </td>
                 </tr>

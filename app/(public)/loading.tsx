@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/language-provider";
 /**
  * Public pages are mostly static, but the ones that read the register (/track,
  * the homepage counters) can wait on the database. A shaped placeholder keeps
@@ -10,7 +11,7 @@ export default function PublicLoading() {
       role="status"
       aria-live="polite"
     >
-      <span className="sr-only">Loading page</span>
+      <span className="sr-only"><LocalizedText>Loading page</LocalizedText></span>
       <div className="h-3 w-40 rounded bg-[#F2F4F7] animate-pulse" />
       <div className="h-9 w-[420px] max-w-full rounded-md bg-[#E4E7EC] animate-pulse" />
       <div className="h-4 w-[560px] max-w-full rounded bg-[#F2F4F7] animate-pulse" />

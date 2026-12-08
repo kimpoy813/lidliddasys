@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { Marker } from "@/components/ui/page";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * First-run panel.
@@ -29,11 +31,19 @@ export function FirstRunPanel({
   hasBarangays: boolean;
   staffCount: number;
 }) {
-  const steps = [
+  const steps: {
+    icon: typeof Building2;
+    title: string;
+    bodyMessage: string;
+    bodyValues?: Record<string, string | number>;
+    href: string;
+    action: string;
+    done: boolean;
+  }[] = [
     {
       icon: Building2,
       title: "Confirm the barangays",
-      body: hasBarangays
+      bodyMessage: hasBarangays
         ? "All participating barangays are recorded and active."
         : "No barangay is recorded yet. Add the barangays this deployment serves.",
       href: "/admin/barangays",
@@ -43,10 +53,11 @@ export function FirstRunPanel({
     {
       icon: UserPlus,
       title: "Invite the barangay administrators",
-      body:
+      bodyMessage:
         staffCount > 1
-          ? `${staffCount} staff accounts exist. Add an administrator for each barangay that will handle complaints.`
+          ? "{count} staff accounts exist. Add an administrator for each barangay that will handle complaints."
           : "Each barangay needs its own administrator. They are invited by email and set their own password.",
+      bodyValues: staffCount > 1 ? { count: staffCount } : undefined,
       href: "/admin/users",
       action: "Open users",
       done: staffCount > 1,
@@ -54,7 +65,7 @@ export function FirstRunPanel({
     {
       icon: FilePlus2,
       title: "Record the first complaint",
-      body:
+      bodyMessage:
         "Walk-in filings are encoded from the municipal side, entirely inside the same register residents see.",
       href: "/admin/complaints/new",
       action: "Encode a filing",
@@ -75,18 +86,18 @@ export function FirstRunPanel({
               id="first-run-heading"
               className="text-[17px] font-semibold leading-snug tracking-[-0.015em] text-text-primary"
             >
-              The register is empty
-            </h2>
+              <LocalizedText>The register is empty
+            </LocalizedText></h2>
             <p className="mt-1 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
-              Nothing has been filed yet. Charts and totals appear as soon as
+              <LocalizedText>Nothing has been filed yet. Charts and totals appear as soon as
               the first record is entered, so start with the three steps below.
-            </p>
+            </LocalizedText></p>
           </div>
         </div>
         <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-border-tint bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-secondary shadow-xs">
           <ShieldCheck size={13} aria-hidden="true" className="text-[var(--success-600)]" />
-          Ready to receive filings
-        </span>
+          <LocalizedText>Ready to receive filings
+        </LocalizedText></span>
       </div>
 
       <ol className="settle-group divide-y divide-border-tint">
@@ -104,16 +115,16 @@ export function FirstRunPanel({
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="text-[13.5px] font-semibold text-text-primary">
-                {step.title}
+                <LocalizedText>{step.title}</LocalizedText>
               </h3>
               <p className="mt-0.5 max-w-[68ch] text-[14px] leading-relaxed text-text-muted">
-                {step.body}
+                <LocalizedText message={step.bodyMessage} values={step.bodyValues} />
               </p>
               <Link
                 href={step.href}
                 className="group mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
               >
-                {step.action}
+                <LocalizedText>{step.action}</LocalizedText>
                 <ArrowRight
                   size={13}
                   className="nudge-arrow"

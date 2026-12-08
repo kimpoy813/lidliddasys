@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { IconRow } from "@/components/ui/page";
 import { Button } from "@/components/ui/button";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Tracking-number verification form.
@@ -24,6 +26,22 @@ import { Button } from "@/components/ui/button";
  * - The number is never echoed back on error: repeating a mistyped secret on
  *   screen is how it ends up in a screenshot.
  */
+type VerifyError = {
+  message: string;
+  values?: Record<string, string | number>;
+};
+
+function localizeVerifyError(message: string): VerifyError {
+  const lockout = message.match(/^Too many attempts\. Try again in (\d+) minutes?\.$/);
+  if (lockout) {
+    const minutes = Number(lockout[1]);
+    return minutes === 1
+      ? { message: "Too many attempts. Try again in one minute." }
+      : { message: "Too many attempts. Try again in {minutes} minutes.", values: { minutes } };
+  }
+  return { message };
+}
+
 export function VerifyForm({
   next,
   purpose = "view",
@@ -38,7 +56,7 @@ export function VerifyForm({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<VerifyError | null>(null);
   const [busy, setBusy] = useState(false);
   const [attempts, setAttempts] = useState(0);
 
@@ -70,11 +88,11 @@ export function VerifyForm({
         return;
       }
       setAttempts((n) => n + 1);
-      setError(data.error ?? "That tracking number could not be verified.");
+      setError(localizeVerifyError(data.error ?? "That tracking number could not be verified."));
       setValue("");
       inputRef.current?.focus();
     } catch {
-      setError("The system could not be reached. Check your connection and try again.");
+      setError({ message: "The system could not be reached. Check your connection and try again." });
     } finally {
       setBusy(false);
     }
@@ -85,21 +103,20 @@ export function VerifyForm({
       <div className="border border-border bg-surface">
         <div className="flex items-center gap-2.5 border-b border-border bg-tint-50 px-5 py-3.5">
           <KeyRound size={16} className="text-accent-600" aria-hidden="true" />
-          <h1 className="text-[15px] font-semibold text-text-primary">{title}</h1>
+          <h1 className="text-[15px] font-semibold text-text-primary"><LocalizedText>{title}</LocalizedText></h1>
         </div>
 
         <div className="px-5 py-5">
           <p className="text-[14px] leading-relaxed text-text-secondary">
-            {description ??
-              "Enter the tracking number printed on the acknowledgment. Current numbers look like BA-XXXX-XXXX; supported older formats are accepted as printed."}
+            <LocalizedText>{description ?? "Enter the tracking number printed on the acknowledgment. Current numbers look like BA-XXXX-XXXX; supported older formats are accepted as printed."}</LocalizedText>
           </p>
 
           <label
             htmlFor="tracking-number"
             className="mt-4 block text-[12.5px] font-semibold text-text-primary"
           >
-            Tracking number
-          </label>
+            <LocalizedText>Tracking number
+          </LocalizedText></label>
           <input
             ref={inputRef}
             id="tracking-number"
@@ -119,8 +136,8 @@ export function VerifyForm({
             className="mt-1.5 h-11 w-full rounded-sm border border-border-strong bg-surface px-3 font-mono text-[16px] tracking-[0.08em] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
           />
           <p id="tracking-help" className="mt-2 text-[14px] leading-relaxed text-text-muted">
-            Current-format dashes are optional. Enter supported older numbers as printed.
-          </p>
+            <LocalizedText>Current-format dashes are optional. Enter supported older numbers as printed.
+          </LocalizedText></p>
 
           {error && (
             <div
@@ -130,25 +147,25 @@ export function VerifyForm({
             >
               <IconRow icon={<Lock size={14} aria-hidden="true" />}>
                 <span>
-                  {error}
-                  {attempts >= 3 && " Check the acknowledgment, or contact the barangay office."}
+                  <LocalizedText message={error.message} values={error.values} />
+                  {attempts >= 3 && <LocalizedText> Check the acknowledgment, or contact the barangay office.</LocalizedText>}
                 </span>
               </IconRow>
             </div>
           )}
 
           <Button type="submit" disabled={busy || !value.trim()} className="mt-4 w-full">
-            {busy ? "Verifying…" : "Verify and open"}
+            <LocalizedText>{busy ? "Verifying…" : "Verify and open"}</LocalizedText>
           </Button>
         </div>
 
         <div className="border-t border-border bg-tint-25 px-5 py-3.5">
           <IconRow icon={<ShieldCheck size={14} aria-hidden="true" className="text-accent-600" />}>
             <p className="text-[14px] leading-relaxed text-text-muted">
-              Full complaint details require a tracking-number verification for
+              <LocalizedText>Full complaint details require a tracking-number verification for
               residents and staff. Keep it private; public tracking can show a
               limited summary when enabled for the record.
-            </p>
+            </LocalizedText></p>
           </IconRow>
         </div>
       </div>

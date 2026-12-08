@@ -4,6 +4,8 @@ import { ReportsPicker } from "@/components/admin/reports-picker";
 import { getBarangays } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 import { scopeFor, scopeBarangays } from "@/lib/scope";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Reports | BaraAction",
@@ -83,9 +85,14 @@ export default async function ReportsPage() {
       <PageHeader
         title="Reports"
         description={
-          isMunicipal
-            ? "Printable reports drawn from the records of every participating barangay."
-            : `Printable reports drawn from the records of Barangay ${barangays[0]?.name ?? "—"}.`
+          isMunicipal ? (
+            <LocalizedText>Printable reports drawn from the records of every participating barangay.</LocalizedText>
+          ) : (
+            <LocalizedText
+              message="Printable reports drawn from the records of Barangay {barangay}."
+              values={{ barangay: barangays[0]?.name ?? "—" }}
+            />
+          )
         }
       />
 
@@ -96,9 +103,9 @@ export default async function ReportsPage() {
       />
 
       <p className="text-[12px] text-text-muted">
-        Every report carries the municipal seal, the reporting period, and the
+        <LocalizedText>Every report carries the municipal seal, the reporting period, and the
         generation date, and prints to A4.
-      </p>
+      </LocalizedText></p>
     </div>
   );
 }

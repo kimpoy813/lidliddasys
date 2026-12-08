@@ -31,6 +31,8 @@ import {
 import { BaraActionMark } from "@/components/brand/mark";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { Tooltip } from "@/components/ui/tooltip";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { useTranslation , LocalizedText} from "@/components/i18n/language-provider";
 
 type Role = "super_admin" | "barangay_admin";
 
@@ -146,6 +148,7 @@ export function AdminShell({
   unreadNotifications?: number;
 }) {
   const pathname = usePathname();
+  const t = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const router = useRouter();
@@ -196,11 +199,11 @@ export function AdminShell({
           {!isCollapsed && (
             <div className="min-w-0 leading-none">
               <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-white">
-                BaraAction
-              </div>
+                <LocalizedText>BaraAction
+              </LocalizedText></div>
               <div className="mt-1 truncate text-[11.5px] font-medium text-white/80">
-                Lidlidda, Ilocos Sur
-              </div>
+                <LocalizedText>Lidlidda, Ilocos Sur
+              </LocalizedText></div>
             </div>
           )}
         </Link>
@@ -209,7 +212,7 @@ export function AdminShell({
       {!isCollapsed && (
         <div className="mx-2.5 mt-2.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-2">
           <p className="text-[11.5px] font-medium text-white/90">
-            Workspace
+            {t("Workspace")}
           </p>
           <p className="mt-0.5 truncate text-[12.5px] font-medium leading-snug text-white">
             {workspace}
@@ -218,12 +221,12 @@ export function AdminShell({
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3" aria-label="Administrative navigation">
+      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3" aria-label={t("Administrative navigation")}>
         {nav.map((group) => (
           <div key={group.label}>
             {!isCollapsed && (
               <p className="mb-1 px-2 text-[11.5px] font-medium text-white/80">
-                {group.label}
+                {t(group.label)}
               </p>
             )}
             <ul className="space-y-0.5">
@@ -235,7 +238,7 @@ export function AdminShell({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
-                      title={isCollapsed ? item.label : undefined}
+                      title={isCollapsed ? t(item.label) : undefined}
                       className={`flex min-h-8 items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] transition-colors duration-100 ${
                         active
                           ? "bg-surface font-semibold text-accent-700 shadow-xs ring-1 ring-border-tint"
@@ -248,7 +251,7 @@ export function AdminShell({
                         className={`shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
                         aria-hidden="true"
                       />
-                      {!isCollapsed && <span className="truncate">{item.label}</span>}
+                      {!isCollapsed && <span className="truncate">{t(item.label)}</span>}
                     </Link>
                   </li>
                 );
@@ -266,7 +269,7 @@ export function AdminShell({
             if (isCollapsed) setCollapsed(false);
             else setUserMenuOpen((v) => !v);
           }}
-          aria-label={isCollapsed ? "Expand sidebar to open account menu" : "Account menu"}
+          aria-label={isCollapsed ? t("Expand sidebar to open account menu") : t("Account menu")}
           aria-expanded={!isCollapsed && userMenuOpen}
           className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/10 ${isCollapsed ? "justify-center" : ""}`}
         >
@@ -280,7 +283,7 @@ export function AdminShell({
                   {userName}
                 </span>
                 <span className="block truncate text-[11px] text-white/80">
-                  {userRoleLabel}
+                  {t(userRoleLabel)}
                 </span>
               </span>
               <ChevronDown size={14} className="shrink-0 text-white/80" aria-hidden="true" />
@@ -290,13 +293,13 @@ export function AdminShell({
         {userMenuOpen && !isCollapsed && (
           <div className="mt-1 overflow-hidden rounded-md border border-border bg-surface py-1 text-text-primary shadow-lg">
             <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
-              <Settings size={13} aria-hidden="true" /> Account settings
+              <Settings size={13} aria-hidden="true" /> {t("Account settings")}
             </Link>
             <Link href="/help" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
-              <HelpCircle size={13} aria-hidden="true" /> Help and support
+              <HelpCircle size={13} aria-hidden="true" /> {t("Help and support")}
             </Link>
             <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-2.5 pb-1 pt-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
-              <LogOut size={14} aria-hidden="true" /> Sign out
+              <LogOut size={14} aria-hidden="true" /> {t("Sign out")}
             </SignOutButton>
           </div>
         )}
@@ -330,8 +333,8 @@ export function AdminShell({
         <BaraActionMark size={26} variant="inverse" />
         <div className="min-w-0 flex-1 leading-none">
           <p className="font-heading text-[14px] font-semibold tracking-[-0.02em] text-white">
-            BaraAction
-          </p>
+            <LocalizedText>BaraAction
+          </LocalizedText></p>
           <p className="mt-1 truncate text-[11.5px] font-medium text-white/80">
             {workspace}
           </p>
@@ -340,7 +343,7 @@ export function AdminShell({
           type="button"
           onClick={() => setMobileOpen(false)}
           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-white/90 hover:bg-white/10"
-          aria-label="Close navigation menu"
+          aria-label={t("Close navigation menu")}
         >
           <X size={18} aria-hidden="true" />
         </button>
@@ -348,12 +351,12 @@ export function AdminShell({
 
       <nav
         className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-2.5 py-3"
-        aria-label="Administrative navigation"
+aria-label={t("Administrative navigation")}
       >
         {nav.map((group) => (
           <div key={group.label}>
             <p className="mb-1 px-2 text-[11.5px] font-medium text-white/70">
-              {group.label}
+              {t(group.label)}
             </p>
             <ul>
               {group.items.map((item) => {
@@ -377,7 +380,7 @@ export function AdminShell({
                         className={`shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
                         aria-hidden="true"
                       />
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate">{t(item.label)}</span>
                     </Link>
                   </li>
                 );
@@ -397,12 +400,12 @@ export function AdminShell({
               {userName}
             </span>
             <span className="block truncate text-[11.5px] text-white/80">
-              {userRoleLabel}
+              {t(userRoleLabel)}
             </span>
           </span>
         </div>
         <SignOutButton className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-md px-2.5 text-left text-[14px] font-medium text-white/85 hover:bg-white/10">
-          <LogOut size={17} aria-hidden="true" /> Sign out
+          <LogOut size={17} aria-hidden="true" /> {t("Sign out")}
         </SignOutButton>
       </div>
     </div>
@@ -411,8 +414,8 @@ export function AdminShell({
   return (
     <div className="min-h-screen bg-background">
       <a href="#admin-main" className="skip-link">
-        Skip to main content
-      </a>
+        <LocalizedText>Skip to main content
+      </LocalizedText></a>
 
       {/* Desktop sidebar */}
       <aside
@@ -436,7 +439,7 @@ export function AdminShell({
             role="dialog"
             aria-modal="true"
             id="admin-mobile-nav"
-            aria-label="Navigation menu"
+            aria-label={t("Navigation menu")}
             className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(300px,84vw)] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
           >
             {mobileNav}
@@ -447,24 +450,24 @@ export function AdminShell({
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]"}`}>
           {/* Top bar */}
           <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface/90 px-4 backdrop-blur-md sm:px-6">
-            <Tooltip label="Open navigation menu" side="bottom-start">
+            <Tooltip label={t("Open navigation menu")} side="bottom-start">
               <button
                 type="button"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] lg:hidden"
                 onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation menu"
+                aria-label={t("Open navigation menu")}
                 aria-expanded={mobileOpen}
                 aria-controls="admin-mobile-nav"
               >
                 <Menu size={18} aria-hidden="true" />
               </button>
             </Tooltip>
-            <Tooltip label={collapsed ? "Expand sidebar" : "Collapse sidebar"} side="bottom-start">
+            <Tooltip label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} side="bottom-start">
               <button
                 type="button"
                 className="hidden h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[var(--gray-100)] hover:text-text-secondary lg:inline-flex"
                 onClick={() => setCollapsed((v) => !v)}
-                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")}
               >
                 <ChevronsLeft size={17} aria-hidden="true" className={`transition-transform ${collapsed ? "rotate-180" : ""}`} />
               </button>
@@ -473,18 +476,19 @@ export function AdminShell({
             <div className="flex min-w-0 items-center gap-2 md:hidden">
               <BaraActionMark size={22} />
               <p className="min-w-0 truncate text-[14px] font-semibold text-brand-navy">
-                {nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace"}
+                {t(nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace")}
               </p>
             </div>
-            <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label="Breadcrumb">
+            <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label={t("Breadcrumb")}>
               <span className="truncate">{workspace}</span>
               <ChevronRight size={13} className="shrink-0" aria-hidden="true" />
               <span className="truncate font-medium text-text-primary">
-                {nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace"}
+                {t(nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace")}
               </span>
             </nav>
 
             <div className="ml-auto flex items-center gap-2">
+              <LanguageSwitcher />
               {/* A search box that does nothing is worse than no search box: it
                   teaches people the system is broken. This one carries the
                   query to the complaints list, which already knows how to
@@ -507,16 +511,16 @@ export function AdminShell({
                 <input
                   ref={searchRef}
                   type="search"
-                  placeholder="Search tracking number or title"
-                  aria-label="Search complaints"
+                  placeholder={t("Search tracking number or title")}
+                  aria-label={t("Search complaints")}
                   className="h-9 w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] shadow-xs placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
                 />
               </form>
               <Tooltip
                 label={
                   unreadNotifications > 0
-                    ? `Notifications, ${unreadNotifications} unread`
-                    : "Notifications"
+                    ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}`
+                    : t("Notifications")
                 }
                 side="bottom-end"
               >
@@ -525,8 +529,8 @@ export function AdminShell({
                 className="relative inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
                 aria-label={
                   unreadNotifications > 0
-                    ? `Notifications, ${unreadNotifications} unread`
-                    : "Notifications"
+                    ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}`
+                    : t("Notifications")
                 }
               >
                 <Bell size={16} aria-hidden="true" />
@@ -548,7 +552,7 @@ export function AdminShell({
                   <p className="max-w-[150px] truncate text-[12.5px] font-medium text-text-primary">
                     {userName}
                   </p>
-                  <p className="text-[10.5px] text-text-muted">{userRoleLabel}</p>
+                  <p className="text-[10.5px] text-text-muted">{t(userRoleLabel)}</p>
                 </div>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import { LocalizedText } from "@/components/i18n/language-provider";
 
 /**
  * Shared page furniture. Every public page is composed from these, so the
@@ -37,13 +38,13 @@ export function PageIntro({
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div className="max-w-3xl">
               <span className="accent-rule block" aria-hidden="true" />
-              {eyebrow && <p className="section-mark mt-4">{eyebrow}</p>}
+              {eyebrow && <p className="section-mark mt-4"><LocalizedText>{eyebrow}</LocalizedText></p>}
               <h1 className="mt-3 max-w-[22ch] text-[34px] font-semibold leading-[1.06] tracking-[-0.032em] text-text-primary sm:text-[44px]">
-                {title}
+                {typeof title === "string" ? <LocalizedText>{title}</LocalizedText> : title}
               </h1>
               {description && (
                 <p className="on-tint-secondary mt-3 max-w-[58ch] text-[15px] leading-[1.6] text-text-secondary">
-                  {description}
+                  {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
                 </p>
               )}
             </div>
@@ -119,13 +120,13 @@ export function SectionHead({
       className={`flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between ${className}`}
     >
       <div className="max-w-2xl">
-        {eyebrow && <p className="section-mark">{eyebrow}</p>}
+        {eyebrow && <p className="section-mark"><LocalizedText>{eyebrow}</LocalizedText></p>}
         <h2 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.024em] text-text-primary">
-          {title}
+          {typeof title === "string" ? <LocalizedText>{title}</LocalizedText> : title}
         </h2>
         {description && (
           <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
-            {description}
+            {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
           </p>
         )}
       </div>
@@ -212,10 +213,10 @@ export function PointList({
             )}
             <div className="min-w-0">
               <h3 className="text-[13.5px] font-semibold leading-snug text-text-primary">
-                {point.title}
+                <LocalizedText>{point.title}</LocalizedText>
               </h3>
               <p className={`mt-1 text-[14px] leading-relaxed ${tint ? "on-tint-muted" : "text-text-muted"}`}>
-                {point.body}
+                <LocalizedText>{point.body}</LocalizedText>
               </p>
             </div>
           </div>
@@ -247,7 +248,7 @@ export function FactStrip({
       {facts.map((fact) => (
         <div key={fact.label} className={`px-4 py-3.5 ${tint ? "bg-tint-50" : "bg-surface"}`}>
           <dt className={`text-[11px] font-medium leading-tight ${tint ? "on-tint-muted" : "text-text-muted"}`}>
-            {fact.label}
+            <LocalizedText>{fact.label}</LocalizedText>
           </dt>
           <dd className="figure mt-1.5 text-[20px] text-text-primary">{fact.value}</dd>
         </div>

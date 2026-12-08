@@ -5,6 +5,8 @@ import { MapPin } from "lucide-react";
 import { Select } from "@/components/ui/field";
 import { OrdinanceRow } from "@/components/ordinance/ordinance-card";
 import type { Barangay, Ordinance } from "@/lib/types";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * The public ordinance directory.
@@ -81,14 +83,14 @@ export function OrdinanceDirectory({
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="w-full sm:w-[240px]">
           <label htmlFor={placeId} className="mb-1.5 block text-[12.5px] font-medium text-text-muted">
-            Your barangay
-          </label>
+            <LocalizedText>Your barangay
+          </LocalizedText></label>
           <Select
             id={placeId}
             value={barangayId}
             onChange={(e) => setBarangayId(e.target.value)}
           >
-            <option value="all">All barangays</option>
+            <option value="all" data-localize-option="true">All barangays</option>
             {residentsOf.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -98,14 +100,14 @@ export function OrdinanceDirectory({
         </div>
         <div className="w-full sm:w-[220px]">
           <label htmlFor={subjectId} className="mb-1.5 block text-[12.5px] font-medium text-text-muted">
-            Subject
-          </label>
+            <LocalizedText>Subject
+          </LocalizedText></label>
           <Select
             id={subjectId}
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
           >
-            <option value="all">All subjects</option>
+            <option value="all" data-localize-option="true">All subjects</option>
             {subjects.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -120,11 +122,11 @@ export function OrdinanceDirectory({
             onChange={(e) => setShowRepealed(e.target.checked)}
             className="h-4 w-4 rounded-[4px] border-border-strong accent-[var(--accent-600)]"
           />
-          Include repealed
-        </label>
+          <LocalizedText>Include repealed
+        </LocalizedText></label>
         <p className="text-[12.5px] text-text-muted sm:ml-auto sm:pb-2" aria-live="polite">
-          {visible.length} {visible.length === 1 ? "ordinance" : "ordinances"}
-          {selected ? <> in Barangay {selected.name}</> : null}
+          {visible.length} <LocalizedText>{visible.length === 1 ? "ordinance" : "ordinances"}</LocalizedText>
+          {selected ? <> <LocalizedText>in Barangay </LocalizedText>{selected.name}</> : null}
         </p>
       </div>
 
@@ -134,36 +136,36 @@ export function OrdinanceDirectory({
             <MapPin size={14} />
           </span>
           <p className="text-[14px] leading-relaxed text-text-secondary">
-            In <span className="font-medium text-text-primary">Barangay {selected.name}</span>, the
+            <LocalizedText>In </LocalizedText><span className="font-medium text-text-primary"><LocalizedText>Barangay </LocalizedText>{selected.name}</span><LocalizedText>, the
             barangay&rsquo;s own ordinances come first, then the municipal ordinances that cover
             every barangay. Where both cover the same act, the barangay ordinance is the more
             specific rule.
-          </p>
+          </LocalizedText></p>
         </div>
       )}
 
       {visible.length === 0 ? (
         <div className="mt-6 rounded-lg border border-border bg-surface px-5 py-10 text-center shadow-xs">
           <p className="text-[14px] font-medium text-text-primary">
-            No ordinance matches this filter
-          </p>
+            <LocalizedText>No ordinance matches this filter
+          </LocalizedText></p>
           <p className="mx-auto mt-1 max-w-[42ch] text-[14px] leading-relaxed text-text-muted">
-            Try another subject, or choose all barangays. The municipal ordinances apply everywhere
+            <LocalizedText>Try another subject, or choose all barangays. The municipal ordinances apply everywhere
             in Lidlidda.
-          </p>
+          </LocalizedText></p>
         </div>
       ) : (
         <>
           <div className="mt-5 flex items-center justify-between gap-3">
             <p className="text-[12.5px] text-text-muted">
-              Each row shows what a first offense costs. Open one for the full text.
-            </p>
+              <LocalizedText>Each row shows what a first offense costs. Open one for the full text.
+            </LocalizedText></p>
             <button
               type="button"
               onClick={() => setExpandAll(expandAll === true ? false : true)}
               className="inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
             >
-              {expandAll === true ? "Hide all" : "Read everything"}
+              <LocalizedText>{expandAll === true ? "Hide all" : "Read everything"}</LocalizedText>
             </button>
           </div>
 
@@ -173,19 +175,19 @@ export function OrdinanceDirectory({
                 <thead>
                   <tr className="border-b border-border bg-[var(--gray-50)]">
                     <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
-                      Ordinance
-                    </th>
+                      <LocalizedText>Ordinance
+                    </LocalizedText></th>
                     <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
-                      Applies to
-                    </th>
+                      <LocalizedText>Applies to
+                    </LocalizedText></th>
                     <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
-                      First offense
-                    </th>
+                      <LocalizedText>First offense
+                    </LocalizedText></th>
                     <th scope="col" className="px-4 py-2.5 text-[12px] font-medium text-text-muted">
-                      Highest
-                    </th>
+                      <LocalizedText>Highest
+                    </LocalizedText></th>
                     <th scope="col" className="px-4 py-2.5 text-right text-[12px] font-medium text-text-muted">
-                      <span className="sr-only">Full text</span>
+                      <span className="sr-only"><LocalizedText>Full text</LocalizedText></span>
                     </th>
                   </tr>
                 </thead>

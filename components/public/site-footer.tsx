@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { FooterOrnament } from "@/components/graphics/footer-ornament";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 const columns = [
   {
@@ -53,37 +55,37 @@ export function SiteFooter() {
               <MunicipalSeal size={50} className="shrink-0" />
               <div>
                 <p className="font-heading text-[16px] font-semibold leading-none tracking-[-0.02em] text-white">
-                  BaraAction
-                </p>
+                  <LocalizedText>BaraAction
+                </LocalizedText></p>
                 <p className="mt-1.5 text-[11.5px] leading-none text-white/80">
-                  Community Complaint Handling System
-                </p>
+                  <LocalizedText>Community Complaint Handling System
+                </LocalizedText></p>
               </div>
             </div>
 
             <p className="mt-4 max-w-[44ch] text-[14px] leading-relaxed text-white/80">
-              An official complaint handling service of the Municipality of
+              <LocalizedText>An official complaint handling service of the Municipality of
               Lidlidda, Ilocos Sur, operating under the DILG Municipal Office.
-            </p>
+            </LocalizedText></p>
 
             <address className="mt-4 space-y-1.5 text-[13px] not-italic leading-relaxed text-white/80">
-              <p>Municipal Hall, Poblacion, Lidlidda, Ilocos Sur</p>
+              <p><LocalizedText>Municipal Hall, Poblacion, Lidlidda, Ilocos Sur</LocalizedText></p>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <a
                   href="tel:+63776330100"
                   className="tnum text-white/90 underline decoration-white/40 underline-offset-2 transition-colors hover:text-white hover:decoration-white"
                 >
-                  (077) 633-0100
-                </a>
+                  <LocalizedText>(077) 633-0100
+                </LocalizedText></a>
                 <span className="text-white/50" aria-hidden="true">
-                  ·
-                </span>
+                  <LocalizedText>·
+                </LocalizedText></span>
                 <a
                   href="mailto:complaints@lidlidda.gov.ph"
                   className="text-white/90 underline decoration-white/40 underline-offset-2 transition-colors hover:text-white hover:decoration-white"
                 >
-                  complaints@lidlidda.gov.ph
-                </a>
+                  <LocalizedText>complaints@lidlidda.gov.ph
+                </LocalizedText></a>
               </p>
             </address>
           </div>
@@ -94,7 +96,7 @@ export function SiteFooter() {
                 id={`footer-${col.heading}`}
                 className="text-[12px] font-medium text-white/80"
               >
-                {col.heading}
+                <LocalizedText>{col.heading}</LocalizedText>
               </p>
               <ul className="mt-3.5 space-y-2.5">
                 {col.links.map((link) => (
@@ -103,7 +105,7 @@ export function SiteFooter() {
                       href={link.href}
                       className="text-[13px] text-white/85 transition-colors hover:text-white hover:underline hover:underline-offset-4"
                     >
-                      {link.label}
+                      <LocalizedText>{link.label}</LocalizedText>
                     </Link>
                   </li>
                 ))}
@@ -114,16 +116,16 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-2.5 border-t border-white/20 pt-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} Municipality of Lidlidda, Ilocos Sur.
+            <LocalizedText>© </LocalizedText>{new Date().getFullYear()} <LocalizedText>Municipality of Lidlidda, Ilocos Sur.
             Republic of the Philippines.
-          </p>
+          </LocalizedText></p>
           <p className="flex items-center gap-1.5 text-white/85">
             <span
               className="h-1.5 w-1.5 rounded-full bg-[var(--success-300)]"
               aria-hidden="true"
             />
-            Official municipal service
-          </p>
+            <LocalizedText>Official municipal service
+          </LocalizedText></p>
         </div>
       </div>
     </footer>

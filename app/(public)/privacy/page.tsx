@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageIntro, PageBody } from "@/components/ui/page";
+import { RecordsShieldIllustration } from "@/components/graphics/illustrations";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -45,6 +46,7 @@ export default function PrivacyPage() {
         eyebrow="Privacy"
         title="Privacy notice"
         description="What BaraAction currently records and shows about complaints, and where to ask the Municipal Office about its privacy practices."
+        artwork={<RecordsShieldIllustration className="mx-auto w-full max-w-[250px]" />}
         aside={<p className="text-[12px] text-text-muted"><LocalizedText>Last updated December 2026</LocalizedText></p>}
       />
 

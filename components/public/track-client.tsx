@@ -133,6 +133,7 @@ export function TrackClientView() {
         eyebrow="Monitoring"
         title="Track a complaint"
         description="Enter a current or supported older tracking number. A summary appears only when public tracking is enabled for that record; anyone with its number can see the summary, so keep it private."
+        artwork={<RouteIllustration className="w-full max-w-[250px]" />}
       />
 
       <PageBody>
@@ -294,7 +295,6 @@ export function TrackClientView() {
           {/* Aside */}
           <div className="space-y-4 lg:sticky lg:top-24">
             <Panel tint="soft">
-              <RouteIllustration className="mb-3 w-full max-w-[210px]" />
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-surface">
                 <FileSearch size={15} className="text-accent-700" aria-hidden="true" />
               </span>

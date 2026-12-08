@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, ArrowRight } from "lucide-react";
 import { PageIntro, PageBody, Panel, SectionHead, IconRow } from "@/components/ui/page";
 import { StatusFlow } from "@/components/graphics/status-flow";
-import { RouteIllustration } from "@/components/graphics/illustrations";
+import { HelpHeroArtwork } from "@/components/public/page-hero-art";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -67,6 +67,7 @@ export default function HelpPage() {
         eyebrow="Support"
         title="Help and support"
         description="Answers to the common questions, and the people to call when the answer is not here."
+        artwork={<HelpHeroArtwork />}
         aside={
           <Link
             href="/track"
@@ -129,7 +130,6 @@ export default function HelpPage() {
 
           <aside id="contact" className="scroll-mt-28 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-lg border border-border-tint bg-surface p-5 shadow-xs">
-              <RouteIllustration className="w-full max-w-[200px]" />
               <h2 className="mt-4 text-[15px] font-semibold text-text-primary">
                 <LocalizedText>Talk to the Municipal Office
               </LocalizedText></h2>

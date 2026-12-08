@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, MapPin, Phone, Mail } from "lucide-react";
 import { ServiceDirectory } from "@/components/public/service-directory";
-import { PointList, IconRow } from "@/components/ui/page";
+import { PageIntro, PointList, IconRow } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
+import { ServiceHeroArtwork } from "@/components/public/page-hero-art";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -28,29 +29,17 @@ const faqs = [
 export default function HomePage() {
   return (
     <>
-      <section
-        id="services"
-        aria-labelledby="services-heading"
-        className="border-b border-border"
-      >
-        <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 lg:py-14">
-          <p className="section-mark"><LocalizedText>Official complaint service · Lidlidda, Ilocos Sur</LocalizedText></p>
-          <h1
-            id="services-heading"
-            className="mt-3 max-w-[24ch] text-[32px] font-semibold leading-[1.1] tracking-[-0.028em] text-text-primary sm:text-[40px]"
-          >
-            <LocalizedText>What do you need to do?
-          </LocalizedText></h1>
-          <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-text-secondary">
-            <LocalizedText>File a concern, check a status, or find the right procedure. When
-            enabled for a record, public tracking shows a limited summary—not
-            the complaint description or staff notes.
-          </LocalizedText></p>
-          <div className="mt-6">
-            <ServiceDirectory />
-          </div>
-        </div>
-      </section>
+      <div id="services">
+        <PageIntro
+          titleId="services-heading"
+          eyebrow="Official complaint service · Lidlidda, Ilocos Sur"
+          title="What do you need to do?"
+          description="File a concern, check a status, or find the right procedure. When enabled for a record, public tracking shows a limited summary—not the complaint description or staff notes."
+          artwork={<ServiceHeroArtwork />}
+        >
+          <ServiceDirectory />
+        </PageIntro>
+      </div>
 
       <section aria-labelledby="process-heading" className="band-tint section-y">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">

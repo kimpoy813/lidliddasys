@@ -17,13 +17,13 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-primary text-white border border-primary shadow-xs hover:bg-primary-hover hover:shadow-sm active:bg-primary-active active:shadow-none",
+    "bg-primary text-white border border-primary  hover:bg-primary-hover  active:bg-primary-active active:shadow-none",
   secondary:
-    "bg-surface text-text-primary border border-border-strong shadow-xs hover:bg-[var(--gray-50)] active:bg-[var(--gray-100)]",
+    "bg-surface text-text-primary border border-border-strong  hover:bg-[var(--gray-50)] active:bg-[var(--gray-100)]",
   destructive:
-    "bg-brand-red text-white border border-brand-red shadow-xs hover:bg-[var(--danger-700)] active:bg-[#7A1A14]",
+    "bg-brand-red text-white border border-brand-red  hover:bg-[var(--danger-700)] active:bg-[#7A1A14]",
   "outline-danger":
-    "bg-surface text-brand-red border border-[var(--danger-200)] shadow-xs hover:bg-danger-50 hover:border-brand-red",
+    "bg-surface text-brand-red border border-[var(--danger-200)]  hover:bg-danger-50 hover:border-brand-red",
   ghost:
     "bg-transparent text-text-secondary border border-transparent hover:bg-[var(--gray-100)] hover:text-text-primary active:bg-[var(--gray-200)]",
   link: "bg-transparent text-brand-blue border border-transparent underline underline-offset-4 decoration-1 hover:decoration-2 px-0 h-auto",

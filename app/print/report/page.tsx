@@ -98,7 +98,7 @@ export default async function PrintReportPage({
     <div className="min-h-screen bg-[#ECEEF2] py-8 print:bg-white print:py-0">
       <ReportControls />
 
-      <article className="mx-auto max-w-[794px] bg-white px-12 py-10 shadow-md print:shadow-none print:max-w-none print:px-0 print:py-0">
+      <article className="print-document mx-auto max-w-[794px] border border-border bg-white px-12 py-10 print:border-0 print:max-w-none print:px-0 print:py-0">
         <header>
           <div className="flex items-center gap-4">
             <MunicipalSeal size={62} className="shrink-0 rounded-full bg-white" />
@@ -265,12 +265,11 @@ export default async function PrintReportPage({
         </section>
 
         <footer className="mt-8 border-t border-[#E4E7EC] pt-3 text-[10.5px] text-[#64748B]">
-          <div className="flex justify-between">
+          <div>
             <span>
               <LocalizedText>BaraAction v1.0 · This report is generated from authorized system
               records.
             </LocalizedText></span>
-            <span><LocalizedText>Page 1 of 1</LocalizedText></span>
           </div>
         </footer>
       </article>

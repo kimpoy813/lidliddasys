@@ -2,18 +2,15 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 /**
- * Surface primitives. Elevation separates layers; it never decorates.
- * Level 0 = page ground, 1 = card, 2 = popover, 3 = modal.
+ * Surface primitives. Hairline borders define content groups; elevation is
+ * reserved for overlays such as popovers and dialogs.
  */
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   padded?: boolean;
-  /** Adds a hairline ring instead of a shadow, for dense surfaces. */
-  flat?: boolean;
 }
 
 export function Card({
   padded = true,
-  flat = false,
   className = "",
   children,
   ...props
@@ -21,8 +18,8 @@ export function Card({
   return (
     <div
       className={`rounded-lg border border-border bg-surface ${
-        flat ? "" : "shadow-xs"
-      } ${padded ? "p-4" : ""} ${className}`}
+        padded ? "p-4" : ""
+      } ${className}`}
       {...props}
     >
       {children}
@@ -107,8 +104,7 @@ export function PageHeader({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && <p className="section-mark mb-2"><LocalizedText>{eyebrow}</LocalizedText></p>}
-          <span className="accent-rule block" aria-hidden="true" />
-          <h1 className="mt-3 font-heading text-[26px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[30px]">
+          <h1 className={`${eyebrow ? "mt-2" : ""} font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.028em] text-text-primary sm:text-[32px]`}>
             <LocalizedText>{title}</LocalizedText>
           </h1>
           {description && (

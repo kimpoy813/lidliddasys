@@ -728,21 +728,50 @@ check(
   publicSansContract
 );
 
-// --- 22. The public home is task-first and the header has one tracker link --
+// --- 22. Civic Ledger home actions lead into the service directory ---------
 const homeSource = readFileSync(join(ROOT, "app/(public)/page.tsx"), "utf8");
+const heroSource = readFileSync(join(ROOT, "components/public/civic-ledger-hero.tsx"), "utf8");
 const publicHeader = readFileSync(join(ROOT, "components/public/site-header.tsx"), "utf8");
+const heroAt = homeSource.indexOf("<CivicLedgerHero />");
+const directorySectionAt = homeSource.indexOf('id="services"');
 const directoryAt = homeSource.indexOf("<ServiceDirectory />");
 const processAt = homeSource.indexOf("<ProcessDiagram />");
 const trackDestinations = [...publicHeader.matchAll(/href\s*:\s*["']\/track["']|href\s*=\s*["']\/track["']/g)];
 check(
-  "public home starts with the service directory, before secondary process detail",
-  directoryAt >= 0 && processAt > directoryAt &&
-    /When\s+enabled for a record, public tracking shows a limited summary/.test(homeSource)
+  "Civic Ledger hero leads with real filing/tracking actions and limited-copy scope",
+  heroAt >= 0 &&
+    directorySectionAt > heroAt &&
+    directoryAt > directorySectionAt &&
+    processAt > directoryAt &&
+    /href="\/sign-in"/.test(heroSource) &&
+    /href="\/track"/.test(heroSource) &&
+    /Public tracking shows a limited status summary when enabled for a record/.test(heroSource) &&
+    /alt=""/.test(heroSource)
 );
 check(
   "public header contains one tracking destination",
   trackDestinations.length === 1,
   `found ${trackDestinations.length}`
+);
+const serviceSource = readFileSync(join(ROOT, "components/public/service-directory.tsx"), "utf8");
+const serviceEntries = serviceSource
+  .split("const services: ServiceItem[] = [")[1]
+  ?.split("\n];")[0]
+  ?.match(/^\s+title:/gm) ?? [];
+const draftTranslations = readFileSync(join(ROOT, "lib/i18n-drafts.ts"), "utf8");
+const homeCopy = [
+  "Services",
+  "Find a service",
+  "Search by task or concern.",
+  "File and follow community complaints",
+  "Report a concern in Lidlidda, check its status, and learn what happens after filing.",
+  "Public tracking shows a limited status summary when enabled for a record.",
+];
+const missingHomeTranslations = homeCopy.filter((message) => !draftTranslations.includes(`["${message}"`));
+check(
+  "home keeps six searchable services and drafts translations for all new copy",
+  serviceEntries.length === 6 && missingHomeTranslations.length === 0,
+  `${serviceEntries.length} service entries; missing copy: ${missingHomeTranslations.join(", ") || "none"}`
 );
 
 // The shared design uses 4/6/8px radii for controls and panels, with full
@@ -763,7 +792,6 @@ check(
 
 // --- 23. Empty states distinguish no data from no matches ------------------
 const complaintsSource = readFileSync(join(ROOT, "components/admin/complaints-client.tsx"), "utf8");
-const serviceSource = readFileSync(join(ROOT, "components/public/service-directory.tsx"), "utf8");
 check(
   "complaint register empty states distinguish no records from no matches",
   /No complaint records yet/.test(complaintsSource) &&

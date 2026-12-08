@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { MapPin } from "lucide-react";
-import { Select } from "@/components/ui/field";
+import { MapPin, Search } from "lucide-react";
+import { Input, Select } from "@/components/ui/field";
 import { OrdinanceRow } from "@/components/ordinance/ordinance-card";
 import type { Barangay, Ordinance } from "@/lib/types";
-import { LocalizedText } from "@/components/i18n/language-provider";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
 
 /**
@@ -27,12 +27,15 @@ export function OrdinanceDirectory({
   ordinances: Ordinance[];
   barangays: Barangay[];
 }) {
+  const t = useTranslation();
+  const [query, setQuery] = useState("");
   const [barangayId, setBarangayId] = useState<string>("all");
   const [subject, setSubject] = useState<string>("all");
   const [showRepealed, setShowRepealed] = useState(false);
   // A single control for "I want the detail on all of them", so nobody has to
   // click eight toggles. `null` means each row keeps its own state.
   const [expandAll, setExpandAll] = useState<boolean | null>(null);
+  const searchId = useId();
   const subjectId = useId();
   const placeId = useId();
 
@@ -52,11 +55,18 @@ export function OrdinanceDirectory({
   const visible = useMemo(() => {
     const inBarangay = (o: Ordinance) =>
       o.enactingBody === "Sangguniang Bayan" || o.barangayId === barangayId;
+    const search = query.trim().toLocaleLowerCase();
 
     return ordinances
       .filter((o) => showRepealed || o.status !== "Repealed")
       .filter((o) => barangayId === "all" || inBarangay(o))
       .filter((o) => subject === "all" || o.category === subject)
+      .filter((o) => {
+        if (!search) return true;
+        const searchable = `${o.number} ${o.title} ${o.category} ${o.summary}`
+          .toLocaleLowerCase();
+        return searchable.includes(search);
+      })
       // The ordinance that governs the selected barangay ranks above a
       // municipal ordinance on the same subject: it is the more specific rule
       // and usually the one with the smaller fine.
@@ -69,7 +79,7 @@ export function OrdinanceDirectory({
         if (a.category !== b.category) return a.category.localeCompare(b.category);
         return a.number.localeCompare(b.number);
       });
-  }, [ordinances, barangayId, subject, showRepealed]);
+  }, [ordinances, query, barangayId, subject, showRepealed]);
 
   const scopeFor = (o: Ordinance) =>
     o.enactingBody === "Sangguniang Bayan"
@@ -80,8 +90,25 @@ export function OrdinanceDirectory({
 
   return (
     <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="w-full sm:w-[240px]">
+      <div className="grid gap-3 border-y border-border-tint py-4 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1fr)_220px_220px_auto] lg:items-end">
+        <div className="min-w-0">
+          <label htmlFor={searchId} className="mb-1.5 block text-[12.5px] font-medium text-text-muted">
+            <LocalizedText>Search ordinances
+          </LocalizedText></label>
+          <div className="relative">
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-faint" aria-hidden="true" />
+            <Input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("Number, title, category, or summary")}
+              autoComplete="off"
+              className="pl-9"
+            />
+          </div>
+        </div>
+        <div className="min-w-0">
           <label htmlFor={placeId} className="mb-1.5 block text-[12.5px] font-medium text-text-muted">
             <LocalizedText>Your barangay
           </LocalizedText></label>
@@ -98,7 +125,7 @@ export function OrdinanceDirectory({
             ))}
           </Select>
         </div>
-        <div className="w-full sm:w-[220px]">
+        <div className="min-w-0">
           <label htmlFor={subjectId} className="mb-1.5 block text-[12.5px] font-medium text-text-muted">
             <LocalizedText>Subject
           </LocalizedText></label>
@@ -115,19 +142,20 @@ export function OrdinanceDirectory({
             ))}
           </Select>
         </div>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 pb-1 text-[13px] text-text-secondary sm:min-h-9">
-          <input
-            type="checkbox"
-            checked={showRepealed}
-            onChange={(e) => setShowRepealed(e.target.checked)}
-            className="h-4 w-4 rounded-[4px] border-border-strong accent-[var(--accent-600)]"
-          />
-          <LocalizedText>Include repealed
-        </LocalizedText></label>
-        <p className="text-[12.5px] text-text-muted sm:ml-auto sm:pb-2" aria-live="polite">
-          {visible.length} <LocalizedText>{visible.length === 1 ? "ordinance" : "ordinances"}</LocalizedText>
-          {selected ? <> <LocalizedText>in Barangay </LocalizedText>{selected.name}</> : null}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[13px] text-text-secondary">
+            <input
+              type="checkbox"
+              checked={showRepealed}
+              onChange={(e) => setShowRepealed(e.target.checked)}
+              className="h-4 w-4 rounded-[4px] border-border-strong accent-[var(--accent-600)]"
+            />
+            <LocalizedText>Include repealed
+          </LocalizedText></label>
+          <p className="text-[12.5px] text-text-muted" aria-live="polite">
+            {visible.length} <LocalizedText>{visible.length === 1 ? "ordinance" : "ordinances"}</LocalizedText>
+          </p>
+        </div>
       </div>
 
       {selected && (
@@ -145,14 +173,28 @@ export function OrdinanceDirectory({
       )}
 
       {visible.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-border bg-surface px-5 py-10 text-center shadow-xs">
-          <p className="text-[14px] font-medium text-text-primary">
-            <LocalizedText>No ordinance matches this filter
-          </LocalizedText></p>
-          <p className="mx-auto mt-1 max-w-[42ch] text-[14px] leading-relaxed text-text-muted">
-            <LocalizedText>Try another subject, or choose all barangays. The municipal ordinances apply everywhere
-            in Lidlidda.
-          </LocalizedText></p>
+        <div className="mt-6 border-y border-border bg-surface px-5 py-8" role="status">
+          <div className="mx-auto max-w-[520px] text-center">
+            <p className="text-[14px] font-semibold text-text-primary">
+              <LocalizedText>No ordinance matches these choices
+            </LocalizedText></p>
+            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+              <LocalizedText>Try a different search or filter. Repealed ordinances are hidden unless you include them.
+            </LocalizedText></p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setBarangayId("all");
+                setSubject("all");
+                setShowRepealed(false);
+                setExpandAll(null);
+              }}
+              className="mt-2 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
+            >
+              <LocalizedText>Clear search and filters
+            </LocalizedText></button>
+          </div>
         </div>
       ) : (
         <>
@@ -169,7 +211,7 @@ export function OrdinanceDirectory({
             </button>
           </div>
 
-          <div className="mt-2 overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+          <div className="mt-2 overflow-hidden rounded-lg border border-border bg-surface">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>

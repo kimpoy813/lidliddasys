@@ -72,7 +72,7 @@ export function LanguageChoiceDialog({
             </label>
           ))}
         </fieldset>
-        <p className="rounded-md border border-border-tint bg-tint-25 px-3 py-2.5 text-[12px] leading-relaxed text-text-secondary">
+        <p className="rounded-md border border-border-tint bg-tint-25 px-3 py-2.5 text-[14px] leading-relaxed text-text-secondary">
           {selected ? t("Tagalog and Iloko translations are drafts for local municipal review. English is the source text.") : (
             <span>
               <span lang="en">Tagalog and Iloko are draft translations for local review.</span>

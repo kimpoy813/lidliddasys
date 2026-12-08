@@ -64,7 +64,7 @@ export function SiteHeader() {
           <LanguageSwitcher />
           <Link
             href="/sign-in"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-[13px] font-medium text-white shadow-xs transition-colors hover:bg-primary-hover"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-primary-hover"
           >
             {t("Sign in")}
             <ArrowUpRight size={14} aria-hidden="true" />

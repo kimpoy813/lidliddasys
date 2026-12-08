@@ -110,16 +110,18 @@ for (const prefix of ramps) {
 }
 check("every colour ramp gets darker step by step", rampErrors.length === 0, rampErrors.join("; "));
 
-// --- 3. Structural fields are one blue ------------------------------------
-// The sidebar and the footer are the only large saturated fields. If they
-// diverge the product looks like two products.
+// --- 3. Structural fields are deliberate ----------------------------------
+// The workspace sidebar is intentionally neutral; the footer is the one large
+// saturated structural field and uses the institutional action-blue token.
 const field = css.match(/--field:\s*var\((--[a-z0-9-]+)\)/)?.[1];
 const sidebar = readFileSync(`${ROOT}components/admin/admin-shell.tsx`, "utf8");
+const footer = readFileSync(`${ROOT}components/public/site-footer.tsx`, "utf8");
 check(
-  "the sidebar and the footer share one field colour",
+  "workspace sidebar stays neutral and the footer owns the blue field",
   /--field:\s*var\(--accent-600\)/.test(css) &&
-    /bg-primary/.test(sidebar) &&
-    /bg-primary/.test(readFileSync(`${ROOT}components/public/site-footer.tsx`, "utf8")),
+    /admin-sidebar[^\n]*bg-surface text-text-primary/.test(sidebar) &&
+    !/admin-sidebar[^\n]*bg-primary/.test(sidebar) &&
+    /bg-primary text-white/.test(footer),
   field ? `field is ${field}` : "no --field token"
 );
 

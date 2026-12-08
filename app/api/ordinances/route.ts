@@ -26,9 +26,9 @@ function slugify(value: string) {
     .slice(0, 48);
 }
 
-/** GET /api/ordinances — the directory, for any signed-in view that needs it. */
+/** GET /api/ordinances — published reference entries only. */
 export async function GET() {
-  const ordinances = await getOrdinances();
+  const ordinances = (await getOrdinances()).filter((ordinance) => ordinance.status !== "Draft");
   return NextResponse.json({ ok: true, count: ordinances.length, ordinances });
 }
 

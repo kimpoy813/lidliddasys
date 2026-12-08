@@ -10,7 +10,7 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
 
 
 const baseInput =
-  "min-w-0 w-full rounded-md border border-border-strong bg-surface px-3 text-[16px] sm:text-[14px] text-text-primary shadow-xs transition-[color,box-shadow,border-color] duration-100 placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 disabled:cursor-not-allowed disabled:bg-[var(--gray-50)] disabled:text-disabled-text aria-[invalid=true]:border-brand-red aria-[invalid=true]:ring-[3px] aria-[invalid=true]:ring-[var(--danger-600)]/10";
+  "min-w-0 w-full rounded-md border border-border-strong bg-surface px-3 text-[16px] sm:text-[14px] text-text-primary  transition-[color,box-shadow,border-color] duration-100 placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 disabled:cursor-not-allowed disabled:bg-[var(--gray-50)] disabled:text-disabled-text aria-[invalid=true]:border-brand-red aria-[invalid=true]:ring-[3px] aria-[invalid=true]:ring-[var(--danger-600)]/10";
 
 export function Label({
   children,

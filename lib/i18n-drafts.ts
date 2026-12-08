@@ -698,6 +698,13 @@ const reviewPairs: readonly [english: string, tagalog: string, iloko: string][] 
   ["Case marked in progress", "Minarkahang isinasagawa ang kaso", "Naikabil ti marka a kasasaad ti kaso ket agtultuloy"],
   ["Resolution recorded", "Naitala ang paglutas", "Nairekord ti panangurnos"],
   ["This record is outside the normal flow", "Nasa labas ng karaniwang daloy ang talang ito", "Adda iti ruar ti kadawyan a panagbalin daytoy a rekord"],
+  // Civic Ledger home hero and service directory heading
+  ["Services", "Mga serbisyo", "Dagiti serbisio"],
+  ["Find a service", "Humanap ng serbisyo", "Agsapul iti serbisio"],
+  ["Search by task or concern.", "Maghanap ayon sa gawain o alalahanin.", "Agsapul segun iti trabaho wenno pakaseknan."],
+  ["File and follow community complaints", "Magsampa at subaybayan ang mga reklamo sa komunidad", "Mangipila ken suroten dagiti reklamo ti komunidad"],
+  ["Report a concern in Lidlidda, check its status, and learn what happens after filing.", "Magsumite ng alalahanin sa Lidlidda, tingnan ang katayuan nito, at alamin ang mga susunod na hakbang matapos magsampa.", "Ipaammo ti pakaseknan idiay Lidlidda, kitaen ti kasasaadna, ken ammoen dagiti sumaruno nga aramid kalpasan ti panagipila."],
+  ["Public tracking shows a limited status summary when enabled for a record.", "Ipinapakita lamang ng pampublikong pagsubaybay ang limitadong buod ng katayuan kapag pinagana ito para sa tala.", "Limitado a pakabuklan ti kasasaad laeng ti ipakita ti pampubliko a panangsurot no napalubosan daytoy iti rekord."],
   // Static service directory cards and search copy
   ["File a complaint online", "Magsumite ng reklamo online", "Mangipila iti reklamo online"],
   ["Sign in and submit the details. Add evidence after filing or bring it to your barangay office.", "Mag-sign in at isumite ang mga detalye. Magdagdag ng ebidensiya pagkatapos magsumite o dalhin ito sa tanggapan ng barangay.", "Sumrek ken ipatulod dagiti detalye. Inayon ti pammaneknek kalpasan ti panagipila wenno iyeg iti opisina ti barangay."],

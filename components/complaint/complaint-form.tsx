@@ -385,7 +385,7 @@ function ComplaintFormState({
   if (submitted) {
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="rounded-lg border border-[var(--success-200)] bg-surface px-6 py-10 shadow-sm">
+        <div className="rounded-lg border border-[var(--success-200)] bg-surface px-6 py-10">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#ECFDF3]">
               <FileCheck2 size={26} className="text-brand-green" aria-hidden="true" />
@@ -499,7 +499,7 @@ function ComplaintFormState({
       </div>
 
       {/* Task list: GOV.UK pattern. Shows position, completion and what is left. */}
-      <nav aria-label={t("Filing progress")} className="rounded-lg border border-border bg-surface shadow-sm">
+      <nav aria-label={t("Filing progress")} className="rounded-lg border border-border bg-surface">
         <ol>
           {steps.map((s) => {
             const isCurrent = step === s.number;
@@ -567,7 +567,7 @@ function ComplaintFormState({
         ref={formRef}
         onSubmit={(e) => e.preventDefault()}
         noValidate
-        className="rounded-lg border border-border bg-surface p-5 shadow-xs sm:p-6"
+        className="rounded-lg border border-border bg-surface p-5 sm:p-6"
       >
         <h2 id="filing-step-heading" tabIndex={-1} className="text-[18px] font-semibold text-text-primary">
           <LocalizedText>{steps[step - 1].title}</LocalizedText>

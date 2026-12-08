@@ -33,23 +33,14 @@ export function MunicipalSeal({ size = 44, className = "", priority = false }: S
   );
 }
 
-/**
- * The seal as a hero element.
- *
- * It sits in the middle of a calibration ring that is drawn once on arrival and
- * then stops. There is deliberately no loop behind it: a printed seal does not
- * breathe, and a slow ambient glow is the tell that a screen was decorated
- * rather than designed. Two earlier attempts (a spinning ring, a bouncing
- * disc) read as a casino. The rule here is that the seal never moves and the
- * ornament around it moves once, then rests.
- */
+/** The unaltered municipal seal, framed statically on the about page. */
 export function SealCrest({ size = 168 }: { size?: number }) {
   return (
     <figure className="relative flex items-center justify-center">
       {/* The ring is size-plus-margin; it never clips the seal. */}
       <span
         aria-hidden="true"
-        className="seal-calm absolute rounded-full border border-[var(--tint-300)]"
+        className="absolute rounded-full border border-[var(--tint-300)]"
         style={{ width: size + 46, height: size + 46 }}
       />
       <Image
@@ -58,7 +49,7 @@ export function SealCrest({ size = 168 }: { size?: number }) {
         width={size}
         height={size}
         priority
-        className="relative object-contain drop-shadow-[0_10px_24px_rgba(16,24,40,0.14)]"
+        className="relative object-contain"
       />
     </figure>
   );

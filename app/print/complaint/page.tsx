@@ -87,7 +87,7 @@ export default async function PrintComplaintPage({
     <div className="min-h-screen bg-[#ECEEF2] py-8 print:bg-white print:py-0">
       <PrintControls />
 
-      <article className="mx-auto max-w-[794px] bg-white px-12 py-10 shadow-md print:shadow-none print:max-w-none print:px-0 print:py-0">
+      <article className="print-document mx-auto max-w-[794px] border border-border bg-white px-12 py-10 print:border-0 print:max-w-none print:px-0 print:py-0">
         {/* Institutional letterhead */}
         <header className="text-center">
           <div className="flex items-center justify-center gap-4">
@@ -212,9 +212,8 @@ export default async function PrintComplaintPage({
                 values={{ barangay: barangay?.name ?? "", contact: barangay?.contact ?? "" }}
               />
             </p>
-            <div className="mt-2 flex justify-between">
+            <div className="mt-2">
               <span><LocalizedText>BaraAction v1.0 · Generated </LocalizedText>{new Date().toISOString().slice(0, 10)}</span>
-              <span><LocalizedText>Page 1 of 1</LocalizedText></span>
             </div>
           </div>
         </section>

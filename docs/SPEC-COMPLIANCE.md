@@ -55,10 +55,15 @@ All ten gaps are closed and verified against a running server (PGlite-backed):
 - the permission matrix refuses a role/capability pair the role model does not
   have, rather than inventing a fourth role.
 
-Design gates at full marks: craft 20/20, ux 11/11, alignment 8/8, palette 4/4,
-structure clean, boundary clean, brand-assets 9/9, toast 6/6, contrast 56/56.
+At the time of this spec-compliance pass, the design gates reported craft
+20/20, ux 11/11, alignment 8/8, palette 4/4, structure clean, boundary clean,
+brand-assets 9/9, toast 6/6, and contrast 56/56. Those are historical results;
+the Civic Ledger refresh has its own current test log and limitations in
+[`docs/REDESIGN-REVIEW.md`](REDESIGN-REVIEW.md).
 
-`docs/` note: the palette gate requires the sidebar and footer to share one
-field colour, and the sidebar/footer are `bg-primary`. `--field` therefore points
-at the institutional blue rather than navy; navy remains the deepest ramp step
-and the heading colour.
+`docs/` note: the Civic Ledger proposal intentionally changes the staff
+sidebar to a neutral `bg-surface` field with a pale selected state and a narrow
+blue rule. The footer remains the large `bg-primary` field, and `--field` still
+points to institutional blue; the palette gate now checks those roles
+separately. This is a presentation-only change; route visibility and
+role-scoped navigation remain enforced by the existing server-side guards.

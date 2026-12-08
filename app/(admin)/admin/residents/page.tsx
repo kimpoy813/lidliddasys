@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Search, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { Input } from "@/components/ui/field";
 import { getBarangays, getResidentComplaintCounts, getUsers } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
@@ -15,6 +14,26 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
+
+function AccountStatus({ active }: { active: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-[3px] text-[12.5px] font-medium leading-4 whitespace-nowrap ${
+        active
+          ? "border-success-200 bg-success-50 text-success-700"
+          : "border-gray-200 bg-gray-50 text-gray-600"
+      }`}
+    >
+      <span
+        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+          active ? "bg-success-600" : "bg-gray-400"
+        }`}
+        aria-hidden="true"
+      />
+      <LocalizedText>{active ? "Active" : "Deactivated"}</LocalizedText>
+    </span>
+  );
+}
 
 /**
  * Resident records (spec §10).
@@ -39,7 +58,8 @@ export default async function ResidentRecordsPage({
   if (session.role !== "super_admin") redirect("/admin/barangay");
 
   const params = await searchParams;
-  const query = (params.q ?? "").trim().toLowerCase();
+  const searchTerm = (params.q ?? "").slice(0, 200);
+  const query = searchTerm.trim().toLowerCase();
   const barangayFilter = params.barangay ?? "";
   const statusFilter = params.status === "inactive" ? "inactive" : params.status === "active" ? "active" : "";
 
@@ -69,6 +89,12 @@ export default async function ResidentRecordsPage({
     const key = resident.barangayId ?? "";
     byBarangay.set(key, [...(byBarangay.get(key) ?? []), resident]);
   }
+
+  const residentGroups = [...byBarangay.entries()].sort((a, b) => {
+    const nameA = barangays.find((barangay) => barangay.id === a[0])?.name ?? "";
+    const nameB = barangays.find((barangay) => barangay.id === b[0])?.name ?? "";
+    return nameA.localeCompare(nameB);
+  });
 
   const totalFiled = filtered.reduce(
     (sum, resident) => sum + (filedByResident.get(resident.id) ?? 0),
@@ -109,8 +135,10 @@ export default async function ResidentRecordsPage({
             <Input
               id="q"
               name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Name, email, or address"
+              type="search"
+              defaultValue={searchTerm}
+              maxLength={200}
+              placeholder="Name, email, contact, or address"
               className="h-10 w-full rounded-sm border border-border-strong bg-surface pl-8 pr-3 text-[14px] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
             />
           </div>
@@ -201,60 +229,48 @@ export default async function ResidentRecordsPage({
                 )}
               </tr>
             </thead>
-            <tbody>
-              {[...byBarangay.entries()]
-                .sort((a, b) => {
-                  const nameA = barangays.find((b2) => b2.id === a[0])?.name ?? "";
-                  const nameB = barangays.find((b2) => b2.id === b[0])?.name ?? "";
-                  return nameA.localeCompare(nameB);
-                })
-                .map(([barangayId, people]) => (
-                  <tr key={barangayId || "unassigned"} className="border-b border-border last:border-0">
-                    <th
-                      scope="rowgroup"
-                      colSpan={6}
-                      className="bg-tint-25 px-4 py-1.5 text-left text-[12.5px] font-semibold text-text-secondary"
-                    >
-                      {barangays.find((b) => b.id === barangayId)?.name ?? <LocalizedText>No barangay assigned</LocalizedText>}
-                      <span className="ml-2 font-normal text-text-muted">
-                        <LocalizedText
-                          message={people.length === 1 ? "{count} resident" : "{count} residents"}
-                          values={{ count: people.length }}
-                        />
-                      </span>
-                    </th>
+            {residentGroups.map(([barangayId, people]) => (
+              <tbody key={barangayId || "unassigned"}>
+                <tr className="border-b border-border">
+                  <th
+                    scope="rowgroup"
+                    colSpan={6}
+                    className="bg-tint-25 px-4 py-1.5 text-left text-[12.5px] font-semibold text-text-secondary"
+                  >
+                    {barangays.find((b) => b.id === barangayId)?.name ?? <LocalizedText>No barangay assigned</LocalizedText>}
+                    <span className="ml-2 font-normal text-text-muted">
+                      <LocalizedText
+                        message={people.length === 1 ? "{count} resident" : "{count} residents"}
+                        values={{ count: people.length }}
+                      />
+                    </span>
+                  </th>
+                </tr>
+                {people.map((resident) => (
+                  <tr key={resident.id} className="border-b border-border last:border-0">
+                    <td className="px-4 py-3">
+                      <p className="text-[14px] font-semibold text-text-primary">{resident.name}</p>
+                      <p className="text-[13px] text-text-muted">{resident.email}</p>
+                    </td>
+                    <td className="px-4 py-3 text-[13.5px] text-text-secondary">
+                      {barangays.find((b) => b.id === resident.barangayId)?.name ?? "—"}
+                    </td>
+                    <td className="px-4 py-3 text-[13.5px] text-text-secondary">
+                      {resident.contact ?? "—"}
+                    </td>
+                    <td className="tnum whitespace-nowrap px-4 py-3 text-[13.5px] text-text-secondary">
+                      {resident.createdAt}
+                    </td>
+                    <td className="tnum px-4 py-3 text-[13.5px] text-text-primary">
+                      {filedByResident.get(resident.id) ?? 0}
+                    </td>
+                    <td className="px-4 py-3">
+                      <AccountStatus active={resident.active} />
+                    </td>
                   </tr>
                 ))}
-              {filtered.map((resident) => (
-                <tr key={resident.id} className="border-b border-border last:border-0">
-                  <td className="px-4 py-3">
-                    <p className="text-[14px] font-semibold text-text-primary">{resident.name}</p>
-                    <p className="text-[13px] text-text-muted">{resident.email}</p>
-                  </td>
-                  <td className="px-4 py-3 text-[13.5px] text-text-secondary">
-                    {barangays.find((b) => b.id === resident.barangayId)?.name ?? "—"}
-                  </td>
-                  <td className="px-4 py-3 text-[13.5px] text-text-secondary">
-                    {resident.contact ?? "—"}
-                  </td>
-                  <td className="tnum whitespace-nowrap px-4 py-3 text-[13.5px] text-text-secondary">
-                    {resident.createdAt}
-                  </td>
-                  <td className="tnum px-4 py-3 text-[13.5px] text-text-primary">
-                    {filedByResident.get(resident.id) ?? 0}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={resident.active ? "Resolved" : "Submitted"} />
-                    <span className="sr-only">
-                      <LocalizedText>{resident.active ? "Active" : "Deactivated"}</LocalizedText>
-                    </span>
-                    <span className="ml-2 text-[13px] text-text-muted">
-                      <LocalizedText>{resident.active ? "Active" : "Deactivated"}</LocalizedText>
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+              </tbody>
+            ))}
           </table>
         </div>
       )}
@@ -271,9 +287,7 @@ export default async function ResidentRecordsPage({
                   <p className="text-[14px] font-semibold text-text-primary">{resident.name}</p>
                   <p className="break-all text-[13px] text-text-muted">{resident.email}</p>
                 </div>
-                <span className="shrink-0 text-[12.5px] text-text-muted">
-                  <LocalizedText>{resident.active ? "Active" : "Deactivated"}</LocalizedText>
-                </span>
+                <AccountStatus active={resident.active} />
               </div>
               <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
                 <div>

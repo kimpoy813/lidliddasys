@@ -1,15 +1,13 @@
 import { getSession } from "@/lib/session-server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Building2, Users, Phone, MapPin, CheckCircle2, FolderOpen, FilePlus2 } from "lucide-react";
+import { Building2, CheckCircle2, CircleOff, FilePlus2, FolderOpen, MapPin, Phone } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { IconRow } from "@/components/ui/page";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { AddBarangayButton } from "@/components/admin/add-barangay";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { LocalizedText } from "@/components/i18n/language-provider";
-
 
 export const metadata: Metadata = {
   title: "Participating Barangays | BaraAction",
@@ -21,128 +19,140 @@ export default async function BarangaysPage() {
   const session = await getSession();
   if (!session) redirect("/sign-in");
   if (session.role !== "super_admin") redirect("/admin/barangay");
+
   const [barangays, complaints] = await Promise.all([
     getBarangays(),
     getComplaints(),
   ]);
+  const complaintCounts = new Map<string, number>();
+  for (const complaint of complaints) {
+    complaintCounts.set(
+      complaint.barangayId,
+      (complaintCounts.get(complaint.barangayId) ?? 0) + 1
+    );
+  }
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="Participating Barangays"
-        description="Manage barangays participating in the centralized complaint handling system."
+        description="Manage the barangay directory used for complaint assignment and walk-in intake."
       >
         <AddBarangayButton />
       </PageHeader>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th><LocalizedText>Barangay</LocalizedText></th>
-                <th><LocalizedText>District</LocalizedText></th>
-                <th><LocalizedText>Barangay Captain</LocalizedText></th>
-                <th><LocalizedText>Contact</LocalizedText></th>
-                <th className="text-right"><LocalizedText>Population</LocalizedText></th>
-                <th className="text-right"><LocalizedText>Complaints</LocalizedText></th>
-                <th><LocalizedText>Status</LocalizedText></th>
-                <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
-              </tr>
-            </thead>
-            <tbody>
-              {barangays.map((b) => {
-                const count = complaints.filter((c) => c.barangayId === b.id).length;
-                return (
-                  <tr key={b.id}>
-                    <td>
-                      <div className="flex items-center gap-2.5">
-                        <Building2 size={16} className="text-text-muted shrink-0" aria-hidden="true" />
-                        <span className="font-medium">{b.name}</span>
-                      </div>
-                    </td>
-                    <td className="text-text-secondary">{b.district}</td>
-                    <td className="text-text-secondary">{b.captain}</td>
-                    <td className="tnum text-text-secondary">{b.contact}</td>
-                    <td className="tnum text-right text-text-secondary">
-                      {b.population.toLocaleString()}
-                    </td>
-                    <td className="tnum text-right font-medium">{count}</td>
-                    <td>
-                      <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-green">
-                        <CheckCircle2 size={14} aria-hidden="true" />
-                        <LocalizedText>Active
-                      </LocalizedText></span>
-                    </td>
-                    <td className="text-right">
-                      <RowActions>
-                        <RowActionLink
-                          href={`/admin/complaints?barangay=${b.id}`}
-                          label={`View complaint records for ${b.name}`}
-                          icon={FolderOpen}
-                          tone="primary"
-                        />
-                        <RowActionLink
-                          href={`/admin/complaints/new?barangay=${b.id}`}
-                          label={`Encode a walk-in complaint for ${b.name}`}
-                          icon={FilePlus2}
-                        />
-                      </RowActions>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <div className="px-5 py-3.5 border-t border-border">
-          <p className="text-[13px] text-text-muted">
-            <span className="tnum font-medium text-text-secondary">{barangays.length}</span> <LocalizedText>participating
-            barangays · Total population:</LocalizedText>{" "}
-            <span className="tnum">{barangays.reduce((s, b) => s + b.population, 0).toLocaleString()}</span>
+      <section className="overflow-hidden rounded-lg border border-border bg-surface" aria-labelledby="barangay-directory-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <div>
+            <h2 id="barangay-directory-heading" className="text-[15px] font-semibold text-text-primary">
+              <LocalizedText>Barangay directory
+            </LocalizedText></h2>
+            <p className="mt-0.5 text-[13px] text-text-muted">
+              <LocalizedText>Office contact details and complaint-record links
+            </LocalizedText></p>
+          </div>
+          <p className="tnum text-[12.5px] text-text-muted" aria-live="polite">
+            {barangays.length} <LocalizedText>{barangays.length === 1 ? "barangay" : "barangays"}</LocalizedText>
           </p>
         </div>
-      </div>
 
-      <div className="grid md:grid-cols-3 gap-5">
-        {barangays.slice(0, 3).map((b) => (
-          <div key={b.id} className="rounded-lg border border-border-tint bg-tint-50 p-5">
-            <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Barangay </LocalizedText>{b.name}</h2>
-            <dl className="mt-3 space-y-2.5 text-[13px]">
-              <div>
-                <dt className="sr-only"><LocalizedText>Address</LocalizedText></dt>
-                <dd>
-                  <IconRow icon={<MapPin size={14} aria-hidden="true" className="text-text-muted" />}>
-                    <span className="on-tint-secondary text-text-secondary">{b.address}</span>
-                  </IconRow>
-                </dd>
-              </div>
-              <div>
-                <dt className="sr-only"><LocalizedText>Barangay captain</LocalizedText></dt>
-                <dd>
-                  <IconRow icon={<Users size={14} aria-hidden="true" className="text-text-muted" />}>
-                    <span className="on-tint-secondary text-text-secondary">{b.captain}</span>
-                  </IconRow>
-                </dd>
-              </div>
-              <div>
-                <dt className="sr-only"><LocalizedText>Contact number</LocalizedText></dt>
-                <dd>
-                  <IconRow icon={<Phone size={14} aria-hidden="true" className="text-text-muted" />}>
-                    <span className="on-tint-secondary tnum text-text-secondary">{b.contact}</span>
-                  </IconRow>
-                </dd>
-              </div>
-            </dl>
-            <Link
-              href="/admin/complaints"
-              className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
-            >
-              <LocalizedText>View complaint records
-            </LocalizedText></Link>
+        {barangays.length === 0 ? (
+          <div className="px-5 py-10 text-center" role="status">
+            <Building2 size={22} className="mx-auto text-text-faint" aria-hidden="true" />
+            <p className="mt-2 text-[14px] font-semibold text-text-primary">
+              <LocalizedText>No barangays in the directory
+            </LocalizedText></p>
+            <p className="mt-1 text-[14px] text-text-secondary">
+              <LocalizedText>Add a barangay to make it available for complaint records.
+            </LocalizedText></p>
           </div>
-        ))}
-      </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <caption className="sr-only"><LocalizedText>Barangay directory, contact details and complaint record counts</LocalizedText></caption>
+              <thead>
+                <tr>
+                  <th><LocalizedText>Barangay</LocalizedText></th>
+                  <th><LocalizedText>Office and contact</LocalizedText></th>
+                  <th className="text-right"><LocalizedText>Complaint records</LocalizedText></th>
+                  <th><LocalizedText>Status</LocalizedText></th>
+                  <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
+                </tr>
+              </thead>
+              <tbody>
+                {barangays.map((barangay) => {
+                  const count = complaintCounts.get(barangay.id) ?? 0;
+                  return (
+                    <tr key={barangay.id}>
+                      <td>
+                        <IconRow icon={<Building2 size={16} className="text-text-muted" aria-hidden="true" />}>
+                          <div className="min-w-0">
+                            <p className="font-medium text-text-primary">{barangay.name}</p>
+                            <p className="mt-0.5 text-[12.5px] text-text-muted">
+                              <LocalizedText>District </LocalizedText>{barangay.district}
+                            </p>
+                          </div>
+                        </IconRow>
+                      </td>
+                      <td>
+                        <p className="text-[13px] font-medium text-text-primary">{barangay.captain}</p>
+                        <IconRow
+                          icon={<MapPin size={13} className="text-text-faint" aria-hidden="true" />}
+                          className="mt-0.5 gap-1.5 text-[12.5px] text-text-secondary"
+                        >
+                          <span>{barangay.address}</span>
+                        </IconRow>
+                        <a
+                          href={`tel:${barangay.contact.replace(/[^\d+]/g, "")}`}
+                          className="mt-0.5 inline-flex min-h-9 items-center gap-1.5 text-[12.5px] text-brand-blue underline underline-offset-2"
+                        >
+                          <Phone size={12} aria-hidden="true" />
+                          <span className="tnum">{barangay.contact}</span>
+                        </a>
+                      </td>
+                      <td className="tnum text-right font-medium">{count}</td>
+                      <td>
+                        {barangay.active ? (
+                          <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-green">
+                            <CheckCircle2 size={14} aria-hidden="true" />
+                            <LocalizedText>Active</LocalizedText>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-[13px] text-text-muted">
+                            <CircleOff size={14} aria-hidden="true" />
+                            <LocalizedText>Inactive</LocalizedText>
+                          </span>
+                        )}
+                      </td>
+                      <td className="text-right">
+                        <RowActions>
+                          <RowActionLink
+                            href={`/admin/complaints?barangay=${encodeURIComponent(barangay.id)}`}
+                            label={`View complaint records for ${barangay.name}`}
+                            icon={FolderOpen}
+                            tone="primary"
+                          />
+                          <RowActionLink
+                            href={`/admin/complaints/new?barangay=${encodeURIComponent(barangay.id)}`}
+                            label={`Record a walk-in complaint for ${barangay.name}`}
+                            icon={FilePlus2}
+                          />
+                        </RowActions>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="border-t border-border px-4 py-3">
+          <p className="text-[12.5px] text-text-muted">
+            <LocalizedText>Complaint totals are derived from saved records.
+          </LocalizedText></p>
+        </div>
+      </section>
     </div>
   );
 }

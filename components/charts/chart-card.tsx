@@ -23,7 +23,7 @@ export function ChartPanel({
   className?: string;
 }) {
   return (
-    <section className={`overflow-hidden rounded-lg border border-border bg-surface shadow-xs ${className}`}>
+    <section className={`overflow-hidden rounded-lg border border-border bg-surface  ${className}`}>
       <div className="flex items-start justify-between gap-4 border-b border-border-tint bg-tint-50 px-5 pb-3 pt-4">
         <div>
           <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>{title}</LocalizedText></h2>

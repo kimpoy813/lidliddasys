@@ -30,7 +30,12 @@ export default async function OrdinancesPage() {
     getBarangays(),
   ]);
 
-  const live = ordinances.filter((o) => o.status !== "Repealed");
+  // Drafts are working records, not published references. The public directory
+  // receives only entries that have been approved, are in force, or were
+  // published and later repealed; the latter remain available behind the
+  // explicit "Include repealed" filter.
+  const published = ordinances.filter((o) => o.status !== "Draft");
+  const live = published.filter((o) => o.status !== "Repealed");
   const municipal = live.filter((o) => o.enactingBody === "Sangguniang Bayan");
   const barangayLaws = live.filter((o) => o.enactingBody === "Sangguniang Barangay");
   const covering = new Set(barangayLaws.map((o) => o.barangayId));
@@ -103,7 +108,7 @@ export default async function OrdinancesPage() {
             action={<ArrowLink href="/how-to-file#categories"><LocalizedText>Complaint categories</LocalizedText></ArrowLink>}
           />
           <div className="mt-6">
-            <OrdinanceDirectory ordinances={ordinances} barangays={barangays} />
+            <OrdinanceDirectory ordinances={published} barangays={barangays} />
           </div>
         </div>
 
@@ -132,7 +137,7 @@ export default async function OrdinancesPage() {
                 body: "From its effectivity date, and only then, can a violation be cited.",
               },
             ].map((step, i) => (
-              <li key={step.title} className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+              <li key={step.title} className="rounded-lg border border-border bg-surface p-4">
                 <span className="tnum flex h-6 w-6 items-center justify-center rounded-full bg-tint-200 text-[11.5px] font-semibold text-accent-700">
                   {i + 1}
                 </span>
@@ -176,7 +181,7 @@ export default async function OrdinancesPage() {
             </LocalizedText></a>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+          <div className="rounded-lg border border-border bg-surface p-5">
             <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Statuses in this directory</LocalizedText></h2>
             <dl className="mt-3.5 space-y-3 text-[13px]">
               {[

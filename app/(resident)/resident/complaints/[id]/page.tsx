@@ -74,7 +74,7 @@ export default async function ResidentComplaintDetailPage({
         <LocalizedText>Back to My Complaints
       </LocalizedText></Link>
 
-      <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
+      <div className="rounded-lg border border-border bg-surface px-5 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="tnum min-w-0 break-all text-[14px] font-semibold text-brand-blue">
             {complaint.trackingNumber}
@@ -189,7 +189,7 @@ export default async function ResidentComplaintDetailPage({
         </div>
       )}
 
-      <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
+      <div className="rounded-lg border border-border bg-surface px-5 py-5">
         <h2 className="text-[15px] font-semibold text-text-primary">
           <LocalizedText>Complaint details
         </LocalizedText></h2>
@@ -253,12 +253,12 @@ export default async function ResidentComplaintDetailPage({
         </dl>
       </div>
 
-      <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
+      <div className="rounded-lg border border-border bg-surface px-5 py-5">
         <h2 id="supporting-evidence" tabIndex={-1} className="mb-3 scroll-mt-6 text-[15px] font-semibold text-text-primary"><LocalizedText>Supporting evidence</LocalizedText></h2>
         <Evidence complaintId={complaint.id} files={complaint.evidence} />
       </div>
 
-      <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
+      <div className="rounded-lg border border-border bg-surface px-5 py-5">
         <h2 className="text-[15px] font-semibold text-text-primary">
           <LocalizedText>Complaint timeline
         </LocalizedText></h2>

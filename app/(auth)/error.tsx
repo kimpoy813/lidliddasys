@@ -16,7 +16,7 @@ export default function AuthError({
 }) {
   return (
     <div className="mx-auto max-w-[460px] px-5 py-16">
-      <div className="rise rounded-lg border border-border bg-surface p-6 shadow-xs">
+      <div className="rounded-lg border border-border bg-surface p-6">
         <p className="section-mark"><LocalizedText>Sign-in unavailable</LocalizedText></p>
         <h1 className="mt-3 text-[22px] font-semibold leading-tight tracking-[-0.025em] text-text-primary">
           <LocalizedText>Accounts cannot be checked right now
@@ -28,7 +28,7 @@ export default function AuthError({
         <button
           type="button"
           onClick={() => reset()}
-          className="mt-5 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
+          className="mt-5 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-primary-hover"
         >
           <LocalizedText>Try again
         </LocalizedText></button>

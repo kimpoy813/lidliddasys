@@ -24,7 +24,7 @@ export function ServiceHeroArtwork() {
       <span className="absolute right-6 top-6 flex h-12 w-12 items-center justify-center rounded-lg border border-border-tint bg-surface text-text-secondary">
         <MapPin size={22} strokeWidth={2} />
       </span>
-      <div className="absolute bottom-5 left-5 right-5 rounded-lg border border-border bg-surface p-4 shadow-xs">
+      <div className="absolute bottom-5 left-5 right-5 rounded-lg border border-border bg-surface p-4">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-tint-100 text-accent-700">
             <FileText size={18} strokeWidth={2} />
@@ -48,7 +48,7 @@ export function OrdinanceHeroArtwork() {
       aria-hidden="true"
       className="relative mx-auto flex h-[220px] w-full max-w-[360px] items-center justify-center overflow-hidden rounded-lg border border-border-tint bg-tint-50 p-4 sm:h-[240px]"
     >
-      <div className="relative w-[72%] rounded-lg border border-border bg-surface p-4 shadow-xs">
+      <div className="relative w-[72%] rounded-lg border border-border bg-surface p-4">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-tint-100 text-accent-700">
             <BookOpenText size={21} strokeWidth={2} />
@@ -71,7 +71,7 @@ export function OrdinanceHeroArtwork() {
           <span className="h-2 w-3/5 rounded-full bg-text-primary/50" />
         </div>
       </div>
-      <span className="absolute bottom-6 right-6 flex h-11 w-11 items-center justify-center rounded-full border border-border-tint bg-surface text-accent-700 shadow-xs">
+      <span className="absolute bottom-6 right-6 flex h-11 w-11 items-center justify-center rounded-full border border-border-tint bg-surface text-accent-700">
         <Check size={21} strokeWidth={2} />
       </span>
     </div>

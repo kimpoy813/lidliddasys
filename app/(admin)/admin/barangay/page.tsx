@@ -99,7 +99,7 @@ export default async function BarangayOverviewPage() {
       </StatRow>
 
       {/* Priority work area: actionable complaint records */}
-      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
             <h2 className="text-[15px] font-semibold text-text-primary">
@@ -181,7 +181,7 @@ export default async function BarangayOverviewPage() {
 
       <div className="grid xl:grid-cols-[1.4fr_1fr] gap-6">
         {/* Recent activity */}
-        <section className="rounded-lg border border-border bg-surface shadow-xs">
+        <section className="rounded-lg border border-border bg-surface">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-[15px] font-semibold text-text-primary">
               <LocalizedText>Recent complaint activity
@@ -229,7 +229,7 @@ export default async function BarangayOverviewPage() {
           empty; a hearing is the one stage where the barangay is waiting on
           other people, and its date is the fact the hall is asked about.
         */}
-        <section className="rounded-lg border border-border bg-surface shadow-xs">
+        <section className="rounded-lg border border-border bg-surface">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-[15px] font-semibold text-text-primary">
               <LocalizedText>Hearings called

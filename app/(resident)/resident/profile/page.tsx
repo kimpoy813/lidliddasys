@@ -46,7 +46,7 @@ export default async function ResidentProfilePage() {
 
       <ProfileForm user={account} barangays={barangays} />
 
-      <section className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface px-5 py-4">
         <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Complaint updates</LocalizedText></h2>
         <p className="mt-1 text-[14px] text-text-secondary">
           <LocalizedText>BaraAction creates in-system notices for selected events on complaints linked to your account. Check the Notifications page for new notices; email, SMS, and browser push alerts are not sent.

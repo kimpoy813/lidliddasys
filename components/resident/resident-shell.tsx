@@ -8,6 +8,7 @@ import { useState, useRef, useCallback, useEffect, type ReactNode } from "react"
 import { Bell, ChevronDown, LogOut, UserCircle2, FileText, Phone, Menu, X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { RouteFocus } from "@/components/ui/route-focus";
+import { IconRow } from "@/components/ui/page";
 import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
@@ -153,13 +154,15 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                         <p className="text-[12.5px] font-medium text-text-primary">{session.name}</p>
                         <p className="truncate text-[11px] text-text-muted">{session.email}</p>
                       </div>
-                      <Link href="/resident/profile" className="flex min-h-11 items-start gap-2 px-3 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
-                        <UserCircle2 size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                        <span className="min-w-0 break-words">{t("My Profile")}</span>
+                      <Link href="/resident/profile" className="block min-h-11 px-3 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
+                        <IconRow icon={<UserCircle2 size={14} aria-hidden="true" />} className="gap-2">
+                          <span className="min-w-0 break-words">{t("My Profile")}</span>
+                        </IconRow>
                       </Link>
-                      <a href="tel:+63776330100" className="flex min-h-11 items-start gap-2 px-3 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
-                        <Phone size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                        <span className="min-w-0 break-words">{t("Contact the Municipal Office")}</span>
+                      <a href="tel:+63776330100" className="block min-h-11 px-3 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
+                        <IconRow icon={<Phone size={14} aria-hidden="true" />} className="gap-2">
+                          <span className="min-w-0 break-words">{t("Contact the Municipal Office")}</span>
+                        </IconRow>
                       </a>
                       <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)] pt-2">
                         <LogOut size={14} aria-hidden="true" /> {t("Sign out")}
@@ -219,12 +222,11 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
               <nav aria-label={t("Account")} className="px-2 py-1.5">
                 {accountItems.map((item) => {
                   const Icon = item.icon;
-                  const className = "flex min-h-[48px] items-start gap-3 rounded-md px-3 py-3 text-[13.5px] font-medium leading-snug text-text-secondary hover:bg-[var(--gray-100)]";
+                  const className = "block min-h-[48px] rounded-md px-3 py-3 text-[13.5px] font-medium leading-snug text-text-secondary hover:bg-[var(--gray-100)]";
                   const content = (
-                    <>
-                      <Icon size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <IconRow icon={<Icon size={17} aria-hidden="true" />} className="gap-3">
                       <span className="min-w-0 break-words">{t(item.label)}</span>
-                    </>
+                    </IconRow>
                   );
                   return item.href.startsWith("tel:") ? (
                     <a key={item.href} href={item.href} onClick={closeMobile} className={className}>{content}</a>

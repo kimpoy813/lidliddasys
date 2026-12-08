@@ -5,6 +5,8 @@ import {
   formatImprisonment,
   offenseLabels,
 } from "@/lib/ordinances";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * The penalty ladder as a table.
@@ -71,7 +73,7 @@ export function highestFine(ordinance: Ordinance): string {
 export function PenaltyLadder({ ordinance }: { ordinance: Ordinance }) {
   const rows = offenseLines(ordinance);
   if (rows.length === 0) {
-    return <p className="text-[14px] leading-relaxed text-text-secondary">No penalty is recorded for this ordinance yet.</p>;
+    return <p className="text-[14px] leading-relaxed text-text-secondary"><LocalizedText>No penalty is recorded for this ordinance yet.</LocalizedText></p>;
   }
   return (
     <dl className="space-y-1.5">

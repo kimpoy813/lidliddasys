@@ -21,6 +21,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 import { scopeFor, scopeComplaints } from "@/lib/scope";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Barangay Overview | BaraAction",
@@ -65,19 +67,26 @@ export default async function BarangayOverviewPage() {
       <PageHeader
         title="Barangay Overview"
         description={
-          barangay
-            ? `Barangay ${barangay.name} · ${local.length} ${
-                local.length === 1 ? "record" : "records"
-              } to date`
-            : "No barangay is assigned to this account yet."
+          barangay ? (
+            <LocalizedText
+              message={
+                local.length === 1
+                  ? "Barangay {name} · {count} record to date"
+                  : "Barangay {name} · {count} records to date"
+              }
+              values={{ name: barangay.name, count: local.length }}
+            />
+          ) : (
+            <LocalizedText>No barangay is assigned to this account yet.</LocalizedText>
+          )
         }
       >
         <RefreshRecords />
         <Link href="/admin/complaints/new">
           <Button>
             <FilePlus2 size={16} aria-hidden="true" />
-            Record Walk-in Complaint
-          </Button>
+            <LocalizedText>Record Walk-in Complaint
+          </LocalizedText></Button>
         </Link>
       </PageHeader>
 
@@ -94,41 +103,41 @@ export default async function BarangayOverviewPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
             <h2 className="text-[15px] font-semibold text-text-primary">
-              Complaints requiring attention
-            </h2>
+              <LocalizedText>Complaints requiring attention
+            </LocalizedText></h2>
             <p className="mt-0.5 text-[13px] text-text-muted">
-              Newly submitted, under review, and complaints waiting on a hearing
-            </p>
+              <LocalizedText>Newly submitted, under review, and complaints waiting on a hearing
+            </LocalizedText></p>
           </div>
           <Link
             href="/admin/complaints"
             className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
           >
-            View all records
-          </Link>
+            <LocalizedText>View all records
+          </LocalizedText></Link>
         </div>
         {attention.length === 0 ? (
           <div className="px-5 py-12 text-center">
             <CheckCircle2 size={26} className="mx-auto text-brand-green" aria-hidden="true" />
             <p className="mt-3 text-[14px] font-medium text-text-primary">
-              No complaints require attention
-            </p>
+              <LocalizedText>No complaints require attention
+            </LocalizedText></p>
             <p className="mt-1 text-[13px] text-text-muted">
-              Nothing in Barangay {barangayName} is waiting for a first action.
-            </p>
+              <LocalizedText>Nothing in Barangay </LocalizedText>{barangayName} <LocalizedText>is waiting for a first action.
+            </LocalizedText></p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Tracking Number</th>
-                  <th>Complaint Title</th>
-                  <th>Category</th>
-                  <th>Date Filed</th>
-                  <th>Last Updated</th>
-                  <th>Status</th>
-                  <th className="text-right">Actions</th>
+                  <th><LocalizedText>Tracking Number</LocalizedText></th>
+                  <th><LocalizedText>Complaint Title</LocalizedText></th>
+                  <th><LocalizedText>Category</LocalizedText></th>
+                  <th><LocalizedText>Date Filed</LocalizedText></th>
+                  <th><LocalizedText>Last Updated</LocalizedText></th>
+                  <th><LocalizedText>Status</LocalizedText></th>
+                  <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
                 </tr>
               </thead>
               <tbody>
@@ -175,8 +184,8 @@ export default async function BarangayOverviewPage() {
         <section className="rounded-lg border border-border bg-surface shadow-xs">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-[15px] font-semibold text-text-primary">
-              Recent complaint activity
-            </h2>
+              <LocalizedText>Recent complaint activity
+            </LocalizedText></h2>
           </div>
           <ul className="divide-y divide-[#F2F4F7]">
             {local
@@ -206,8 +215,8 @@ export default async function BarangayOverviewPage() {
                       <Link href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${entry.complaintId}`)}`} className="tnum text-brand-blue hover:underline">
                         {entry.trackingNumber}
                       </Link>{" "}
-                      · {entry.actor} ({entry.actorRole})
-                    </p>
+                      <LocalizedText>· </LocalizedText>{entry.actor} <LocalizedText>(</LocalizedText>{entry.actorRole}<LocalizedText>)
+                    </LocalizedText></p>
                   </div>
                 </li>
               ))}
@@ -223,14 +232,15 @@ export default async function BarangayOverviewPage() {
         <section className="rounded-lg border border-border bg-surface shadow-xs">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-[15px] font-semibold text-text-primary">
-              Hearings called
-            </h2>
+              <LocalizedText>Hearings called
+            </LocalizedText></h2>
           </div>
           {hearings.length === 0 ? (
             <p className="px-5 py-8 text-[14px] leading-relaxed text-text-muted">
-              No hearing has been called in {barangayName}. When a complaint needs
-              both sides heard, set the stage to Hearing Scheduled and the date
-              appears here.
+              <LocalizedText
+                message="No hearing has been called in {barangay}. When a complaint needs both sides heard, set the stage to Hearing Scheduled and the date appears here."
+                values={{ barangay: barangayName }}
+              />
             </p>
           ) : (
             <ul className="divide-y divide-[#F2F4F7]">
@@ -247,10 +257,10 @@ export default async function BarangayOverviewPage() {
                   </div>
                   <p className="mt-1 text-[14px] text-text-primary truncate">{c.title}</p>
                   <p className="mt-1 tnum text-[13px] text-text-secondary">
-                    {c.hearingAt ?? "Date not set"}
+                    {c.hearingAt ?? <LocalizedText>Date not set</LocalizedText>}
                   </p>
                   <p className="mt-0.5 text-[12.5px] text-text-muted">
-                    {c.hearingWhere ?? "Barangay Hall"}
+                    {c.hearingWhere ?? <LocalizedText>Barangay Hall</LocalizedText>}
                   </p>
                 </li>
               ))}
@@ -270,13 +280,13 @@ export default async function BarangayOverviewPage() {
       */}
       {local.length > 0 && (
         <p className="flex flex-wrap items-center justify-between gap-2 border-y border-border-tint py-2 text-[14px] text-text-muted">
-          <span>Figures cover every record in this barangay.</span>
+          <span><LocalizedText>Figures cover every record in this barangay.</LocalizedText></span>
           <Link
             href="/admin/analytics"
             className="inline-flex min-h-9 items-center gap-1.5 font-medium text-brand-blue hover:underline"
           >
-            Open analytics
-            <ArrowRight size={14} aria-hidden="true" />
+            <LocalizedText>Open analytics
+            </LocalizedText><ArrowRight size={14} aria-hidden="true" />
           </Link>
         </p>
       )}

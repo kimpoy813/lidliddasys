@@ -1,5 +1,7 @@
 import type { ComplaintStatus } from "@/lib/types";
 import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Status flow.
@@ -114,10 +116,10 @@ export function StatusFlow({
                     fontWeight: isCurrent ? 700 : 600,
                   }}
                 >
-                  {stage.short}
+                  <LocalizedText>{stage.short}</LocalizedText>
                 </p>
                 <p className="mt-0.5 text-[12.5px] leading-snug text-text-muted lg:text-[12px]">
-                  {stage.caption}
+                  <LocalizedText>{stage.caption}</LocalizedText>
                 </p>
               </div>
             </li>
@@ -127,16 +129,16 @@ export function StatusFlow({
 
       <div className="mt-4 grid gap-1.5 border-t border-border-tint pt-3 sm:grid-cols-2 sm:gap-4">
         <p className="text-[12.5px] leading-snug text-[#93370D]">
-          <span className="font-semibold">Reopened</span> by a linked resident if the concern persists
-        </p>
+          <span className="font-semibold"><LocalizedText>Reopened</LocalizedText></span> <LocalizedText>by a linked resident if the concern persists
+        </LocalizedText></p>
         <p className="text-[12.5px] leading-snug text-[#912018]">
-          <span className="font-semibold">Rejected</span> is a legacy label; contact the office for case details
-        </p>
+          <span className="font-semibold"><LocalizedText>Rejected</LocalizedText></span> <LocalizedText>is a legacy label; contact the office for case details
+        </LocalizedText></p>
       </div>
 
       <figcaption className="mt-3 text-[12px] leading-relaxed text-text-muted">
-        Status changes create dated entries. Public tracking shows available status/date entries, not actor names or case notes.
-      </figcaption>
+        <LocalizedText>Status changes create dated entries. Public tracking shows available status/date entries, not actor names or case notes.
+      </LocalizedText></figcaption>
     </figure>
   );
 }
@@ -164,11 +166,11 @@ export function StatusRail({ current }: { current: ComplaintStatus }) {
       <p className="mt-2 text-[12.5px] text-text-muted">
         {index >= 0 ? (
           <>
-            Stage <span className="tnum font-semibold text-text-primary">{index + 1}</span> of{" "}
-            {live.length} · {live[index].short}
+            <LocalizedText>Stage </LocalizedText><span className="tnum font-semibold text-text-primary">{index + 1}</span> <LocalizedText>of</LocalizedText>{" "}
+            {live.length} <LocalizedText>· </LocalizedText><LocalizedText>{live[index].short}</LocalizedText>
           </>
         ) : (
-          "This record is outside the normal flow"
+          <LocalizedText>This record is outside the normal flow</LocalizedText>
         )}
       </p>
     </div>

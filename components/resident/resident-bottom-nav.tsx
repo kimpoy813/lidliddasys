@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FileText, PlusCircle, Bell, UserRound } from "lucide-react";
+import { useTranslation } from "@/components/i18n/language-provider";
 
 /**
  * The resident bottom navigation (spec §12).
@@ -56,6 +57,7 @@ const items = [
 
 export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotifications?: number }) {
   const pathname = usePathname();
+  const t = useTranslation();
 
   /**
    * Whether an entry is the current page.
@@ -73,7 +75,7 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
 
   return (
     <nav
-      aria-label="Resident quick navigation"
+      aria-label={t("Resident quick navigation")}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto flex max-w-[1120px] items-stretch">
@@ -84,7 +86,7 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
             <li key={item.label} className="flex-1">
               <Link
                 href={item.href}
-                aria-label={item.accessibleName}
+                aria-label={t(item.accessibleName)}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11.5px] ${
                   isActive
@@ -109,9 +111,9 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
                     </span>
                   )}
                 </span>
-                <span className="whitespace-nowrap leading-none">{item.label}</span>
+                <span className="whitespace-nowrap leading-none">{t(item.label)}</span>
                 {item.label === "Alerts" && unreadNotifications > 0 && (
-                  <span className="sr-only">{unreadNotifications} unread</span>
+                  <span className="sr-only">{unreadNotifications} {t("unread")}</span>
                 )}
               </Link>
             </li>

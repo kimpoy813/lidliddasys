@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PageIntro, PageBody } from "@/components/ui/page";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Privacy Notice | BaraAction",
@@ -43,13 +45,13 @@ export default function PrivacyPage() {
         eyebrow="Privacy"
         title="Privacy notice"
         description="What BaraAction currently records and shows about complaints, and where to ask the Municipal Office about its privacy practices."
-        aside={<p className="text-[12px] text-text-muted">Last updated December 2026</p>}
+        aside={<p className="text-[12px] text-text-muted"><LocalizedText>Last updated December 2026</LocalizedText></p>}
       />
 
       <PageBody>
         <div className="grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-14">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-[12px] font-medium text-text-muted">On this page</p>
+            <p className="text-[12px] font-medium text-text-muted"><LocalizedText>On this page</LocalizedText></p>
             <ul className="mt-3 space-y-2 border-l border-border-tint pl-3">
               {sections.map((section) => (
                 <li key={section.title}>
@@ -57,26 +59,26 @@ export default function PrivacyPage() {
                     href={`#${section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                     className="text-[12.5px] leading-snug text-text-secondary transition-colors hover:text-brand-blue"
                   >
-                    {section.title}
+                    <LocalizedText>{section.title}</LocalizedText>
                   </a>
                 </li>
               ))}
             </ul>
             <p className="mt-6 border-t border-border-tint pt-4 text-[12px] leading-relaxed text-text-muted">
-              This page describes current application behavior. Contact the
+              <LocalizedText>This page describes current application behavior. Contact the
               Municipal Office for the applicable records schedule and official
               privacy procedures.
-            </p>
+            </LocalizedText></p>
           </aside>
 
           <div className="max-w-[70ch]">
             <div className="border-y border-border bg-surface px-5 py-4">
               <p className="text-[14px] leading-relaxed text-text-primary">
-                Retention periods, legal basis, and privacy request procedures
+                <LocalizedText>Retention periods, legal basis, and privacy request procedures
                 are municipal policy questions. They are not set by this
                 application and should be confirmed with the Municipal Privacy
                 Officer.
-              </p>
+              </LocalizedText></p>
             </div>
 
             <div className="mt-8 divide-y divide-border border-t border-border">
@@ -87,10 +89,10 @@ export default function PrivacyPage() {
                   className="scroll-mt-28 py-5"
                 >
                   <h2 className="text-[15px] font-semibold text-text-primary">
-                    {section.title}
+                    <LocalizedText>{section.title}</LocalizedText>
                   </h2>
                   <p className="mt-1.5 text-[14px] leading-[1.72] text-text-secondary">
-                    {section.body}
+                    <LocalizedText>{section.body}</LocalizedText>
                   </p>
                 </section>
               ))}

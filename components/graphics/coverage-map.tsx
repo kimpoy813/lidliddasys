@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/language-provider";
 /**
  * Participation grid: one cell per participating barangay, sized and tinted by
  * how many records it holds. A municipal page needs a way to read twelve
@@ -72,14 +73,14 @@ export function CoverageMap({
         })}
       </ul>
       <figcaption className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] text-text-muted">
-        <span>Records per barangay</span>
+        <span><LocalizedText>Records per barangay</LocalizedText></span>
         <span className="flex items-center gap-1" aria-hidden="true">
           {ramp.map((c) => (
             <span key={c} className="h-2.5 w-5 rounded-[2px]" style={{ background: c }} />
           ))}
         </span>
         <span>
-          none to <span className="tnum">{max}</span>
+          <LocalizedText>none to </LocalizedText><span className="tnum">{max}</span>
         </span>
       </figcaption>
     </figure>

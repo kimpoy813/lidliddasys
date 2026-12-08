@@ -6,6 +6,8 @@ import { useState, useRef, useCallback } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { useTranslation , LocalizedText} from "@/components/i18n/language-provider";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -19,6 +21,7 @@ const navItems = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -31,12 +34,12 @@ export function SiteHeader() {
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5"
-          aria-label="BaraAction, Municipality of Lidlidda — home"
+          aria-label={t("BaraAction, Municipality of Lidlidda — home")}
         >
           <BrandLockup size="sm" showSubtitle={false} showMunicipality />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t("Primary")}>
           {navItems.map((item) => {
             // "/" matches exactly; every other href also lights its children.
             const active =
@@ -53,30 +56,33 @@ export function SiteHeader() {
                     : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
                 }`}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
+          <LanguageSwitcher />
           <Link
             href="/sign-in"
             className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-[13px] font-medium text-white shadow-xs transition-colors hover:bg-primary-hover"
           >
-            Sign in
+            {t("Sign in")}
             <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </div>
 
+        <LanguageSwitcher responsive className="ml-auto lg:hidden" />
+
         <button
           ref={triggerRef}
           type="button"
-          className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-tint-100 lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-tint-100 lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-navigation"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? t("Close menu") : t("Open menu")}
         >
           {open ? <X size={18} /> : <Menu size={18} />}
         </button>
@@ -86,7 +92,7 @@ export function SiteHeader() {
         <nav
           id="mobile-navigation"
           className="nav-drop max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border-tint bg-tint-50 px-5 pb-4 lg:hidden"
-          aria-label="Mobile"
+          aria-label={t("Mobile navigation")}
         >
           <ul className="divide-y divide-border">
             {navItems.map((item) => (
@@ -107,7 +113,7 @@ export function SiteHeader() {
                       : "text-text-secondary"
                   }`}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               </li>
             ))}
@@ -118,8 +124,8 @@ export function SiteHeader() {
               onClick={close}
               className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary text-[13px] font-medium text-white"
             >
-              Sign in
-            </Link>
+              <LocalizedText>Sign in
+            </LocalizedText></Link>
           </div>
         </nav>
       )}

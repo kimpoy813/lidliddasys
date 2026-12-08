@@ -847,6 +847,20 @@ check(
     /writes a deletion audit entry/.test(privacyNotice) &&
     /those notices lose their complaint link/.test(privacyNotice)
 );
+const complaintForm = readFileSync(join(ROOT, "components/complaint/complaint-form.tsx"), "utf8");
+check(
+  "filing form distinguishes home from incident location without asking for the barangay twice",
+  /Complainant&apos;s home address/.test(complaintForm) &&
+    /residence, not necessarily where the\s+incident happened/.test(complaintForm) &&
+    /incident location is entered in\s+Step 2/.test(complaintForm) &&
+    /Label htmlFor="location" required>/.test(complaintForm) &&
+    /may differ from the complainant[’']s home address in Step 1/.test(complaintForm) &&
+    /The selected barangay is included in the record/.test(complaintForm) &&
+    /const composedLocation = selectedBarangay/.test(complaintForm) &&
+    /placeholder="Street, purok, or sitio"/.test(complaintForm) &&
+    !/Barangay, street, purok, or specific place/.test(complaintForm) &&
+    /if \(!form\.location\.trim\(\)\)/.test(complaintForm)
+);
 
 console.log(`\n${pass}/${pass + fail} craft checks passed`);
 process.exit(fail === 0 ? 0 : 1);

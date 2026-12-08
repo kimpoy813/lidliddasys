@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
 import { PageIntro, PageBody, Panel, ArrowLink } from "@/components/ui/page";
 import { RouteIllustration } from "@/components/graphics/illustrations";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 const statusMeaning: Record<string, string> = {
   Submitted: "The complaint is recorded as received.",
@@ -139,8 +141,8 @@ export function TrackClientView() {
             <Panel>
               <form onSubmit={handleSearch} noValidate>
                 <Label htmlFor="tracking" required>
-                  Tracking number
-                </Label>
+                  <LocalizedText>Tracking number
+                </LocalizedText></Label>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Input
                     id="tracking"
@@ -160,7 +162,7 @@ export function TrackClientView() {
                   />
                   <Button type="submit" size="md" className="shrink-0" disabled={busy}>
                     <Search size={15} aria-hidden="true" />
-                    {busy ? "Checking…" : "Track"}
+                    <LocalizedText>{busy ? "Checking…" : "Track"}</LocalizedText>
                   </Button>
                 </div>
 
@@ -171,12 +173,12 @@ export function TrackClientView() {
                     className="mt-2 flex items-center gap-1.5 text-[12.5px] font-medium text-brand-red"
                   >
                     <AlertCircle size={14} aria-hidden="true" />
-                    {error}
+                    <LocalizedText>{error}</LocalizedText>
                   </p>
                 ) : (
                   <p id="tracking-hint" className="mt-2 text-[12.5px] text-text-muted">
-                    Find it on the confirmation screen or printed acknowledgment.
-                  </p>
+                    <LocalizedText>Find it on the confirmation screen or printed acknowledgment.
+                  </LocalizedText></p>
                 )}
               </form>
             </Panel>
@@ -187,20 +189,20 @@ export function TrackClientView() {
                   <FileSearch size={17} className="shrink-0 text-text-muted" aria-hidden="true" />
                   <div>
                     <h2 className="text-[14px] font-semibold text-text-primary">
-                      No public tracking result
-                    </h2>
+                      <LocalizedText>No public tracking result
+                    </LocalizedText></h2>
                     <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-                      Check the number as printed on your acknowledgment. Public
+                      <LocalizedText>Check the number as printed on your acknowledgment. Public
                       tracking only shows records enabled for lookup, so a missing
                       result does not confirm that no complaint exists. Walk-in
                       records appear after staff enter them.
-                    </p>
+                    </LocalizedText></p>
                     <Link
                       href="/help#contact"
                       className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-blue underline underline-offset-4"
                     >
-                      Get tracking help
-                      <ArrowRight size={14} aria-hidden="true" />
+                      <LocalizedText>Get tracking help
+                      </LocalizedText><ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -212,36 +214,40 @@ export function TrackClientView() {
                 <div className="bg-brand-navy px-5 py-5 text-white sm:px-6 sm:py-6">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[12px] font-medium text-white/85">Complaint status summary</p>
-                      <h2 id="tracking-result-heading" className="mt-1 text-[21px] font-semibold leading-tight sm:text-[24px]">Status summary</h2>
+                      <p className="text-[12px] font-medium text-white/85"><LocalizedText>Complaint status summary</LocalizedText></p>
+                      <h2 id="tracking-result-heading" className="mt-1 text-[21px] font-semibold leading-tight sm:text-[24px]"><LocalizedText>Status summary</LocalizedText></h2>
                       <p className="mt-2 flex items-center gap-1.5 text-[13px] text-white/80"><MapPin size={14} className="shrink-0" aria-hidden="true" />{result.barangayName}</p>
                     </div>
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15"><ClipboardList size={20} aria-hidden="true" /></span>
                   </div>
                   <div className="mt-5 border-t border-white/20 pt-4">
-                    <p className="text-[12px] font-medium text-white/85">Tracking number</p>
+                    <p className="text-[12px] font-medium text-white/85"><LocalizedText>Tracking number</LocalizedText></p>
                     <p className="tnum mt-1 break-all text-[14px] font-semibold leading-relaxed">{result.trackingNumber}</p>
                   </div>
                 </div>
 
                 <div className="border-b border-border-tint bg-tint-25 px-5 py-5 sm:px-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[13px] font-semibold text-text-primary">Current status</p>
+                    <p className="text-[13px] font-semibold text-text-primary"><LocalizedText>Current status</LocalizedText></p>
                     <StatusBadge status={result.status} />
                   </div>
-                  <p className="mt-3 text-[16px] font-semibold leading-snug text-text-primary">{statusMeaning[result.status]}</p>
-                  <p className="mt-1.5 text-[13px] text-text-secondary">Last updated <span className="tnum font-medium">{result.updatedAt}</span></p>
+                  <p className="mt-3 text-[16px] font-semibold leading-snug text-text-primary">
+                    <LocalizedText>{statusMeaning[result.status]}</LocalizedText>
+                  </p>
+                  <p className="mt-1.5 text-[13px] text-text-secondary"><LocalizedText>Last updated </LocalizedText><span className="tnum font-medium">{result.updatedAt}</span></p>
                   <div className="mt-4 rounded-lg border border-border-tint bg-surface px-4 py-3">
-                    <p className="text-[12px] font-semibold text-accent-700">What happens next</p>
-                    <p className="mt-1 text-[14px] leading-relaxed text-text-primary">{nextStep}</p>
+                    <p className="text-[12px] font-semibold text-accent-700"><LocalizedText>What happens next</LocalizedText></p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
+                      <LocalizedText>{nextStep}</LocalizedText>
+                    </p>
                   </div>
                 </div>
 
                 <div className="px-5 py-5 sm:px-6 sm:py-6">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 id="recorded-status-heading" className="text-[16px] font-semibold text-text-primary">Recorded status entries</h3>
-                      <p className="mt-1 text-[13px] text-text-secondary">Status and date only, newest first. Entries in the same minute may appear in any order.</p>
+                      <h3 id="recorded-status-heading" className="text-[16px] font-semibold text-text-primary"><LocalizedText>Recorded status entries</LocalizedText></h3>
+                      <p className="mt-1 text-[13px] text-text-secondary"><LocalizedText>Status and date only, newest first. Entries in the same minute may appear in any order.</LocalizedText></p>
                     </div>
                     <Clock3 size={18} className="shrink-0 text-text-muted" aria-hidden="true" />
                   </div>
@@ -254,28 +260,32 @@ export function TrackClientView() {
                             {i === 0 ? <CheckCircle2 size={15} /> : <span className="h-2 w-2 rounded-full bg-current" />}
                           </span>
                           <div className="min-w-0 pt-0.5">
-                            <p className="text-[14px] font-semibold leading-snug text-text-primary">{update.status === "Assigned" ? "Assigned (legacy)" : update.status}</p>
-                            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">{eventMeaning[update.status]}</p>
-                            <p className="tnum mt-1.5 text-[12px] text-text-muted">Recorded {update.date}</p>
+                            <p className="text-[14px] font-semibold leading-snug text-text-primary">
+                              <LocalizedText>{update.status === "Assigned" ? "Assigned (legacy)" : update.status}</LocalizedText>
+                            </p>
+                            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+                              <LocalizedText>{eventMeaning[update.status]}</LocalizedText>
+                            </p>
+                            <p className="tnum mt-1.5 text-[12px] text-text-muted"><LocalizedText>Recorded </LocalizedText>{update.date}</p>
                           </div>
                         </li>
                       ))}
                     </ol>
                   ) : (
-                    <p className="mt-4 rounded-lg bg-tint-25 p-4 text-[14px] leading-relaxed text-text-secondary">No status updates are available yet. The current status is shown above.</p>
+                    <p className="mt-4 rounded-lg bg-tint-25 p-4 text-[14px] leading-relaxed text-text-secondary"><LocalizedText>No status updates are available yet. The current status is shown above.</LocalizedText></p>
                   )}
                   <div className="mt-5 border-t border-border-tint pt-4">
                     <IconRow icon={<ShieldCheck size={15} aria-hidden="true" />}>
-                      <p className="text-[14px] leading-relaxed text-text-muted">Public tracking does not show case descriptions or staff names. Full case details require an authorized account and tracking-number verification.</p>
+                      <p className="text-[14px] leading-relaxed text-text-muted"><LocalizedText>Public tracking does not show case descriptions or staff names. Full case details require an authorized account and tracking-number verification.</LocalizedText></p>
                     </IconRow>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-tint px-5 py-3 sm:px-6">
-                  <ArrowLink href="/sign-in">Sign in for case access</ArrowLink>
+                  <ArrowLink href="/sign-in"><LocalizedText>Sign in for case access</LocalizedText></ArrowLink>
                   <button type="button" onClick={() => { setResult(null); setSearched(false); setTracking(""); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-tint-100 hover:text-text-primary">
-                    <RotateCcw size={14} aria-hidden="true" /> Track another
-                  </button>
+                    <RotateCcw size={14} aria-hidden="true" /> <LocalizedText>Track another
+                  </LocalizedText></button>
                 </div>
               </section>
             )}
@@ -289,8 +299,8 @@ export function TrackClientView() {
                 <FileSearch size={15} className="text-accent-700" aria-hidden="true" />
               </span>
               <h2 className="mt-3 text-[15px] font-semibold text-text-primary">
-                Where to find your number
-              </h2>
+                <LocalizedText>Where to find your number
+              </LocalizedText></h2>
               <ul className="on-tint-secondary mt-3 space-y-2.5 text-[14px] leading-relaxed">
                 {[
                   "On the confirmation screen after filing online.",
@@ -300,7 +310,7 @@ export function TrackClientView() {
                     <span className="flex h-[1.6em] shrink-0 items-center" aria-hidden="true">
                       <span className="h-1 w-1 rounded-full bg-[var(--tint-400)]" />
                     </span>
-                    {item}
+                    <LocalizedText>{item}</LocalizedText>
                   </li>
                 ))}
               </ul>
@@ -308,26 +318,26 @@ export function TrackClientView() {
 
             <Panel>
               <h2 className="text-[15px] font-semibold text-text-primary">
-                Lost your number?
-              </h2>
+                <LocalizedText>Lost your number?
+              </LocalizedText></h2>
               <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-                Contact your barangay office with the approximate date and
+                <LocalizedText>Contact your barangay office with the approximate date and
                 details of the complaint. Staff can locate the record without the
                 tracking number.
-              </p>
+              </LocalizedText></p>
               <a
                 href="tel:+63776330100"
                 className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-50"
               >
                 <Phone size={14} aria-hidden="true" />
-                <span className="tnum">(077) 633-0100</span>
+                <span className="tnum"><LocalizedText>(077) 633-0100</LocalizedText></span>
               </a>
               <Link
                 href="/help"
                 className="mt-3 flex items-center gap-1 border-t border-border-tint pt-3 text-[12.5px] font-medium text-brand-blue hover:underline"
               >
-                More help topics
-                <ArrowRight size={13} aria-hidden="true" />
+                <LocalizedText>More help topics
+                </LocalizedText><ArrowRight size={13} aria-hidden="true" />
               </Link>
             </Panel>
           </div>

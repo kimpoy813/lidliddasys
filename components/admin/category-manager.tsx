@@ -6,6 +6,8 @@ import { Plus, Pencil, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import type { ComplaintCategory } from "@/lib/config";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 /**
  * The complaint category list (spec §9).
@@ -27,6 +29,7 @@ const FIELD =
 export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useTranslation();
   const [categories, setCategories] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -66,20 +69,24 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px] text-text-secondary">
-          {active} active {active === 1 ? "category" : "categories"} · {categories.length} in
-          total
+          <LocalizedText
+            message={active === 1
+              ? "{count} active category · {total} in total"
+              : "{count} active categories · {total} in total"}
+            values={{ count: active, total: categories.length }}
+          />
         </p>
         {!adding && (
           <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
             <Plus size={15} aria-hidden="true" />
-            Add category
-          </Button>
+            <LocalizedText>Add category
+          </LocalizedText></Button>
         )}
       </div>
 
       {error && (
         <p role="alert" className="border-l-2 border-l-danger-600 bg-danger-50 px-3 py-2 text-[14px] text-danger-700">
-          {error}
+          <LocalizedText>{error}</LocalizedText>
         </p>
       )}
 
@@ -102,8 +109,8 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="new-category" className="block text-[12.5px] font-semibold text-text-primary">
-                Name
-              </label>
+                <LocalizedText>Name
+              </LocalizedText></label>
               <input
                 id="new-category"
                 value={newName}
@@ -111,12 +118,12 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                 maxLength={80}
                 required
                 className={`${FIELD} mt-1 h-10`}
-                placeholder="Coastal and river concerns"
+                placeholder={t("Coastal and river concerns")}
               />
             </div>
             <div>
               <label htmlFor="new-description" className="block text-[12.5px] font-semibold text-text-primary">
-                What belongs here <span className="font-normal text-text-muted">(optional)</span>
+                <LocalizedText>What belongs here </LocalizedText><span className="font-normal text-text-muted"><LocalizedText>(optional)</LocalizedText></span>
               </label>
               <input
                 id="new-description"
@@ -124,13 +131,13 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                 onChange={(e) => setNewDescription(e.target.value)}
                 maxLength={160}
                 className={`${FIELD} mt-1 h-10`}
-                placeholder="Illegal sand extraction, riverbank damage"
+                placeholder={t("Illegal sand extraction, riverbank damage")}
               />
             </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button type="submit" size="sm" disabled={busy || !newName.trim()}>
-              {busy ? "Saving…" : "Add category"}
+              <LocalizedText>{busy ? "Saving…" : "Add category"}</LocalizedText>
             </Button>
             <Button
               type="button"
@@ -142,8 +149,8 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
               }}
               disabled={busy}
             >
-              Discard
-            </Button>
+              <LocalizedText>Discard
+            </LocalizedText></Button>
           </div>
         </form>
       )}
@@ -171,8 +178,8 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor={`name-${category.id}`} className="block text-[12.5px] font-semibold text-text-primary">
-                      Name
-                    </label>
+                      <LocalizedText>Name
+                    </LocalizedText></label>
                     <input
                       id={`name-${category.id}`}
                       value={draftName}
@@ -184,8 +191,8 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                   </div>
                   <div>
                     <label htmlFor={`desc-${category.id}`} className="block text-[12.5px] font-semibold text-text-primary">
-                      What belongs here
-                    </label>
+                      <LocalizedText>What belongs here
+                    </LocalizedText></label>
                     <input
                       id={`desc-${category.id}`}
                       value={draftDescription}
@@ -198,12 +205,12 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button type="submit" size="sm" disabled={busy || !draftName.trim()}>
                     <Check size={14} aria-hidden="true" />
-                    Save
-                  </Button>
+                    <LocalizedText>Save
+                  </LocalizedText></Button>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(null)} disabled={busy}>
                     <X size={14} aria-hidden="true" />
-                    Cancel
-                  </Button>
+                    <LocalizedText>Cancel
+                  </LocalizedText></Button>
                 </div>
               </form>
             ) : (
@@ -213,8 +220,8 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                     {category.name}
                     {!category.active && (
                       <span className="ml-2 border border-border bg-tint-25 px-1.5 py-0.5 text-[12px] font-normal text-text-muted">
-                        Switched off
-                      </span>
+                        <LocalizedText>Switched off
+                      </LocalizedText></span>
                     )}
                   </p>
                   {category.description && (
@@ -233,8 +240,8 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                     className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
                   >
                     <Pencil size={13} aria-hidden="true" />
-                    Rename
-                  </button>
+                    <LocalizedText>Rename
+                  </LocalizedText></button>
                   <button
                     type="button"
                     disabled={busy}
@@ -252,7 +259,7 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                     }
                     className="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[12.5px] font-medium text-text-secondary hover:bg-tint-25"
                   >
-                    {category.active ? "Switch off" : "Switch on"}
+                    <LocalizedText>{category.active ? "Switch off" : "Switch on"}</LocalizedText>
                   </button>
                 </div>
               </div>
@@ -262,10 +269,10 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
       </ul>
 
       <p className="text-[14px] leading-relaxed text-text-muted">
-        Switching a category off stops it being offered on the filing form.
+        <LocalizedText>Switching a category off stops it being offered on the filing form.
         Complaints already filed under it keep the name they were filed with, so
         old records and reports stay accurate.
-      </p>
+      </LocalizedText></p>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { Phone, Mail, MapPin, Clock, ArrowRight } from "lucide-react";
 import { PageIntro, PageBody, Panel, SectionHead, IconRow } from "@/components/ui/page";
 import { StatusFlow } from "@/components/graphics/status-flow";
 import { RouteIllustration } from "@/components/graphics/illustrations";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Help and Support | BaraAction",
@@ -70,8 +72,8 @@ export default function HelpPage() {
             href="/track"
             className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-tint bg-surface px-4 text-[13.5px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-25"
           >
-            Track a complaint
-            <ArrowRight size={15} aria-hidden="true" />
+            <LocalizedText>Track a complaint
+            </LocalizedText><ArrowRight size={15} aria-hidden="true" />
           </Link>
         }
       />
@@ -81,7 +83,7 @@ export default function HelpPage() {
           {topics.map((topic) => (
             <Panel key={topic.title} tint="soft" className="h-full">
               <h2 className="text-[13px] font-medium text-accent-700">
-                {topic.title}
+                <LocalizedText>{topic.title}</LocalizedText>
               </h2>
               <ul className="mt-3 space-y-0.5">
                 {topic.items.map(([label, href]) => (
@@ -91,7 +93,7 @@ export default function HelpPage() {
                       className="flex min-h-9 items-center gap-2 rounded-md py-1.5 text-[13px] text-text-secondary transition-colors hover:text-accent-700"
                     >
                       <span className="h-1 w-1 shrink-0 rounded-full bg-[var(--tint-400)]" aria-hidden="true" />
-                      {label}
+                      <LocalizedText>{label}</LocalizedText>
                     </Link>
                   </li>
                 ))}
@@ -118,8 +120,8 @@ export default function HelpPage() {
                   key={status}
                   className="flex flex-col gap-0.5 border-b border-border py-2.5"
                 >
-                  <dt className="text-[12.5px] font-semibold text-text-primary">{status}</dt>
-                  <dd className="text-[12.5px] leading-relaxed text-text-muted">{meaning}</dd>
+                  <dt className="text-[12.5px] font-semibold text-text-primary"><LocalizedText>{status}</LocalizedText></dt>
+                  <dd className="text-[12.5px] leading-relaxed text-text-muted"><LocalizedText>{meaning}</LocalizedText></dd>
                 </div>
               ))}
             </dl>
@@ -129,36 +131,36 @@ export default function HelpPage() {
             <div className="rounded-lg border border-border-tint bg-surface p-5 shadow-xs">
               <RouteIllustration className="w-full max-w-[200px]" />
               <h2 className="mt-4 text-[15px] font-semibold text-text-primary">
-                Talk to the Municipal Office
-              </h2>
+                <LocalizedText>Talk to the Municipal Office
+              </LocalizedText></h2>
               <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-                For anything the barangay cannot settle.
-              </p>
+                <LocalizedText>For anything the barangay cannot settle.
+              </LocalizedText></p>
               <ul className="mt-4 space-y-3 text-[13px]">
                 <li>
                   <IconRow icon={<MapPin size={15} aria-hidden="true" />}>
                     <span className="text-text-secondary">
-                      DILG Municipal Office, Municipal Hall, Poblacion, Lidlidda, Ilocos Sur
-                    </span>
+                      <LocalizedText>DILG Municipal Office, Municipal Hall, Poblacion, Lidlidda, Ilocos Sur
+                    </LocalizedText></span>
                   </IconRow>
                 </li>
                 <li>
                   <IconRow icon={<Phone size={15} aria-hidden="true" />}>
                     <a href="tel:+63776330100" className="tnum text-text-secondary hover:text-text-primary hover:underline">
-                      (077) 633-0100
-                    </a>
+                      <LocalizedText>(077) 633-0100
+                    </LocalizedText></a>
                   </IconRow>
                 </li>
                 <li>
                   <IconRow icon={<Mail size={15} aria-hidden="true" />}>
                     <a href="mailto:complaints@lidlidda.gov.ph" className="break-all text-text-secondary hover:text-text-primary hover:underline">
-                      complaints@lidlidda.gov.ph
-                    </a>
+                      <LocalizedText>complaints@lidlidda.gov.ph
+                    </LocalizedText></a>
                   </IconRow>
                 </li>
                 <li>
                   <IconRow icon={<Clock size={15} aria-hidden="true" />}>
-                    <span className="text-text-secondary">Monday to Friday, 8:00 AM to 5:00 PM</span>
+                    <span className="text-text-secondary"><LocalizedText>Monday to Friday, 8:00 AM to 5:00 PM</LocalizedText></span>
                   </IconRow>
                 </li>
               </ul>

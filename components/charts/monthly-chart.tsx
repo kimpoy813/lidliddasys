@@ -11,12 +11,15 @@ import {
   Legend,
 } from "recharts";
 import { chartColors, tooltipStyle } from "./chart-card";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 export function MonthlyFrequencyChart({
   data,
 }: {
   data: Array<{ month: string; online: number; walkIn: number }>;
 }) {
+  const t = useTranslation();
   return (
     <div className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -24,6 +27,10 @@ export function MonthlyFrequencyChart({
           <CartesianGrid stroke={chartColors.grid} vertical={false} />
           <XAxis
             dataKey="month"
+            tickFormatter={(value: string) => {
+              const [month, year] = String(value).split(" ");
+              return `${t(month)} ${year ?? ""}`.trim();
+            }}
             tick={{ fontSize: 11, fill: chartColors.axis }}
             tickLine={false}
             axisLine={{ stroke: chartColors.grid }}
@@ -42,7 +49,7 @@ export function MonthlyFrequencyChart({
           <Line
             type="monotone"
             dataKey="online"
-            name="Online"
+            name={t("Online")}
             stroke={chartColors.blue}
             strokeWidth={2}
             dot={{ r: 3, fill: chartColors.blue, strokeWidth: 0 }}
@@ -53,7 +60,7 @@ export function MonthlyFrequencyChart({
           <Line
             type="monotone"
             dataKey="walkIn"
-            name="Walk-in"
+            name={t("Walk-in")}
             stroke={chartColors.gold}
             strokeWidth={2}
             dot={{ r: 3, fill: chartColors.gold, strokeWidth: 0 }}
@@ -163,7 +170,7 @@ export function StatusDonut({
           <span className="tnum text-[24px] font-semibold text-text-primary leading-none">
             {total}
           </span>
-          <span className="text-[12.5px] text-text-muted mt-1">Total</span>
+          <span className="text-[12.5px] text-text-muted mt-1"><LocalizedText>Total</LocalizedText></span>
         </div>
       </div>
       <ul className="flex-1 space-y-2">
@@ -175,7 +182,7 @@ export function StatusDonut({
                 style={{ backgroundColor: slice.color }}
                 aria-hidden="true"
               />
-              {slice.status}
+              <LocalizedText>{slice.status}</LocalizedText>
             </span>
             <span className="tnum font-medium text-text-primary">{slice.count}</span>
           </li>
@@ -208,7 +215,7 @@ export function AgeingChart({ data }: { data: Array<{ bucket: string; count: num
         return (
           <div key={row.bucket} className="flex items-center gap-3">
             <span className="w-[104px] shrink-0 text-[12.5px] text-text-secondary">
-              {row.bucket}
+              <LocalizedText>{row.bucket}</LocalizedText>
             </span>
             <div className="relative h-6 flex-1 overflow-hidden rounded-[3px] bg-tint-100">
               <div
@@ -230,9 +237,9 @@ export function AgeingChart({ data }: { data: Array<{ bucket: string; count: num
         );
       })}
       <p className="pt-1 text-[11.5px] text-text-muted">
-        Days since filing, for records still open. Closed and rejected records are
+        <LocalizedText>Days since filing, for records still open. Closed and rejected records are
         excluded.
-      </p>
+      </LocalizedText></p>
     </div>
   );
 }

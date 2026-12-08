@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ArrowLeft, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export function PrintControls() {
   return (
@@ -12,12 +14,12 @@ export function PrintControls() {
         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
-        Back to records
-      </Link>
+        <LocalizedText>Back to records
+      </LocalizedText></Link>
       <Button size="sm" onClick={() => window.print()}>
         <Printer size={15} aria-hidden="true" />
-        Print Document
-      </Button>
+        <LocalizedText>Print Document
+      </LocalizedText></Button>
     </div>
   );
 }

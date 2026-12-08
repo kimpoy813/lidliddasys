@@ -20,6 +20,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/field";
 import type { Barangay } from "@/lib/types";
 import type { User } from "@/lib/types";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 const roleLabels = {
   super_admin: { label: "Super Administrator", color: "#0C111D", bg: "#EEF4FF" },
@@ -48,8 +50,8 @@ const emptyForm: UserForm = {
  * which reaches the database module: a client component must not import the
  * server environment (see e2e-harness/craft.mjs, check 13).
  */
-function barangayLabel(barangays: Barangay[], id: string): string {
-  return barangays.find((b) => b.id === id)?.name ?? "Unknown barangay";
+function barangayLabel(barangays: Barangay[], id: string): string | null {
+  return barangays.find((b) => b.id === id)?.name ?? null;
 }
 
 /** A role that only works when it is tied to one barangay. */
@@ -64,6 +66,7 @@ export function UsersTable({
   initial: User[];
   barangays: Barangay[];
 }) {
+  const t = useTranslation();
   const [users, setUsers] = useState(initial);
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("All");
@@ -211,19 +214,20 @@ export function UsersTable({
 
       // A staff account has no password yet, so the invitation link is the
       // deliverable. It is shown once and expires in 72 hours.
+      const barangayName = newUser.barangayId
+        ? barangayLabel(barangays, newUser.barangayId) ?? t("Unknown barangay")
+        : "";
+      const assignment = barangayName ? ` ${t("for {barangay}", { barangay: barangayName })}` : "";
+      const noticeValues = {
+        name: newUser.name,
+        role: t(roleLabels[newUser.role].label),
+        assignment,
+      };
       if (json.invite) {
         setInviteLink(`${window.location.origin}${json.invite.path}`);
-        setNotice(
-          `${newUser.name} added as ${roleLabels[newUser.role].label}${
-            newUser.barangayId ? ` for ${barangayLabel(barangays, newUser.barangayId)}` : ""
-          }. Copy the invitation link below and hand it to them.`
-        );
+        setNotice(t("{name} added as {role}{assignment}. Copy the invitation link below and hand it to them.", noticeValues));
       } else {
-        setNotice(
-          `${newUser.name} added as ${roleLabels[newUser.role].label}${
-            newUser.barangayId ? ` for ${barangayLabel(barangays, newUser.barangayId)}` : ""
-          }.`
-        );
+        setNotice(t("{name} added as {role}{assignment}.", noticeValues));
       }
     } catch {
       setError("Could not reach the server. Try again.");
@@ -251,43 +255,43 @@ export function UsersTable({
           <div>
             <span className="accent-rule block" aria-hidden="true" />
             <h1 className="mt-3 font-heading text-[23px] font-semibold leading-tight tracking-[-0.022em] text-text-primary">
-              User Management
-            </h1>
+              <LocalizedText>User Management
+            </LocalizedText></h1>
             <p className="on-tint-secondary mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-              Accounts and role assignments across the system. Each barangay
+              <LocalizedText>Accounts and role assignments across the system. Each barangay
               administrator is tied to the one barangay they manage.
-            </p>
+            </LocalizedText></p>
           </div>
           <Button onClick={openAdd}>
             <UserPlus size={15} aria-hidden="true" />
-            Add User
-          </Button>
+            <LocalizedText>Add User
+          </LocalizedText></Button>
         </div>
       </div>
 
       {notice && (
         <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
-          {notice}
+          {notice === "Account updated." ? <LocalizedText>Account updated.</LocalizedText> : notice}
         </p>
       )}
 
       {inviteLink && (
         <div className="rounded-lg border border-border bg-surface px-4 py-3.5 shadow-xs">
           <p className="text-[13px] font-medium text-text-primary">
-            Invitation link (valid 72 hours, shown once)
-          </p>
+            <LocalizedText>Invitation link (valid 72 hours, shown once)
+          </LocalizedText></p>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
             <Input
               ref={inviteRef}
               readOnly
               value={inviteLink}
               onFocus={(e) => e.currentTarget.select()}
-              aria-label="Invitation link"
+              aria-label={t("Invitation link")}
               className="font-mono text-[12.5px]"
             />
             <Button type="button" variant="secondary" onClick={copyInvite} className="shrink-0">
               {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-              {copied ? "Copied" : "Copy"}
+              <LocalizedText>{copied ? "Copied" : "Copy"}</LocalizedText>
             </Button>
           </div>
         </div>
@@ -332,22 +336,22 @@ export function UsersTable({
           <table className="data-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Assigned Barangay</th>
-                <th>Contact</th>
-                <th>Date Created</th>
-                <th>Status</th>
-                <th className="text-right">Actions</th>
+                <th><LocalizedText>Name</LocalizedText></th>
+                <th><LocalizedText>Email</LocalizedText></th>
+                <th><LocalizedText>Role</LocalizedText></th>
+                <th><LocalizedText>Assigned Barangay</LocalizedText></th>
+                <th><LocalizedText>Contact</LocalizedText></th>
+                <th><LocalizedText>Date Created</LocalizedText></th>
+                <th><LocalizedText>Status</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-text-muted">
-                    No users match your search. Clear the filters to see all accounts.
-                  </td>
+                    <LocalizedText>No users match your search. Clear the filters to see all accounts.
+                  </LocalizedText></td>
                 </tr>
               ) : (
                 filtered.map((user) => {
@@ -368,35 +372,39 @@ export function UsersTable({
                         >
                           {user.role === "super_admin" && <ShieldCheck size={12} aria-hidden="true" />}
                           {user.role === "barangay_admin" && <Building2 size={12} aria-hidden="true" />}
-                          {roleStyle.label}
+                          <LocalizedText>{roleStyle.label}</LocalizedText>
                         </span>
                       </td>
                       <td className="text-text-secondary">
-                        {user.role === "super_admin"
-                          ? "Municipality-wide"
-                          : user.barangayId
-                            ? barangayLabel(barangays, user.barangayId)
-                            : "Not set"}
+                        {user.role === "super_admin" ? (
+                          <LocalizedText>Municipality-wide</LocalizedText>
+                        ) : user.barangayId ? (
+                          barangayLabel(barangays, user.barangayId) ?? <LocalizedText>Unknown barangay</LocalizedText>
+                        ) : (
+                          <LocalizedText>Not set</LocalizedText>
+                        )}
                       </td>
-                      <td className="tnum text-text-secondary">{user.contact ?? "Not set"}</td>
+                      <td className="tnum text-text-secondary">
+                        {user.contact ?? <LocalizedText>Not set</LocalizedText>}
+                      </td>
                       <td className="tnum text-text-secondary">{user.createdAt}</td>
                       <td>
                         <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-green">
                           <span className="h-1.5 w-1.5 rounded-full bg-brand-green" aria-hidden="true" />
-                          Active
-                        </span>
+                          <LocalizedText>Active
+                        </LocalizedText></span>
                       </td>
                       <td className="text-right">
                         <RowActions>
                           <RowActionButton
                             onClick={() => openEdit(user)}
-                            label={`Edit ${user.name}`}
+                            label={t("Edit account")}
                             icon={Pencil}
                             tone="primary"
                           />
                           <RowActionLink
                             href={`mailto:${user.email}`}
-                            label={`Email ${user.name}`}
+                            label={t("Email user")}
                             icon={Mail}
                           />
                         </RowActions>
@@ -410,11 +418,13 @@ export function UsersTable({
         </div>
         <div className="px-5 py-3.5 border-t border-border">
           <p className="text-[13px] text-text-muted">
-            Showing <span className="tnum">{filtered.length}</span> of{" "}
-            <span className="tnum">{users.length}</span> accounts.{" "}
-            {live === false
-              ? "This deployment has no database configured, so the accounts above were not saved."
-              : "New and edited accounts are saved to the database."}
+            <LocalizedText>Showing </LocalizedText><span className="tnum">{filtered.length}</span> <LocalizedText>of</LocalizedText>{" "}
+            <span className="tnum">{users.length}</span> <LocalizedText>accounts.</LocalizedText>{" "}
+            <LocalizedText>
+              {live === false
+                ? "This deployment has no database configured, so the accounts above were not saved."
+                : "New and edited accounts are saved to the database."}
+            </LocalizedText>
           </p>
         </div>
       </div>
@@ -424,8 +434,8 @@ export function UsersTable({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="add-first" required>
-                First name
-              </Label>
+                <LocalizedText>First name
+              </LocalizedText></Label>
               <Input
                 id="add-first"
                 autoComplete="off"
@@ -435,7 +445,7 @@ export function UsersTable({
               />
             </div>
             <div>
-              <Label htmlFor="add-last">Last name</Label>
+              <Label htmlFor="add-last"><LocalizedText>Last name</LocalizedText></Label>
               <Input
                 id="add-last"
                 autoComplete="off"
@@ -446,8 +456,8 @@ export function UsersTable({
           </div>
           <div>
             <Label htmlFor="add-email" required>
-              Email address
-            </Label>
+              <LocalizedText>Email address
+            </LocalizedText></Label>
             <Input
               id="add-email"
               type="email"
@@ -457,13 +467,13 @@ export function UsersTable({
               required
             />
             <FieldHint>
-              The invitation link is sent here; the account holder chooses their own password.
-            </FieldHint>
+              <LocalizedText>The invitation link is sent here; the account holder chooses their own password.
+            </LocalizedText></FieldHint>
           </div>
           <div>
             <Label htmlFor="add-role" required>
-              Role
-            </Label>
+              <LocalizedText>Role
+            </LocalizedText></Label>
             <Select
               id="add-role"
               value={form.role}
@@ -478,23 +488,23 @@ export function UsersTable({
                 });
               }}
             >
-              <option value="resident">Resident</option>
-              <option value="barangay_admin">Barangay Administrator</option>
-              <option value="super_admin">Super Administrator</option>
+              <option value="resident" data-localize-option="true">Resident</option>
+              <option value="barangay_admin" data-localize-option="true">Barangay Administrator</option>
+              <option value="super_admin" data-localize-option="true">Super Administrator</option>
             </Select>
           </div>
           {form.role !== "super_admin" && (
             <div>
               <Label htmlFor="add-barangay" required={barangayRequired(form.role)}>
-                Assigned barangay
-              </Label>
+                <LocalizedText>Assigned barangay
+              </LocalizedText></Label>
               <Select
                 id="add-barangay"
                 value={form.barangayId}
                 required={barangayRequired(form.role)}
                 onChange={(e) => setForm({ ...form, barangayId: e.target.value })}
               >
-                <option value="">{barangayRequired(form.role) ? "Select a barangay" : "No barangay"}</option>
+                <option value="" data-localize-option="true">{barangayRequired(form.role) ? "Select a barangay" : "No barangay"}</option>
                 {barangays.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -510,15 +520,15 @@ export function UsersTable({
           )}
           {error && (
             <p className="text-[12.5px] font-medium leading-5 text-brand-red" role="alert">
-              {error}
+              <LocalizedText>{error}</LocalizedText>
             </p>
           )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setAdding(false)}>
-              Cancel
-            </Button>
+              <LocalizedText>Cancel
+            </LocalizedText></Button>
             <Button type="submit" size="sm" disabled={saving}>
-              {saving ? "Saving…" : "Add User"}
+              <LocalizedText>{saving ? "Saving…" : "Add User"}</LocalizedText>
             </Button>
           </div>
         </form>
@@ -529,8 +539,8 @@ export function UsersTable({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="edit-first" required>
-                First name
-              </Label>
+                <LocalizedText>First name
+              </LocalizedText></Label>
               <Input
                 id="edit-first"
                 autoComplete="off"
@@ -540,7 +550,7 @@ export function UsersTable({
               />
             </div>
             <div>
-              <Label htmlFor="edit-last">Last name</Label>
+              <Label htmlFor="edit-last"><LocalizedText>Last name</LocalizedText></Label>
               <Input
                 id="edit-last"
                 autoComplete="off"
@@ -551,8 +561,8 @@ export function UsersTable({
           </div>
           <div>
             <Label htmlFor="edit-email" required>
-              Email address
-            </Label>
+              <LocalizedText>Email address
+            </LocalizedText></Label>
             <Input
               id="edit-email"
               type="email"
@@ -564,8 +574,8 @@ export function UsersTable({
           </div>
           <div>
             <Label htmlFor="edit-role" required>
-              Role
-            </Label>
+              <LocalizedText>Role
+            </LocalizedText></Label>
             <Select
               id="edit-role"
               value={form.role}
@@ -578,23 +588,23 @@ export function UsersTable({
                 });
               }}
             >
-              <option value="resident">Resident</option>
-              <option value="barangay_admin">Barangay Administrator</option>
-              <option value="super_admin">Super Administrator</option>
+              <option value="resident" data-localize-option="true">Resident</option>
+              <option value="barangay_admin" data-localize-option="true">Barangay Administrator</option>
+              <option value="super_admin" data-localize-option="true">Super Administrator</option>
             </Select>
           </div>
           {form.role !== "super_admin" && (
             <div>
               <Label htmlFor="edit-barangay" required={barangayRequired(form.role)}>
-                Assigned barangay
-              </Label>
+                <LocalizedText>Assigned barangay
+              </LocalizedText></Label>
               <Select
                 id="edit-barangay"
                 value={form.barangayId}
                 required={barangayRequired(form.role)}
                 onChange={(e) => setForm({ ...form, barangayId: e.target.value })}
               >
-                <option value="">{barangayRequired(form.role) ? "Select a barangay" : "No barangay"}</option>
+                <option value="" data-localize-option="true">{barangayRequired(form.role) ? "Select a barangay" : "No barangay"}</option>
                 {barangays.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -610,15 +620,15 @@ export function UsersTable({
           )}
           {error && (
             <p className="text-[12.5px] font-medium leading-5 text-brand-red" role="alert">
-              {error}
+              <LocalizedText>{error}</LocalizedText>
             </p>
           )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(null)}>
-              Cancel
-            </Button>
+              <LocalizedText>Cancel
+            </LocalizedText></Button>
             <Button type="submit" size="sm" disabled={saving}>
-              {saving ? "Saving…" : "Save Changes"}
+              <LocalizedText>{saving ? "Saving…" : "Save Changes"}</LocalizedText>
             </Button>
           </div>
         </form>

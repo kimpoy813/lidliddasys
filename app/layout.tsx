@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/public-sans";
 import "./globals.css";
 import { InstallProvider } from "@/components/pwa/install-provider";
+import { LanguageProvider } from "@/components/i18n/language-provider";
+import { LANGUAGE_COOKIE, isLocale } from "@/lib/i18n";
+import { getInterfaceTranslationsEnabled } from "@/lib/system-settings";
+import { cookies } from "next/headers";
 
 export const metadata: Metadata = {
   title: {
@@ -29,10 +33,28 @@ export const viewport: Viewport = {
   themeColor: "#0C111D",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [cookieStore, translationsEnabled] = await Promise.all([
+    cookies(),
+    getInterfaceTranslationsEnabled(),
+  ]);
+  const languageCookie = cookieStore.get(LANGUAGE_COOKIE)?.value;
+  const savedChoice = isLocale(languageCookie);
+  const initialLocale = translationsEnabled && savedChoice ? languageCookie : "en";
+  const hasServerChoice = !translationsEnabled || savedChoice;
+
   return (
-    <html lang="en">
-      <body><InstallProvider>{children}</InstallProvider></body>
+    <html lang={initialLocale}>
+      <body>
+        <LanguageProvider
+          key={`${translationsEnabled}:${initialLocale}:${hasServerChoice}`}
+          initialLocale={initialLocale}
+          hasServerChoice={hasServerChoice}
+          translationsEnabled={translationsEnabled}
+        >
+          <InstallProvider>{children}</InstallProvider>
+        </LanguageProvider>
+      </body>
     </html>
   );
 }

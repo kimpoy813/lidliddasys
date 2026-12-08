@@ -10,6 +10,8 @@ import { PrintControls } from "./print-controls";
 import { currentSessionHash, getSession } from "@/lib/session-server";
 import { hasGrant } from "@/lib/complaint-access";
 import { notFound, redirect } from "next/navigation";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Complaint Acknowledgment | BaraAction",
@@ -91,38 +93,38 @@ export default async function PrintComplaintPage({
           <div className="flex items-center justify-center gap-4">
             <MunicipalSeal size={66} className="shrink-0 rounded-full bg-white" />
             <div className="text-left">
-              <p className="text-[12.5px] text-[#526071]">Republic of the Philippines</p>
+              <p className="text-[12.5px] text-[#526071]"><LocalizedText>Republic of the Philippines</LocalizedText></p>
               <p className="text-[13px] font-semibold text-brand-navy">
-                Municipality of Lidlidda, Ilocos Sur
-              </p>
+                <LocalizedText>Municipality of Lidlidda, Ilocos Sur
+              </LocalizedText></p>
               <p className="text-[11px] text-[#526071]">
-                Under the supervision of the DILG Municipal Office
-              </p>
+                <LocalizedText>Under the supervision of the DILG Municipal Office
+              </LocalizedText></p>
             </div>
           </div>
           <div className="mt-4 h-[2px] bg-brand-gold" aria-hidden="true" />
           <h1 className="mt-5 text-[18px] font-bold tracking-wide text-brand-navy uppercase">
-            Complaint Acknowledgment
-          </h1>
+            <LocalizedText>Complaint Acknowledgment
+          </LocalizedText></h1>
           <p className="mt-1 text-[12.5px] text-[#526071]">
-            BaraAction | Community Complaint Handling System
-          </p>
+            <LocalizedText>BaraAction | Community Complaint Handling System
+          </LocalizedText></p>
         </header>
 
         <section className="mt-7">
           <div className="flex items-center justify-between border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3">
             <div>
               <p className="text-[10.5px] uppercase tracking-wider text-[#64748B]">
-                Tracking Number
-              </p>
+                <LocalizedText>Tracking Number
+              </LocalizedText></p>
               <p className="tnum break-all text-[16px] font-bold text-brand-blue">
                 {complaint.trackingNumber}
               </p>
             </div>
             <div className="text-right">
               <p className="text-[10.5px] uppercase tracking-wider text-[#64748B]">
-                Date Filed
-              </p>
+                <LocalizedText>Date Filed
+              </LocalizedText></p>
               <p className="tnum text-[13px] font-medium text-[#182230]">
                 {complaint.dateFiled}
               </p>
@@ -130,11 +132,11 @@ export default async function PrintComplaintPage({
           </div>
 
           <p className="mt-5 text-[12.5px] leading-relaxed text-[#182230]">
-            This is to acknowledge receipt of the complaint described below,
+            <LocalizedText>This is to acknowledge receipt of the complaint described below,
             filed through the BaraAction Community Complaint Handling System.
             The complaint has been recorded and will be reviewed by the
             concerned barangay.
-          </p>
+          </LocalizedText></p>
 
           <table className="mt-5 w-full border-collapse text-[12.5px]">
             <tbody>
@@ -175,8 +177,8 @@ export default async function PrintComplaintPage({
 
           <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
-              Complaint Description
-            </p>
+              <LocalizedText>Complaint Description
+            </LocalizedText></p>
             <p className="mt-1.5 border border-[#E4E7EC] px-3 py-2.5 text-[12.5px] leading-relaxed text-[#182230]">
               {complaint.description}
             </p>
@@ -184,35 +186,35 @@ export default async function PrintComplaintPage({
 
           <div className="mt-6 grid grid-cols-2 gap-8 text-[11px]">
             <div>
-              <p className="text-[#526071]">Received by:</p>
+              <p className="text-[#526071]"><LocalizedText>Received by:</LocalizedText></p>
               <div className="mt-8 border-t border-[#182230] pt-1.5">
                 <p className="font-semibold text-[#182230]">
-                  {barangay?.captain ?? "Barangay Administrator"}
+                  {barangay?.captain ?? <LocalizedText>Barangay Administrator</LocalizedText>}
                 </p>
-                <p className="text-[#64748B]">Barangay {barangay?.name}</p>
+                <p className="text-[#64748B]"><LocalizedText>Barangay </LocalizedText>{barangay?.name}</p>
               </div>
             </div>
             <div>
-              <p className="text-[#526071]">Complainant signature:</p>
+              <p className="text-[#526071]"><LocalizedText>Complainant signature:</LocalizedText></p>
               <div className="mt-8 border-t border-[#182230] pt-1.5">
                 <p className="font-semibold text-[#182230]">
-                  {complaint.isAnonymous ? "Anonymous" : complaint.complainantName}
+                  {complaint.isAnonymous ? <LocalizedText>Anonymous</LocalizedText> : complaint.complainantName}
                 </p>
-                <p className="text-[#64748B]">Signature over printed name</p>
+                <p className="text-[#64748B]"><LocalizedText>Signature over printed name</LocalizedText></p>
               </div>
             </div>
           </div>
 
           <div className="mt-7 border-t border-[#E4E7EC] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
             <p>
-              Please keep this acknowledgment for your records. Present the
-              tracking number when following up on your complaint. For inquiries,
-              contact Barangay {barangay?.name} at {barangay?.contact} or the
-              Municipal Office at (077) 633-0100.
+              <LocalizedText
+                message="Please keep this acknowledgment for your records. Present the tracking number when following up on your complaint. For inquiries, contact Barangay {barangay} at {contact} or the Municipal Office at (077) 633-0100."
+                values={{ barangay: barangay?.name ?? "", contact: barangay?.contact ?? "" }}
+              />
             </p>
             <div className="mt-2 flex justify-between">
-              <span>BaraAction v1.0 · Generated {new Date().toISOString().slice(0, 10)}</span>
-              <span>Page 1 of 1</span>
+              <span><LocalizedText>BaraAction v1.0 · Generated </LocalizedText>{new Date().toISOString().slice(0, 10)}</span>
+              <span><LocalizedText>Page 1 of 1</LocalizedText></span>
             </div>
           </div>
         </section>

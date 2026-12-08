@@ -1,4 +1,6 @@
 import { Info } from "lucide-react";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * The reference-copy note.
@@ -18,11 +20,11 @@ export function OrdinanceReferenceNote({ className = "" }: { className?: string 
         <Info size={14} />
       </span>
       <p className="text-[14px] leading-relaxed text-text-secondary">
-        <span className="font-medium text-text-primary">Reference copies.</span>{" "}
-        Where an entry differs from the text certified by the Sangguniang Bayan,
+        <span className="font-medium text-text-primary"><LocalizedText>Reference copies.</LocalizedText></span>{" "}
+        <LocalizedText>Where an entry differs from the text certified by the Sangguniang Bayan,
         the certified text prevails. Ask the barangay secretary for a certified
         true copy.
-      </p>
+      </LocalizedText></p>
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { RefreshCw, CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 const statuses = [
   "Submitted",
@@ -26,6 +28,7 @@ const statuses = [
  */
 export function ComplaintActions({ complaintId }: { complaintId: string }) {
   const router = useRouter();
+  const t = useTranslation();
   const [dialog, setDialog] = useState<"status" | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -75,8 +78,11 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
       setMessage(
         data.persisted
           ? callingHearing
-            ? `Hearing called for ${data.hearingAt} at ${data.hearingWhere}.`
-            : `Status updated to ${status}.`
+            ? t("Hearing called for {date} at {venue}.", {
+                date: data.hearingAt,
+                venue: data.hearingWhere,
+              })
+            : t("Status updated to {status}.", { status: t(status) })
           : data.message
       );
       setDialog(null);
@@ -109,8 +115,8 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
           }}
         >
           <CalendarClock size={14} aria-hidden="true" />
-          Call a hearing
-        </Button>
+          <LocalizedText>Call a hearing
+        </LocalizedText></Button>
         <Button
           variant="secondary"
           size="sm"
@@ -121,17 +127,17 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
           }}
         >
           <RefreshCw size={14} aria-hidden="true" />
-          Update status
-        </Button>
+          <LocalizedText>Update status
+        </LocalizedText></Button>
       </div>
       {message && (
         <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
-          {message}
+          <LocalizedText>{message}</LocalizedText>
         </p>
       )}
       {error && (
         <p className="text-[13px] text-brand-red" role="alert">
-          {error}
+          <LocalizedText>{error}</LocalizedText>
         </p>
       )}
 
@@ -143,15 +149,15 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
         <div className="space-y-4">
           <div>
             <Label htmlFor="update-status" required>
-              New status
-            </Label>
+              <LocalizedText>New status
+            </LocalizedText></Label>
             <Select
               id="update-status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
             >
               {statuses.map((s) => (
-                <option key={s} value={s}>
+                <option key={s} value={s} data-localize-option="true">
                   {s}
                 </option>
               ))}
@@ -160,14 +166,14 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
           {callingHearing && (
             <div className="space-y-4 rounded-md border border-[var(--tint-300)] bg-tint-25 px-3.5 py-3">
               <p className="text-[14px] leading-relaxed text-text-secondary">
-                Both the complainant and the persons named in the complaint are
+                <LocalizedText>Both the complainant and the persons named in the complaint are
                 asked to appear. The date shows on the complainant&apos;s
                 tracking page.
-              </p>
+              </LocalizedText></p>
               <div>
                 <Label htmlFor="hearing-at" required>
-                  Date and time
-                </Label>
+                  <LocalizedText>Date and time
+                </LocalizedText></Label>
                 <Input
                   id="hearing-at"
                   type="datetime-local"
@@ -178,8 +184,8 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
               </div>
               <div>
                 <Label htmlFor="hearing-where" required>
-                  Venue
-                </Label>
+                  <LocalizedText>Venue
+                </LocalizedText></Label>
                 <Input
                   id="hearing-where"
                   value={hearingWhere}
@@ -190,8 +196,8 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
           )}
           <div>
             <Label htmlFor="status-remarks" optional>
-              Remarks
-            </Label>
+              <LocalizedText>Remarks
+            </LocalizedText></Label>
             <Textarea
               id="status-remarks"
               value={remarks}
@@ -202,14 +208,14 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={resetAndClose}>
-              Cancel
-            </Button>
+              <LocalizedText>Cancel
+            </LocalizedText></Button>
             <Button
               size="sm"
               disabled={pending || (callingHearing && !hearingAt)}
               onClick={submit}
             >
-              {pending ? "Saving…" : callingHearing ? "Call hearing" : "Update status"}
+              {t(pending ? "Saving…" : callingHearing ? "Call hearing" : "Update status")}
             </Button>
           </div>
         </div>

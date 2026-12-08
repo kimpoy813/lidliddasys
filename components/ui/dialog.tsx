@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
 const FOCUSABLE =
   "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
@@ -24,11 +25,13 @@ export function Dialog({
   title,
   children,
   size = "md",
+  showCloseButton = true,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
+  showCloseButton?: boolean;
   /**
    * "lg" is for a form long enough that it would otherwise run past the
    * bottom of a laptop screen. It widens the panel and lets the body scroll
@@ -41,6 +44,7 @@ export function Dialog({
   // Two dialogs can exist on one page; a fixed id would label the second one
   // with the first one's heading.
   const titleId = useId();
+  const t = useTranslation();
 
   // Held in a ref so the effect below can depend on `open` alone. This is what
   // keeps a re-render from re-running the mount step.
@@ -127,18 +131,20 @@ export function Dialog({
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-5 py-3.5">
           <h2 id={titleId} className="font-heading text-[20px] font-bold text-brand-navy">
-            {title}
+            <LocalizedText>{title}</LocalizedText>
           </h2>
-          <Tooltip label="Close dialog" side="end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[#F2F4F7] hover:text-brand-navy"
-              aria-label="Close dialog"
-            >
-              <X size={17} aria-hidden="true" />
-            </button>
-          </Tooltip>
+          {showCloseButton && (
+            <Tooltip label={t("Close dialog")} side="end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[#F2F4F7] hover:text-brand-navy"
+                aria-label={t("Close dialog")}
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            </Tooltip>
+          )}
         </div>
         <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
           {children}

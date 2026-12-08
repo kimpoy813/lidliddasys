@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/language-provider";
 /**
  * Auth routes render a two-column shell. The placeholder mirrors that shape so
  * the seal panel does not flash in after the form.
@@ -11,7 +12,7 @@ export default function AuthLoading() {
         <div className="h-4 w-[320px] rounded bg-[#F2F4F7] animate-pulse" />
       </div>
       <div className="space-y-4" role="status" aria-live="polite">
-        <span className="sr-only">Loading form</span>
+        <span className="sr-only"><LocalizedText>Loading form</LocalizedText></span>
         <div className="h-6 w-36 rounded bg-[#F2F4F7] animate-pulse" />
         <div className="h-11 rounded-md border border-border bg-surface animate-pulse" />
         <div className="h-11 rounded-md border border-border bg-surface animate-pulse" />

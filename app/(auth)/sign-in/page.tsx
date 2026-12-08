@@ -8,6 +8,8 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Checkbox } from "@/components/ui/field";
 import { setSessionForRole, type SessionRole } from "@/lib/session";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 /**
  * The page renders one shell and one form. `useSearchParams` used to suspend
@@ -23,6 +25,7 @@ export default function SignInPage() {
 
 function SignInForm() {
   const router = useRouter();
+  const t = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   // Registration hands the new account's address over so people do not retype it.
   const [email, setEmail] = useState("");
@@ -88,11 +91,11 @@ function SignInForm() {
       subtitle="Sign in to open the BaraAction workspace for your account role."
     >
       <h2 className="font-heading text-[24px] font-semibold text-text-primary">
-        Sign in
-      </h2>
+        <LocalizedText>Sign in
+      </LocalizedText></h2>
       <p className="mt-1 text-[15px] text-text-secondary">
-        Enter your registered email address and password.
-      </p>
+        <LocalizedText>Enter your registered email address and password.
+      </LocalizedText></p>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
         {error && (
@@ -103,14 +106,14 @@ function SignInForm() {
             <span className="flex h-5 shrink-0 items-center text-brand-red">
               <AlertCircle size={15} aria-hidden="true" />
             </span>
-            <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
+            <p className="text-[12.5px] leading-5 text-[var(--danger-700)]"><LocalizedText>{error}</LocalizedText></p>
           </div>
         )}
 
         <div>
           <Label htmlFor="email" required>
-            Email address
-          </Label>
+            <LocalizedText>Email address
+          </LocalizedText></Label>
           <Input
             id="email"
             type="email"
@@ -125,14 +128,14 @@ function SignInForm() {
         <div>
           <div className="flex items-center justify-between">
             <Label htmlFor="password" required className="mb-0">
-              Password
-            </Label>
+              <LocalizedText>Password
+            </LocalizedText></Label>
             <Link
               href="/forgot-password"
               className="text-[12.5px] font-medium text-brand-blue hover:underline"
             >
-              Forgot password?
-            </Link>
+              <LocalizedText>Forgot password?
+            </LocalizedText></Link>
           </div>
           <div className="relative mt-1.5">
             <Input
@@ -149,7 +152,7 @@ function SignInForm() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center text-text-secondary hover:text-brand-navy"
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={t(showPassword ? "Hide password" : "Show password")}
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -159,21 +162,21 @@ function SignInForm() {
         <Checkbox id="remember" label="Keep me signed in on this device" />
 
         <Button type="submit" fullWidth size="lg" disabled={loading}>
-          {loading ? "Signing in…" : "Sign in"}
+          <LocalizedText>{loading ? "Signing in…" : "Sign in"}</LocalizedText>
         </Button>
       </form>
 
       <p className="mt-6 text-center text-[15px] text-text-secondary">
-        New resident?{" "}
+        <LocalizedText>New resident?</LocalizedText>{" "}
         <Link href="/register" className="font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover">
-          Create an account
-        </Link>
+          <LocalizedText>Create an account
+        </LocalizedText></Link>
       </p>
       <p className="mt-3 text-center text-[13px] text-text-muted">
-        Need account help?{" "}
+        <LocalizedText>Need account help?</LocalizedText>{" "}
         <Link href="/help#contact" className="font-medium text-brand-blue underline underline-offset-4">
-          Contact the Municipal Office
-        </Link>
+          <LocalizedText>Contact the Municipal Office
+        </LocalizedText></Link>
       </p>
 
     </AuthShell>

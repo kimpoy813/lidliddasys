@@ -8,9 +8,12 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Checkbox, FieldHint } from "@/components/ui/field";
 import type { Barangay } from "@/lib/types";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
   const router = useRouter();
+  const t = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -66,12 +69,12 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
             <CheckCircle2 size={20} className="text-[var(--success-600)]" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
-            Account created
-          </h2>
+            <LocalizedText>Account created
+          </LocalizedText></h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-            Your resident account is ready. Sign in with{createdEmail ? ` ${createdEmail}` : " your email"}
-            {" "}and the password you just chose to file and track complaints.
-          </p>
+            <LocalizedText>Your resident account is ready. Sign in with</LocalizedText>{createdEmail ? ` ${createdEmail}` : " your email"}
+            {" "}<LocalizedText>and the password you just chose to file and track complaints.
+          </LocalizedText></p>
           <Button
             className="mt-6"
             fullWidth
@@ -80,8 +83,8 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
               router.push(createdEmail ? `/sign-in?email=${encodeURIComponent(createdEmail)}` : "/sign-in")
             }
           >
-            Continue to sign in
-          </Button>
+            <LocalizedText>Continue to sign in
+          </LocalizedText></Button>
         </div>
       </AuthShell>
     );
@@ -93,11 +96,11 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
       subtitle="Create an account to file complaints online, upload supporting evidence, and receive status updates from your barangay."
     >
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
-        Create an account
-      </h2>
+        <LocalizedText>Create an account
+      </LocalizedText></h2>
       <p className="mt-1 text-[13px] text-text-muted">
-        For residents of participating barangays in Lidlidda.
-      </p>
+        <LocalizedText>For residents of participating barangays in Lidlidda.
+      </LocalizedText></p>
 
       <form
         className="mt-6 space-y-4"
@@ -109,46 +112,46 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
             className="flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
           >
             <AlertCircle size={15} className="mt-0.5 shrink-0 text-brand-red" aria-hidden="true" />
-            <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
+            <p className="text-[12.5px] leading-5 text-[var(--danger-700)]"><LocalizedText>{error}</LocalizedText></p>
           </div>
         )}
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <Label htmlFor="firstName" required>
-              First name
-            </Label>
+              <LocalizedText>First name
+            </LocalizedText></Label>
             <Input id="firstName" name="firstName" autoComplete="given-name" required />
           </div>
           <div>
             <Label htmlFor="lastName" required>
-              Last name
-            </Label>
+              <LocalizedText>Last name
+            </LocalizedText></Label>
             <Input id="lastName" name="lastName" autoComplete="family-name" required />
           </div>
         </div>
 
         <div>
           <Label htmlFor="reg-email" required>
-            Email address
-          </Label>
+            <LocalizedText>Email address
+          </LocalizedText></Label>
           <Input id="reg-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
         </div>
 
         <div>
           <Label htmlFor="contact" required>
-            Mobile number
-          </Label>
+            <LocalizedText>Mobile number
+          </LocalizedText></Label>
           <Input id="contact" name="contact" type="tel" autoComplete="tel" placeholder="09XX-XXX-XXXX" className="tnum" required />
-          <FieldHint>Staff may use it for case follow-up; no SMS alerts are sent</FieldHint>
+          <FieldHint><LocalizedText>Staff may use it for case follow-up; no SMS alerts are sent</LocalizedText></FieldHint>
         </div>
 
         <div>
           <Label htmlFor="barangay" required>
-            Barangay
-          </Label>
+            <LocalizedText>Barangay
+          </LocalizedText></Label>
           <Select id="barangay" name="barangayId" required defaultValue="">
-            <option value="" disabled>
+            <option value="" disabled data-localize-option="true">
               Select your barangay
             </option>
             {barangays.map((b) => (
@@ -161,15 +164,15 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
 
         <div>
           <Label htmlFor="address" required>
-            Home address
-          </Label>
+            <LocalizedText>Home address
+          </LocalizedText></Label>
           <Input id="address" name="address" autoComplete="street-address" placeholder="Purok / Street / Sitio" required />
         </div>
 
         <div>
           <Label htmlFor="reg-password" required>
-            Password
-          </Label>
+            <LocalizedText>Password
+          </LocalizedText></Label>
           <div className="relative">
             <Input
               id="reg-password"
@@ -188,7 +191,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               className="absolute right-0 top-0 h-10 w-10 inline-flex items-center justify-center text-text-muted hover:text-text-secondary"
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={t(showPassword ? "Hide password" : "Show password")}
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -214,8 +217,8 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
                 >
                   {rule.met && <Check size={9} strokeWidth={3} />}
                 </span>
-                {rule.label}
-                <span className="sr-only">{rule.met ? "— met" : "— not met"}</span>
+                <LocalizedText>{rule.label}</LocalizedText>
+                <span className="sr-only"><LocalizedText>{rule.met ? "— met" : "— not met"}</LocalizedText></span>
               </li>
             ))}
           </ul>
@@ -226,25 +229,25 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
           required
           label={
             <span className="text-[12.5px]">
-              I have read and agree to the{" "}
+              <LocalizedText>I have read and agree to the</LocalizedText>{" "}
               <Link href="/privacy" className="text-brand-blue hover:underline">
-                Privacy Notice
-              </Link>
-              .
-            </span>
+                <LocalizedText>Privacy Notice
+              </LocalizedText></Link>
+              <LocalizedText>.
+            </LocalizedText></span>
           }
         />
 
         <Button type="submit" fullWidth size="lg" disabled={loading}>
-          {loading ? "Creating account…" : "Create Account"}
+          <LocalizedText>{loading ? "Creating account…" : "Create Account"}</LocalizedText>
         </Button>
       </form>
 
       <p className="mt-6 text-center text-[13px] text-text-secondary">
-        Already have an account?{" "}
+        <LocalizedText>Already have an account?</LocalizedText>{" "}
         <Link href="/sign-in" className="font-medium text-brand-blue hover:underline">
-          Sign in
-        </Link>
+          <LocalizedText>Sign in
+        </LocalizedText></Link>
       </p>
     </AuthShell>
   );

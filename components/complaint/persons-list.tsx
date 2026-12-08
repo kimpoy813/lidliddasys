@@ -1,4 +1,6 @@
 import type { Complaint } from "@/lib/types";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * The read-only view of who is involved in a complaint.
@@ -27,15 +29,17 @@ export function PersonsList({
 
   return (
     <div>
-      <p className={label}>Persons involved</p>
+      <p className={label}><LocalizedText>Persons involved</LocalizedText></p>
       <p className="mt-1 text-[14px] text-text-primary">
-        {answer === "Yes"
-          ? "Yes — another person or group is involved"
-          : answer === "No"
-            ? "No other person is involved"
-            : answer === "Unknown"
-              ? "Not known yet"
-              : "Recorded as free text"}
+        <LocalizedText>
+          {answer === "Yes"
+            ? "Yes — another person or group is involved"
+            : answer === "No"
+              ? "No other person is involved"
+              : answer === "Unknown"
+                ? "Not known yet"
+                : "Recorded as free text"}
+        </LocalizedText>
       </p>
 
       {people.length > 0 && (
@@ -50,9 +54,14 @@ export function PersonsList({
               }
             >
               <p className="text-[14px] font-semibold text-text-primary">
-                {person.name || `Person ${index + 1} (name not given)`}
+                {person.name || (
+                  <LocalizedText
+                    message="Person {count} (name not given)"
+                    values={{ count: index + 1 }}
+                  />
+                )}
                 <span className="ml-2 text-[12.5px] font-normal text-text-muted">
-                  {person.involvement}
+                  <LocalizedText>{person.involvement}</LocalizedText>
                 </span>
               </p>
               {person.address && (

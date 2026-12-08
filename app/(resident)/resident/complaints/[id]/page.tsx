@@ -19,6 +19,8 @@ import { currentSessionHash, getSession } from "@/lib/session-server";
 import { hasGrant } from "@/lib/complaint-access";
 import { Evidence } from "@/components/complaint/evidence";
 import { ResolutionActions } from "@/components/resident/resolution-actions";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
@@ -69,8 +71,8 @@ export default async function ResidentComplaintDetailPage({
         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
-        Back to My Complaints
-      </Link>
+        <LocalizedText>Back to My Complaints
+      </LocalizedText></Link>
 
       <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -85,11 +87,11 @@ export default async function ResidentComplaintDetailPage({
         <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
             <Calendar size={14} className="text-text-muted" aria-hidden="true" />
-            Filed <span className="tnum">{complaint.dateFiled}</span>
+            <LocalizedText>Filed </LocalizedText><span className="tnum">{complaint.dateFiled}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin size={14} className="text-text-muted" aria-hidden="true" />
-            Barangay {barangay?.name}
+            <LocalizedText>Barangay </LocalizedText>{barangay?.name}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <FileText size={14} className="text-text-muted" aria-hidden="true" />
@@ -102,10 +104,10 @@ export default async function ResidentComplaintDetailPage({
       <section className="border border-border bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
           <h2 className="text-[15px] font-semibold text-text-primary">
-            Progress
-          </h2>
+            <LocalizedText>Progress
+          </LocalizedText></h2>
           <span className="text-[14px] text-text-secondary">
-            Last updated <span className="tnum">{complaint.updatedAt}</span>
+            <LocalizedText>Last updated </LocalizedText><span className="tnum">{complaint.updatedAt}</span>
           </span>
         </div>
         <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -141,7 +143,7 @@ export default async function ResidentComplaintDetailPage({
                 >
                   {label}
                   {current && (
-                    <span className="ml-1.5 font-normal text-text-muted">(current)</span>
+                    <span className="ml-1.5 font-normal text-text-muted"><LocalizedText>(current)</LocalizedText></span>
                   )}
                 </span>
               </li>
@@ -150,20 +152,24 @@ export default async function ResidentComplaintDetailPage({
         </ol>
         <div className="border-t border-border-tint bg-tint-50 px-5 py-4">
           <p className="text-[12px] font-medium text-accent-700">
-            {complaint.status === "Resolved"
-              ? "Action needed from you"
-              : "What happens next"}
+            <LocalizedText>
+              {complaint.status === "Resolved"
+                ? "Action needed from you"
+                : "What happens next"}
+            </LocalizedText>
           </p>
           <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
-            {complaint.status === "Resolved"
-              ? "The concern has been addressed. The resolution and the actions taken are recorded below."
-              : complaint.status === "Submitted"
-                ? "The barangay will review the details, usually within a few working days."
-                : complaint.status === "Under Review"
-                  ? "The barangay is validating the details and deciding the next step."
-                  : complaint.hearingAt
-                    ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
-                    : "Work is underway. A resolution will be recorded once the concern is addressed."}
+            <LocalizedText>
+              {complaint.status === "Resolved"
+                ? "The concern has been addressed. The resolution and the actions taken are recorded below."
+                : complaint.status === "Submitted"
+                  ? "The barangay will review the details, usually within a few working days."
+                  : complaint.status === "Under Review"
+                    ? "The barangay is validating the details and deciding the next step."
+                    : complaint.hearingAt
+                      ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
+                      : "Work is underway. A resolution will be recorded once the concern is addressed."}
+            </LocalizedText>
           </p>
         </div>
       </section>
@@ -173,8 +179,8 @@ export default async function ResidentComplaintDetailPage({
           <div className="flex items-center gap-2">
             <CheckCircle2 size={18} className="text-brand-green" aria-hidden="true" />
             <h2 className="text-[14px] font-semibold text-brand-green">
-              This complaint has been resolved
-            </h2>
+              <LocalizedText>This complaint has been resolved
+            </LocalizedText></h2>
           </div>
           <p className="mt-2 text-[14px] leading-relaxed text-[#067647]">
             {complaint.resolution}
@@ -185,38 +191,38 @@ export default async function ResidentComplaintDetailPage({
 
       <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
         <h2 className="text-[15px] font-semibold text-text-primary">
-          Complaint details
-        </h2>
+          <LocalizedText>Complaint details
+        </LocalizedText></h2>
         <p className="mt-2.5 text-[14px] leading-relaxed text-text-secondary">
           {complaint.description}
         </p>
         <dl className="mt-5 grid sm:grid-cols-2 gap-4 pt-4 border-t border-border">
           <div>
             <dt className="text-[12.5px] font-medium text-text-muted">
-              Date of incident
-            </dt>
+              <LocalizedText>Date of incident
+            </LocalizedText></dt>
             <dd className="tnum mt-1 text-[14px] text-text-primary">
               {complaint.incidentDate}
             </dd>
           </div>
           <div>
             <dt className="text-[12.5px] font-medium text-text-muted">
-              Location
-            </dt>
+              <LocalizedText>Location
+            </LocalizedText></dt>
             <dd className="mt-1 text-[14px] text-text-primary">
               {complaint.incidentLocation}
             </dd>
           </div>
           <div>
             <dt className="text-[12.5px] font-medium text-text-muted">
-              Submission channel
-            </dt>
+              <LocalizedText>Submission channel
+            </LocalizedText></dt>
             <dd className="mt-1 text-[14px] text-text-primary">{complaint.channel}</dd>
           </div>
           <div>
             <dt className="text-[12.5px] font-medium text-text-muted">
-              Last updated
-            </dt>
+              <LocalizedText>Last updated
+            </LocalizedText></dt>
             <dd className="tnum mt-1 text-[14px] text-text-primary">
               {complaint.updatedAt}
             </dd>
@@ -229,18 +235,18 @@ export default async function ResidentComplaintDetailPage({
           {complaint.hearingAt && (
             <div className="sm:col-span-2">
               <dt className="text-[12.5px] font-medium text-text-muted">
-                Hearing
-              </dt>
+                <LocalizedText>Hearing
+              </LocalizedText></dt>
               <dd className="mt-1 text-[14px] text-text-primary">
                 <span className="tnum font-semibold">{complaint.hearingAt}</span>
                 {" · "}
-                {complaint.hearingWhere ?? "Barangay Hall"}
+                {complaint.hearingWhere ?? <LocalizedText>Barangay Hall</LocalizedText>}
               </dd>
               {nextHearing && (
                 <p className="mt-1 text-[13px] text-text-secondary">
-                  Scheduled for {formatHearingDate(nextHearing.hearingAt)}. Bring
+                  <LocalizedText>Scheduled for </LocalizedText>{formatHearingDate(nextHearing.hearingAt)}<LocalizedText>. Bring
                   the acknowledgment slip with the tracking number.
-                </p>
+                </LocalizedText></p>
               )}
             </div>
           )}
@@ -248,17 +254,17 @@ export default async function ResidentComplaintDetailPage({
       </div>
 
       <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
-        <h2 id="supporting-evidence" tabIndex={-1} className="mb-3 scroll-mt-6 text-[15px] font-semibold text-text-primary">Supporting evidence</h2>
+        <h2 id="supporting-evidence" tabIndex={-1} className="mb-3 scroll-mt-6 text-[15px] font-semibold text-text-primary"><LocalizedText>Supporting evidence</LocalizedText></h2>
         <Evidence complaintId={complaint.id} files={complaint.evidence} />
       </div>
 
       <div className="rounded-lg border border-border bg-surface shadow-xs px-5 py-5">
         <h2 className="text-[15px] font-semibold text-text-primary">
-          Complaint timeline
-        </h2>
+          <LocalizedText>Complaint timeline
+        </LocalizedText></h2>
         <p className="mt-0.5 text-[13px] text-text-muted">
-          Status changes and actions taken on your complaint
-        </p>
+          <LocalizedText>Status changes and actions taken on your complaint
+        </LocalizedText></p>
         <ol className="mt-5">
           {complaint.timeline.map((entry, i) => (
             <li key={entry.id} className="relative flex gap-3.5 pb-6 last:pb-0">
@@ -299,20 +305,20 @@ export default async function ResidentComplaintDetailPage({
         <Link href={`/print/complaint?id=${complaint.id}`}>
           <Button variant="secondary">
             <Printer size={16} aria-hidden="true" />
-            Print acknowledgment
-          </Button>
+            <LocalizedText>Print acknowledgment
+          </LocalizedText></Button>
         </Link>
         <Link href="/resident">
-          <Button variant="ghost">Back to my complaints</Button>
+          <Button variant="ghost"><LocalizedText>Back to my complaints</LocalizedText></Button>
         </Link>
         <p className="ml-auto text-[14px] text-text-secondary">
-          Need help?{" "}
+          <LocalizedText>Need help?</LocalizedText>{" "}
           <a
             href="tel:+63776330100"
             className="tnum font-semibold text-brand-blue underline underline-offset-4"
           >
-            (077) 633-0100
-          </a>
+            <LocalizedText>(077) 633-0100
+          </LocalizedText></a>
         </p>
       </div>
     </div>

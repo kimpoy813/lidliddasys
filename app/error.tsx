@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { Button } from "@/components/ui/button";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export default function GlobalError({
   error,
@@ -21,18 +23,18 @@ export default function GlobalError({
       <div className="max-w-md text-center">
         <MunicipalSeal size={52} className="mx-auto" />
         <h1 className="mt-5 text-[22px] font-semibold text-text-primary">
-          Something went wrong
-        </h1>
+          <LocalizedText>Something went wrong
+        </LocalizedText></h1>
         <p className="mt-2 text-[14px] text-text-secondary leading-relaxed">
-          The page could not be loaded. This may be a temporary connection
+          <LocalizedText>The page could not be loaded. This may be a temporary connection
           problem. Try again, or return to the homepage.
-        </p>
+        </LocalizedText></p>
         <div className="mt-6 flex justify-center gap-2.5">
           <Button variant="secondary" onClick={() => reset()}>
-            Try again
-          </Button>
+            <LocalizedText>Try again
+          </LocalizedText></Button>
           <Link href="/">
-            <Button>Go to Homepage</Button>
+            <Button><LocalizedText>Go to Homepage</LocalizedText></Button>
           </Link>
         </div>
       </div>

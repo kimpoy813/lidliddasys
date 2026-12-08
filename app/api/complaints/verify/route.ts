@@ -67,10 +67,11 @@ export async function POST(request: Request) {
   // learn anything by probing with deliberately malformed input.
   if (await isLockedOut(session.userId)) {
     const seconds = await lockoutRemainingSeconds(session.userId);
+    const minutes = Math.ceil(seconds / 60);
     return NextResponse.json(
       {
         ok: false,
-        error: `Too many attempts. Try again in ${Math.ceil(seconds / 60)} minute(s).`,
+        error: `Too many attempts. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
         retryAfterSeconds: seconds,
       },
       { status: 429, headers: { ...NO_STORE, "Retry-After": String(seconds) } }

@@ -4,6 +4,8 @@ import { Check, AlertCircle, Clock, MapPin, ArrowRight } from "lucide-react";
 import { PageIntro, PageBody, Panel, SectionHead, ArrowLink, Marker } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { CounterIllustration } from "@/components/graphics/illustrations";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "How to File a Complaint | BaraAction",
@@ -72,8 +74,8 @@ export default function HowToFilePage() {
             href="/sign-in"
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
           >
-            File a complaint
-            <ArrowRight size={15} aria-hidden="true" />
+            <LocalizedText>File a complaint
+            </LocalizedText><ArrowRight size={15} aria-hidden="true" />
           </Link>
         }
       />
@@ -85,18 +87,18 @@ export default function HowToFilePage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[12px] font-medium text-accent-700">
-                  Online
-                </p>
+                  <LocalizedText>Online
+                </LocalizedText></p>
                 <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
-                  File from the resident portal
-                </h2>
+                  <LocalizedText>File from the resident portal
+                </LocalizedText></h2>
                 <p className="on-tint-muted mt-1 text-[13px]">
-                  About five minutes.
-                </p>
+                  <LocalizedText>About five minutes.
+                </LocalizedText></p>
               </div>
               <span className="tnum shrink-0 rounded-md bg-surface px-2 py-1 text-[11px] font-semibold text-text-muted">
-                ~5 min
-              </span>
+                <LocalizedText>~5 min
+              </LocalizedText></span>
             </div>
 
             <StepList steps={onlineSteps} />
@@ -106,11 +108,11 @@ export default function HowToFilePage() {
                 href="/sign-in"
                 className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-[13px] font-medium text-white shadow-xs transition-colors hover:bg-primary-hover"
               >
-                Sign in to file
-              </Link>
+                <LocalizedText>Sign in to file
+              </LocalizedText></Link>
               <Link href="/register" className="text-[13px] font-medium text-brand-blue hover:underline">
-                Create an account
-              </Link>
+                <LocalizedText>Create an account
+              </LocalizedText></Link>
             </div>
           </Panel>
 
@@ -119,19 +121,19 @@ export default function HowToFilePage() {
             <Panel>
               <CounterIllustration className="mb-4 w-full max-w-[280px]" />
               <p className="text-[12px] font-medium text-text-muted">
-                In person
-              </p>
+                <LocalizedText>In person
+              </LocalizedText></p>
               <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
-                Or at your barangay hall
-              </h2>
+                <LocalizedText>Or at your barangay hall
+              </LocalizedText></h2>
               <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-                An administrator records it for you and hands you a printed
+                <LocalizedText>An administrator records it for you and hands you a printed
                 acknowledgment.
-              </p>
+              </LocalizedText></p>
 
               <h3 className="mt-5 text-[12px] font-medium text-text-muted">
-                What to bring
-              </h3>
+                <LocalizedText>What to bring
+              </LocalizedText></h3>
               <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
                 {requirements.map((req) => (
                   <li key={req} className="flex gap-2">
@@ -148,9 +150,9 @@ export default function HowToFilePage() {
               <div className="mt-4 flex items-start gap-2 rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
                 <AlertCircle size={14} className="mt-0.5 shrink-0 text-[var(--warning-600)]" aria-hidden="true" />
                 <p className="text-[14px] leading-relaxed text-[var(--warning-700)]">
-                  Not an emergency service. Call your barangay office or emergency
+                  <LocalizedText>Not an emergency service. Call your barangay office or emergency
                   services for immediate danger.
-                </p>
+                </LocalizedText></p>
               </div>
             </Panel>
           </div>
@@ -162,7 +164,7 @@ export default function HowToFilePage() {
             <SectionHead
               title="What happens after you file"
               description="Status changes create dated timeline entries. Public tracking shows available status and date entries only."
-              action={<ArrowLink href="/track">Track a complaint</ArrowLink>}
+              action={<ArrowLink href="/track"><LocalizedText>Track a complaint</LocalizedText></ArrowLink>}
             />
             <div className="mt-6 rounded-lg border border-border-tint bg-surface p-4 sm:p-6">
               <ProcessDiagram />
@@ -194,12 +196,12 @@ export default function HowToFilePage() {
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
           <p className="flex items-center gap-2 text-[13px] text-text-secondary">
             <Clock size={15} className="text-text-muted" aria-hidden="true" />
-            <span className="font-medium text-text-primary">Mon to Fri</span> 8:00 AM to 5:00 PM
-          </p>
+            <span className="font-medium text-text-primary"><LocalizedText>Mon to Fri</LocalizedText></span> <LocalizedText>8:00 AM to 5:00 PM
+          </LocalizedText></p>
           <p className="flex items-center gap-2 text-[13px] text-text-secondary">
             <MapPin size={15} className="text-text-muted" aria-hidden="true" />
-            Your barangay hall, Municipality of Lidlidda
-          </p>
+            <LocalizedText>Your barangay hall, Municipality of Lidlidda
+          </LocalizedText></p>
         </div>
       </PageBody>
     </>

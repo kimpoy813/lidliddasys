@@ -9,6 +9,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints, getResidentComplaintIds } from "@/lib/repository";
 import { barangayLabel, residentComplaints } from "@/lib/dataset";
 import { getSession } from "@/lib/session-server";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "My Complaints | BaraAction",
@@ -44,19 +46,19 @@ export default async function ResidentDashboardPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
-            My complaints
-          </h1>
+            <LocalizedText>My complaints
+          </LocalizedText></h1>
           <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-text-muted">
-            Follow the progress of each complaint and see what the barangay has
+            <LocalizedText>Follow the progress of each complaint and see what the barangay has
             done so far.
-          </p>
+          </LocalizedText></p>
         </div>
         <RefreshRecords />
         <Link href="/resident/file" className="shrink-0">
           <Button size="md">
             <FilePlus2 size={15} aria-hidden="true" />
-            File a complaint
-          </Button>
+            <LocalizedText>File a complaint
+          </LocalizedText></Button>
         </Link>
       </div>
 
@@ -69,15 +71,19 @@ export default async function ResidentDashboardPage() {
             </span>
             <div>
               <h2 className="text-[13px] font-semibold text-[var(--warning-700)]">
-                {needsYou.length === 1
-                  ? "One complaint needs your confirmation"
-                  : `${needsYou.length} complaints need your confirmation`}
+                <LocalizedText
+                  message={needsYou.length === 1
+                    ? "One complaint needs your confirmation"
+                    : "{count} complaints need your confirmation"}
+                  values={{ count: needsYou.length }}
+                />
               </h2>
               <p className="mt-1 text-[14px] leading-relaxed text-[var(--warning-700)]">
-                The barangay marked{" "}
-                {needsYou.length === 1 ? "a complaint" : "these complaints"} as
-                resolved. Confirm the fix, or reopen it if the problem is still
-                there.
+                <LocalizedText>
+                  {needsYou.length === 1
+                    ? "The barangay marked a complaint as resolved. Confirm the fix, or reopen it if the problem is still there."
+                    : "The barangay marked these complaints as resolved. Confirm the fixes, or reopen them if the problems are still there."}
+                </LocalizedText>
               </p>
               <ul className="mt-2 space-y-1">
                 {needsYou.map((c) => (
@@ -86,7 +92,7 @@ export default async function ResidentDashboardPage() {
                       href={`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${c.id}`)}`}
                       className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--warning-700)] hover:underline"
                     >
-                      {c.trackingNumber}: {c.title}
+                      {c.trackingNumber}<LocalizedText>: </LocalizedText>{c.title}
                       <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   </li>
@@ -101,32 +107,32 @@ export default async function ResidentDashboardPage() {
       <dl className="grid grid-cols-2 overflow-hidden rounded-lg border border-border-tint bg-tint-50 sm:grid-cols-4">
         <div className="border-b border-r border-border-tint px-4 py-3.5 sm:border-b-0">
           <dt className="text-[11px] font-medium leading-tight text-text-secondary">
-            Total filed
-          </dt>
+            <LocalizedText>Total filed
+          </LocalizedText></dt>
           <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {myComplaints.length}
           </dd>
         </div>
         <div className="border-b border-border-tint px-4 py-3.5 sm:border-b-0 sm:border-r">
           <dt className="text-[11px] font-medium leading-tight text-text-secondary">
-            Still open
-          </dt>
+            <LocalizedText>Still open
+          </LocalizedText></dt>
           <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {open.length}
           </dd>
         </div>
         <div className="border-r border-border-tint px-4 py-3.5">
           <dt className="text-[11px] font-medium leading-tight text-text-secondary">
-            In progress
-          </dt>
+            <LocalizedText>In progress
+          </LocalizedText></dt>
           <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {inProgress}
           </dd>
         </div>
         <div className="px-4 py-3.5">
           <dt className="text-[11px] font-medium leading-tight text-text-secondary">
-            Resolved
-          </dt>
+            <LocalizedText>Resolved
+          </LocalizedText></dt>
           <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
             {resolved}
           </dd>
@@ -140,22 +146,28 @@ export default async function ResidentDashboardPage() {
         <div className="rounded-lg border border-border-tint bg-surface px-4 py-3 shadow-xs">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[12px] font-medium text-text-muted">
-              Closed out
-            </p>
+              <LocalizedText>Closed out
+            </LocalizedText></p>
             <p className="tnum text-[12px] font-medium text-text-secondary">
-              {resolved} of {myComplaints.length}
+              {resolved} <LocalizedText>of </LocalizedText>{myComplaints.length}
             </p>
           </div>
           <div
             className="mt-2 h-1.5 overflow-hidden rounded-full bg-tint-100"
             role="img"
-            aria-label={`${resolved} of ${myComplaints.length} complaints resolved`}
+            aria-labelledby="resident-resolution-label"
           >
             <span
               className="block h-full rounded-full bg-[var(--success-600)] transition-[width] duration-700 ease-out"
               style={{ width: `${Math.round((resolved / myComplaints.length) * 100)}%` }}
             />
           </div>
+          <p id="resident-resolution-label" className="sr-only">
+            <LocalizedText
+              message="{resolved} of {total} complaints resolved"
+              values={{ resolved, total: myComplaints.length }}
+            />
+          </p>
         </div>
       )}
 
@@ -165,10 +177,13 @@ export default async function ResidentDashboardPage() {
             id="resident-records"
             className="text-[18px] font-semibold text-text-primary"
           >
-            Complaint records
-          </h2>
+            <LocalizedText>Complaint records
+          </LocalizedText></h2>
           <span className="tnum text-[13px] text-text-secondary">
-            {myComplaints.length} record{myComplaints.length === 1 ? "" : "s"}
+            <LocalizedText
+              message={myComplaints.length === 1 ? "{count} record" : "{count} records"}
+              values={{ count: myComplaints.length }}
+            />
           </span>
         </div>
 
@@ -176,13 +191,13 @@ export default async function ResidentDashboardPage() {
           <div className="rounded-lg border border-border-tint bg-tint-50 px-6 py-14 text-center">
             <EmptyTrayIllustration className="mx-auto w-full max-w-[170px]" />
             <p className="mt-3 text-[15px] font-semibold text-text-primary">
-              No complaints filed yet
-            </p>
+              <LocalizedText>No complaints filed yet
+            </LocalizedText></p>
             <p className="on-tint-muted mx-auto mt-1 max-w-sm text-[14px] leading-relaxed">
-              A filed complaint appears here with its current status. Open it to see the available case timeline.
-            </p>
+              <LocalizedText>A filed complaint appears here with its current status. Open it to see the available case timeline.
+            </LocalizedText></p>
             <Link href="/resident/file" className="mt-5 inline-block">
-              <Button>File your first complaint</Button>
+              <Button><LocalizedText>File your first complaint</LocalizedText></Button>
             </Link>
           </div>
         ) : (
@@ -192,12 +207,12 @@ export default async function ResidentDashboardPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Tracking number</th>
-                    <th>Complaint</th>
-                    <th>Filed</th>
-                    <th>Status</th>
-                    <th>Latest update</th>
-                    <th className="text-right">Actions</th>
+                    <th><LocalizedText>Tracking number</LocalizedText></th>
+                    <th><LocalizedText>Complaint</LocalizedText></th>
+                    <th><LocalizedText>Filed</LocalizedText></th>
+                    <th><LocalizedText>Status</LocalizedText></th>
+                    <th><LocalizedText>Latest update</LocalizedText></th>
+                    <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -222,7 +237,7 @@ export default async function ResidentDashboardPage() {
                             {c.title}
                           </Link>
                           <span className="text-[13px] text-text-muted">
-                            {barangayLabel(barangays, c.barangayId)} · {c.category}
+                            {barangayLabel(barangays, c.barangayId)} <LocalizedText>· </LocalizedText>{c.category}
                           </span>
                         </td>
                         <td className="tnum whitespace-nowrap text-text-secondary">
@@ -233,7 +248,7 @@ export default async function ResidentDashboardPage() {
                         </td>
                         <td className="max-w-[260px]">
                           <span className="block truncate text-text-secondary">
-                            {latest?.title ?? "No updates yet"}
+                            {latest?.title ?? <LocalizedText>No updates yet</LocalizedText>}
                           </span>
                           <span className="tnum text-[13px] text-text-muted">
                             {c.updatedAt}
@@ -278,17 +293,17 @@ export default async function ResidentDashboardPage() {
                       {c.title}
                     </h3>
                     <p className="tnum mt-1 text-[13px] text-text-secondary">
-                      {barangayLabel(barangays, c.barangayId)} · Filed {c.dateFiled}
+                      {barangayLabel(barangays, c.barangayId)} <LocalizedText>· Filed </LocalizedText>{c.dateFiled}
                     </p>
                     <p className="mt-2 text-[14px] text-text-secondary">
-                      {latest?.title ?? "No updates yet"}
+                      {latest?.title ?? <LocalizedText>No updates yet</LocalizedText>}
                     </p>
                     <Link
                       href={`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${c.id}`)}`}
                       className="mt-3 inline-flex min-h-11 items-center gap-1 text-[14px] font-medium text-brand-blue hover:underline"
                     >
-                      View details
-                      <ArrowRight size={14} aria-hidden="true" />
+                      <LocalizedText>View details
+                      </LocalizedText><ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   </li>
                 );
@@ -300,23 +315,23 @@ export default async function ResidentDashboardPage() {
 
       <section className="rounded-lg border border-border bg-surface px-4 py-3.5 shadow-xs">
         <h2 className="text-[15px] font-semibold text-text-primary">
-          Need assistance?
-        </h2>
+          <LocalizedText>Need assistance?
+        </LocalizedText></h2>
         <p className="mt-1 text-[15px] leading-relaxed text-text-secondary">
-          Older or walk-in complaints may not appear here if they are not linked to your account. Try the{" "}
+          <LocalizedText>Older or walk-in complaints may not appear here if they are not linked to your account. Try the</LocalizedText>{" "}
           <Link href="/track" className="font-medium text-brand-blue underline underline-offset-4">
-            public tracker
-          </Link>{" "}
-          for a limited summary when tracking is enabled for that record. A missing result does not confirm that no complaint exists. Contact your barangay office or the
-          Municipal Office at{" "}
+            <LocalizedText>public tracker
+          </LocalizedText></Link>{" "}
+          <LocalizedText>for a limited summary when tracking is enabled for that record. A missing result does not confirm that no complaint exists. Contact your barangay office or the
+          Municipal Office at</LocalizedText>{" "}
           <a
             href="tel:+63776330100"
             className="tnum font-semibold text-brand-blue underline underline-offset-4"
           >
-            (077) 633-0100
-          </a>{" "}
-          during office hours, Monday to Friday, 8:00 AM to 5:00 PM.
-        </p>
+            <LocalizedText>(077) 633-0100
+          </LocalizedText></a>{" "}
+          <LocalizedText>during office hours, Monday to Friday, 8:00 AM to 5:00 PM.
+        </LocalizedText></p>
       </section>
     </div>
   );

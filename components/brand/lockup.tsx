@@ -1,4 +1,6 @@
 import { BaraActionMark } from "./mark";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 interface LockupProps {
   variant?: "light" | "dark";
@@ -30,16 +32,16 @@ export function BrandLockup({
             size === "lg" ? "text-[22px]" : size === "md" ? "text-[18px]" : "text-[15px]"
           } ${isLight ? "text-white" : "text-brand-navy"}`}
         >
-          BaraAction
-        </div>
+          <LocalizedText>BaraAction
+        </LocalizedText></div>
         {showSubtitle && (
           <div
             className={`${
               size === "lg" ? "text-[12.5px]" : "text-[11px]"
             } ${isLight ? "text-white/70" : "text-text-secondary"}`}
           >
-            Community Complaint Handling System
-          </div>
+            <LocalizedText>Community Complaint Handling System
+          </LocalizedText></div>
         )}
         {showMunicipality && (
           <div
@@ -47,8 +49,8 @@ export function BrandLockup({
               isLight ? "text-white/55" : "text-text-muted"
             }`}
           >
-            Municipality of Lidlidda, Ilocos Sur
-          </div>
+            <LocalizedText>Municipality of Lidlidda, Ilocos Sur
+          </LocalizedText></div>
         )}
       </div>
     </div>

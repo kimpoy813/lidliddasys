@@ -8,6 +8,8 @@ import { IconRow } from "@/components/ui/page";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { AddBarangayButton } from "@/components/admin/add-barangay";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Participating Barangays | BaraAction",
@@ -38,14 +40,14 @@ export default async function BarangaysPage() {
           <table className="data-table">
             <thead>
               <tr>
-                <th>Barangay</th>
-                <th>District</th>
-                <th>Barangay Captain</th>
-                <th>Contact</th>
-                <th className="text-right">Population</th>
-                <th className="text-right">Complaints</th>
-                <th>Status</th>
-                <th className="text-right">Actions</th>
+                <th><LocalizedText>Barangay</LocalizedText></th>
+                <th><LocalizedText>District</LocalizedText></th>
+                <th><LocalizedText>Barangay Captain</LocalizedText></th>
+                <th><LocalizedText>Contact</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Population</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Complaints</LocalizedText></th>
+                <th><LocalizedText>Status</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
             <tbody>
@@ -69,8 +71,8 @@ export default async function BarangaysPage() {
                     <td>
                       <span className="inline-flex items-center gap-1.5 text-[13px] text-brand-green">
                         <CheckCircle2 size={14} aria-hidden="true" />
-                        Active
-                      </span>
+                        <LocalizedText>Active
+                      </LocalizedText></span>
                     </td>
                     <td className="text-right">
                       <RowActions>
@@ -95,8 +97,8 @@ export default async function BarangaysPage() {
         </div>
         <div className="px-5 py-3.5 border-t border-border">
           <p className="text-[13px] text-text-muted">
-            <span className="tnum font-medium text-text-secondary">{barangays.length}</span> participating
-            barangays · Total population:{" "}
+            <span className="tnum font-medium text-text-secondary">{barangays.length}</span> <LocalizedText>participating
+            barangays · Total population:</LocalizedText>{" "}
             <span className="tnum">{barangays.reduce((s, b) => s + b.population, 0).toLocaleString()}</span>
           </p>
         </div>
@@ -105,10 +107,10 @@ export default async function BarangaysPage() {
       <div className="grid md:grid-cols-3 gap-5">
         {barangays.slice(0, 3).map((b) => (
           <div key={b.id} className="rounded-lg border border-border-tint bg-tint-50 p-5">
-            <h2 className="text-[15px] font-semibold text-text-primary">Barangay {b.name}</h2>
+            <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Barangay </LocalizedText>{b.name}</h2>
             <dl className="mt-3 space-y-2.5 text-[13px]">
               <div>
-                <dt className="sr-only">Address</dt>
+                <dt className="sr-only"><LocalizedText>Address</LocalizedText></dt>
                 <dd>
                   <IconRow icon={<MapPin size={14} aria-hidden="true" className="text-text-muted" />}>
                     <span className="on-tint-secondary text-text-secondary">{b.address}</span>
@@ -116,7 +118,7 @@ export default async function BarangaysPage() {
                 </dd>
               </div>
               <div>
-                <dt className="sr-only">Barangay captain</dt>
+                <dt className="sr-only"><LocalizedText>Barangay captain</LocalizedText></dt>
                 <dd>
                   <IconRow icon={<Users size={14} aria-hidden="true" className="text-text-muted" />}>
                     <span className="on-tint-secondary text-text-secondary">{b.captain}</span>
@@ -124,7 +126,7 @@ export default async function BarangaysPage() {
                 </dd>
               </div>
               <div>
-                <dt className="sr-only">Contact number</dt>
+                <dt className="sr-only"><LocalizedText>Contact number</LocalizedText></dt>
                 <dd>
                   <IconRow icon={<Phone size={14} aria-hidden="true" className="text-text-muted" />}>
                     <span className="on-tint-secondary tnum text-text-secondary">{b.contact}</span>
@@ -136,8 +138,8 @@ export default async function BarangaysPage() {
               href="/admin/complaints"
               className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
             >
-              View complaint records
-            </Link>
+              <LocalizedText>View complaint records
+            </LocalizedText></Link>
           </div>
         ))}
       </div>

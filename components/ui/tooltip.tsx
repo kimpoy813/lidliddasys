@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "@/components/i18n/language-provider";
 
 /** The control retains its accessible name; the visual hint is decorative. */
 export function Tooltip({ label, side = "top", children }: {
@@ -9,6 +10,8 @@ export function Tooltip({ label, side = "top", children }: {
   side?: "top" | "end" | "bottom" | "bottom-start" | "bottom-end";
   children: React.ReactNode;
 }) {
+  const t = useTranslation();
+  const translatedLabel = t(label);
   const anchor = useRef<HTMLSpanElement>(null);
   const bubble = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
@@ -64,7 +67,7 @@ export function Tooltip({ label, side = "top", children }: {
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
-  }, [open, side, label]);
+  }, [open, side, translatedLabel]);
 
   return <span ref={anchor} className="tip"
     onPointerEnter={(event) => { if (event.pointerType !== "touch") show(); }}
@@ -73,6 +76,6 @@ export function Tooltip({ label, side = "top", children }: {
     onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
     {children}
     {open && createPortal(<span ref={bubble} className="tip-floating" aria-hidden="true"
-      style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? "visible" : "hidden" }}>{label}</span>, document.body)}
+      style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? "visible" : "hidden" }}>{translatedLabel}</span>, document.body)}
   </span>;
 }

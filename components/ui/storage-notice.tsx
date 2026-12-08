@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/language-provider";
 /**
  * Storage notice.
  *
@@ -45,10 +46,10 @@ export function StorageNotice({
         <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger-600)]" />
       </span>
       <p>
-        <span className="font-semibold">Storage is not configured.</span> This
-        deployment cannot save records. Set <code className="font-mono text-[11.5px]">DATABASE_URL</code>{" "}
-        before accepting complaints.
-      </p>
+        <span className="font-semibold"><LocalizedText>Storage is not configured.</LocalizedText></span> <LocalizedText>This
+        deployment cannot save records. Set </LocalizedText><code className="font-mono text-[11.5px]">DATABASE_URL</code>{" "}
+        <LocalizedText>before accepting complaints.
+      </LocalizedText></p>
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { Input, Label, Select } from "@/components/ui/field";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Barangay, User } from "@/lib/types";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Resident profile editor.
@@ -69,15 +71,15 @@ export function ProfileForm({
       noValidate
     >
       <div className="border-b border-border px-5 py-4">
-        <h2 className="text-[15px] font-semibold text-text-primary">Personal information</h2>
+        <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Personal information</LocalizedText></h2>
         <p className="mt-0.5 text-[12.5px] text-text-muted">
-          These details are used when the barangay office contacts you.
-        </p>
+          <LocalizedText>These details are used when the barangay office contacts you.
+        </LocalizedText></p>
       </div>
       <div className="p-5">
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="profile-first">First name</Label>
+          <Label htmlFor="profile-first"><LocalizedText>First name</LocalizedText></Label>
           <Input
             id="profile-first"
             name="firstName"
@@ -85,7 +87,7 @@ export function ProfileForm({
           />
         </div>
         <div>
-          <Label htmlFor="profile-last">Last name</Label>
+          <Label htmlFor="profile-last"><LocalizedText>Last name</LocalizedText></Label>
           <Input
             id="profile-last"
             name="lastName"
@@ -93,7 +95,7 @@ export function ProfileForm({
           />
         </div>
         <div>
-          <Label htmlFor="profile-email">Email address</Label>
+          <Label htmlFor="profile-email"><LocalizedText>Email address</LocalizedText></Label>
           <Input
             id="profile-email"
             name="email"
@@ -102,7 +104,7 @@ export function ProfileForm({
           />
         </div>
         <div>
-          <Label htmlFor="profile-contact">Mobile number</Label>
+          <Label htmlFor="profile-contact"><LocalizedText>Mobile number</LocalizedText></Label>
           <Input
             id="profile-contact"
             name="contact"
@@ -115,14 +117,14 @@ export function ProfileForm({
           />
         </div>
         <div>
-          <Label htmlFor="profile-barangay">Barangay</Label>
+          <Label htmlFor="profile-barangay"><LocalizedText>Barangay</LocalizedText></Label>
           <Select
             id="profile-barangay"
             name="barangayId"
             defaultValue={user.barangayId ?? ""}
             disabled={user.role !== "resident"}
           >
-            <option value="">Not set</option>
+            <option value="" data-localize-option="true">Not set</option>
             {barangays.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -131,7 +133,7 @@ export function ProfileForm({
           </Select>
         </div>
         <div>
-          <Label htmlFor="profile-address">Home address</Label>
+          <Label htmlFor="profile-address"><LocalizedText>Home address</LocalizedText></Label>
           <Input
             id="profile-address"
             name="address"
@@ -142,15 +144,15 @@ export function ProfileForm({
         </div>
       </div>
       <p className="mt-3 text-[12.5px] text-text-muted">
-        Your name, contact number, address and barangay are filled in
+        <LocalizedText>Your name, contact number, address and barangay are filled in
         automatically when you file a complaint, so you do not have to type them
         again. Keep them current.
-      </p>
+      </LocalizedText></p>
       </div>
       <div className="flex items-center justify-end gap-3 border-t border-border px-5 py-4">
         {error && (
           <span role="alert" className="mr-auto text-[12.5px] text-[var(--danger-700)]">
-            {error}
+            <LocalizedText>{error}</LocalizedText>
           </span>
         )}
         <span
@@ -158,9 +160,9 @@ export function ProfileForm({
           role="status"
           aria-live="polite"
         >
-          {saved ? "Profile saved." : "\u00A0"}
+          {saved ? <LocalizedText>Profile saved.</LocalizedText> : "\u00A0"}
         </span>
-        <Button type="submit" size="sm">Save Changes</Button>
+        <Button type="submit" size="sm"><LocalizedText>Save Changes</LocalizedText></Button>
       </div>
     </form>
   );

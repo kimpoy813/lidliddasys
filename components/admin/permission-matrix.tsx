@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { CAPABILITIES, ROLE_LABELS, type PermissionRow } from "@/lib/capabilities";
 import type { Role } from "@/lib/types";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 /**
  * The access permission matrix (spec §8).
@@ -23,6 +25,7 @@ import type { Role } from "@/lib/types";
 export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useTranslation();
   const [rows, setRows] = useState(initial);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -65,7 +68,7 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
     <div className="space-y-4">
       {error && (
         <p role="alert" className="border-l-2 border-l-danger-600 bg-danger-50 px-3 py-2 text-[14px] text-danger-700">
-          {error}
+          <LocalizedText>{error}</LocalizedText>
         </p>
       )}
 
@@ -73,20 +76,20 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
       <div className="hidden overflow-x-auto border border-border bg-surface lg:block">
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">
-            Which role may perform each action
-          </caption>
+            <LocalizedText>Which role may perform each action
+          </LocalizedText></caption>
           <thead>
             <tr className="border-b border-border bg-[#F9FAFB]">
               <th scope="col" className="px-4 py-2.5 text-[12.5px] font-semibold text-text-secondary">
-                Action
-              </th>
+                <LocalizedText>Action
+              </LocalizedText></th>
               {roles.map((role) => (
                 <th
                   key={role}
                   scope="col"
                   className="px-4 py-2.5 text-center text-[12.5px] font-semibold text-text-secondary"
                 >
-                  {ROLE_LABELS[role]}
+                  <LocalizedText>{ROLE_LABELS[role]}</LocalizedText>
                 </th>
               ))}
             </tr>
@@ -95,9 +98,9 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
             {CAPABILITIES.map((capability) => (
               <tr key={capability.key} className="border-b border-border last:border-0">
                 <th scope="row" className="px-4 py-3 text-left align-top font-normal">
-                  <p className="text-[14px] font-semibold text-text-primary">{capability.label}</p>
+                  <p className="text-[14px] font-semibold text-text-primary"><LocalizedText>{capability.label}</LocalizedText></p>
                   <p className="mt-0.5 max-w-[46ch] text-[13px] leading-relaxed text-text-muted">
-                    {capability.description}
+                    <LocalizedText>{capability.description}</LocalizedText>
                   </p>
                 </th>
                 {roles.map((role) => {
@@ -106,9 +109,9 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
                   if (!applies) {
                     return (
                       <td key={role} className="px-4 py-3 text-center align-top">
-                        <span className="text-[14px] text-text-faint" aria-label="Not applicable">
-                          —
-                        </span>
+                        <span className="text-[14px] text-text-faint" aria-label={t("Not applicable")}>
+                          <LocalizedText>—
+                        </LocalizedText></span>
                       </td>
                     );
                   }
@@ -124,7 +127,7 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
                           className="h-4 w-4 accent-[var(--accent-600)]"
                         />
                         <span className="text-[12px] text-text-muted">
-                          {pending === key ? "Saving…" : allowed ? "Allowed" : "No"}
+                          <LocalizedText>{pending === key ? "Saving…" : allowed ? "Allowed" : "No"}</LocalizedText>
                         </span>
                       </label>
                     </td>
@@ -141,9 +144,9 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
       <ul className="space-y-3 lg:hidden">
         {CAPABILITIES.map((capability) => (
           <li key={capability.key} className="border border-border bg-surface p-3.5">
-            <p className="text-[14px] font-semibold text-text-primary">{capability.label}</p>
+            <p className="text-[14px] font-semibold text-text-primary"><LocalizedText>{capability.label}</LocalizedText></p>
             <p className="mt-0.5 text-[13px] leading-relaxed text-text-muted">
-              {capability.description}
+              <LocalizedText>{capability.description}</LocalizedText>
             </p>
             <div className="mt-2.5 space-y-2">
               {roles.map((role) => {
@@ -155,10 +158,10 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
                     key={role}
                     className="flex min-h-10 cursor-pointer items-center justify-between gap-3 border border-border-strong px-3"
                   >
-                    <span className="text-[13.5px] text-text-primary">{ROLE_LABELS[role]}</span>
+                    <span className="text-[13.5px] text-text-primary"><LocalizedText>{ROLE_LABELS[role]}</LocalizedText></span>
                     <span className="flex items-center gap-2">
                       <span className="text-[12.5px] text-text-muted">
-                        {pending === key ? "Saving…" : allowed ? "Allowed" : "No"}
+                        <LocalizedText>{pending === key ? "Saving…" : allowed ? "Allowed" : "No"}</LocalizedText>
                       </span>
                       <input
                         type="checkbox"
@@ -178,10 +181,10 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
 
       <div className="border border-border bg-[#F9FAFB] px-4 py-3">
         <p className="text-[14px] leading-relaxed text-text-secondary">
-          A dash is not &ldquo;denied&rdquo; — it is a combination the system does
+          <LocalizedText>A dash is not &ldquo;denied&rdquo; — it is a combination the system does
           not have. The three roles are fixed: there is no fourth role to create,
           no department to route to, and no officer to assign a case to.
-        </p>
+        </LocalizedText></p>
       </div>
 
       <Button
@@ -191,8 +194,8 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
         onClick={() => router.refresh()}
         className="text-text-secondary"
       >
-        Refresh
-      </Button>
+        <LocalizedText>Refresh
+      </LocalizedText></Button>
     </div>
   );
 }

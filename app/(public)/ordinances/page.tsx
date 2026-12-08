@@ -6,6 +6,8 @@ import { OrdinanceReferenceNote } from "@/components/ordinance/ordinance-referen
 import { OrdinanceStatusBadge } from "@/components/ordinance/ordinance-card";
 import { getBarangays, getOrdinances } from "@/lib/repository";
 import { formatFine } from "@/lib/ordinances";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Ordinances and Penalties | BaraAction",
@@ -49,11 +51,11 @@ export default async function OrdinancesPage() {
               <span className="tnum text-[20px] font-semibold text-text-primary">
                 {live.length}
               </span>{" "}
-              in force or approved
-            </span>
+              <LocalizedText>in force or approved
+            </LocalizedText></span>
             <span>
-              {municipal.length} municipal · {barangayLaws.length} barangay
-            </span>
+              {municipal.length} <LocalizedText>municipal · </LocalizedText>{barangayLaws.length} <LocalizedText>barangay
+            </LocalizedText></span>
           </div>
         }
       />
@@ -66,30 +68,30 @@ export default async function OrdinancesPage() {
         */}
         <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
           <div className="bg-surface px-4 py-4">
-            <p className="text-[12px] font-medium text-text-muted">Barangay ordinance cap</p>
-            <p className="figure mt-1.5 text-[20px] text-text-primary">₱1,000</p>
+            <p className="text-[12px] font-medium text-text-muted"><LocalizedText>Barangay ordinance cap</LocalizedText></p>
+            <p className="figure mt-1.5 text-[20px] text-text-primary"><LocalizedText>₱1,000</LocalizedText></p>
             <p className="mt-1 text-[12px] leading-snug text-text-muted">
-              RA 7160 §391(a)(14), plus not more than 30 days
-            </p>
+              <LocalizedText>RA 7160 §391(a)(14), plus not more than 30 days
+            </LocalizedText></p>
           </div>
           <div className="bg-surface px-4 py-4">
-            <p className="text-[12px] font-medium text-text-muted">Municipal ordinance cap</p>
-            <p className="figure mt-1.5 text-[20px] text-text-primary">₱2,500</p>
+            <p className="text-[12px] font-medium text-text-muted"><LocalizedText>Municipal ordinance cap</LocalizedText></p>
+            <p className="figure mt-1.5 text-[20px] text-text-primary"><LocalizedText>₱2,500</LocalizedText></p>
             <p className="mt-1 text-[12px] leading-snug text-text-muted">
-              RA 7160 §447(a)(1)(iii), or up to six months, or both
-            </p>
+              <LocalizedText>RA 7160 §447(a)(1)(iii), or up to six months, or both
+            </LocalizedText></p>
           </div>
           <div className="bg-surface px-4 py-4">
-            <p className="text-[12px] font-medium text-text-muted">Barangays with their own ordinances on file</p>
+            <p className="text-[12px] font-medium text-text-muted"><LocalizedText>Barangays with their own ordinances on file</LocalizedText></p>
             <p className="figure mt-1.5 text-[20px] text-text-primary">
               {covering.size}
               <span className="ml-1 text-[13px] font-medium text-text-muted">
-                of {barangays.filter((b) => b.active).length}
+                <LocalizedText>of </LocalizedText>{barangays.filter((b) => b.active).length}
               </span>
             </p>
             <p className="mt-1 text-[12px] leading-snug text-text-muted">
-              Municipal ordinances apply everywhere
-            </p>
+              <LocalizedText>Municipal ordinances apply everywhere
+            </LocalizedText></p>
           </div>
         </div>
 
@@ -97,7 +99,7 @@ export default async function OrdinancesPage() {
           <SectionHead
             eyebrow="Directory"
             title="What applies in your barangay"
-            action={<ArrowLink href="/how-to-file#categories">Complaint categories</ArrowLink>}
+            action={<ArrowLink href="/how-to-file#categories"><LocalizedText>Complaint categories</LocalizedText></ArrowLink>}
           />
           <div className="mt-6">
             <OrdinanceDirectory ordinances={ordinances} barangays={barangays} />
@@ -150,31 +152,31 @@ export default async function OrdinancesPage() {
         <section className="mt-12 grid gap-5 lg:grid-cols-[1.4fr_1fr]" aria-labelledby="ordinance-limits">
           <div className="rounded-lg border border-border-tint bg-tint-50 p-5 sm:p-6">
             <h2 id="ordinance-limits" className="text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
-              If you are told to pay a fine
-            </h2>
+              <LocalizedText>If you are told to pay a fine
+            </LocalizedText></h2>
             <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
-              Nothing here can demand more than{" "}
+              <LocalizedText>Nothing here can demand more than</LocalizedText>{" "}
               <span className="tnum font-medium text-text-primary">
                 {formatFine(highestMunicipal)}
               </span>{" "}
-              for a municipal ordinance or{" "}
-              <span className="tnum font-medium text-text-primary">₱1,000</span>{" "}
-              for a barangay one. Above that, ask for the certified copy.
-            </p>
+              <LocalizedText>for a municipal ordinance or</LocalizedText>{" "}
+              <span className="tnum font-medium text-text-primary"><LocalizedText>₱1,000</LocalizedText></span>{" "}
+              <LocalizedText>for a barangay one. Above that, ask for the certified copy.
+            </LocalizedText></p>
             <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
-              Pay the treasurer and keep the receipt. A tanod may cite you, but
+              <LocalizedText>Pay the treasurer and keep the receipt. A tanod may cite you, but
               may not take cash or detain you. Only a court imposes imprisonment.
-            </p>
+            </LocalizedText></p>
             <Link
               href="/help"
               className="mt-4 inline-flex text-[13px] font-medium text-brand-blue hover:underline"
             >
-              Where to raise a concern about enforcement
-            </Link>
+              <LocalizedText>Where to raise a concern about enforcement
+            </LocalizedText></Link>
           </div>
 
           <div className="rounded-lg border border-border bg-surface p-5 shadow-xs">
-            <h2 className="text-[15px] font-semibold text-text-primary">Statuses in this directory</h2>
+            <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Statuses in this directory</LocalizedText></h2>
             <dl className="mt-3.5 space-y-3 text-[13px]">
               {[
                 { status: "In force" as const, text: "Can be cited today." },

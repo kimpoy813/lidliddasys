@@ -7,6 +7,8 @@ import { FilterBar } from "@/components/admin/filter-bar";
 import { RowActions } from "@/components/admin/row-actions";
 import { RowActionButton } from "@/components/admin/row-action-button";
 import type { AuditEntry } from "@/lib/types";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Audit trail, made filterable.
@@ -67,12 +69,12 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-semibold text-text-primary">Audit trail</p>
+        <p className="text-[13px] font-semibold text-text-primary"><LocalizedText>Audit trail</LocalizedText></p>
         <a href="/api/export/audit" download>
           <Button variant="secondary" size="sm">
             <Download size={15} aria-hidden="true" />
-            Export CSV
-          </Button>
+            <LocalizedText>Export CSV
+          </LocalizedText></Button>
         </a>
       </div>
 
@@ -122,14 +124,14 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
           <table className="data-table">
             <thead>
               <tr>
-                <th>Timestamp</th>
-                <th>User</th>
-                <th>Role</th>
-                <th>Action</th>
-                <th>Target Record</th>
-                <th>IP Address</th>
-                <th>Details</th>
-                <th className="text-right">Actions</th>
+                <th><LocalizedText>Timestamp</LocalizedText></th>
+                <th><LocalizedText>User</LocalizedText></th>
+                <th><LocalizedText>Role</LocalizedText></th>
+                <th><LocalizedText>Action</LocalizedText></th>
+                <th><LocalizedText>Target Record</LocalizedText></th>
+                <th><LocalizedText>IP Address</LocalizedText></th>
+                <th><LocalizedText>Details</LocalizedText></th>
+                <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
             <tbody className="settle-group">
@@ -142,22 +144,22 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
                           <Inbox size={17} aria-hidden="true" />
                         </span>
                         <p className="mt-3 text-[13.5px] font-medium text-text-primary">
-                          No audit entries yet
-                        </p>
+                          <LocalizedText>No audit entries yet
+                        </LocalizedText></p>
                         <p className="mx-auto mt-1 max-w-[46ch] text-[12.5px] leading-relaxed text-text-muted">
-                          Selected actions, including status changes, hearings, and
+                          <LocalizedText>Selected actions, including status changes, hearings, and
                           successful case-access verifications, are recorded here.
                           Not every system action is logged.
-                        </p>
+                        </LocalizedText></p>
                       </>
                     ) : (
                       <>
                         <p className="text-[13.5px] font-medium text-text-primary">
-                          No entry matches these filters
-                        </p>
+                          <LocalizedText>No entry matches these filters
+                        </LocalizedText></p>
                         <p className="mt-1 text-[12.5px] text-text-muted">
-                          Try a different search term, role, or action.
-                        </p>
+                          <LocalizedText>Try a different search term, role, or action.
+                        </LocalizedText></p>
                       </>
                     )}
                   </td>
@@ -205,14 +207,14 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
             aria-hidden="true"
           />
           <p className="text-[13px] text-text-muted">
-            Showing{" "}
+            <LocalizedText>Showing</LocalizedText>{" "}
             <span className="tnum font-medium text-text-secondary">
               {filtered.length}
             </span>{" "}
-            of <span className="tnum">{entries.length}</span> most recent entries.
+            <LocalizedText>of </LocalizedText><span className="tnum">{entries.length}</span> <LocalizedText>most recent entries.
             Audit records are retained in accordance with records management
             policies.
-          </p>
+          </LocalizedText></p>
         </div>
       </div>
     </>

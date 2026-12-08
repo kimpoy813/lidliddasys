@@ -23,6 +23,8 @@ import { ComplaintActions } from "@/components/complaint/complaint-actions";
 import { DeleteComplaint } from "@/components/admin/delete-complaint";
 import { currentSessionHash, getSession } from "@/lib/session-server";
 import { hasGrant } from "@/lib/complaint-access";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
@@ -51,9 +53,9 @@ function Section({
 }) {
   return (
     <section className="px-5 py-5">
-      <h2 className="text-[15px] font-semibold leading-snug text-text-primary">{title}</h2>
+      <h2 className="text-[15px] font-semibold leading-snug text-text-primary"><LocalizedText>{title}</LocalizedText></h2>
       {description && (
-        <p className="mt-0.5 text-[14px] leading-relaxed text-text-muted">{description}</p>
+        <p className="mt-0.5 text-[14px] leading-relaxed text-text-muted"><LocalizedText>{description}</LocalizedText></p>
       )}
       <div className="mt-3.5">{children}</div>
     </section>
@@ -64,7 +66,7 @@ function Field({ label, value, mono }: { label: string; value: React.ReactNode; 
   return (
     <div className="min-w-0">
       <dt className="text-[12.5px] font-medium leading-snug text-text-muted">
-        {label}
+        <LocalizedText>{label}</LocalizedText>
       </dt>
       <dd
         className={`mt-1 text-[14px] leading-relaxed text-text-primary [overflow-wrap:anywhere] ${
@@ -160,8 +162,8 @@ export default async function ComplaintDetailsPage({
         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
-        Back to complaint records
-      </Link>
+        <LocalizedText>Back to complaint records
+      </LocalizedText></Link>
 
       {/*
         Case header, read in the order a person needs it: what case this is, what
@@ -180,8 +182,8 @@ export default async function ComplaintDetailsPage({
             {complaint.priority === "Urgent" && (
               <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3F2] px-2 py-[3px] text-[12.5px] font-medium text-brand-red">
                 <AlertTriangle size={12} aria-hidden="true" />
-                Urgent
-              </span>
+                <LocalizedText>Urgent
+              </LocalizedText></span>
             )}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -199,24 +201,24 @@ export default async function ComplaintDetailsPage({
               <Link href={`/print/complaint?id=${complaint.id}`}>
                 <Button variant="secondary" size="sm">
                   <Printer size={14} aria-hidden="true" />
-                  Print record
-                </Button>
+                  <LocalizedText>Print record
+                </LocalizedText></Button>
               </Link>
             </div>
           </div>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-text-secondary">
             <span className="inline-flex items-center gap-1.5">
               <Calendar size={14} className="text-text-muted" aria-hidden="true" />
-              Filed <span className="tnum">{complaint.dateFiled}</span>
+              <LocalizedText>Filed </LocalizedText><span className="tnum">{complaint.dateFiled}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <MapPin size={14} className="text-text-muted" aria-hidden="true" />
-              Barangay {barangay?.name}
+              <LocalizedText>Barangay </LocalizedText>{barangay?.name}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <FileText size={14} className="text-text-muted" aria-hidden="true" />
-              {complaint.channel} submission
-            </span>
+              <LocalizedText>{complaint.channel}</LocalizedText> <LocalizedText>submission
+            </LocalizedText></span>
           </div>
         </div>
       </div>
@@ -237,7 +239,10 @@ export default async function ComplaintDetailsPage({
                 three-way split left the address wrapping under a column sized
                 for a number. */}
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-[1.1fr_0.8fr_1.4fr]">
-              <Field label="Name" value={complaint.isAnonymous ? "Anonymous" : complaint.complainantName} />
+              <Field
+                label="Name"
+                value={complaint.isAnonymous ? <LocalizedText>Anonymous</LocalizedText> : complaint.complainantName}
+              />
               <Field label="Contact" value={complaint.complainantContact} mono />
               <Field label="Address" value={complaint.complainantAddress} />
             </dl>
@@ -297,8 +302,8 @@ export default async function ComplaintDetailsPage({
           <Section title="Documented actions" description="Work recorded against this complaint">
             {complaint.actions.length === 0 ? (
               <p className="text-[14px] text-text-muted">
-                No actions have been documented yet.
-              </p>
+                <LocalizedText>No actions have been documented yet.
+              </LocalizedText></p>
             ) : (
               <ul className="space-y-4">
                 {complaint.actions.map((action) => (
@@ -312,12 +317,12 @@ export default async function ComplaintDetailsPage({
                       </p>
                       <p className="mt-1 text-[13px] text-text-muted">
                         <span className="font-medium text-text-secondary">{action.personnel}</span>
-                        <span className="mx-1.5">·</span>
+                        <span className="mx-1.5"><LocalizedText>·</LocalizedText></span>
                         <span className="tnum">{action.date}</span>
                       </p>
                       {action.remarks && (
                         <p className="mt-1 text-[13px] text-text-secondary">
-                          Remarks: {action.remarks}
+                          <LocalizedText>Remarks: </LocalizedText>{action.remarks}
                         </p>
                       )}
                     </div>
@@ -333,7 +338,7 @@ export default async function ComplaintDetailsPage({
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={17} className="text-brand-green" aria-hidden="true" />
                   <p className="text-[14px] font-semibold text-brand-green">
-                    Resolved on <span className="tnum">{complaint.resolutionDate}</span>
+                    <LocalizedText>Resolved on </LocalizedText><span className="tnum">{complaint.resolutionDate}</span>
                   </p>
                 </div>
                 <p className="mt-2 text-[14px] leading-relaxed text-[#067647]">
@@ -345,8 +350,8 @@ export default async function ComplaintDetailsPage({
                 <div className="flex items-center gap-2">
                   <AlertTriangle size={17} className="text-brand-red" aria-hidden="true" />
                   <p className="text-[14px] font-semibold text-brand-red">
-                    Complaint rejected
-                  </p>
+                    <LocalizedText>Complaint rejected
+                  </LocalizedText></p>
                 </div>
                 <p className="mt-2 text-[14px] leading-relaxed text-[#912018]">
                   {complaint.rejectionReason}
@@ -354,9 +359,9 @@ export default async function ComplaintDetailsPage({
               </div>
             ) : (
               <p className="text-[14px] text-text-muted">
-                This complaint has not been resolved yet. Resolution details will
+                <LocalizedText>This complaint has not been resolved yet. Resolution details will
                 appear here once documented.
-              </p>
+              </LocalizedText></p>
             )}
           </Section>
         </div>
@@ -380,8 +385,8 @@ export default async function ComplaintDetailsPage({
           */}
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              Case information
-            </h2>
+              <LocalizedText>Case information
+            </LocalizedText></h2>
             <dl className="mt-3.5 space-y-4 px-5 pb-4">
               <Field label="Current status" value={<StatusBadge status={complaint.status} />} />
               <Field label="Category" value={complaint.category} />
@@ -392,19 +397,21 @@ export default async function ComplaintDetailsPage({
                   complaint.priority === "Urgent" ? (
                     <span className="inline-flex items-center gap-1.5 font-semibold text-brand-red">
                       <AlertTriangle size={14} aria-hidden="true" />
-                      Urgent
-                    </span>
+                      <LocalizedText>Urgent
+                    </LocalizedText></span>
                   ) : (
-                    "Normal"
+                    <LocalizedText>Normal</LocalizedText>
                   )
                 }
               />
               <Field
                 label="Case stage"
                 value={
-                  ["Resolved", "Closed", "Rejected"].includes(complaint.status)
-                    ? "Closed"
-                    : "Open"
+                  ["Resolved", "Closed", "Rejected"].includes(complaint.status) ? (
+                    <LocalizedText>Closed</LocalizedText>
+                  ) : (
+                    <LocalizedText>Open</LocalizedText>
+                  )
                 }
               />
               <Field label="Barangay" value={barangay?.name} />
@@ -413,8 +420,8 @@ export default async function ComplaintDetailsPage({
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              Important dates
-            </h2>
+              <LocalizedText>Important dates
+            </LocalizedText></h2>
             <dl className="mt-3.5 space-y-3.5 px-5 pb-4">
               <Field label="Date filed" value={complaint.dateFiled} mono />
               <Field label="Last updated" value={complaint.updatedAt} mono />
@@ -426,8 +433,8 @@ export default async function ComplaintDetailsPage({
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              Complaint timeline
-            </h2>
+              <LocalizedText>Complaint timeline
+            </LocalizedText></h2>
             <ol className="mt-3.5 space-y-0 px-5 pb-4">
               {complaint.timeline.map((entry, i) => (
                 <li key={entry.id} className="relative flex gap-3 pb-5 last:pb-0">
@@ -462,7 +469,7 @@ export default async function ComplaintDetailsPage({
                       {entry.date}
                     </p>
                     <p className="text-[12.5px] text-text-muted">
-                      {entry.actor} · {entry.actorRole}
+                      {entry.actor} <LocalizedText>· </LocalizedText><LocalizedText>{entry.actorRole}</LocalizedText>
                     </p>
                   </div>
                 </li>
@@ -472,24 +479,24 @@ export default async function ComplaintDetailsPage({
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              Administrative metadata
-            </h2>
+              <LocalizedText>Administrative metadata
+            </LocalizedText></h2>
             <dl className="mt-3.5 space-y-3 px-5 pb-4 text-[13px]">
               <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
-                <dt className="text-text-muted">Record ID</dt>
+                <dt className="text-text-muted"><LocalizedText>Record ID</LocalizedText></dt>
                 <dd className="tnum min-w-0 text-right text-text-secondary [overflow-wrap:anywhere]">
                   {complaint.id}
                 </dd>
               </div>
               <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
-                <dt className="text-text-muted">Encoding</dt>
+                <dt className="text-text-muted"><LocalizedText>Encoding</LocalizedText></dt>
                 <dd className="text-text-secondary">
-                  {complaint.channel === "Walk-in" ? "Barangay encoded" : "Resident submitted"}
+                  <LocalizedText>{complaint.channel === "Walk-in" ? "Barangay encoded" : "Resident submitted"}</LocalizedText>
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-text-muted">Confidentiality</dt>
-                <dd className="text-text-secondary">Restricted</dd>
+                <dt className="text-text-muted"><LocalizedText>Confidentiality</LocalizedText></dt>
+                <dd className="text-text-secondary"><LocalizedText>Restricted</LocalizedText></dd>
               </div>
             </dl>
           </div>

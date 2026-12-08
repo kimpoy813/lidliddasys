@@ -6,6 +6,8 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select } from "@/components/ui/field";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 const districts = ["Poblacion", "Northern", "Southern", "Eastern", "Western"];
 
@@ -26,11 +28,11 @@ export function AddBarangayButton() {
     <>
       <Button onClick={() => setOpen(true)}>
         <Plus size={15} aria-hidden="true" />
-        Add Barangay
-      </Button>
+        <LocalizedText>Add Barangay
+      </LocalizedText></Button>
       {saved && (
         <p className="mt-1 text-[13px] text-brand-green" role="status">
-          {saved}
+          <LocalizedText>{saved}</LocalizedText>
         </p>
       )}
       <Dialog open={open} onClose={() => setOpen(false)} title="Add participating barangay">
@@ -68,8 +70,8 @@ export function AddBarangayButton() {
         >
           <div>
             <Label htmlFor="brgy-name" required>
-              Barangay name
-            </Label>
+              <LocalizedText>Barangay name
+            </LocalizedText></Label>
             <Input
               id="brgy-name"
               value={form.name}
@@ -79,15 +81,15 @@ export function AddBarangayButton() {
           </div>
           <div>
             <Label htmlFor="brgy-district" required>
-              District
-            </Label>
+              <LocalizedText>District
+            </LocalizedText></Label>
             <Select
               id="brgy-district"
               value={form.district}
               onChange={(e) => setForm({ ...form, district: e.target.value })}
             >
               {districts.map((d) => (
-                <option key={d} value={d}>
+                <option key={d} value={d} data-localize-option="true">
                   {d}
                 </option>
               ))}
@@ -95,8 +97,8 @@ export function AddBarangayButton() {
           </div>
           <div>
             <Label htmlFor="brgy-captain" required>
-              Barangay captain
-            </Label>
+              <LocalizedText>Barangay captain
+            </LocalizedText></Label>
             <Input
               id="brgy-captain"
               value={form.captain}
@@ -106,8 +108,8 @@ export function AddBarangayButton() {
           </div>
           <div>
             <Label htmlFor="brgy-contact" required>
-              Contact number
-            </Label>
+              <LocalizedText>Contact number
+            </LocalizedText></Label>
             <Input
               id="brgy-contact"
               value={form.contact}
@@ -118,19 +120,19 @@ export function AddBarangayButton() {
           </div>
           {error && (
             <p className="text-[12.5px] text-[var(--danger-700)]" role="alert">
-              {error}
+              <LocalizedText>{error}</LocalizedText>
             </p>
           )}
           <p className="text-[12.5px] text-text-muted">
-            New barangays are saved to the database when one is connected, so
+            <LocalizedText>New barangays are saved to the database when one is connected, so
             they appear immediately in every barangay list.
-          </p>
+          </LocalizedText></p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
+              <LocalizedText>Cancel
+            </LocalizedText></Button>
             <Button type="submit" size="sm" disabled={saving}>
-              {saving ? "Adding…" : "Add Barangay"}
+              <LocalizedText>{saving ? "Adding…" : "Add Barangay"}</LocalizedText>
             </Button>
           </div>
         </form>

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Button } from "./button";
 import { Input, Label, FieldHint } from "./field";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 /**
  * Password change form.
@@ -70,34 +72,34 @@ export function PasswordForm({
       noValidate
     >
       <div className="border-b border-border px-5 py-4">
-        <h2 className="text-[15px] font-semibold text-text-primary">{title}</h2>
+        <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>{title}</LocalizedText></h2>
         <p className="mt-0.5 text-[12.5px] text-text-muted">
-          Changing the password signs other devices out.
-        </p>
+          <LocalizedText>Changing the password signs other devices out.
+        </LocalizedText></p>
       </div>
 
       <div className="space-y-4 p-5">
         <div>
-          <Label htmlFor={currentId}>Current password</Label>
+          <Label htmlFor={currentId}><LocalizedText>Current password</LocalizedText></Label>
           <Input id={currentId} name={currentId} type="password" autoComplete="current-password" required />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <Label htmlFor={newId}>New password</Label>
+            <Label htmlFor={newId}><LocalizedText>New password</LocalizedText></Label>
             <Input id={newId} name={newId} type="password" autoComplete="new-password" minLength={10} required />
           </div>
           <div>
-            <Label htmlFor={confirmId}>Confirm new password</Label>
+            <Label htmlFor={confirmId}><LocalizedText>Confirm new password</LocalizedText></Label>
             <Input id={confirmId} name={confirmId} type="password" autoComplete="new-password" minLength={10} required />
           </div>
         </div>
-        <FieldHint>At least 10 characters</FieldHint>
+        <FieldHint><LocalizedText>At least 10 characters</LocalizedText></FieldHint>
       </div>
 
       <div className="flex items-center justify-end gap-3 border-t border-border px-5 py-4">
         {error && (
           <span role="alert" className="mr-auto text-[12.5px] text-[var(--danger-700)]">
-            {error}
+            <LocalizedText>{error}</LocalizedText>
           </span>
         )}
         <span
@@ -105,10 +107,10 @@ export function PasswordForm({
           role="status"
           aria-live="polite"
         >
-          {state === "saved" ? "Password updated. Other devices signed out." : "\u00A0"}
+          {state === "saved" ? <LocalizedText>Password updated. Other devices signed out.</LocalizedText> : "\u00A0"}
         </span>
         <Button type="submit" size="sm" disabled={state === "saving"}>
-          {state === "saving" ? "Updating…" : "Update Password"}
+          <LocalizedText>{state === "saving" ? "Updating…" : "Update Password"}</LocalizedText>
         </Button>
       </div>
     </form>

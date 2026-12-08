@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Printer, Calendar, FileBarChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 type ReportOption = {
   title: string;
@@ -40,6 +42,7 @@ export function ReportsPicker({
   const [type, setType] = useState(reports[0].slug);
   const [barangayId, setBarangayId] = useState(lockedBarangayId ?? "all");
   const [period, setPeriod] = useState("90");
+  const t = useTranslation();
 
   /**
    * One label per select value, read from the same table the control renders,
@@ -99,15 +102,15 @@ export function ReportsPicker({
               htmlFor="report-type"
               className="mb-1.5 block text-[14px] font-semibold text-text-primary"
             >
-              Report type
-            </label>
+              <LocalizedText>Report type
+            </LocalizedText></label>
             <Select
               id="report-type"
               value={type}
               onChange={(e) => setType(e.target.value)}
             >
               {reports.map((r) => (
-                <option key={r.slug} value={r.slug}>
+                <option key={r.slug} value={r.slug} data-localize-option="true">
                   {r.title}
                 </option>
               ))}
@@ -118,15 +121,15 @@ export function ReportsPicker({
               htmlFor="report-period"
               className="mb-1.5 block text-[14px] font-semibold text-text-primary"
             >
-              Reporting period
-            </label>
+              <LocalizedText>Reporting period
+            </LocalizedText></label>
             <Select
               id="report-period"
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
             >
               {PERIODS.map((p) => (
-                <option key={p.value} value={p.value}>
+                <option key={p.value} value={p.value} data-localize-option="true">
                   {p.label}
                 </option>
               ))}
@@ -137,18 +140,18 @@ export function ReportsPicker({
               htmlFor="report-barangay"
               className="mb-1.5 block text-[14px] font-semibold text-text-primary"
             >
-              Barangay
-            </label>
+              <LocalizedText>Barangay
+            </LocalizedText></label>
             <Select
               id="report-barangay"
               value={barangayId}
               disabled={Boolean(lockedBarangayId)}
               onChange={(e) => setBarangayId(e.target.value)}
             >
-              {!lockedBarangayId && <option value="all">All barangays</option>}
+              {!lockedBarangayId && <option value="all" data-localize-option="true">All barangays</option>}
               {barangays.map((b) => (
                 <option key={b.id} value={b.id}>
-                  Barangay {b.name}
+                  {t("Barangay")} {b.name}
                 </option>
               ))}
             </Select>
@@ -156,8 +159,8 @@ export function ReportsPicker({
           <Link href={href}>
             <Button size="md">
               <Printer size={16} aria-hidden="true" />
-              Generate report
-            </Button>
+              <LocalizedText>Generate report
+            </LocalizedText></Button>
           </Link>
         </div>
       </div>
@@ -165,8 +168,8 @@ export function ReportsPicker({
       <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
         <div className="px-4 py-3 border-b border-border">
           <h2 className="text-[15px] font-semibold text-text-primary">
-            Available reports
-          </h2>
+            <LocalizedText>Available reports
+          </LocalizedText></h2>
         </div>
         <ul className="divide-y divide-[#F2F4F7]">
           {reports.map((report) => (
@@ -183,26 +186,26 @@ export function ReportsPicker({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-[14px] font-semibold text-text-primary">
-                    {report.title}
+                    <LocalizedText>{report.title}</LocalizedText>
                   </h3>
                   <span className="rounded-md bg-[#F2F4F7] px-1.5 py-0.5 text-[12.5px] font-medium text-text-secondary">
-                    {report.type}
+                    <LocalizedText>{report.type}</LocalizedText>
                   </span>
                 </div>
                 <p className="mt-0.5 text-[13px] text-text-secondary">
-                  {report.description}
+                  <LocalizedText>{report.description}</LocalizedText>
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <span className="inline-flex items-center gap-1.5 text-[13px] text-text-muted">
                   <Calendar size={13} aria-hidden="true" />
-                  {report.covers} · {periodLabel}
+                  <LocalizedText>{report.covers}</LocalizedText> <LocalizedText>· </LocalizedText><LocalizedText>{periodLabel}</LocalizedText>
                 </span>
                 <Link href={hrefFor(report.slug)}>
                   <Button variant="secondary" size="sm">
                     <Printer size={14} aria-hidden="true" />
-                    Generate
-                  </Button>
+                    <LocalizedText>Generate
+                  </LocalizedText></Button>
                 </Link>
               </div>
             </li>

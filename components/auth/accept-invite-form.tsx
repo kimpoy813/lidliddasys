@@ -7,6 +7,8 @@ import { AlertCircle, CheckCircle2, ShieldAlert } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label, FieldHint } from "@/components/ui/field";
+import { LocalizedText } from "@/components/i18n/language-provider";
+
 
 export function AcceptInviteForm({
   token,
@@ -32,15 +34,15 @@ export function AcceptInviteForm({
             <ShieldAlert size={20} className="text-[var(--danger-600)]" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
-            Link expired or already used
-          </h2>
+            <LocalizedText>Link expired or already used
+          </LocalizedText></h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-            Ask the DILG Municipal Office to send a new invitation. If you already
+            <LocalizedText>Ask the DILG Municipal Office to send a new invitation. If you already
             set a password, sign in instead.
-          </p>
+          </LocalizedText></p>
           <Button className="mt-6" fullWidth size="lg" onClick={() => router.push("/sign-in")}>
-            Go to sign in
-          </Button>
+            <LocalizedText>Go to sign in
+          </LocalizedText></Button>
         </div>
       </AuthShell>
     );
@@ -57,19 +59,19 @@ export function AcceptInviteForm({
             <CheckCircle2 size={20} className="text-[var(--success-600)]" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
-            You&apos;re all set
-          </h2>
+            <LocalizedText>You&apos;re all set
+          </LocalizedText></h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-            Sign in as {account.email}.
-          </p>
+            <LocalizedText>Sign in as </LocalizedText>{account.email}<LocalizedText>.
+          </LocalizedText></p>
           <Button
             className="mt-6"
             fullWidth
             size="lg"
             onClick={() => router.push(`/sign-in?email=${encodeURIComponent(account.email)}`)}
           >
-            Continue to sign in
-          </Button>
+            <LocalizedText>Continue to sign in
+          </LocalizedText></Button>
         </div>
       </AuthShell>
     );
@@ -111,10 +113,10 @@ export function AcceptInviteForm({
       subtitle="Choose a password to activate your account. Nobody else knows it, including whoever sent this link."
     >
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
-        Set your password
-      </h2>
+        <LocalizedText>Set your password
+      </LocalizedText></h2>
       <p className="mt-1 text-[13px] text-text-muted">
-        {account.email} · {account.roleLabel}
+        {account.email} <LocalizedText>· </LocalizedText><LocalizedText>{account.roleLabel}</LocalizedText>
       </p>
 
       <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
@@ -124,14 +126,14 @@ export function AcceptInviteForm({
             className="flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"
           >
             <AlertCircle size={15} className="mt-0.5 shrink-0 text-brand-red" aria-hidden="true" />
-            <p className="text-[12.5px] leading-5 text-[var(--danger-700)]">{error}</p>
+            <p className="text-[12.5px] leading-5 text-[var(--danger-700)]"><LocalizedText>{error}</LocalizedText></p>
           </div>
         )}
 
         <div>
           <Label htmlFor="invite-password" required>
-            New password
-          </Label>
+            <LocalizedText>New password
+          </LocalizedText></Label>
           <Input
             id="invite-password"
             name="password"
@@ -140,13 +142,13 @@ export function AcceptInviteForm({
             minLength={10}
             required
           />
-          <FieldHint>At least 10 characters, stored only as a one-way hash</FieldHint>
+          <FieldHint><LocalizedText>At least 10 characters, stored only as a one-way hash</LocalizedText></FieldHint>
         </div>
 
         <div>
           <Label htmlFor="invite-confirm" required>
-            Confirm password
-          </Label>
+            <LocalizedText>Confirm password
+          </LocalizedText></Label>
           <Input
             id="invite-confirm"
             name="confirm"
@@ -158,15 +160,15 @@ export function AcceptInviteForm({
         </div>
 
         <Button type="submit" fullWidth size="lg" disabled={loading}>
-          {loading ? "Setting password…" : "Set password"}
+          <LocalizedText>{loading ? "Setting password…" : "Set password"}</LocalizedText>
         </Button>
       </form>
 
       <p className="mt-6 text-center text-[13px] text-text-secondary">
-        Wrong account?{" "}
+        <LocalizedText>Wrong account?</LocalizedText>{" "}
         <Link href="/sign-in" className="font-semibold text-brand-blue hover:underline">
-          Sign in instead
-        </Link>
+          <LocalizedText>Sign in instead
+        </LocalizedText></Link>
       </p>
     </AuthShell>
   );

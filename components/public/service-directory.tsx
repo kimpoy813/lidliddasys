@@ -3,6 +3,8 @@
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
+import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+
 
 export interface ServiceItem {
   title: string;
@@ -77,6 +79,7 @@ const services: ServiceItem[] = [
 ];
 
 export function ServiceDirectory() {
+  const t = useTranslation();
   const [query, setQuery] = useState("");
   const inputId = useId();
   const hintId = useId();
@@ -85,11 +88,11 @@ export function ServiceDirectory() {
     const q = query.trim().toLowerCase();
     if (!q) return services;
     return services.filter((service) =>
-      `${service.title} ${service.description} ${service.keywords} ${service.group}`
+      `${t(service.title)} ${t(service.description)} ${service.keywords} ${t(service.group)}`
         .toLowerCase()
         .includes(q)
     );
-  }, [query]);
+  }, [query, t]);
 
   return (
     <div>
@@ -101,41 +104,45 @@ export function ServiceDirectory() {
             aria-hidden="true"
           />
           <label htmlFor={inputId} className="sr-only">
-            Search services
-          </label>
+            <LocalizedText>Search services
+          </LocalizedText></label>
           <input
             id={inputId}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-describedby={hintId}
-            placeholder="Search services: drainage, tracking, walk-in"
+            placeholder={t("Search services: drainage, tracking, walk-in")}
             autoComplete="off"
             className="h-11 w-full rounded-md border border-border-strong bg-surface pl-9 pr-3 text-[14px] text-text-primary shadow-xs transition-[color,box-shadow,border-color] placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15"
           />
         </div>
         <p id={hintId} className="mt-1.5 text-[12.5px] text-text-muted" aria-live="polite">
           {query.trim()
-            ? `${results.length} of ${services.length} services match "${query.trim()}"`
-            : "Search by task or concern: filing, tracking, drainage, lighting."}
+            ? t("Found {count} of {total} services matching “{query}”.", {
+                count: results.length,
+                total: services.length,
+                query: query.trim(),
+              })
+            : t("Search by task or concern: filing, tracking, drainage, lighting.")}
         </p>
       </form>
 
       {results.length === 0 ? (
         <div className="mt-5 border-y border-border bg-surface px-4 py-5" role="status">
           <h2 className="text-[14px] font-semibold text-text-primary">
-            No matching services
-          </h2>
+            <LocalizedText>No matching services
+          </LocalizedText></h2>
           <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-            Nothing matched “{query.trim()}”. Try a different word or clear the search.
-          </p>
+            <LocalizedText>Nothing matched “</LocalizedText>{query.trim()}<LocalizedText>”. Try a different word or clear the search.
+          </LocalizedText></p>
           <button
             type="button"
             onClick={() => setQuery("")}
             className="mt-2 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4 hover:text-primary-hover"
           >
-            Clear search
-          </button>
+            <LocalizedText>Clear search
+          </LocalizedText></button>
         </div>
       ) : (
         <ul className="mt-5 divide-y divide-border border-y border-border">
@@ -148,16 +155,16 @@ export function ServiceDirectory() {
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="text-[15px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">
-                      {service.title}
+                      {t(service.title)}
                     </span>
-                    <span className="text-[12.5px] text-text-muted">{service.group}</span>
+                    <span className="text-[12.5px] text-text-muted">{t(service.group)}</span>
                   </span>
                   <span className="mt-1 block text-[14px] leading-relaxed text-text-secondary">
-                    {service.description}
+                    {t(service.description)}
                   </span>
                 </span>
                 <span className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-blue sm:justify-self-end">
-                  {service.action}
+                  {t(service.action)}
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </span>
               </Link>

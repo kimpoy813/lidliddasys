@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/language-provider";
 /**
  * Process diagram: the four stages a complaint passes through, drawn as a
  * connected rail rather than four separate cards. Numbers are deliberately
@@ -73,10 +74,10 @@ function ProcessRail() {
           </span>
           <div className="min-w-0 sm:mt-3">
             <p className="text-[13.5px] font-semibold leading-snug text-text-primary sm:text-[13px]">
-              {step.title}
+              <LocalizedText>{step.title}</LocalizedText>
             </p>
             <p className="mt-0.5 text-[12.5px] leading-snug text-text-muted">
-              {step.line}
+              <LocalizedText>{step.line}</LocalizedText>
             </p>
           </div>
         </li>
@@ -90,8 +91,8 @@ export function ProcessDiagram() {
     <figure className="w-full">
       <ProcessRail />
       <p className="mt-4 border-t border-border-tint pt-3 text-[12px] text-text-muted">
-        One complaint record, with dated status changes
-      </p>
+        <LocalizedText>One complaint record, with dated status changes
+      </LocalizedText></p>
     </figure>
   );
 }

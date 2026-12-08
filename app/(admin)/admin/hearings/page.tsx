@@ -10,6 +10,9 @@ import { getHearingsInRange } from "@/lib/hearings";
 import { formatHearingDate, formatHearingTime, manilaDayKey } from "@/lib/hearing-format";
 import { getSession } from "@/lib/session-server";
 import { scopeFor, scopeComplaints } from "@/lib/scope";
+import { LocalizedText } from "@/components/i18n/language-provider";
+import { LocalizedLink } from "@/components/i18n/localized-link";
+
 
 export const metadata: Metadata = {
   title: "Hearing Calendar | BaraAction",
@@ -123,31 +126,43 @@ export default async function HearingCalendarPage({
     <div className="space-y-6">
       <PageHeader
         title="Hearing Calendar"
-        description={`${MONTHS[month]} ${year} · ${rows.length} ${
-          rows.length === 1 ? "hearing" : "hearings"
-        } this month`}
+        description={
+          <LocalizedText
+            message={
+              rows.length === 1
+                ? "{month} {year} · {count} hearing this month"
+                : "{month} {year} · {count} hearings this month"
+            }
+            values={{ month: MONTHS[month], year, count: rows.length }}
+            translateValueKeys={["month"]}
+          />
+        }
       >
         <div className="flex items-center gap-1">
           <Tooltip label="Previous month">
-            <Link
+            <LocalizedLink
               href={monthParam(monthKey(previous))}
-              aria-label="Previous month"
+              label="Previous month"
               className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
             >
               <ChevronLeft size={16} aria-hidden="true" />
-            </Link>
+            </LocalizedLink>
           </Tooltip>
           <span className="tnum min-w-[132px] text-center text-[13px] font-semibold text-text-primary">
-            {MONTHS[month]} {year}
+            <LocalizedText
+              message="{month} {year}"
+              values={{ month: MONTHS[month], year }}
+              translateValueKeys={["month"]}
+            />
           </span>
           <Tooltip label="Next month">
-            <Link
+            <LocalizedLink
               href={monthParam(monthKey(next))}
-              aria-label="Next month"
+              label="Next month"
               className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
             >
               <ChevronRight size={16} aria-hidden="true" />
-            </Link>
+            </LocalizedLink>
           </Tooltip>
         </div>
       </PageHeader>
@@ -157,15 +172,15 @@ export default async function HearingCalendarPage({
           <input type="hidden" name="month" value={selected} />
           <div>
             <label htmlFor="barangay" className="block text-[12.5px] font-semibold text-text-primary">
-              Barangay
-            </label>
+              <LocalizedText>Barangay
+            </LocalizedText></label>
             <select
               id="barangay"
               name="barangay"
               defaultValue={requestedBarangay}
               className="mt-1 h-10 rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
             >
-              <option value="">All barangays</option>
+              <option value=""><LocalizedText>All barangays</LocalizedText></option>
               {barangays.map((barangay) => (
                 <option key={barangay.id} value={barangay.id}>
                   {barangay.name}
@@ -177,8 +192,8 @@ export default async function HearingCalendarPage({
             type="submit"
             className="h-10 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
           >
-            Apply
-          </button>
+            <LocalizedText>Apply
+          </LocalizedText></button>
         </form>
       )}
 
@@ -191,7 +206,7 @@ export default async function HearingCalendarPage({
               key={label}
               className="px-2 py-2 text-[12px] font-semibold text-text-muted"
             >
-              {label}
+              <LocalizedText>{label}</LocalizedText>
             </div>
           ))}
         </div>
@@ -243,8 +258,8 @@ export default async function HearingCalendarPage({
                   })}
                   {dayRows.length > 3 && (
                     <li className="px-1.5 text-[11px] text-text-muted">
-                      +{dayRows.length - 3} more
-                    </li>
+                      <LocalizedText>+</LocalizedText>{dayRows.length - 3} <LocalizedText>more
+                    </LocalizedText></li>
                   )}
                 </ul>
               </div>
@@ -256,26 +271,26 @@ export default async function HearingCalendarPage({
       <section className="overflow-hidden border border-border bg-surface">
         <div className="border-b border-border px-4 py-3">
           <h2 className="text-[15px] font-semibold text-text-primary">
-            Upcoming hearings
-          </h2>
+            <LocalizedText>Upcoming hearings
+          </LocalizedText></h2>
           <p className="mt-0.5 text-[13px] text-text-muted">
-            Nearest first, across every month.
-          </p>
+            <LocalizedText>Nearest first, across every month.
+          </LocalizedText></p>
         </div>
         {upcoming.length === 0 ? (
           <div className="px-4 py-6">
             <p className="text-[14px] font-semibold text-text-primary">
-              No upcoming hearings
-            </p>
+              <LocalizedText>No upcoming hearings
+            </LocalizedText></p>
             <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-              Schedule a hearing from the complaint record when one is needed.
-            </p>
+              <LocalizedText>Schedule a hearing from the complaint record when one is needed.
+            </LocalizedText></p>
             <Link
               href="/admin/complaints"
               className="mt-2 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
             >
-              Open the complaint register
-            </Link>
+              <LocalizedText>Open the complaint register
+            </LocalizedText></Link>
           </div>
         ) : (
           <ul className="divide-y divide-border">
@@ -308,8 +323,8 @@ export default async function HearingCalendarPage({
                       )}`}
                       className="text-[12.5px] font-medium text-accent-700 hover:underline"
                     >
-                      Open case
-                    </Link>
+                      <LocalizedText>Open case
+                    </LocalizedText></Link>
                   </div>
                 </li>
               );

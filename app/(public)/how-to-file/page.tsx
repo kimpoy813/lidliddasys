@@ -69,6 +69,7 @@ export default function HowToFilePage() {
         eyebrow="Procedure"
         title="How to file a complaint"
         description="Online and walk-in complaints use the same case workflow. Each record receives its own tracking number."
+        artwork={<CounterIllustration className="w-full max-w-[280px]" />}
         aside={
           <Link
             href="/sign-in"
@@ -119,7 +120,6 @@ export default function HowToFilePage() {
           {/* Walk-in */}
           <div id="walk-in" className="scroll-mt-28">
             <Panel>
-              <CounterIllustration className="mb-4 w-full max-w-[280px]" />
               <p className="text-[12px] font-medium text-text-muted">
                 <LocalizedText>In person
               </LocalizedText></p>

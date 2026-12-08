@@ -14,32 +14,42 @@ export function PageShell({ children }: { children: ReactNode }) {
 }
 
 /**
- * Page masthead. A tinted band, an accent rule, an eyebrow, a large tight
- * headline, and one supporting line. The band is the 30% field; the rule is
- * the 10% accent. Nothing else competes with the headline.
+ * Shared public-page hero: a tinted band, accent rule, eyebrow, large headline,
+ * and supporting line. Pages may add a right-side illustration and action. The
+ * band is the 30% field; the rule is the 10% accent.
  */
 export function PageIntro({
   eyebrow,
   title,
+  titleId,
   description,
   aside,
+  artwork,
   children,
 }: {
   eyebrow?: string;
   title: ReactNode;
+  titleId?: string;
   description?: ReactNode;
   aside?: ReactNode;
+  artwork?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <section className="relative overflow-hidden border-b border-border-tint bg-tint-50">
       <PageShell>
         <div className="relative py-12 lg:py-16">
-          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div
+            className={`grid gap-8 ${
+              artwork
+                ? "lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.82fr)] lg:items-center"
+                : "lg:grid-cols-[1fr_auto] lg:items-end"
+            }`}
+          >
             <div className="max-w-3xl">
               <span className="accent-rule block" aria-hidden="true" />
               {eyebrow && <p className="section-mark mt-4"><LocalizedText>{eyebrow}</LocalizedText></p>}
-              <h1 className="mt-3 max-w-[22ch] text-[34px] font-semibold leading-[1.06] tracking-[-0.032em] text-text-primary sm:text-[44px]">
+              <h1 id={titleId} className="mt-3 max-w-[22ch] text-[34px] font-semibold leading-[1.06] tracking-[-0.032em] text-text-primary sm:text-[44px]">
                 {typeof title === "string" ? <LocalizedText>{title}</LocalizedText> : title}
               </h1>
               {description && (
@@ -48,9 +58,14 @@ export function PageIntro({
                 </p>
               )}
             </div>
-            {aside && <div className="shrink-0 lg:pb-1">{aside}</div>}
+            {(artwork || aside) && (
+              <div className={`flex shrink-0 flex-col gap-4 ${artwork ? "w-full items-start" : "lg:pb-1"}`}>
+                {artwork && <div className="w-full max-w-[360px]">{artwork}</div>}
+                {aside && <div className={artwork ? "w-full max-w-[360px]" : ""}>{aside}</div>}
+              </div>
+            )}
           </div>
-          {children}
+          {children && <div className={artwork ? "mt-7" : ""}>{children}</div>}
         </div>
       </PageShell>
     </section>

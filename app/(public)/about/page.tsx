@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { SealCrest } from "@/components/brand/seal";
 import {
   PageIntro,
   PageBody,
@@ -48,7 +48,7 @@ export default function AboutPage() {
         eyebrow="The system"
         title="About BaraAction"
         description="BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern."
-        aside={<MunicipalSeal size={76} />}
+        artwork={<SealCrest size={132} />}
       />
 
       <PageBody>

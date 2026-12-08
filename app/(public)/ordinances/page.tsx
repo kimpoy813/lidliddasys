@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro, PageBody, SectionHead, ArrowLink } from "@/components/ui/page";
 import { OrdinanceDirectory } from "@/components/public/ordinance-directory";
+import { OrdinanceHeroArtwork } from "@/components/public/page-hero-art";
 import { OrdinanceReferenceNote } from "@/components/ordinance/ordinance-reference-note";
 import { OrdinanceStatusBadge } from "@/components/ordinance/ordinance-card";
 import { getBarangays, getOrdinances } from "@/lib/repository";
@@ -45,6 +46,7 @@ export default async function OrdinancesPage() {
         eyebrow="Reference"
         title="Ordinances and penalties"
         description="What applies in each barangay, and what a violation carries."
+        artwork={<OrdinanceHeroArtwork />}
         aside={
           <div className="flex flex-col gap-1.5 text-[12.5px] text-text-muted">
             <span>

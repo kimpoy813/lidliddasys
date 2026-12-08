@@ -177,7 +177,7 @@ try {
 if (!JSDOM) {
   console.log("\nSKIP  the 60-30-10 mix check — jsdom is not installed.");
 } else {
-  const pages = ["/", "/ordinances", "/how-to-file", "/about", "/help", "/track"];
+  const pages = ["/", "/ordinances", "/how-to-file", "/about", "/track"];
   let neutral = 0;
   let tint = 0;
   let accent = 0;

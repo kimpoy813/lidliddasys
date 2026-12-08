@@ -833,7 +833,7 @@ const recoveryPage = readFileSync(join(ROOT, "app/(auth)/forgot-password/page.ts
 check(
   "account recovery copy offers office help without a fake reset form",
   /Password reset is not available online/.test(recoveryPage) &&
-    /help#contact/.test(recoveryPage) &&
+    /href="tel:\+63776330100"/.test(recoveryPage) &&
     !/type="email"/.test(recoveryPage)
 );
 const deletionCopy = readFileSync(join(ROOT, "components/admin/delete-complaint.tsx"), "utf8");

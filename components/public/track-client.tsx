@@ -2,7 +2,6 @@
 
 import { IconRow } from "@/components/ui/page";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import {
   Search,
   AlertCircle,
@@ -198,13 +197,13 @@ export function TrackClientView() {
                       result does not confirm that no complaint exists. Walk-in
                       records appear after staff enter them.
                     </LocalizedText></p>
-                    <Link
-                      href="/help#contact"
+                    <a
+                      href="tel:+63776330100"
                       className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-blue underline underline-offset-4"
                     >
                       <LocalizedText>Get tracking help
                       </LocalizedText><ArrowRight size={14} aria-hidden="true" />
-                    </Link>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -332,13 +331,6 @@ export function TrackClientView() {
                 <Phone size={14} aria-hidden="true" />
                 <span className="tnum"><LocalizedText>(077) 633-0100</LocalizedText></span>
               </a>
-              <Link
-                href="/help"
-                className="mt-3 flex items-center gap-1 border-t border-border-tint pt-3 text-[12.5px] font-medium text-brand-blue hover:underline"
-              >
-                <LocalizedText>More help topics
-                </LocalizedText><ArrowRight size={13} aria-hidden="true" />
-              </Link>
             </Panel>
           </div>
         </div>

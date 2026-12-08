@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/public-sans";
 import "./globals.css";
-import { InstallProvider } from "@/components/pwa/install-provider";
+import { ServiceWorkerProvider } from "@/components/pwa/service-worker-provider";
 import { LanguageProvider } from "@/components/i18n/language-provider";
 import { LANGUAGE_COOKIE, isLocale } from "@/lib/i18n";
 import { getInterfaceTranslationsEnabled } from "@/lib/system-settings";
@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           hasServerChoice={hasServerChoice}
           translationsEnabled={translationsEnabled}
         >
-          <InstallProvider>{children}</InstallProvider>
+          <ServiceWorkerProvider>{children}</ServiceWorkerProvider>
         </LanguageProvider>
       </body>
     </html>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, Home, LifeBuoy } from "lucide-react";
+import { Search, Home, Phone } from "lucide-react";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { LocalizedText } from "@/components/i18n/language-provider";
@@ -11,7 +11,6 @@ const routes = [
   { href: "/", label: "Home" },
   { href: "/how-to-file", label: "How to file a complaint" },
   { href: "/track", label: "Track a complaint" },
-  { href: "/help", label: "Help and support" },
   { href: "/privacy", label: "Privacy notice" },
 ];
 
@@ -68,26 +67,22 @@ export default function NotFound() {
                 </LocalizedText></span>
               </span>
             </Link>
-            <Link
-              href="/help"
+            <a
+              href="tel:+63776330100"
               className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
-                <LifeBuoy
-                  size={15}
-                  className="text-accent-700"
-                  aria-hidden="true"
-                />
+                <Phone size={15} className="text-accent-700" aria-hidden="true" />
               </span>
-              <span>
-                <span className="block text-[14px] font-semibold text-text-primary group-hover:text-brand-blue">
-                  <LocalizedText>Get help
+              <span className="min-w-0">
+                <span className="block break-words text-[14px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">
+                  <LocalizedText>Contact the Municipal Office
                 </LocalizedText></span>
-                <span className="mt-0.5 block text-[12.5px] leading-relaxed text-text-muted">
-                  <LocalizedText>Find guidance or contact the Municipal Office.
-                </LocalizedText></span>
+                <span className="tnum mt-0.5 block text-[12.5px] leading-relaxed text-text-muted">
+                  (077) 633-0100
+                </span>
               </span>
-            </Link>
+            </a>
           </div>
 
           <div className="mt-10 border-t border-border pt-5">

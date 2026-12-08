@@ -3,6 +3,7 @@ import { RefreshRecords } from "@/components/ui/refresh-records";
 import Link from "next/link";
 import { FilePlus2, ArrowRight, AlertCircle, Eye, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/card";
 import { EmptyTrayIllustration } from "@/components/graphics/illustrations";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -43,16 +44,13 @@ export default async function ResidentDashboardPage() {
 
   return (
     <div className="space-y-8 rise">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.021em] text-text-primary">
-            <LocalizedText>My complaints
-          </LocalizedText></h1>
-          <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-text-muted">
-            <LocalizedText>Follow the progress of each complaint and see what the barangay has
-            done so far.
-          </LocalizedText></p>
-        </div>
+      <PageHeader
+        title="My complaints"
+        description={
+          <LocalizedText>Follow the progress of each complaint and see what the barangay has
+          done so far.
+        </LocalizedText>}
+      >
         <RefreshRecords />
         <Link href="/resident/file" className="shrink-0">
           <Button size="md">
@@ -60,7 +58,7 @@ export default async function ResidentDashboardPage() {
             <LocalizedText>File a complaint
           </LocalizedText></Button>
         </Link>
-      </div>
+      </PageHeader>
 
       {/* Action prompt: only shown when the resident actually has to do something */}
       {needsYou.length > 0 && (
@@ -278,7 +276,7 @@ export default async function ResidentDashboardPage() {
             </div>
 
             {/* Mobile cards */}
-            <ul className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs xl:hidden">
+            <ul className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs divide-y divide-border xl:hidden">
               {myComplaints.map((c) => {
                 const latest = c.timeline[c.timeline.length - 1];
                 return (

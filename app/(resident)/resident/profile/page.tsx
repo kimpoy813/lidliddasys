@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PasswordForm } from "@/components/ui/password-form";
+import { PageHeader } from "@/components/ui/card";
 import { getBarangays, getUserById } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 import { currentResident } from "@/lib/resident-session";
@@ -35,14 +36,13 @@ export default async function ResidentProfilePage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
-      <div>
-        <h1 className="font-heading text-[24px] font-bold tracking-tight text-text-primary">
-          <LocalizedText>My Profile
-        </LocalizedText></h1>
-        <p className="mt-1 text-[14px] text-text-secondary">
+      <PageHeader
+        title="My Profile"
+        description={
           <LocalizedText>Manage your personal information and account preferences.
-        </LocalizedText></p>
-      </div>
+          </LocalizedText>
+        }
+      />
 
       <ProfileForm user={account} barangays={barangays} />
 

@@ -24,8 +24,6 @@ try {
  await page.getByRole('button',{name:'Close dialog'}).click();
  await page.goto(base+'/admin/complaints?status=Assigned');
  check('legacy complaints remain filterable',await page.getByText('Legacy status test').first().isVisible());
- await page.goto(base+'/help');
- check('public status flow no longer presents Assigned',!(await page.getByText('Assigned',{exact:true}).count()));
  const track=await post('/api/track',{number:filing.json.trackingNumber});
  check('legacy status remains readable by tracking',track.json?.complaint?.status==='Assigned');
  const changed=await post(`/api/complaints/${id}`,{action:'status',status:'Under Review'});

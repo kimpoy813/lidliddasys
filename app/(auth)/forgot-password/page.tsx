@@ -17,13 +17,13 @@ export default function ForgotPasswordPage() {
         <LocalizedText>This page cannot reset your password or send an email. Use the Municipal
         Office contact details to ask for help with your account.
       </LocalizedText></p>
-      <Link
-        href="/help#contact"
+      <a
+        href="tel:+63776330100"
         className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-brand-blue underline underline-offset-4"
       >
         <LocalizedText>Office contact details
         </LocalizedText><ArrowRight size={15} aria-hidden="true" />
-      </Link>
+      </a>
       <Link
         href="/sign-in"
         className="mt-5 flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"

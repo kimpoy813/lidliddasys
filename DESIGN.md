@@ -24,6 +24,8 @@ surface. Data that invites comparison belongs in a table.
 Use the BaraAction product mark in app chrome. The municipal seal identifies the
 institution on formal municipal material; it is not a substitute for the
 software mark. Do not invent municipal photography or use decorative gradients.
+Workspace page titles sit directly on the page ground; reserve tinted bands and
+contained panels for content that needs grouping, not for another layer of chrome.
 
 ## Layout and interaction
 

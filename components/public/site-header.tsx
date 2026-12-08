@@ -15,8 +15,6 @@ const navItems = [
   { href: "/track", label: "Track" },
   { href: "/ordinances", label: "Ordinances" },
   { href: "/about", label: "About" },
-  { href: "/help", label: "Help" },
-  { href: "/install", label: "Install app" },
 ];
 
 export function SiteHeader() {
@@ -29,8 +27,8 @@ export function SiteHeader() {
   useDismissable(open, close, headerRef, triggerRef);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-5 sm:px-8">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface">
+      <div className="mx-auto flex min-h-16 max-w-[1200px] items-center gap-4 py-2 px-5 sm:gap-8 sm:px-8">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5"
@@ -39,7 +37,7 @@ export function SiteHeader() {
           <BrandLockup size="sm" showSubtitle={false} showMunicipality />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label={t("Primary")}>
+        <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-0.5 gap-y-1 lg:flex" aria-label={t("Primary")}>
           {navItems.map((item) => {
             // "/" matches exactly; every other href also lights its children.
             const active =
@@ -50,7 +48,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`max-w-[136px] break-words whitespace-normal rounded-md px-2 py-2 text-center text-[12.5px] font-medium leading-tight transition-colors ${
                   active
                     ? "bg-tint-100 text-accent-700"
                     : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
@@ -95,28 +93,27 @@ export function SiteHeader() {
           aria-label={t("Mobile navigation")}
         >
           <ul className="divide-y divide-border">
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={close}
-                  aria-current={
-                    pathname === item.href ||
-                    (item.href !== "/" && pathname.startsWith(item.href + "/"))
-                      ? "page"
-                      : undefined
-                  }
-                  className={`flex min-h-11 items-center text-[14px] ${
-                    pathname === item.href ||
-                    (item.href !== "/" && pathname.startsWith(item.href + "/"))
-                      ? "font-semibold text-accent-700"
-                      : "text-text-secondary"
-                  }`}
-                >
-                  {t(item.label)}
-                </Link>
-              </li>
-            ))}
+            {navItems.map((item) => {
+              const active =
+                pathname === item.href ||
+                (item.href !== "/" && pathname.startsWith(item.href + "/"));
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={close}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex min-h-11 min-w-0 items-center border-l-2 py-2 pl-3 pr-2 text-[14px] leading-snug whitespace-normal break-words ${
+                      active
+                        ? "border-accent-600 font-semibold text-accent-700"
+                        : "border-transparent text-text-secondary"
+                    }`}
+                  >
+                    {t(item.label)}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
           <div className="mt-3">
             <Link

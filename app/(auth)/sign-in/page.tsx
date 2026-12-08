@@ -174,9 +174,9 @@ function SignInForm() {
       </p>
       <p className="mt-3 text-center text-[13px] text-text-muted">
         <LocalizedText>Need account help?</LocalizedText>{" "}
-        <Link href="/help#contact" className="font-medium text-brand-blue underline underline-offset-4">
+        <a href="tel:+63776330100" className="font-medium text-brand-blue underline underline-offset-4">
           <LocalizedText>Contact the Municipal Office
-        </LocalizedText></Link>
+        </LocalizedText></a>
       </p>
 
     </AuthShell>

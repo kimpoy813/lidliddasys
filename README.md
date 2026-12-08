@@ -43,14 +43,14 @@ afterwards. The endpoint has no GET reset path.
 
 ## Install on a phone
 
-BaraAction is an installable web app, not an app-store package or APK. On an
-HTTPS deployment, open `/install` for Android and iOS instructions. Compatible
-Android browsers may show an install button; on iPhone use Safari's Share → Add
-to Home Screen. Browser support and prompts vary. After installation the app
-still requires internet access. The service worker does not cache complaint,
-account, or API responses; when navigation fails offline it shows only a generic
-connection message. Sign out on shared devices. Test on real iOS and Android
-hardware before rollout.
+BaraAction remains an installable web app, not an app-store package or APK. On
+an HTTPS deployment, use the browser's own Install or Add to Home Screen option.
+On iPhone, use Safari's Share → Add to Home Screen. Browser support and prompts
+vary; there is no dedicated in-app install guide or install button. After
+installation the app still requires internet access. The service worker does
+not cache complaint, account, or API responses; when navigation fails offline
+it shows only a generic connection message. Sign out on shared devices. Test on
+real iOS and Android hardware before rollout.
 
 ## Workflows and privacy
 
@@ -83,8 +83,8 @@ hardware before rollout.
   events create notices for related accounts. Email, SMS, and browser push
   delivery, assignment alerts, and general system advisories are not implemented.
 - Automated password recovery is not implemented. `/forgot-password` says so
-  and links to the Municipal Office contact details on `/help#contact`; it does
-  not collect an email address or claim to send a reset link.
+  and offers a direct telephone link to the Municipal Office; it does not
+  collect an email address or claim to send a reset link.
 
 ## Schema artifact and deployment
 

@@ -24,7 +24,7 @@ import {
   Menu,
   X,
   LogOut,
-  HelpCircle,
+  Phone,
   ChevronsLeft,
   ChevronRight,
 } from "lucide-react";
@@ -225,7 +225,7 @@ export function AdminShell({
         {nav.map((group) => (
           <div key={group.label}>
             {!isCollapsed && (
-              <p className="mb-1 px-2 text-[11.5px] font-medium text-white/80">
+              <p className="mb-1 break-words px-2 text-[11.5px] font-medium leading-snug text-white/80">
                 {t(group.label)}
               </p>
             )}
@@ -239,7 +239,7 @@ export function AdminShell({
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       title={isCollapsed ? t(item.label) : undefined}
-                      className={`flex min-h-8 items-center gap-2.5 rounded-md px-2 py-[6px] text-[13px] transition-colors duration-100 ${
+                      className={`flex min-h-9 items-start gap-2.5 rounded-md px-2 py-2 text-[13px] leading-snug transition-colors duration-100 ${
                         active
                           ? "bg-surface font-semibold text-accent-700 shadow-xs ring-1 ring-border-tint"
                           : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
@@ -248,10 +248,14 @@ export function AdminShell({
                       <item.icon
                         size={16}
                         strokeWidth={active ? 2 : 1.75}
-                        className={`shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
+                        className={`mt-0.5 shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
                         aria-hidden="true"
                       />
-                      {!isCollapsed && <span className="truncate">{t(item.label)}</span>}
+                      {!isCollapsed && (
+                        <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">
+                          {t(item.label)}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
@@ -295,9 +299,10 @@ export function AdminShell({
             <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <Settings size={13} aria-hidden="true" /> {t("Account settings")}
             </Link>
-            <Link href="/help" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
-              <HelpCircle size={13} aria-hidden="true" /> {t("Help and support")}
-            </Link>
+            <a href="tel:+63776330100" className="flex min-h-10 items-start gap-2 px-2.5 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
+              <Phone size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 break-words">{t("Contact the Municipal Office")}</span>
+            </a>
             <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-2.5 pb-1 pt-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <LogOut size={14} aria-hidden="true" /> {t("Sign out")}
             </SignOutButton>
@@ -351,11 +356,11 @@ export function AdminShell({
 
       <nav
         className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-2.5 py-3"
-aria-label={t("Administrative navigation")}
+        aria-label={t("Administrative navigation")}
       >
         {nav.map((group) => (
           <div key={group.label}>
-            <p className="mb-1 px-2 text-[11.5px] font-medium text-white/70">
+            <p className="mb-1 break-words px-2 text-[11.5px] font-medium leading-snug text-white/70">
               {t(group.label)}
             </p>
             <ul>
@@ -368,7 +373,7 @@ aria-label={t("Administrative navigation")}
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex min-h-11 items-center gap-3 rounded-md px-2.5 text-[14px] transition-colors ${
+                      className={`flex min-h-11 items-start gap-3 rounded-md px-2.5 py-2 text-[14px] leading-snug transition-colors ${
                         active
                           ? "bg-surface font-semibold text-accent-700"
                           : "font-medium text-white/85 hover:bg-white/10"
@@ -377,10 +382,12 @@ aria-label={t("Administrative navigation")}
                       <item.icon
                         size={17}
                         strokeWidth={active ? 2 : 1.75}
-                        className={`shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
+                        className={`mt-0.5 shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
                         aria-hidden="true"
                       />
-                      <span className="truncate">{t(item.label)}</span>
+                      <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">
+                        {t(item.label)}
+                      </span>
                     </Link>
                   </li>
                 );
@@ -449,7 +456,7 @@ aria-label={t("Administrative navigation")}
 
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]"}`}>
           {/* Top bar */}
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface/90 px-4 backdrop-blur-md sm:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface px-4 sm:px-6">
             <Tooltip label={t("Open navigation menu")} side="bottom-start">
               <button
                 type="button"
@@ -475,14 +482,14 @@ aria-label={t("Administrative navigation")}
 
             <div className="flex min-w-0 items-center gap-2 md:hidden">
               <BaraActionMark size={22} />
-              <p className="min-w-0 truncate text-[14px] font-semibold text-brand-navy">
+              <p className="min-w-0 max-w-[42vw] break-words text-[13px] font-semibold leading-tight text-brand-navy">
                 {t(nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace")}
               </p>
             </div>
             <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label={t("Breadcrumb")}>
               <span className="truncate">{workspace}</span>
               <ChevronRight size={13} className="shrink-0" aria-hidden="true" />
-              <span className="truncate font-medium text-text-primary">
+              <span className="max-w-[220px] break-words font-medium leading-tight text-text-primary">
                 {t(nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace")}
               </span>
             </nav>

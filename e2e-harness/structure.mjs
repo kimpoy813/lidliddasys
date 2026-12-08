@@ -15,7 +15,6 @@ const base = process.argv[2] || "http://localhost:3000";
 const pages = [
   "/",
   "/how-to-file",
-  "/help",
   "/about",
   "/privacy",
   "/track",
@@ -63,6 +62,13 @@ for (const p of pages) {
 
   issues += bad.length;
   console.log(`${bad.length ? "FAIL" : "PASS"}  ${res.status} ${p.padEnd(20)} ${bad.join(", ")}`);
+}
+
+for (const p of ["/help", "/install"]) {
+  const res = await fetch(base + p);
+  const removedRouteIsNotFound = res.status === 404;
+  if (!removedRouteIsNotFound) issues += 1;
+  console.log(`${removedRouteIsNotFound ? "PASS" : "FAIL"}  ${res.status} ${p.padEnd(20)} removed route returns 404`);
 }
 
 console.log(issues ? `\n${issues} issue group(s)` : "\nAll pages structurally clean.");

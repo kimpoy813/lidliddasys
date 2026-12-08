@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, Ban, Search, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select, Textarea, FieldHint } from "@/components/ui/field";
 import { RowActionButton } from "@/components/admin/row-action-button";
@@ -397,45 +398,43 @@ export function OrdinanceManager({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-4 rounded-lg border border-border-tint bg-tint-50 px-5 py-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-[23px] font-semibold leading-[1.18] tracking-[-0.022em] text-text-primary">
-              <LocalizedText>Ordinances
-            </LocalizedText></h1>
-            <p className="on-tint-secondary mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-secondary">
-              <LocalizedText>The municipal and barangay ordinances residents are held to, with
-              the penalty each one imposes. Published at</LocalizedText>{" "}
-              <a href="/ordinances" className="font-medium text-brand-blue hover:underline">
-                <LocalizedText>/ordinances
-              </LocalizedText></a>
-              <LocalizedText>.
-            </LocalizedText></p>
+      <PageHeader
+        title="Ordinances"
+        description={
+          <>
+            <LocalizedText>The municipal and barangay ordinances residents are held to, with
+            the penalty each one imposes. Published at</LocalizedText>{" "}
+            <a href="/ordinances" className="font-medium text-brand-blue hover:underline">
+              <LocalizedText>/ordinances</LocalizedText>
+            </a>
+            <LocalizedText>.</LocalizedText>
+          </>
+        }
+      >
+        <Button
+          onClick={() => {
+            setError("");
+            setEditing(blankDraft());
+          }}
+        >
+          <Plus size={15} aria-hidden="true" />
+          <LocalizedText>Add ordinance</LocalizedText>
+        </Button>
+      </PageHeader>
+
+      <dl className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border-tint pb-3 text-[12.5px]">
+        {[
+          ["On file", counts.total],
+          ["In force", counts.inForce],
+          ["Barangay ordinances", counts.barangay],
+          ["Repealed", counts.repealed],
+        ].map(([label, value]) => (
+          <div key={String(label)} className="flex items-baseline gap-1.5">
+            <dd className="tnum text-[15px] font-semibold text-text-primary">{value}</dd>
+            <dt className="text-text-muted">{label}</dt>
           </div>
-          <Button
-            onClick={() => {
-              setError("");
-              setEditing(blankDraft());
-            }}
-          >
-            <Plus size={15} aria-hidden="true" />
-            <LocalizedText>Add ordinance
-          </LocalizedText></Button>
-        </div>
-        <dl className="flex flex-wrap gap-x-8 gap-y-2 text-[12.5px]">
-          {[
-            ["On file", counts.total],
-            ["In force", counts.inForce],
-            ["Barangay ordinances", counts.barangay],
-            ["Repealed", counts.repealed],
-          ].map(([label, value]) => (
-            <div key={String(label)} className="flex items-baseline gap-1.5">
-              <dd className="tnum text-[15px] font-semibold text-text-primary">{value}</dd>
-              <dt className="text-text-muted">{label}</dt>
-            </div>
-          ))}
-        </dl>
-      </div>
+        ))}
+      </dl>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative">

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageIntro, PageBody, SectionHead, ArrowLink } from "@/components/ui/page";
 import { OrdinanceDirectory } from "@/components/public/ordinance-directory";
 import { OrdinanceHeroArtwork } from "@/components/public/page-hero-art";
@@ -169,12 +168,12 @@ export default async function OrdinancesPage() {
               <LocalizedText>Pay the treasurer and keep the receipt. A tanod may cite you, but
               may not take cash or detain you. Only a court imposes imprisonment.
             </LocalizedText></p>
-            <Link
-              href="/help"
+            <a
+              href="tel:+63776330100"
               className="mt-4 inline-flex text-[13px] font-medium text-brand-blue hover:underline"
             >
               <LocalizedText>Where to raise a concern about enforcement
-            </LocalizedText></Link>
+            </LocalizedText></a>
           </div>
 
           <div className="rounded-lg border border-border bg-surface p-5 shadow-xs">

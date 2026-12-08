@@ -6,6 +6,15 @@
  */
 
 const reviewPairs: readonly [english: string, tagalog: string, iloko: string][] = [
+  // Navigation labels: keep them concise, with layouts providing room to wrap.
+  ["Overview", "Buod", "Pakabuklan"],
+  ["Records", "Mga tala", "Dagiti rekord"],
+  ["Administration", "Pamamahala", "Administrasion"],
+  ["Data Analytics", "Pagsusuri ng datos", "Pagsukimat ti datos"],
+  ["Categories", "Mga kategorya", "Dagiti kategoria"],
+  ["Complaint Records", "Mga tala ng reklamo", "Dagiti rekord ti reklamo"],
+  ["Barangay Reports", "Mga ulat ng barangay", "Dagiti report ti barangay"],
+  ["Analytics", "Pagsusuri ng datos", "Pagsukimat ti datos"],
   // Staff dashboards and complaint registers
   ["Nothing to analyse yet", "Wala pang masusuri", "Awan pay ti masukimat"],
   ["These figures are built from complaint records. Once the first one is filed — online by a resident, or encoded at the hall — every panel on this page fills in on its own.", "Mula sa mga tala ng reklamo ang mga bilang na ito. Kapag may unang reklamong naisumite online o naitala sa munisipyo, kusang mapupunan ang mga bahagi ng pahinang ito.", "Dagiti rekord ti reklamo ti pagtaudan dagitoy a bilang. No adda umuna a reklamo a naipila online wenno naisurat iti munisipio, mapunno dagiti panel iti daytoy a panid."],

@@ -170,13 +170,6 @@ export default function HomePage() {
                 </details>
               ))}
             </div>
-            <Link
-              href="/help"
-              className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
-            >
-              <LocalizedText>Help and support
-              </LocalizedText><ArrowRight size={14} aria-hidden="true" />
-            </Link>
           </div>
 
           <aside className="border-t border-border-tint pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">

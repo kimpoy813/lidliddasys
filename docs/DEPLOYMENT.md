@@ -111,8 +111,8 @@ Stated plainly because a government deployment should know its edges:
   nothing inspects their contents.
 - **No email, SMS, or browser push delivery.** Notifications are in-system
   records addressed to an account and must be checked in BaraAction. Automated password
-  reset is not implemented; `/forgot-password` explains this and links to
-  `/help#contact` for office assistance.
+  reset is not implemented; `/forgot-password` explains this and offers a
+  direct telephone link for office assistance.
 - **No automated backups.** Configure and test them at the Neon or provider
   level, and verify a restore before go-live.
 - **No scheduled jobs.** Nothing expires or archives records on its own.

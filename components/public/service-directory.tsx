@@ -68,14 +68,6 @@ const services: ServiceItem[] = [
     keywords: "ordinance penalty fine sanction law barangay municipal violation",
     group: "Guidance",
   },
-  {
-    title: "Help and support",
-    description: "Find account, tracking-number, privacy, and contact information.",
-    href: "/help",
-    action: "Get help",
-    keywords: "help FAQ support contact problem account password lost number",
-    group: "Guidance",
-  },
 ];
 
 export function ServiceDirectory() {

@@ -15,6 +15,7 @@ import { FilterBar } from "@/components/admin/filter-bar";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { RowActionButton } from "@/components/admin/row-action-button";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/card";
 import { FieldHint, Input, Select } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/field";
@@ -249,25 +250,20 @@ export function UsersTable({
   }
 
   return (
-    <>
-      <div className="rounded-lg border border-border-tint bg-tint-50 px-5 py-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <span className="accent-rule block" aria-hidden="true" />
-            <h1 className="mt-3 font-heading text-[23px] font-semibold leading-tight tracking-[-0.022em] text-text-primary">
-              <LocalizedText>User Management
-            </LocalizedText></h1>
-            <p className="on-tint-secondary mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-              <LocalizedText>Accounts and role assignments across the system. Each barangay
-              administrator is tied to the one barangay they manage.
-            </LocalizedText></p>
-          </div>
-          <Button onClick={openAdd}>
-            <UserPlus size={15} aria-hidden="true" />
-            <LocalizedText>Add User
+    <div className="space-y-5">
+      <PageHeader
+        title="User Management"
+        description={
+          <LocalizedText>Accounts and role assignments across the system. Each barangay
+          administrator is tied to the one barangay they manage.
+          </LocalizedText>
+        }
+      >
+        <Button onClick={openAdd}>
+          <UserPlus size={15} aria-hidden="true" />
+          <LocalizedText>Add User
           </LocalizedText></Button>
-        </div>
-      </div>
+      </PageHeader>
 
       {notice && (
         <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
@@ -633,6 +629,6 @@ export function UsersTable({
           </div>
         </form>
       </Dialog>
-    </>
+    </div>
   );
 }

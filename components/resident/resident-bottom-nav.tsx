@@ -18,10 +18,9 @@ import { useTranslation } from "@/components/i18n/language-provider";
  * Rules this follows:
  *  - icons are 22px line icons from the same set as the rest of the product,
  *    never emoji;
- *  - labels are one short word and never wrap. "My Complaints" is two words, so
- *    it is shown as "Complaints": a wrapping label made its icon sit higher
- *    than the other four, which read as a misaligned bar. The full name stays
- *    as the accessible name;
+ *  - labels use the shortest clear wording; translated labels may wrap within
+ *    their own button rather than clipping or forcing the bar wider. The full
+ *    destination name stays available to assistive technology;
  *  - the active item is marked by a filled navy label plus a top rule, not by a
  *    coloured pill that would turn the bar into five buttons;
  *  - it is a landmark (`<nav>`) with an accessible name, and the current page
@@ -39,8 +38,8 @@ import { useTranslation } from "@/components/i18n/language-provider";
  * the bar distinguished them. The dashboard is titled "My complaints" and lists
  * exactly the complaints this resident filed, so there is no homepage to go
  * back to: the list IS the home. Removing the duplicate gives the remaining
- * four destinations more room, which is also what lets the labels stay on one
- * line.
+ * four destinations more room, so longer translated labels can wrap within
+ * their own button instead of crowding their neighbours.
  */
 const items = [
   {
@@ -83,12 +82,12 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
           const Icon = item.icon;
           const isActive = isCurrent(item.href, item.exact);
           return (
-            <li key={item.label} className="flex-1">
+            <li key={item.label} className="min-w-0 flex-1">
               <Link
                 href={item.href}
                 aria-label={t(item.accessibleName)}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11.5px] ${
+                className={`relative flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] ${
                   isActive
                     ? "font-semibold text-navy-800"
                     : "font-medium text-text-secondary hover:bg-tint-25"
@@ -111,7 +110,7 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
                     </span>
                   )}
                 </span>
-                <span className="whitespace-nowrap leading-none">{t(item.label)}</span>
+                <span className="max-w-full break-words text-center leading-tight">{t(item.label)}</span>
                 {item.label === "Alerts" && unreadNotifications > 0 && (
                   <span className="sr-only">{unreadNotifications} {t("unread")}</span>
                 )}

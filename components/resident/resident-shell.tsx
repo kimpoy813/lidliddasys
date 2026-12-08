@@ -5,7 +5,7 @@ import { SignOutButton } from "@/components/ui/sign-out-button";
 import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useCallback, useEffect, type ReactNode } from "react";
-import { Bell, ChevronDown, LogOut, UserCircle2, FileText, HelpCircle, Menu, X } from "lucide-react";
+import { Bell, ChevronDown, LogOut, UserCircle2, FileText, Phone, Menu, X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
@@ -22,26 +22,18 @@ import { useTranslation , LocalizedText} from "@/components/i18n/language-provid
  * destinations this portal has, so repeating the same four in a hamburger
  * drawer underneath them made the mobile header a menu that opened onto the
  * menu you could already see. The drawer holds account actions only — the bar
- * reaches the pages, the drawer ends the session and edits the profile.
+ * reaches the pages, and the drawer holds profile, contact and sign-out actions.
  */
 const navItems = [
-  { href: "/resident", label: "My Complaints", exact: true },
-  { href: "/resident/file", label: "File a Complaint" },
+  { href: "/resident", label: "My complaints", exact: true },
+  { href: "/resident/file", label: "File a complaint" },
   { href: "/resident/notifications", label: "Notifications" },
 ];
 
-/**
- * Everything an account can do, for the phone drawer.
- *
- * The account dropdown beside the bell is `hidden sm:block`, so on a phone
- * shorter than 640px there was no control at all that opened Profile, Help or
- * Sign out — the bottom bar reached the pages but nothing ended the session.
- * This list is what the drawer shows, and it is the only route to Sign out on
- * a phone.
- */
+/** Account destinations shown in the phone drawer and desktop menu. */
 const accountItems = [
-  { href: "/resident/profile", label: "My profile and details", icon: UserCircle2 },
-  { href: "/help", label: "Help and support", icon: HelpCircle },
+  { href: "/resident/profile", label: "My Profile", icon: UserCircle2 },
+  { href: "tel:+63776330100", label: "Contact the Municipal Office", icon: Phone },
 ];
 
 /** First letters of the first and last name parts, for the avatar disc. */
@@ -87,14 +79,14 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
       <a href="#resident-main" className="skip-link">
         <LocalizedText>Skip to main content
       </LocalizedText></a>
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface/90 backdrop-blur-md">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
-          <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
+          <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4">
             <Link href="/resident" aria-label={t("BaraAction resident home")} className="min-w-0">
               <BrandLockup size="sm" showSubtitle={false} showMunicipality />
             </Link>
 
-            <nav className="hidden items-center gap-1 lg:flex" aria-label={t("Resident navigation")}>
+            <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-0.5 gap-y-1 lg:flex" aria-label={t("Resident navigation")}>
               {navItems.map((item) => {
                 const active = item.exact
                   ? pathname === item.href
@@ -104,7 +96,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                    className={`max-w-[136px] break-words whitespace-normal rounded-md px-2 py-2 text-center text-[12.5px] font-medium leading-tight transition-colors ${
                       active
                         ? "bg-tint-100 text-accent-700"
                         : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
@@ -161,12 +153,14 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                         <p className="text-[12.5px] font-medium text-text-primary">{session.name}</p>
                         <p className="truncate text-[11px] text-text-muted">{session.email}</p>
                       </div>
-                      <Link href="/resident/profile" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
-                        <UserCircle2 size={14} aria-hidden="true" /> {t("My profile")}
+                      <Link href="/resident/profile" className="flex min-h-11 items-start gap-2 px-3 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
+                        <UserCircle2 size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 break-words">{t("My Profile")}</span>
                       </Link>
-                      <Link href="/help" className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
-                        <HelpCircle size={14} aria-hidden="true" /> {t("Help and support")}
-                      </Link>
+                      <a href="tel:+63776330100" className="flex min-h-11 items-start gap-2 px-3 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
+                        <Phone size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 break-words">{t("Contact the Municipal Office")}</span>
+                      </a>
                       <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)] pt-2">
                         <LogOut size={14} aria-hidden="true" /> {t("Sign out")}
                       </SignOutButton>
@@ -180,7 +174,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
         </div>
 
         {/* Phone drawer. Below 640px the account dropdown is not rendered, so
-            this is the only place Profile, Help and Sign out exist on a phone.
+            this is the only place for profile, contact and sign-out actions.
             It is a sheet from the bottom of the viewport rather than a side
             drawer: the controls that opened it are at the top, and a sheet
             puts the account actions within thumb reach. */}
@@ -225,16 +219,17 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
               <nav aria-label={t("Account")} className="px-2 py-1.5">
                 {accountItems.map((item) => {
                   const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={closeMobile}
-                      className="flex min-h-[48px] items-center gap-3 rounded-md px-3 text-[13.5px] font-medium text-text-secondary hover:bg-[var(--gray-100)]"
-                    >
-                      <Icon size={17} aria-hidden="true" />
-                      {t(item.label)}
-                    </Link>
+                  const className = "flex min-h-[48px] items-start gap-3 rounded-md px-3 py-3 text-[13.5px] font-medium leading-snug text-text-secondary hover:bg-[var(--gray-100)]";
+                  const content = (
+                    <>
+                      <Icon size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 break-words">{t(item.label)}</span>
+                    </>
+                  );
+                  return item.href.startsWith("tel:") ? (
+                    <a key={item.href} href={item.href} onClick={closeMobile} className={className}>{content}</a>
+                  ) : (
+                    <Link key={item.href} href={item.href} onClick={closeMobile} className={className}>{content}</Link>
                   );
                 })}
               </nav>

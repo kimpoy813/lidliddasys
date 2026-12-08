@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronDown, Download, Eye, FilePlus2, Printer, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/field";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -46,8 +47,20 @@ export function ComplaintsClientView({ complaints, barangays, categories, filter
         <LocalizedText>{notice}</LocalizedText>
       </p>
     )}
-    <div className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-[24px] font-semibold text-text-primary"><LocalizedText>Complaints</LocalizedText></h1><p className="mt-1 text-[14px] text-text-muted"><LocalizedText>Review and monitor records from every submission channel.</LocalizedText></p></div>
-      <div className="flex flex-wrap gap-2"><RefreshRecords /><Link href="/admin/complaints/new" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold shadow-xs transition-colors hover:bg-tint-50"><FilePlus2 size={15} /><LocalizedText>Record walk-in</LocalizedText></Link><a href="/api/export/complaints" download className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold shadow-xs transition-colors hover:bg-tint-50"><Download size={15} /><LocalizedText>Export all CSV</LocalizedText></a></div></div>
+    <PageHeader
+      title="Complaints"
+      description={<LocalizedText>Review and monitor records from every submission channel.</LocalizedText>}
+    >
+      <div className="flex flex-wrap gap-2">
+        <RefreshRecords />
+        <Link href="/admin/complaints/new" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold shadow-xs transition-colors hover:bg-tint-50">
+          <FilePlus2 size={15} /><LocalizedText>Record walk-in</LocalizedText>
+        </Link>
+        <a href="/api/export/complaints" download className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold shadow-xs transition-colors hover:bg-tint-50">
+          <Download size={15} /><LocalizedText>Export all CSV</LocalizedText>
+        </a>
+      </div>
+    </PageHeader>
     <details className="group rounded-lg border border-border-tint bg-tint-50">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-4 py-3 text-[14px] font-semibold text-text-primary [&::-webkit-details-marker]:hidden">
         <SlidersHorizontal size={16} className="text-brand-blue" aria-hidden="true" />

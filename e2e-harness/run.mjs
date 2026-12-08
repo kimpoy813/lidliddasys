@@ -104,9 +104,13 @@ async function post(path, body) {
 
 // ------------------------------------------------------------------ public
 async function publicSite() {
-  for (const path of ["/", "/how-to-file", "/help", "/about", "/privacy", "/track", "/ordinances"]) {
+  for (const path of ["/", "/how-to-file", "/about", "/privacy", "/track", "/ordinances"]) {
     const res = await fetch(`${BASE}${path}`);
     check(`public: ${path} renders`, res.status === 200, `HTTP ${res.status}`);
+  }
+  for (const path of ["/help", "/install"]) {
+    const res = await fetch(`${BASE}${path}`);
+    check(`public: removed ${path} route returns 404`, res.status === 404, `HTTP ${res.status}`);
   }
 
   const home = await load("/");
@@ -118,7 +122,7 @@ async function publicSite() {
 
   // No sample-data or demonstration language anywhere on the public site.
   let demoMentions = 0;
-  for (const path of ["/", "/how-to-file", "/help", "/about", "/privacy", "/track", "/ordinances", "/sign-in", "/register"]) {
+  for (const path of ["/", "/how-to-file", "/about", "/privacy", "/track", "/ordinances", "/sign-in", "/register"]) {
     const body = await (await fetch(`${BASE}${path}`)).text();
     demoMentions += (body.match(/demonstration|sample data|thesis/gi) ?? []).length;
   }

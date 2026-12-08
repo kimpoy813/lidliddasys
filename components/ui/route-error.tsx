@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { RotateCw, Home, LifeBuoy } from "lucide-react";
+import { RotateCw, Home, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -52,12 +52,10 @@ export function RouteError({
               <LocalizedText>Homepage
             </LocalizedText></Button>
           </Link>
-          <Link href="/help">
-            <Button variant="ghost">
-              <LifeBuoy size={15} aria-hidden="true" />
-              <LocalizedText>Get help
-            </LocalizedText></Button>
-          </Link>
+          <a href="tel:+63776330100" className="inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2 text-[14px] font-semibold text-text-secondary hover:bg-[var(--gray-100)]">
+            <Phone size={15} aria-hidden="true" />
+            <LocalizedText>Contact the Municipal Office</LocalizedText>
+          </a>
         </div>
 
         {error.digest && (

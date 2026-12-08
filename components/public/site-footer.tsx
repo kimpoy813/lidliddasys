@@ -12,8 +12,6 @@ const columns = [
       { href: "/track", label: "Track a complaint" },
       { href: "/how-to-file#walk-in", label: "Walk-in assistance" },
       { href: "/ordinances", label: "Ordinances and penalties" },
-      { href: "/help", label: "Help and support" },
-      { href: "/install", label: "Install BaraAction" },
     ],
   },
   {
@@ -103,7 +101,7 @@ export function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-[13px] text-white/85 transition-colors hover:text-white hover:underline hover:underline-offset-4"
+                      className="block break-words text-[13px] leading-relaxed text-white/85 transition-colors hover:text-white hover:underline hover:underline-offset-4"
                     >
                       <LocalizedText>{link.label}</LocalizedText>
                     </Link>

@@ -9,8 +9,9 @@
     something needing a person. Nothing here is a new colour.
 
     Kept to two shapes and a dot so it still reads at 16px in a browser tab. The
-    seal is the municipality's; this one is the software's, and they sit beside
-    each other in the header rather than replacing one another.
+    seal is the municipality's; this one is the software's. Use it in
+    BaraAction's app chrome, and use the seal where official municipal identity
+    is needed.
   -->
   <path
     d="M12 6h40a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H30l-9.5 9a2.5 2.5 0 0 1-4.2-1.8V48h-4.3A8 8 0 0 1 4 40V14a8 8 0 0 1 8-8Z"

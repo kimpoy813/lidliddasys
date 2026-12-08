@@ -51,11 +51,11 @@ const topics = [
 const statusDefinitions = [
   [
     "Hearing Scheduled",
-    "Both parties are asked to appear before the barangay on a set date, so each side is heard before a decision is written.",
+    "A hearing is recorded for the case. Public tracking does not show its date or venue; contact the barangay office for those details.",
   ],
-  ["Rejected", "Not accepted. The record states why, and the barangay office can clarify."],
-  ["Closed", "You confirmed the fix, or the barangay closed it after documenting one."],
-  ["Reopened", "You reported the issue is still there. It returns to review."],
+  ["Rejected", "The case is marked as not accepted. Public tracking does not show a reason; contact the barangay office for any details recorded."],
+  ["Closed", "A legacy label for a case marked closed. Contact the barangay office for case-specific details."],
+  ["Reopened", "The resident reported that the concern persisted and the case was reopened. Contact the barangay office for current handling."],
 ];
 
 export default function HelpPage() {

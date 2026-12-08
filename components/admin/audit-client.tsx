@@ -145,8 +145,9 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
                           No audit entries yet
                         </p>
                         <p className="mx-auto mt-1 max-w-[46ch] text-[12.5px] leading-relaxed text-text-muted">
-                          Sign-ins, status changes, and exports are written here
-                          as staff begin using the system.
+                          Selected actions, including status changes, hearings, and
+                          successful case-access verifications, are recorded here.
+                          Not every system action is logged.
                         </p>
                       </>
                     ) : (

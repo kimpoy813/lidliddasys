@@ -53,8 +53,8 @@ type Stage = {
 const live: Stage[] = [
   { status: "Submitted", short: "Submitted", caption: "You filed it", color: STATUS_CHART_COLORS.Submitted },
   { status: "Under Review", short: "Under Review", caption: "Barangay validates", color: STATUS_CHART_COLORS["Under Review"] },
-  { status: "In Progress", short: "In Progress", caption: "Work is done", color: STATUS_CHART_COLORS["In Progress"] },
-  { status: "Resolved", short: "Resolved", caption: "You are notified", color: STATUS_CHART_COLORS.Resolved },
+  { status: "In Progress", short: "In Progress", caption: "Case marked in progress", color: STATUS_CHART_COLORS["In Progress"] },
+  { status: "Resolved", short: "Resolved", caption: "Resolution recorded", color: STATUS_CHART_COLORS.Resolved },
 ];
 
 export function StatusFlow({
@@ -127,15 +127,15 @@ export function StatusFlow({
 
       <div className="mt-4 grid gap-1.5 border-t border-border-tint pt-3 sm:grid-cols-2 sm:gap-4">
         <p className="text-[12.5px] leading-snug text-[#93370D]">
-          <span className="font-semibold">Reopened</span> if the fix is not there
+          <span className="font-semibold">Reopened</span> by a linked resident if the concern persists
         </p>
         <p className="text-[12.5px] leading-snug text-[#912018]">
-          <span className="font-semibold">Rejected</span> with a written reason, which ends the record
+          <span className="font-semibold">Rejected</span> is a legacy label; contact the office for case details
         </p>
       </div>
 
-      <figcaption className="mt-3 text-[12px] text-text-muted">
-        Each step is stamped with a time and the person who took it.
+      <figcaption className="mt-3 text-[12px] leading-relaxed text-text-muted">
+        Status changes create dated entries. Public tracking shows available status/date entries, not actor names or case notes.
       </figcaption>
     </figure>
   );

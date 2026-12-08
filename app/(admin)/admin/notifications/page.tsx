@@ -19,7 +19,7 @@ export default async function NotificationsPage() {
     <div className="space-y-5 max-w-4xl">
       <PageHeader
         title="Notifications"
-        description="Updates on complaint status changes, assignments, and system advisories."
+        description="In-system notices for complaint filings and selected case events. Use Refresh to check for new notices; email, SMS, and browser push alerts are not sent."
       />
       <RefreshRecords />
       <NotificationsList initial={notifications} />

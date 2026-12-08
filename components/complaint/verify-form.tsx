@@ -15,11 +15,10 @@ import { Button } from "@/components/ui/button";
  * Notes on the implementation:
  *
  * - The field is a `text` input with `autoCapitalize`, not a password input.
- *   Masking would make an eight-character code impossible to check against the
- *   printed acknowledgment, and the number is already treated as a secret by
- *   the server (never in a URL, never in a log).
- * - `autocomplete="off"` and a `POST` keep it out of URL histories and form
- *   autofill.
+ *   Masking would make a tracking number hard to compare with the printed
+ *   acknowledgment. A POST keeps it out of URL histories; successful
+ *   verifications and attempted numbers are stored in server-side records.
+ * - `autocomplete="off"` avoids offering the number as a saved form value.
  * - Errors are announced politely and focus returns to the field, so a keyboard
  *   or screen-reader user is not stranded after a failure.
  * - The number is never echoed back on error: repeating a mistyped secret on
@@ -92,7 +91,7 @@ export function VerifyForm({
         <div className="px-5 py-5">
           <p className="text-[14px] leading-relaxed text-text-secondary">
             {description ??
-              "Enter the tracking number printed on the acknowledgment. It has the form BA-XXXX-XXXX."}
+              "Enter the tracking number printed on the acknowledgment. Current numbers look like BA-XXXX-XXXX; supported older formats are accepted as printed."}
           </p>
 
           <label
@@ -120,7 +119,7 @@ export function VerifyForm({
             className="mt-1.5 h-11 w-full rounded-sm border border-border-strong bg-surface px-3 font-mono text-[16px] tracking-[0.08em] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
           />
           <p id="tracking-help" className="mt-2 text-[14px] leading-relaxed text-text-muted">
-            The dashes are optional. Letters and numbers only.
+            Current-format dashes are optional. Enter supported older numbers as printed.
           </p>
 
           {error && (
@@ -146,9 +145,9 @@ export function VerifyForm({
         <div className="border-t border-border bg-tint-25 px-5 py-3.5">
           <IconRow icon={<ShieldCheck size={14} aria-hidden="true" className="text-accent-600" />}>
             <p className="text-[14px] leading-relaxed text-text-muted">
-              Every complaint is opened with its tracking number, for residents and
-              staff alike. Keep the number private: without it this record cannot be
-              displayed.
+              Full complaint details require a tracking-number verification for
+              residents and staff. Keep it private; public tracking can show a
+              limited summary when enabled for the record.
             </p>
           </IconRow>
         </div>

@@ -95,8 +95,13 @@ export function DeleteComplaint({
         <div className="space-y-4">
           <p className="text-[14px] leading-relaxed text-text-secondary">
             This removes <span className="tnum font-semibold text-text-primary">{trackingNumber}</span>{" "}
-            and its history permanently, including any timeline entries and
-            notifications linked to it. This cannot be undone.
+            and its case details and timeline from active records. A deletion
+            audit entry is written. Complaints with a hearing, recorded actions,
+            evidence, or a concluded status are not eligible for deletion.
+            Existing in-system
+            notifications may remain without a complaint link. This cannot be
+            undone in BaraAction; deployment backups, if configured, are handled
+            separately.
           </p>
           <p className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5 text-[14px] leading-relaxed text-[var(--warning-700)]">
             If the complaint is finished with, close or reject it instead — a
@@ -146,7 +151,7 @@ export function DeleteComplaint({
               onClick={confirm}
               disabled={pending || !matches}
             >
-              {pending ? "Deleting…" : "Delete permanently"}
+              {pending ? "Deleting…" : "Delete record"}
             </Button>
           </div>
         </div>

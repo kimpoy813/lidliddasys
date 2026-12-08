@@ -7,32 +7,32 @@ export const metadata: Metadata = {
 
 const sections = [
   {
-    title: "1. Information we collect",
-    body: "When you file a complaint through BaraAction, we collect the information you provide, including your name, contact number, address, complaint details, and incident information. If you file anonymously, personal contact details are not required, but the complaint details and incident information are still recorded.",
+    title: "1. Information in complaint records",
+    body: "A complaint record contains the information entered when it is filed, which may include a name, contact number, address, complaint description, incident details, and uploaded evidence. Anonymous filings do not require personal contact details. The fields depend on the filing and later case updates.",
   },
   {
-    title: "2. Purpose of collection",
-    body: "Personal information is collected solely for the purpose of receiving, validating, assigning, processing, and resolving community complaints, and for communicating status updates to complainants. Information is not used for purposes unrelated to complaint handling.",
+    title: "2. How BaraAction is used",
+    body: "BaraAction supports complaint intake and case management, including staff review, status updates, evidence, hearings, and recorded outcomes. This describes the software workflow; it is not a statement of the municipality’s complete purposes or legal basis for processing.",
   },
   {
-    title: "3. Access and disclosure",
-    body: "Complaint details are available to the linked resident and authorized staff, including the concerned barangay and municipal office. Anyone with a current private tracking number can see basic status information, so keep that number confidential.",
+    title: "3. Access and public tracking",
+    body: "Full case details are available to the resident account linked to a complaint and to authorized staff within their role and barangay scope. A signed-in user must also verify the tracking number before opening an individual case. For records with public tracking enabled, anyone with a valid tracking number can use public tracking, which returns the number, barangay, current status, filing and update dates, and available status/date entries. It does not return contact details, complaint descriptions, staff names, or free-text case notes. The lookup accepts supported older sequential number formats, but returns a result only when public tracking is enabled for the record. These older numbers may be easier to guess than current randomly generated numbers; keep yours private and contact the office if you have a concern.",
   },
   {
-    title: "4. Data retention",
-    body: "Complaint records are retained in accordance with applicable government records management policies. Records may be retained for documentation, reporting, and audit purposes after a complaint is resolved or closed.",
+    title: "4. Retention and deletion",
+    body: "BaraAction does not publish a retention period and does not automatically archive complaint records. A restricted municipal-admin workflow can delete only records that meet the system’s eligibility checks. Deletion removes the complaint and its case details and timeline from active records, writes a deletion audit entry, and does not automatically delete related notification rows; those notices lose their complaint link. Deployment backups, if configured, are handled separately. The applicable municipal records schedule and any retention or deletion policy must be confirmed with the Municipal Office.",
   },
   {
-    title: "5. Your rights",
-    body: "Under the Data Privacy Act of 2012, you have the right to be informed, to access your personal data, to correct inaccurate information, and to request deletion or blocking of data under appropriate circumstances. Requests may be directed to the Municipal Office through the contact details provided on this website.",
+    title: "5. Questions or requests",
+    body: "For questions or requests about personal information, contact the Municipal Office using the details below. This page does not specify a request process or response time; ask the office for its current procedure.",
   },
   {
     title: "6. Security measures",
-    body: "BaraAction uses authenticated sessions, role-based access controls, and audit records for certain changes. Keep account credentials and tracking numbers confidential. Uploaded files are not automatically virus-scanned.",
+    body: "BaraAction uses authenticated sessions and role-scoped access checks. Selected administrative actions and successful complaint-access verifications are recorded in the audit log; verification attempts are also stored separately. The audit log is not a complete record of every action, and uploaded files are not automatically virus-scanned. Keep account credentials and tracking numbers private.",
   },
   {
     title: "7. Contact",
-    body: "For privacy-related concerns, contact the Municipal Office at complaints@lidlidda.gov.ph or visit the Municipal Hall, Poblacion, Lidlidda, Ilocos Sur, during office hours.",
+    body: "For privacy-related questions, contact the Municipal Office at complaints@lidlidda.gov.ph or visit the Municipal Hall, Poblacion, Lidlidda, Ilocos Sur, during office hours.",
   },
 ];
 
@@ -40,20 +40,16 @@ export default function PrivacyPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Legal"
+        eyebrow="Privacy"
         title="Privacy notice"
-        description="How personal information is collected, used, and protected when you use BaraAction."
-        aside={
-          <p className="text-[12px] text-text-muted">Last updated March 2026</p>
-        }
+        description="What BaraAction currently records and shows about complaints, and where to ask the Municipal Office about its privacy practices."
+        aside={<p className="text-[12px] text-text-muted">Last updated December 2026</p>}
       />
 
       <PageBody>
         <div className="grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-14">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-[12px] font-medium text-text-muted">
-              On this page
-            </p>
+            <p className="text-[12px] font-medium text-text-muted">On this page</p>
             <ul className="mt-3 space-y-2 border-l border-border-tint pl-3">
               {sections.map((section) => (
                 <li key={section.title}>
@@ -66,17 +62,20 @@ export default function PrivacyPage() {
                 </li>
               ))}
             </ul>
-            <p className="on-tint-muted mt-6 border-t border-border-tint pt-4 text-[12px] leading-relaxed">
-              Issued in accordance with the Data Privacy Act of 2012 and its
-              implementing rules and regulations.
+            <p className="mt-6 border-t border-border-tint pt-4 text-[12px] leading-relaxed text-text-muted">
+              This page describes current application behavior. Contact the
+              Municipal Office for the applicable records schedule and official
+              privacy procedures.
             </p>
           </aside>
 
           <div className="max-w-[70ch]">
-            <div className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
+            <div className="border-y border-border bg-surface px-5 py-4">
               <p className="text-[14px] leading-relaxed text-text-primary">
-                This notice explains how personal information is collected, used,
-                and protected when you use BaraAction.
+                Retention periods, legal basis, and privacy request procedures
+                are municipal policy questions. They are not set by this
+                application and should be confirmed with the Municipal Privacy
+                Officer.
               </p>
             </div>
 
@@ -90,7 +89,7 @@ export default function PrivacyPage() {
                   <h2 className="text-[15px] font-semibold text-text-primary">
                     {section.title}
                   </h2>
-                  <p className="mt-1.5 text-[13.5px] leading-[1.72] text-text-secondary">
+                  <p className="mt-1.5 text-[14px] leading-[1.72] text-text-secondary">
                     {section.body}
                   </p>
                 </section>

@@ -1,131 +1,119 @@
 # Anti-slop filter
 
-`DESIGN.md` sets the direction. This file is the filter applied on top of it: a
-list of the tells that make an interface read as generated rather than
-designed, and the project's answer to each one.
+`DESIGN.md` sets the direction. This file records the recurring patterns that
+make an interface feel generated rather than designed and the project's answer
+to each one. `e2e-harness/craft.mjs` mechanically checks rules that can be
+reliably checked from source; the remaining calls are reviewed by hand.
 
-It is enforced, not aspirational. `e2e-harness/craft.mjs` mechanically checks
-eight of these rules and fails the build when one comes back. The rest are
-review rules.
-
-Sources, used as study material, not as dependencies:
+Study material, not dependencies:
 
 - **unslop** by Damir Sokolovsky (CC BY 4.0) — the nine-pass redline model and
-  the signs list that most of these rules are drawn from.
-- **Hallmark** (`usehallmark.com`) — its `sloplint` tells, especially *tracked
-  capitals*, *text on a photo at low contrast* and *two filled buttons side by
-  side*.
-- **hairline** (`hairline.lucasmarkes.com`) — the empty-state formula: a quiet
-  line figure at 160–240px, a heading, and **one** action.
+  signs list that informed these rules.
+- **Hallmark** — especially tracked capitals, low-contrast text, and competing
+  filled buttons.
+- **hairline** — a useful empty-state principle: calm explanation and one
+  relevant action.
 
-None of these projects' palettes, themes or components were adopted. The
-municipal identity in `DESIGN.md` is unchanged, and no new dependency was
-added.
+The municipal palette and identity remain the project's own. No external
+component library or theme was adopted.
 
 ## What good looks like here
 
-- **Quiet chrome, one moment.** Navigation, buttons and labels carry no
-  colour of their own. The richness lives in the municipal seal, the record
-  docket in the hero, and the charts — the things the system actually
-  produces. One documented exception: the admin sidebar is a flat primary-blue
-  field, the same structural use of that colour as the footer band. It is a
-  field, not a wash — no gradient, no shadow, no per-item colour.
-- **The record is the visual.** This is a records office, not a SaaS product.
-  Where another project would put a glossy 3D object, this one shows a real
-  tracking number, a real status, a real timeline.
-- **Text on calm ground.** No wash, no glow, no gradient behind copy.
+- **Task first.** The public home starts with the service directory, not a
+  promotional hero or metric strip. The public header links to tracking once.
+- **The record is the visual.** Show the actual status, date, and next useful
+  step. Do not imply the public tracker exposes the full case file.
+- **Quiet chrome.** Use rules, neutral surfaces, and the tokenized civic palette.
+  A flat primary-blue structural field is reserved for workspace chrome; no
+  gradients or decorative washes.
+- **A surface earns its place.** Use cards when they clarify a distinct task or
+  comparison. Prefer tables for comparisons and ruled lists for roles or
+  sequential reference material.
 
 ## The rules
 
 ### 1. No colour wash or gradient behind content
 
-A radial gradient adds light that means nothing. If a section needs
-separation, it uses a flat tinted field (`bg-tint-50`), a hairline rule, or a
-full-bleed navy band. Depth comes from surface steps and hairlines, never from
-a coloured shadow or a radial wash.
+Use a flat tokenized field, a hairline rule, or a structural band to separate
+content. Do not add light or decoration that carries no information.
 
 *Gate:* `no colour wash or gradient painted by a component`.
 
 ### 2. No `transition-all`
 
-It animates layout properties (width, height, padding, position), which
-stutter on a low-end Android — the device many residents actually use. Name
-the properties: `transition-[background-color,border-color,color,box-shadow,transform]`.
+Name the properties that change. Avoid animating layout properties on slower
+phones.
 
 *Gate:* `no component uses transition-all`.
 
 ### 3. Nothing decorative moves
 
-A card may change its border, surface or shadow on hover. It may not lift,
-scale or drift. A press may sink a control by 1px — that is feedback, not
-decoration. Looping animation (`animate-pulse`, `animate-ping`) belongs to
-loading skeletons and to nothing else. The seal does not breathe.
+A card may change its border or surface on hover; it may not lift, scale, or
+drift. Looping animation belongs only to loading skeletons.
 
-*Gate:* `no card or control moves on hover`, `looping animation appears only
-in loading skeletons`.
+*Gate:* `no card or control moves on hover`; looping animation is limited to
+loading skeletons.
 
-### 4. Labels are sentence case, never tracked capitals
+### 4. Labels are sentence case, not tracked capitals
 
-`SECTION LABELS` set in 11px uppercase with wide tracking is the most
-reliable tell that a template was used. The copy in this project was always
-written in sentence case; only the CSS was shouting. Labels are now 12px,
-weight 500, zero tracking, in the heading face.
+Avoid short labels set in uppercase with wide letter spacing. Use sentence case
+and let hierarchy come from size, weight, and spacing.
 
-One exception: an input that mirrors the format the user must type (the
-tracking-number field) may be uppercase, because the case is information.
-
-Uppercase letterheads inside `app/print/**` are exempt — that is a document
-convention, not a screen label.
+The sole format-cue exception is the public tracking-number input, which mirrors
+the code the user enters. Mark that input with
+`data-format-cue="tracking-number"`. The harness allows that exact marked field;
+it does not exempt the whole tracking page or file. Print letterheads under
+`app/print/**` remain document-convention exceptions.
 
 *Gate:* `no tracked-capitals label outside a format cue`.
 
 ### 5. No emoji as interface
 
-An emoji in a nav item, a card title or a count is a stand-in for an icon the
-designer did not choose. This project uses one line-icon set.
+Choose a line icon when an icon adds meaning. Do not use emoji as a nav item,
+card title, or count.
 
 *Gate:* `no emoji used as an icon or a label`.
 
 ### 6. One icon set, one weight
 
-Lucide throughout. Weights come from a fixed set: `1.75` for UI icons, `2` for
-chart strokes and field chrome, `3` for the small "step complete" tick. Values
-like `1.9` or `4` are drift, not design.
+Use Lucide throughout. Keep stroke weights within the named set: `1.75`, `2`,
+and `3`.
 
 *Gate:* `icon stroke weights come from the set {1.75, 2, 3}`.
 
 ### 7. Short strings end without a period
 
-Headlines, labels, field hints and buttons do not take a full stop. A
-paragraph of several sentences keeps its own.
+Headlines, labels, field hints, and button text are not sentences. Full prose
+keeps normal punctuation.
 
 *Gate:* `field hints and button labels end without a period`.
 
-### 8. Empty states carry one action
+### 8. Empty states explain and offer one next step
 
-A screen with nothing on it is not a dead end. Every empty state is a quiet
-figure, a heading, a sentence explaining why it is empty, and **one** action
-that fills it.
+State what is empty and why, then give one relevant action. Use a small
+illustration only when it helps explain the state; a no-match result can remain
+plain and neutral. Do not use warning or error color for an ordinary search
+with zero results.
 
-Already true of: the resident dashboard (`File your first complaint`), the
-analytics page (`Encode a walk-in complaint`), the municipal register
-(`Encode the first filing`), and the complaints table's no-results state
-(`Clear all filters`).
+Examples include notifications with a link to the relevant complaint workspace,
+hearings with a direct route to the complaint register, and service search with
+one `Clear search` action.
 
-*Gate:* none — reviewed by hand, because "is this action the right one" is a
-judgement call a regex cannot make.
+*Gate:* reviewed for relevance and count, because a source pattern cannot decide
+whether an action is useful.
 
-### 9. Copy says what the office does
+### 9. Copy says what the system does
 
-No exclamation marks, no greetings (`Welcome back` is a page title here, not a
-salutation), no hype words, and no claim that cannot be checked. Figures use
-one format and tabular numerals.
+Avoid hype, greetings, unsupported guarantees, and claims of complete visibility
+or permanent history. Distinguish public status summaries, account-linked case
+access, in-system notices, and external delivery. If a policy depends on a
+municipal decision, state that it needs confirmation rather than inventing one.
 
 ## When adding a surface
 
-1. Read `DESIGN.md` for the direction. It has not changed.
-2. Build the content first: real labels, real numbers, real empty and error
-   states.
-3. Apply this filter before the polish pass, not after.
-4. Run `node e2e-harness/craft.mjs`. If a rule fires, the rule is usually
-   right; if it is not, change the rule and say why in the commit.
+1. Read `DESIGN.md` for the implemented direction.
+2. Write the real task, labels, and empty/error states before styling.
+3. Apply this filter before the polish pass.
+4. Run `node e2e-harness/craft.mjs` and the relevant contrast/palette/structure
+   checks. If a rule fires, check whether the rule or the implementation is
+   wrong; document any deliberate exception in both places.

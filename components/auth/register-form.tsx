@@ -140,7 +140,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
             Mobile number
           </Label>
           <Input id="contact" name="contact" type="tel" autoComplete="tel" placeholder="09XX-XXX-XXXX" className="tnum" required />
-          <FieldHint>Used for complaint status notifications</FieldHint>
+          <FieldHint>Staff may use it for case follow-up; no SMS alerts are sent</FieldHint>
         </div>
 
         <div>

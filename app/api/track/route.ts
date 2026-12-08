@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ensureDatabaseReady } from "@/lib/bootstrap";
 import { getSql } from "@/lib/db";
-import type { ComplaintStatus } from "@/lib/types";
+import type { AnyComplaintStatus } from "@/lib/types";
 import { isValidAnyTrackingNumber, normalizeTrackingNumber } from "@/lib/tracking";
 import { COMPLAINT_STATUSES } from "@/lib/types";
 
@@ -10,11 +10,11 @@ export const dynamic = "force-dynamic";
 /** Public lookup is deliberately limited to status, not free-text case details. */
 export interface TrackedComplaint {
   trackingNumber: string;
-  status: ComplaintStatus;
+  status: AnyComplaintStatus;
   dateFiled: string;
   updatedAt: string;
   barangayName: string;
-  updates: Array<{ status: ComplaintStatus; date: string }>;
+  updates: Array<{ status: AnyComplaintStatus; date: string }>;
 }
 
 // Timeline descriptions, actors and other case details are never public.
@@ -34,9 +34,10 @@ function date(value: unknown): string {
 }
 
 /**
- * The tracking number is a bearer secret. Use POST so it is not in URL logs or
- * browser history. Legacy sequential numbers and internal record IDs are never
- * accepted, even if a legacy value happens to resemble the new format.
+ * The tracking number is a bearer secret. Use POST so it is not in the URL or
+ * browser history. Current random numbers and the bounded legacy sequential
+ * format are accepted, but a record is returned only when public tracking is
+ * enabled for it. Internal record IDs are not accepted.
  */
 export async function POST(request: Request) {
   let number: unknown;
@@ -73,14 +74,14 @@ export async function POST(request: Request) {
       SELECT status, date FROM timeline_entries WHERE complaint_id = ${row.id}
       ORDER BY date DESC, id DESC LIMIT 50`;
     const updates = events.flatMap((event) => {
-      const status = String(event.status) as ComplaintStatus;
+      const status = String(event.status) as AnyComplaintStatus;
       const date = String(event.date ?? "");
       if (!publicStatuses.has(status) || !/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?)?$/.test(date)) return [];
       return [{ status, date: date.slice(0, 16).replace("T", " ") }];
     });
     const complaint: TrackedComplaint = {
       trackingNumber: String(row.tracking_number),
-      status: row.status as ComplaintStatus,
+      status: row.status as AnyComplaintStatus,
       dateFiled: date(row.date_filed),
       updatedAt: date(row.updated_at),
       barangayName: String(row.barangay_name),

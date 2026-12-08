@@ -35,7 +35,7 @@ export default async function ResidentVerifyPage({
         next={safeNext}
         purpose="view"
         title="Open a complaint"
-        description="Enter the tracking number for the complaint you want to open. It has the form BA-XXXX-XXXX and appears on your acknowledgment."
+        description="Enter the tracking number for the complaint you want to open. Current numbers look like BA-XXXX-XXXX; supported older formats are accepted as printed."
       />
     </div>
   );

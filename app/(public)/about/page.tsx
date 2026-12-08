@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Landmark, Users, FileText } from "lucide-react";
 import { MunicipalSeal } from "@/components/brand/seal";
 import {
   PageIntro,
@@ -17,23 +16,27 @@ export const metadata: Metadata = {
 
 const roles = [
   {
-    icon: <Landmark size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "DILG Municipal Office",
-    tag: "Super Administrator",
-    body: "Oversight across barangays, accounts, and consolidated reports.",
+    tag: "Municipal scope",
+    body: "Can review municipal-wide records and reports, subject to the account’s permissions.",
   },
   {
-    icon: <Users size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "Barangay Administrator",
-    tag: "Per barangay",
-    body: "Validates complaints, records walk-ins, assigns personnel, documents actions.",
+    tag: "Assigned barangay",
+    body: "Reviews complaints for the barangay, records walk-ins, and updates case status.",
   },
   {
-    icon: <FileText size={16} strokeWidth={1.75} aria-hidden="true" />,
     title: "Resident",
-    tag: "Self-service",
-    body: "Files online, tracks progress, and confirms the fix.",
+    tag: "Linked complaints",
+    body: "Can file online and open complaints linked to the account after verifying the tracking number. A linked resident can respond to a recorded resolution.",
   },
+];
+
+const principles = [
+  ["Accountability", "Status changes are dated. Selected administrative actions are written to a separate audit log."],
+  ["Access", "Staff access is limited by account role and barangay scope."],
+  ["Public tracking", "The public lookup shows a limited status summary, not the full case record."],
+  ["Filing", "Residents can file online or have a walk-in complaint recorded at the barangay hall."],
 ];
 
 export default function AboutPage() {
@@ -42,7 +45,7 @@ export default function AboutPage() {
       <PageIntro
         eyebrow="The system"
         title="About BaraAction"
-        description="The complaint system of the Municipality of Lidlidda, Ilocos Sur. One record per concern, from filing to resolution."
+        description="BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern."
         aside={<MunicipalSeal size={76} />}
       />
 
@@ -66,29 +69,31 @@ export default function AboutPage() {
               points={[
                 {
                   title: "One record",
-                  body: "Online and walk-in complaints are the same object, numbered the same way.",
+                  body: "Online and walk-in complaints are stored as complaint records and receive tracking numbers.",
                 },
                 {
-                  title: "A written history",
-                  body: "Each status change records who made it, and cannot be rewritten.",
+                  title: "Dated status history",
+                  body: "Status changes create dated entries. Selected administrative actions are recorded separately; the audit log is not a complete history, and retention periods must be confirmed with the Municipal Office.",
                 },
                 {
-                  title: "Barangay control",
-                  body: "Each barangay works inside its own records, under municipal oversight.",
+                  title: "Role-based access",
+                  body: "Staff access follows municipal or assigned-barangay scope. Individual case details require a tracking-number verification.",
                 },
               ]}
             />
           </div>
 
-          <aside className="space-y-4">
-            <div className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+          <aside>
+            <div className="border-t border-border pt-4">
               <RecordsShieldIllustration className="mx-auto w-full max-w-[190px]" />
               <h2 className="mt-4 text-[14px] font-semibold text-text-primary">
-                Personal data stays with the case
+                Personal information and tracking
               </h2>
-              <p className="on-tint-muted mt-1.5 text-[14px] leading-relaxed">
-                Contact details are visible only to the personnel handling the
-                complaint, under the Data Privacy Act of 2012.
+              <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
+                A linked resident and authorized staff can access complaint
+                details within their permissions. For records with public
+                tracking enabled, anyone with a valid number can see a limited
+                status summary; it does not show contact details or case descriptions.
               </p>
               <ArrowLink href="/privacy" className="mt-3">
                 Privacy notice
@@ -101,49 +106,40 @@ export default function AboutPage() {
           <SectionHead
             eyebrow="Access control"
             title="Who can do what"
-            description="Three roles, each with a fixed scope inside the record."
+            description="Access depends on the account role and the complaint being opened."
           />
-          <div className="mt-6 grid items-stretch gap-3 md:grid-cols-3">
+          <ul className="mt-5 divide-y divide-border border-y border-border">
             {roles.map((role) => (
-              <div
+              <li
                 key={role.title}
-                className="flex h-full flex-col rounded-lg border border-border bg-surface p-5 shadow-xs"
+                className="grid gap-1 py-4 sm:grid-cols-[220px_1fr] sm:gap-6"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-md bg-surface text-accent-700">
-                  {role.icon}
-                </span>
-                <h3 className="mt-3 text-[14px] font-semibold text-text-primary">
-                  {role.title}
-                </h3>
-                <p className="mt-0.5 text-[12px] font-medium text-accent-700">
-                  {role.tag}
-                </p>
-                <p className="on-tint-muted mt-2 text-[14px] leading-relaxed">
+                <div>
+                  <h3 className="text-[14px] font-semibold text-text-primary">
+                    {role.title}
+                  </h3>
+                  <p className="mt-0.5 text-[12.5px] text-text-muted">{role.tag}</p>
+                </div>
+                <p className="text-[14px] leading-relaxed text-text-secondary">
                   {role.body}
                 </p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
         <section className="mt-14">
-          <SectionHead
-            eyebrow="Principles"
-            title="Four rules the system is built on"
-          />
-          <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-border-tint bg-border-tint sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Accountability", "Every action is attributable."],
-              ["Accessibility", "Online and in person, equally."],
-              ["Transparency", "The complainant sees what the office sees."],
-              ["Data protection", "Collected for the case, kept for the case."],
-            ].map(([title, desc]) => (
-              <div key={title} className="bg-surface px-4 py-5">
-                <h3 className="text-[13px] font-semibold text-text-primary">{title}</h3>
-                <p className="mt-1 text-[14px] leading-relaxed text-text-muted">{desc}</p>
+          <SectionHead eyebrow="Principles" title="How the system is used" />
+          <dl className="mt-5 grid gap-x-8 sm:grid-cols-2">
+            {principles.map(([title, description]) => (
+              <div key={title} className="border-b border-border py-3">
+                <dt className="text-[13px] font-semibold text-text-primary">{title}</dt>
+                <dd className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+                  {description}
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
       </PageBody>
     </>

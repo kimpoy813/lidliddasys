@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, useRef, useCallback } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useDismissable } from "@/lib/use-dismissable";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BrandLockup } from "@/components/brand/lockup";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -33,15 +33,7 @@ export function SiteHeader() {
           className="flex shrink-0 items-center gap-2.5"
           aria-label="BaraAction, Municipality of Lidlidda — home"
         >
-          <MunicipalSeal size={34} priority />
-          <span className="flex flex-col leading-none">
-            <span className="font-heading text-[16px] font-semibold tracking-[-0.02em] text-text-primary">
-              BaraAction
-            </span>
-            <span className="mt-1 text-[11.5px] font-medium text-text-muted">
-              Municipality of Lidlidda
-            </span>
-          </span>
+          <BrandLockup size="sm" showSubtitle={false} showMunicipality />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -68,15 +60,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
-          {/* A sixth nav item leaves no room for this beside the links at the
-              medium breakpoint; "Track" in the nav is the same destination, so
-              the duplicate button waits until there is space for it. */}
-          <Link
-            href="/track"
-            className="hidden h-9 items-center rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-50 lg:inline-flex"
-          >
-            Find a complaint
-          </Link>
           <Link
             href="/sign-in"
             className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-[13px] font-medium text-white shadow-xs transition-colors hover:bg-primary-hover"
@@ -129,18 +112,11 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link
-              href="/track"
-              onClick={close}
-              className="inline-flex h-11 items-center justify-center rounded-md border border-border-strong bg-surface text-[13px] font-medium text-text-primary"
-            >
-              Track
-            </Link>
+          <div className="mt-3">
             <Link
               href="/sign-in"
               onClick={close}
-              className="inline-flex h-11 items-center justify-center rounded-md bg-primary text-[13px] font-medium text-white"
+              className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary text-[13px] font-medium text-white"
             >
               Sign in
             </Link>

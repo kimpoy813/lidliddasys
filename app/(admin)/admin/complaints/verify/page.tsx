@@ -65,8 +65,8 @@ export default async function StaffVerifyPage({
           <li>• It prevents a signed-in account from opening records in bulk.</li>
           <li>• It keeps a barangay workspace isolated even from its own staff.</li>
           <li>
-            • Each verification is logged with the account, the time, and the
-            action taken.
+            • Successful access verification is recorded in the audit log;
+            verification attempts are stored separately.
           </li>
         </ul>
       </div>

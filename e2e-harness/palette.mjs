@@ -169,7 +169,7 @@ check(
 const base = process.argv[2] || "http://localhost:3000";
 let JSDOM = null;
 try {
-  ({ JSDOM } = createRequire(`${ROOT}package.json`)("jsdom"));
+  ({ JSDOM } = createRequire(`${ROOT}e2e-harness/package.json`)("jsdom"));
 } catch {
   JSDOM = null;
 }

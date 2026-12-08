@@ -384,7 +384,7 @@ function ComplaintFormState({
   if (submitted) {
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="rounded-xl border border-[var(--success-200)] bg-surface px-6 py-10 shadow-sm">
+        <div className="rounded-lg border border-[var(--success-200)] bg-surface px-6 py-10 shadow-sm">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#ECFDF3]">
               <FileCheck2 size={26} className="text-brand-green" aria-hidden="true" />
@@ -409,7 +409,7 @@ function ComplaintFormState({
               {trackingNumber}
             </p>
             <p className="mt-2 text-[14px] text-text-secondary">
-              Keep this number private and save it somewhere safe. Anyone with it can check the complaint status.
+              Keep this number private and save it somewhere safe. Anyone with it can see a limited public status summary.
             </p>
             <Button
               type="button"

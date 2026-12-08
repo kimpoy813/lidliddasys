@@ -99,7 +99,7 @@ Run these in order against the live URL. Each should behave as stated.
 | Open the record from the directory | redirected to `/admin/complaints/verify` |
 | Enter the tracking number there | record opens; audit trail gains a line |
 | Sign in as a resident, file online | tracking number returned |
-| Public `/track` with that number | status only — no names, no narrative |
+| Public `/track` with that number | limited status summary (status, barangay, dates, and available status/date entries); no names or case narrative |
 | `/admin/hearings` | calendar renders; schedule one from a case |
 
 ## 5. Things this deployment does not do
@@ -109,9 +109,10 @@ Stated plainly because a government deployment should know its edges:
 - **No virus scanning** on uploaded evidence. Files are size- and type-checked
   and stored in the database, and only authorised users can download them, but
   nothing inspects their contents.
-- **No email delivery.** Notifications are in-system records addressed to an
-  account. Password recovery is not implemented; the recovery page is a
-  placeholder.
+- **No email, SMS, or browser push delivery.** Notifications are in-system
+  records addressed to an account and must be checked in BaraAction. Automated password
+  reset is not implemented; `/forgot-password` explains this and links to
+  `/help#contact` for office assistance.
 - **No automated backups.** Configure and test them at the Neon or provider
   level, and verify a restore before go-live.
 - **No scheduled jobs.** Nothing expires or archives records on its own.
@@ -120,12 +121,25 @@ Stated plainly because a government deployment should know its edges:
 ## 6. Data protection notes (RA 10173)
 
 - Passwords are scrypt-hashed; sessions store only a SHA-256 digest of the token.
-- Personal information in a complaint is visible only to authorised staff of the
-  owning barangay and to the resident who filed it, and only after the tracking
-  number has been verified on that session.
-- Evidence downloads are authorised per request and are not cacheable.
-- The audit trail records who did what and when, including every verification
-  attempt and failed attempt.
-- Decide and document a retention period before go-live. The system does not
-  delete records automatically, because deciding when a complaint may be
-  destroyed is an office decision, not a software default.
+- Full complaint details are available to the resident account linked to the
+  complaint and to authorized staff within their role and barangay scope. A
+  signed-in user must verify the tracking number before opening an individual
+  case. Public tracking is unauthenticated and returns a limited summary for
+  public-tracking-enabled records: tracking number, barangay, status, dates, and
+  available status/date entries. It does not return names, contact details,
+  case descriptions, or staff names.
+- Current tracking numbers are random. Supported legacy sequential numbers are
+  still accepted for older acknowledgments and are easier to guess; see
+  `docs/PRIVACY-REVIEW.md` for the municipal decision required.
+- Evidence downloads are authorized per request and are not cacheable.
+- The audit log records selected administrative actions, including successful
+  complaint-access verification. Failed and successful verification attempts
+  are stored separately in `complaint_verification_attempts`. Neither is a
+  complete history of every action, and no retention period is configured here.
+- Deleting an eligible complaint removes its case data and timeline from active
+  records, writes a deletion audit entry, and leaves related notification rows
+  without a complaint link. Deployment backup retention is separate.
+- Set and document the applicable retention schedule for complaints, audit
+  entries, verification attempts, and notifications with the Municipal Privacy
+  Officer and Records Officer before go-live. The application does not
+  automatically archive these records.

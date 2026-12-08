@@ -3,10 +3,9 @@
 /* ============================================================
    BaraAction — Municipality of Lidlidda, Ilocos Sur
 
-   Visual direction: a modern operations product built on a 60-30-10
-   split. 60% neutral ground, 30% tinted civic surfaces that carry the
-   structure of the page, 10% saturated accent reserved for action and
-   state. Depth separates layers; colour carries meaning.
+   Visual direction: a civic records service with a 60-30-10 palette.
+   Neutral paper carries the reading surface, tinted bands organize sections,
+   and saturated blue is reserved for actions and current state.
    ============================================================ */
 
 :root {
@@ -114,8 +113,8 @@
   /* Text — four steps, each with a job */
   --text-primary: #182230;   /* Primary Text — spec */
   --text-secondary: #526071; /* Secondary Text — spec */
-  --text-muted: #66748A;
-  --text-faint: #98A2B3;
+  --text-muted: #5B687C;
+  --text-faint: #66748A;
 
   /* Interactive */
   --primary: var(--accent-600);
@@ -160,7 +159,7 @@
   --container-public: 1200px;
   --container-resident: 1120px;
 
-  /* Radius — spec: 4-8px. Nothing rounder than a control. */
+  /* Shared surface/control radii: 4, 6, and 8px. Circular marks use full rounding. */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -284,7 +283,7 @@ html {
 body {
   background: var(--background);
   color: var(--text-primary);
-  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.6;
   font-feature-settings: "cv11", "ss01";

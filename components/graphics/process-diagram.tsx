@@ -21,19 +21,19 @@ const steps = [
   {
     n: 2,
     title: "Validate",
-    line: "Category and details confirmed",
+    line: "Marked for barangay review",
     color: "var(--accent-700)",
   },
   {
     n: 3,
     title: "Act",
-    line: "Reviewed, worked, documented",
+    line: "Case marked in progress",
     color: "var(--warning-600)",
   },
   {
     n: 4,
     title: "Confirm",
-    line: "You close it, or reopen it",
+    line: "A linked resident can confirm or reopen",
     color: "var(--success-600)",
   },
 ];
@@ -90,7 +90,7 @@ export function ProcessDiagram() {
     <figure className="w-full">
       <ProcessRail />
       <p className="mt-4 border-t border-border-tint pt-3 text-[12px] text-text-muted">
-        One record, from the first message to the last action
+        One complaint record, with dated status changes
       </p>
     </figure>
   );

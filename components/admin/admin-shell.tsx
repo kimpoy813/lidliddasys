@@ -28,7 +28,7 @@ import {
   ChevronsLeft,
   ChevronRight,
 } from "lucide-react";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { Tooltip } from "@/components/ui/tooltip";
 
@@ -181,13 +181,18 @@ export function AdminShell({
           outline-offset: 2px;
         }
       `}</style>
-      {/* Seal + identity */}
+      {/* BaraAction product identity */}
       <div className="flex h-16 shrink-0 items-center border-b border-white/20 px-4">
         <Link
           href={role === "super_admin" ? "/admin/municipal" : "/admin/barangay"}
           className="flex items-center gap-2.5"
+          aria-label={
+            role === "super_admin"
+              ? "BaraAction municipal overview"
+              : "BaraAction barangay overview"
+          }
         >
-          <MunicipalSeal size={32} />
+          <BaraActionMark size={32} variant="inverse" />
           {!isCollapsed && (
             <div className="min-w-0 leading-none">
               <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-white">
@@ -322,7 +327,7 @@ export function AdminShell({
       `}</style>
 
       <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/20 pl-4 pr-2">
-        <MunicipalSeal size={26} />
+        <BaraActionMark size={26} variant="inverse" />
         <div className="min-w-0 flex-1 leading-none">
           <p className="font-heading text-[14px] font-semibold tracking-[-0.02em] text-white">
             BaraAction
@@ -465,9 +470,12 @@ export function AdminShell({
               </button>
             </Tooltip>
 
-            <p className="min-w-0 truncate text-[14px] font-semibold text-brand-navy md:hidden">
-              {nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace"}
-            </p>
+            <div className="flex min-w-0 items-center gap-2 md:hidden">
+              <BaraActionMark size={22} />
+              <p className="min-w-0 truncate text-[14px] font-semibold text-brand-navy">
+                {nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace"}
+              </p>
+            </div>
             <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label="Breadcrumb">
               <span className="truncate">{workspace}</span>
               <ChevronRight size={13} className="shrink-0" aria-hidden="true" />

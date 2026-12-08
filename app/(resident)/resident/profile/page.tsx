@@ -47,7 +47,7 @@ export default async function ResidentProfilePage() {
       <section className="rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
         <h2 className="text-[15px] font-semibold text-text-primary">Complaint updates</h2>
         <p className="mt-1 text-[14px] text-text-secondary">
-          In-system notifications appear when staff update a complaint linked to your account. Email notifications are not available.
+          BaraAction creates in-system notices for selected events on complaints linked to your account. Check the Notifications page for new notices; email, SMS, and browser push alerts are not sent.
         </p>
       </section>
 

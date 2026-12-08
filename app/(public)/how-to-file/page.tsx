@@ -21,7 +21,7 @@ const onlineSteps = [
   "Sign in, or create an account.",
   "Fill in the three-step form.",
   "Check the summary, then submit.",
-  "Save the tracking number privately; anyone with it can check the status.",
+  "Keep the tracking number private; it can show a limited summary when public tracking is enabled for the record.",
   "Open the complaint details to upload supporting evidence, if needed.",
 ];
 
@@ -66,7 +66,7 @@ export default function HowToFilePage() {
       <PageIntro
         eyebrow="Procedure"
         title="How to file a complaint"
-        description="Two ways in, one record. Online or in person, you end up with the same tracking number."
+        description="Online and walk-in complaints use the same case workflow. Each record receives its own tracking number."
         aside={
           <Link
             href="/sign-in"
@@ -161,7 +161,7 @@ export default function HowToFilePage() {
           <div className="rounded-lg border border-border bg-surface px-5 py-7 shadow-xs sm:px-8">
             <SectionHead
               title="What happens after you file"
-              description="Four stages. Each one is written into your record with a date."
+              description="Status changes create dated timeline entries. Public tracking shows available status and date entries only."
               action={<ArrowLink href="/track">Track a complaint</ArrowLink>}
             />
             <div className="mt-6 rounded-lg border border-border-tint bg-surface p-4 sm:p-6">

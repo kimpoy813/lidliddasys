@@ -179,7 +179,7 @@ export default async function ResidentDashboardPage() {
               No complaints filed yet
             </p>
             <p className="on-tint-muted mx-auto mt-1 max-w-sm text-[14px] leading-relaxed">
-              A filed complaint appears here with its status and full history.
+              A filed complaint appears here with its current status. Open it to see the available case timeline.
             </p>
             <Link href="/resident/file" className="mt-5 inline-block">
               <Button>File your first complaint</Button>
@@ -303,7 +303,11 @@ export default async function ResidentDashboardPage() {
           Need assistance?
         </h2>
         <p className="mt-1 text-[15px] leading-relaxed text-text-secondary">
-          Older or walk-in complaints may not appear here because they were not linked to an account. Use your tracking number to check their status, or contact your barangay office or the
+          Older or walk-in complaints may not appear here if they are not linked to your account. Try the{" "}
+          <Link href="/track" className="font-medium text-brand-blue underline underline-offset-4">
+            public tracker
+          </Link>{" "}
+          for a limited summary when tracking is enabled for that record. A missing result does not confirm that no complaint exists. Contact your barangay office or the
           Municipal Office at{" "}
           <a
             href="tel:+63776330100"

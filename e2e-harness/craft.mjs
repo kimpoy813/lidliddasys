@@ -114,23 +114,53 @@ for (const file of sources) {
 check("no card or control moves on hover", floaters.length === 0, floaters.join("; "));
 
 // --- 4. Tracked capitals are not used as a label style --------------------
-// `uppercase tracking-[…]` on a short label is the "tracked capitals" tell:
-// it shouts words that were written in sentence case. The one legitimate use
-// is an input that mirrors the format the user must type (a tracking number).
+// `uppercase tracking-[…]` on a short label is the "tracked capitals" tell.
+// The only exception is the exact public tracking-number input, where uppercase
+// and letter spacing mirror the printed format. No file-level exemption: a
+// label elsewhere on the tracking page must still pass this check.
 const trackedCaps = [];
-const capsAllow = /track-client\.tsx/; // the tracking-number field is a format cue
+const formatCueFile = "components/public/track-client.tsx";
+const formatCueMarkers = [];
 for (const file of uiSources) {
   const text = strip(readFileSync(file, "utf8"));
   const rel = file.replace(ROOT, "");
-  if (capsAllow.test(rel)) continue;
-  for (const m of text.matchAll(
-    /className="[^"]*\buppercase\b[^"]*tracking-[^"]*"|className="[^"]*tracking-[^"]*\buppercase\b[^"]*"/g
-  )) {
-    const line = text.slice(0, m.index).split("\n").length;
-    trackedCaps.push(`${rel}:${line}`);
+  for (const marker of text.matchAll(/data-format-cue="tracking-number"/g)) {
+    const start = text.lastIndexOf("<", marker.index);
+    const end = text.indexOf(">", marker.index);
+    const tag = start >= 0 && end >= 0 ? text.slice(start, end + 1) : "";
+    formatCueMarkers.push({ rel, tag });
+  }
+  for (const m of text.matchAll(/className="([^"]*)"/g)) {
+    const classes = m[1];
+    if (!/\buppercase\b/.test(classes) || !/\btracking-[^\s]+/.test(classes)) continue;
+    const start = text.lastIndexOf("<", m.index);
+    const end = text.indexOf(">", m.index);
+    const tag = start >= 0 && end >= 0 ? text.slice(start, end + 1) : "";
+    const tagName = tag.match(/^<([A-Za-z][\w.]*)/)?.[1] ?? "";
+    const isExactFormatCue =
+      rel === formatCueFile &&
+      tagName === "Input" &&
+      /\bid="tracking"/.test(tag) &&
+      /data-format-cue="tracking-number"/.test(tag);
+    if (!isExactFormatCue) {
+      const line = text.slice(0, m.index).split("\n").length;
+      trackedCaps.push(`${rel}:${line}`);
+    }
   }
 }
-check("no tracked-capitals label outside a format cue", trackedCaps.length === 0, trackedCaps.join(", "));
+const cue = formatCueMarkers[0];
+const formatCueValid =
+  formatCueMarkers.length === 1 &&
+  cue.rel === formatCueFile &&
+  /^<Input\b/.test(cue.tag) &&
+  /\bid="tracking"/.test(cue.tag) &&
+  /\buppercase\b/.test(cue.tag) &&
+  /\btracking-[^\s"]+/.test(cue.tag);
+check(
+  "tracked capitals are limited to the marked tracking-number format input",
+  trackedCaps.length === 0 && formatCueValid,
+  [...trackedCaps, ...(formatCueValid ? [] : [`format cue markers: ${formatCueMarkers.length}`])].join(", ")
+);
 
 // --- 5. No looping ambient animation on something that is not live --------
 // `animate-pulse` is right for a skeleton and wrong for a seal, a badge or a
@@ -680,6 +710,142 @@ check(
   "a tooltip inside the sticky top bar opens below, not off-screen",
   headerTools.length === 0,
   headerTools.join("; ")
+);
+
+// --- 21. Shipped type and the design guide describe the same system --------
+const layoutSource = readFileSync(join(ROOT, "app/layout.tsx"), "utf8");
+const cssSource = readFileSync(join(ROOT, "app/globals.css"), "utf8");
+const designSource = readFileSync(join(ROOT, "DESIGN.md"), "utf8");
+const publicSansContract =
+  /@fontsource-variable\/public-sans/.test(layoutSource) &&
+  /--font-sans:\s*[\s\S]{0,140}["']Public Sans Variable["']/.test(cssSource) &&
+  /--font-heading:\s*var\(--font-sans\)/.test(cssSource) &&
+  /body\s*\{[\s\S]*?font-family:\s*var\(--font-sans\)/.test(cssSource) &&
+  /Public Sans variable/i.test(designSource) &&
+  !/Inter Tight for headings|Inter body/i.test(designSource);
+check(
+  "layout, CSS tokens, and design guide use the shipped Public Sans family",
+  publicSansContract
+);
+
+// --- 22. The public home is task-first and the header has one tracker link --
+const homeSource = readFileSync(join(ROOT, "app/(public)/page.tsx"), "utf8");
+const publicHeader = readFileSync(join(ROOT, "components/public/site-header.tsx"), "utf8");
+const directoryAt = homeSource.indexOf("<ServiceDirectory />");
+const processAt = homeSource.indexOf("<ProcessDiagram />");
+const trackDestinations = [...publicHeader.matchAll(/href\s*:\s*["']\/track["']|href\s*=\s*["']\/track["']/g)];
+check(
+  "public home starts with the service directory, before secondary process detail",
+  directoryAt >= 0 && processAt > directoryAt &&
+    /When\s+enabled for a record, public tracking shows a limited summary/.test(homeSource)
+);
+check(
+  "public header contains one tracking destination",
+  trackDestinations.length === 1,
+  `found ${trackDestinations.length}`
+);
+
+// The shared design uses 4/6/8px radii for controls and panels, with full
+// rounding reserved for circular marks. Catch Tailwind's larger panel radius.
+const oversizedRadii = [];
+for (const file of sources) {
+  const text = strip(readFileSync(file, "utf8"));
+  const rel = file.replace(ROOT, "");
+  for (const match of text.matchAll(/\brounded-(?:xl|2xl|3xl)\b/g)) {
+    oversizedRadii.push(`${rel}:${text.slice(0, match.index).split("\n").length}`);
+  }
+}
+check(
+  "panels and controls stay within the shared 4/6/8px radius scale",
+  oversizedRadii.length === 0,
+  oversizedRadii.join(", ")
+);
+
+// --- 23. Empty states distinguish no data from no matches ------------------
+const complaintsSource = readFileSync(join(ROOT, "components/admin/complaints-client.tsx"), "utf8");
+const serviceSource = readFileSync(join(ROOT, "components/public/service-directory.tsx"), "utf8");
+check(
+  "complaint register empty states distinguish no records from no matches",
+  /No complaint records yet/.test(complaintsSource) &&
+    /No records match these filters/.test(complaintsSource) &&
+    /Record a walk-in complaint/.test(complaintsSource) &&
+    /Clear filters/.test(complaintsSource)
+);
+check(
+  "service no-match state is neutral and offers a clear-search action",
+  /No matching services/.test(serviceSource) &&
+    /Clear search/.test(serviceSource) &&
+    !/warning-|danger-/.test(serviceSource)
+);
+
+const trackingSource = readFileSync(join(ROOT, "components/public/track-client.tsx"), "utf8");
+check(
+  "tracking no-result copy does not claim that the complaint does not exist",
+  /No public tracking result/.test(trackingSource) &&
+    /missing\s+result does not confirm that no complaint exists/.test(trackingSource)
+);
+const trackingRoute = readFileSync(join(ROOT, "app/api/track/route.ts"), "utf8");
+const trackingFormat = readFileSync(join(ROOT, "lib/tracking-format.ts"), "utf8");
+check(
+  "public lookup accepts supported legacy formats only for enabled records",
+  /LEGACY_TRACKING_PATTERN/.test(trackingFormat) &&
+    /isValidAnyTrackingNumber/.test(trackingRoute) &&
+    /public_tracking_enabled\s*=\s*TRUE/.test(trackingRoute)
+);
+const statusFlowSource = readFileSync(join(ROOT, "components/graphics/status-flow.tsx"), "utf8");
+const processDiagramSource = readFileSync(join(ROOT, "components/graphics/process-diagram.tsx"), "utf8");
+check(
+  "public status guidance avoids promises of notification or complete actor history",
+  /Resolution recorded/.test(statusFlowSource) &&
+    /Public tracking shows available status\/date entries, not actor names or case notes/.test(statusFlowSource) &&
+    !/You are notified|with a written reason|person who took it/.test(statusFlowSource)
+);
+check(
+  "the four-stage diagram describes active work and resident response accurately",
+  /Case marked in progress/.test(processDiagramSource) &&
+    /A linked resident can confirm or reopen/.test(processDiagramSource) &&
+    !/Work is done|You close it, or reopen it/.test(processDiagramSource)
+);
+const auditPage = readFileSync(join(ROOT, "app/(admin)/admin/audit/page.tsx"), "utf8");
+const auditClient = readFileSync(join(ROOT, "components/admin/audit-client.tsx"), "utf8");
+const verificationPage = readFileSync(join(ROOT, "app/(admin)/admin/complaints/verify/page.tsx"), "utf8");
+check(
+  "audit copy limits completeness and separates verification attempts",
+  /Selected administrative actions/.test(auditPage) &&
+    /not a complete history/.test(auditPage) &&
+    /Selected actions, including status changes, hearings/.test(auditClient) &&
+    /Not every system action is logged/.test(auditClient) &&
+    /Successful access verification/.test(verificationPage) &&
+    /attempts are stored separately/.test(verificationPage)
+);
+const notificationPage = readFileSync(join(ROOT, "app/(admin)/admin/notifications/page.tsx"), "utf8");
+const residentNotifications = readFileSync(join(ROOT, "app/(resident)/resident/notifications/page.tsx"), "utf8");
+const registrationForm = readFileSync(join(ROOT, "components/auth/register-form.tsx"), "utf8");
+check(
+  "notification copy distinguishes in-system notices from delivery channels",
+  /selected case events/.test(notificationPage) &&
+    /selected events/.test(residentNotifications) &&
+    /email, SMS, and browser push alerts are not sent/.test(residentNotifications) &&
+    /no SMS alerts are sent/.test(registrationForm) &&
+    !/Used for complaint status notifications/.test(registrationForm)
+);
+const recoveryPage = readFileSync(join(ROOT, "app/(auth)/forgot-password/page.tsx"), "utf8");
+check(
+  "account recovery copy offers office help without a fake reset form",
+  /Password reset is not available online/.test(recoveryPage) &&
+    /help#contact/.test(recoveryPage) &&
+    !/type="email"/.test(recoveryPage)
+);
+const deletionCopy = readFileSync(join(ROOT, "components/admin/delete-complaint.tsx"), "utf8");
+const privacyNotice = readFileSync(join(ROOT, "app/(public)/privacy/page.tsx"), "utf8");
+check(
+  "deletion copy distinguishes active records, audit entries, notices, and backups",
+  /deletion\s+audit entry is written/.test(deletionCopy) &&
+    /Complaints with a hearing, recorded actions,\s+evidence, or a concluded status are not eligible for deletion/.test(deletionCopy) &&
+    /notifications may remain without a complaint link/.test(deletionCopy) &&
+    /deployment backups, if configured, are handled\s+separately/.test(deletionCopy) &&
+    /writes a deletion audit entry/.test(privacyNotice) &&
+    /those notices lose their complaint link/.test(privacyNotice)
 );
 
 console.log(`\n${pass}/${pass + fail} craft checks passed`);

@@ -23,7 +23,7 @@ export default async function AuditTrailPage() {
     <div className="space-y-5">
       <PageHeader
         title="Audit Trail"
-        description="Record of significant actions performed by authorized users within the system."
+        description="Selected administrative actions recorded by BaraAction. This log is not a complete history of every action."
       >
         <a href="/api/export/audit" download>
           <Button variant="secondary">

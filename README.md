@@ -2,8 +2,8 @@
 
 Community complaint handling for the Municipality of Lidlidda, Ilocos Sur.
 The application has public, resident, barangay administrator, and municipal
-administrator workspaces. Public tracking uses a private tracking number and
-returns only basic status information.
+administrator workspaces. Public tracking accepts a tracking number and returns
+a limited status summary only for records enabled for lookup.
 
 ## Requirements and development
 
@@ -57,17 +57,20 @@ hardware before rollout.
 - Residents file online; staff can record a walk-in. The form has three steps.
 - New online complaints are linked to the signed-in resident account, including
   anonymous filings. The account association is kept out of staff complaint data.
-- Each new complaint has a random private tracking number. Anyone who knows it
-  can check basic status, so it must be shared only with authorized people.
-  Public lookups use POST, do not return case narratives or hearing details, and
-  are not cached. The homepage does not publish individual complaints.
-- Predictable older numbers are not accepted by public lookup. A staff member
-  responsible for the complaint can link an unlinked complaint to a resident
-  account or reissue a tracking number **only after verifying identity and
-  authority through the office's approved process**. Staff attest the check and
-  record its method; the system itself does not verify identity. Reissue
-  invalidates the former public number and retains the original reference for
-  staff searching. Existing account links cannot be silently reassigned.
+- Current complaints receive a random tracking number. For records with public
+  tracking enabled, anyone with a valid number can see a limited summary: status,
+  barangay, dates, and available status/date entries. Public lookups use POST, are not
+  cached, and do not return case narratives, contact details, or staff names.
+- The lookup accepts supported older sequential number formats, but it returns
+  a record only when public tracking is enabled for that complaint. Older
+  numbers are easier to guess than current random numbers; keep them private.
+  If no result appears, contact the office rather than assuming no record exists.
+  A staff member can link an unlinked complaint to a resident account or reissue a
+  tracking number **only after verifying identity and authority through the
+  office's approved process**. Staff attest the check and record its method;
+  the system itself does not verify identity. Reissue invalidates the former
+  public number and retains the original reference for staff searching.
+  Existing account links cannot be silently reassigned.
 - Signed-in owners and authorized staff can upload JPEG, PNG, and PDF evidence
   from the complaint detail page after filing. Files are stored in the database,
   limited to five files of 2 MB each per complaint, and downloaded only by
@@ -76,11 +79,12 @@ hardware before rollout.
   and open only files they trust. Deployments should set backup, retention,
   storage-capacity, and malware-scanning policies before relying on uploads.
 - In-system notifications are addressed to individual accounts; legacy shared
-  notifications without a recipient remain hidden. Filing alerts appropriate
-  staff, and staff status changes alert the linked resident. Email delivery and
-  editable notification preferences are not implemented.
-- Password recovery is not implemented; the existing recovery page is pending
-  replacement. Do not rely on it to send email.
+  notifications without a recipient remain hidden. Selected filing and case
+  events create notices for related accounts. Email, SMS, and browser push
+  delivery, assignment alerts, and general system advisories are not implemented.
+- Automated password recovery is not implemented. `/forgot-password` says so
+  and links to the Municipal Office contact details on `/help#contact`; it does
+  not collect an email address or claim to send a reset link.
 
 ## Schema artifact and deployment
 

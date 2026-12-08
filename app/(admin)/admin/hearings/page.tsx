@@ -263,9 +263,20 @@ export default async function HearingCalendarPage({
           </p>
         </div>
         {upcoming.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[13.5px] text-text-muted">
-            No hearings are scheduled yet. Open a complaint to call one.
-          </p>
+          <div className="px-4 py-6">
+            <p className="text-[14px] font-semibold text-text-primary">
+              No upcoming hearings
+            </p>
+            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+              Schedule a hearing from the complaint record when one is needed.
+            </p>
+            <Link
+              href="/admin/complaints"
+              className="mt-2 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
+            >
+              Open the complaint register
+            </Link>
+          </div>
         ) : (
           <ul className="divide-y divide-border">
             {upcoming.slice(0, 10).map((hearing) => {

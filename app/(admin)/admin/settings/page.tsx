@@ -45,7 +45,7 @@ export default async function SettingsPage() {
 
       <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
         <h2 className="text-[15px] font-semibold text-text-primary">Notifications</h2>
-        <p className="mt-1 text-[14px] text-text-secondary">Complaint updates are available in the system. Email notifications and preferences are not available yet.</p>
+        <p className="mt-1 text-[14px] text-text-secondary">Selected complaint events create in-system notices. Email, SMS, browser push delivery, and notification preferences are not implemented.</p>
       </section>
     </div>
   );

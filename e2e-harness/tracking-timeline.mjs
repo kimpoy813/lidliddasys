@@ -27,18 +27,20 @@ try {
    await page.goto(base+'/track');
    await page.getByLabel('Tracking number').fill(number);
    await page.getByRole('button',{name:'Track',exact:true}).click();
-   await page.getByRole('heading',{name:'Your complaint journey'}).waitFor();
+   await page.getByRole('heading',{name:'Status summary'}).waitFor();
    check(`tracking result fits ${width}px`,await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   check(`recorded timeline visible at ${width}px`,await page.getByRole('list',{name:'Recorded complaint status updates'}).locator('li').count()===3);
+   check(`recorded timeline visible at ${width}px`,await page.getByRole('list',{name:'Recorded status entries'}).locator('li').count()===3);
  }
  check('only current status is presented as current',await page.getByText('Current status',{exact:true}).count()===1);
- check('timeline does not invent In Progress',await page.getByRole('list',{name:'Recorded complaint status updates'}).getByText('In Progress',{exact:true}).count()===0);
+ check('timeline does not invent In Progress',await page.getByRole('list',{name:'Recorded status entries'}).getByText('In Progress',{exact:true}).count()===0);
  await page.getByRole('button',{name:'Track another'}).click();
- check('track another clears result and secret',await page.getByLabel('Tracking number').inputValue()==='' && await page.getByRole('heading',{name:'Your complaint journey'}).count()===0);
- await page.getByLabel('Tracking number').fill('BA-2026-0001');
+ check('track another clears result and secret',await page.getByLabel('Tracking number').inputValue()==='' && await page.getByRole('heading',{name:'Status summary'}).count()===0);
+ const legacyLookup=await post(visitor,'/api/track',{number:'BA-2099-9999'});
+ check('unknown legacy-format lookup returns no result without a server error',legacyLookup.status===200 && legacyLookup.json.found===false);
+ await page.getByLabel('Tracking number').fill('BA-2099-9999');
  await page.getByRole('button',{name:'Track',exact:true}).click();
- await page.getByText('No complaint found').waitFor();
- check('invalid or legacy secret shows no result',await page.getByText('No complaint found').isVisible());
+ await page.getByText('No public tracking result').waitFor();
+ check('unknown legacy-format number gets neutral no-result treatment',await page.getByText('No public tracking result').isVisible());
  const rejected=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Rejected',remarks:'private rejection reason'});
  check('rejected status update recorded',rejected.json.ok);
  const again=await post(visitor,'/api/track',{number});

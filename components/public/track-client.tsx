@@ -24,29 +24,40 @@ import { PageIntro, PageBody, Panel, ArrowLink } from "@/components/ui/page";
 import { RouteIllustration } from "@/components/graphics/illustrations";
 
 const statusMeaning: Record<string, string> = {
-  Submitted: "Received and waiting for review by the barangay.",
-  "Under Review": "The Barangay Administrator is checking the details.",
-  Assigned: "This complaint has a legacy status. Contact the barangay office for an update.",
-  "Hearing Scheduled":
-    "Both parties were asked to appear at the barangay. Contact the barangay office for the date.",
-  "In Progress": "Work is being done on the concern.",
-  Resolved: "A resolution was recorded. You can confirm or reopen it.",
-  Closed: "Completed and closed.",
-  Rejected: "Not accepted. The reason is recorded on the complaint.",
-  Reopened: "You reported that the concern persists.",
+  Submitted: "The complaint is recorded as received.",
+  "Under Review": "The complaint is marked for review by the barangay.",
+  Assigned: "This label is from an earlier version of the system; contact the barangay to confirm current handling.",
+  "Hearing Scheduled": "A hearing is recorded. The public summary does not include its date or venue.",
+  "In Progress": "The case is marked in progress; this status does not include a completion estimate.",
+  Resolved: "The case is marked resolved. Resolution details are not shown in public tracking.",
+  Closed: "The case is marked closed. Contact the barangay office for details.",
+  Rejected: "The case is marked as not accepted. The reason is not shown in public tracking.",
+  Reopened: "The case is marked reopened for further review.",
 };
 
-// Neutral descriptions describe the recorded event, not the complaint's current state.
+// Descriptions explain the recorded status only; they do not expose case notes or actors.
 const eventMeaning: Record<string, string> = {
-  Submitted: "Complaint received by the barangay.",
-  "Under Review": "The barangay recorded a review update.",
-  Assigned: "A status used by an earlier version of the system.",
-  "Hearing Scheduled": "A hearing was recorded. Contact the barangay for details.",
-  "In Progress": "The barangay recorded work on the concern.",
-  Resolved: "A resolution was recorded.",
-  Closed: "The complaint was marked closed.",
-  Rejected: "The complaint was marked as not accepted.",
-  Reopened: "The complaint was reopened for further review.",
+  Submitted: "A submitted status was recorded.",
+  "Under Review": "A review status was recorded.",
+  Assigned: "A legacy status was recorded.",
+  "Hearing Scheduled": "A hearing-related status was recorded.",
+  "In Progress": "An in-progress status was recorded.",
+  Resolved: "A resolved status was recorded.",
+  Closed: "A closed status was recorded.",
+  Rejected: "A not-accepted status was recorded.",
+  Reopened: "A reopened status was recorded.",
+};
+
+const nextStepMeaning: Record<string, string> = {
+  Submitted: "Check again for a status change, or contact the barangay office if you need help.",
+  "Under Review": "No completion date is shown here. Contact the barangay office for case-specific questions.",
+  Assigned: "This is a legacy label. Contact the barangay office to confirm the current handling of the case.",
+  "Hearing Scheduled": "Contact the barangay office for the hearing date and venue.",
+  "In Progress": "No completion date is available in public tracking.",
+  Resolved: "A linked resident can sign in, verify the number, and confirm or reopen the resolution.",
+  Closed: "Contact the barangay office if you need details about the closure.",
+  Rejected: "Contact the barangay office for the recorded reason.",
+  Reopened: "Check again for a status change or contact the barangay office for an update.",
 };
 
 /**
@@ -111,13 +122,7 @@ export function TrackClientView() {
   }
 
   const nextStep = result
-    ? result.status === "Submitted"
-      ? "The barangay will review the details and may contact you."
-      : result.status === "Under Review"
-        ? "The barangay is validating the details and will record the next step."
-        : result.status === "In Progress"
-          ? "Work continues. A resolution will be recorded when it is done."
-          : "The complaint is resolved. The resolution is recorded on the case."
+    ? nextStepMeaning[result.status] ?? "Contact the barangay office for case-specific information."
     : "";
 
   return (
@@ -125,7 +130,7 @@ export function TrackClientView() {
       <PageIntro
         eyebrow="Monitoring"
         title="Track a complaint"
-        description="Enter the tracking number on your acknowledgment. Keep it private: anyone with the number can check the status."
+        description="Enter a current or supported older tracking number. A summary appears only when public tracking is enabled for that record; anyone with its number can see the summary, so keep it private."
       />
 
       <PageBody>
@@ -145,7 +150,8 @@ export function TrackClientView() {
                       if (error) setError("");
                     }}
                     placeholder="Enter your tracking number"
-                    className="tnum uppercase"
+                    className="tnum uppercase tracking-[0.08em]"
+                    data-format-cue="tracking-number"
                     autoComplete="off"
                     spellCheck={false}
                     autoCapitalize="characters"
@@ -169,79 +175,58 @@ export function TrackClientView() {
                   </p>
                 ) : (
                   <p id="tracking-hint" className="mt-2 text-[12.5px] text-text-muted">
-                    On your receipt and any acknowledgment printout.
+                    Find it on the confirmation screen or printed acknowledgment.
                   </p>
                 )}
-
               </form>
-              <p className="mt-4 text-[14px] leading-relaxed text-text-secondary">
-                Older, shorter tracking numbers cannot be checked here for privacy. Sign in to view a linked complaint or contact your barangay office.
-              </p>
             </Panel>
 
             {searched && !result && (
-              <div
-                className="mt-4 rounded-lg border border-[var(--danger-200)] bg-danger-50 p-4"
-                role="status"
-              >
-                <div className="flex items-start gap-2.5">
-                  <span className="flex h-5 shrink-0 items-center text-brand-red">
-                    <AlertCircle size={16} aria-hidden="true" />
-                  </span>
+              <div className="mt-4 border-y border-border bg-surface px-4 py-4" role="status">
+                <div className="flex items-start gap-3">
+                  <FileSearch size={17} className="shrink-0 text-text-muted" aria-hidden="true" />
                   <div>
-                    <h2 className="text-[14px] font-semibold text-[var(--danger-700)]">
-                      No complaint found
+                    <h2 className="text-[14px] font-semibold text-text-primary">
+                      No public tracking result
                     </h2>
-                    <p className="mt-1 text-[14px] leading-relaxed text-[var(--danger-700)]">
-                      We could not find a complaint with tracking number{" "}
-                      <strong className="tnum break-all">
-                        {tracking.trim() || "—"}
-                      </strong>
-                      . Check for typos, or use the number on your acknowledgment
-                      printout.
+                    <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+                      Check the number as printed on your acknowledgment. Public
+                      tracking only shows records enabled for lookup, so a missing
+                      result does not confirm that no complaint exists. Walk-in
+                      records appear after staff enter them.
                     </p>
-                    <ul className="mt-2.5 space-y-1 text-[12.5px] leading-relaxed text-[var(--danger-700)]">
-                      <li>Older tracking numbers cannot be checked online. Sign in or contact your barangay office for help.</li>
-                      <li>
-                        Walk-in complaints are searchable after the barangay
-                        records them.
-                      </li>
-                      <li>
-                        Still stuck? Call{" "}
-                        <a
-                          href="tel:+63776330100"
-                          className="tnum font-semibold underline underline-offset-2"
-                        >
-                          (077) 633-0100
-                        </a>{" "}
-                        or visit your barangay hall.
-                      </li>
-                    </ul>
+                    <Link
+                      href="/help#contact"
+                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-blue underline underline-offset-4"
+                    >
+                      Get tracking help
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
               </div>
             )}
 
             {result && (
-              <section ref={resultRef} tabIndex={-1} aria-labelledby="tracking-result-heading" aria-live="polite" className="mt-5 scroll-mt-20 overflow-hidden rounded-xl border border-border-tint bg-surface shadow-sm">
+              <section ref={resultRef} tabIndex={-1} aria-labelledby="tracking-result-heading" aria-live="polite" className="mt-5 scroll-mt-20 overflow-hidden rounded-lg border border-border-tint bg-surface shadow-sm">
                 <div className="bg-brand-navy px-5 py-5 text-white sm:px-6 sm:py-6">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/70">Complaint tracking</p>
-                      <h2 id="tracking-result-heading" className="mt-2 text-[21px] font-semibold leading-tight sm:text-[24px]">Your complaint journey</h2>
+                      <p className="text-[12px] font-medium text-white/85">Complaint status summary</p>
+                      <h2 id="tracking-result-heading" className="mt-1 text-[21px] font-semibold leading-tight sm:text-[24px]">Status summary</h2>
                       <p className="mt-2 flex items-center gap-1.5 text-[13px] text-white/80"><MapPin size={14} className="shrink-0" aria-hidden="true" />{result.barangayName}</p>
                     </div>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15"><ClipboardList size={20} aria-hidden="true" /></span>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15"><ClipboardList size={20} aria-hidden="true" /></span>
                   </div>
                   <div className="mt-5 border-t border-white/20 pt-4">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-white/70">Tracking number</p>
+                    <p className="text-[12px] font-medium text-white/85">Tracking number</p>
                     <p className="tnum mt-1 break-all text-[14px] font-semibold leading-relaxed">{result.trackingNumber}</p>
                   </div>
                 </div>
 
                 <div className="border-b border-border-tint bg-tint-25 px-5 py-5 sm:px-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-text-muted">Current status</p>
+                    <p className="text-[13px] font-semibold text-text-primary">Current status</p>
                     <StatusBadge status={result.status} />
                   </div>
                   <p className="mt-3 text-[16px] font-semibold leading-snug text-text-primary">{statusMeaning[result.status]}</p>
@@ -255,13 +240,13 @@ export function TrackClientView() {
                 <div className="px-5 py-5 sm:px-6 sm:py-6">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-[16px] font-semibold text-text-primary">Status updates</h3>
-                      <p className="mt-1 text-[13px] text-text-secondary">Recorded updates, newest timestamp first. Updates in the same minute may appear in any order.</p>
+                      <h3 id="recorded-status-heading" className="text-[16px] font-semibold text-text-primary">Recorded status entries</h3>
+                      <p className="mt-1 text-[13px] text-text-secondary">Status and date only, newest first. Entries in the same minute may appear in any order.</p>
                     </div>
                     <Clock3 size={18} className="shrink-0 text-text-muted" aria-hidden="true" />
                   </div>
                   {result.updates.length > 0 ? (
-                    <ol className="mt-5" aria-label="Recorded complaint status updates">
+                    <ol className="mt-5" aria-labelledby="recorded-status-heading">
                       {result.updates.map((update, i) => (
                         <li key={`${update.date}-${update.status}-${i}`} className="relative flex gap-3.5 pb-6 last:pb-0">
                           {i < result.updates.length - 1 && <span className="absolute left-[13px] top-7 bottom-0 w-px bg-border-tint" aria-hidden="true" />}
@@ -269,7 +254,7 @@ export function TrackClientView() {
                             {i === 0 ? <CheckCircle2 size={15} /> : <span className="h-2 w-2 rounded-full bg-current" />}
                           </span>
                           <div className="min-w-0 pt-0.5">
-                            <p className="text-[14px] font-semibold leading-snug text-text-primary">{update.status === "Under Review" ? "Assigned (legacy)" : update.status}</p>
+                            <p className="text-[14px] font-semibold leading-snug text-text-primary">{update.status === "Assigned" ? "Assigned (legacy)" : update.status}</p>
                             <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">{eventMeaning[update.status]}</p>
                             <p className="tnum mt-1.5 text-[12px] text-text-muted">Recorded {update.date}</p>
                           </div>
@@ -281,13 +266,13 @@ export function TrackClientView() {
                   )}
                   <div className="mt-5 border-t border-border-tint pt-4">
                     <IconRow icon={<ShieldCheck size={15} aria-hidden="true" />}>
-                      <p className="text-[14px] leading-relaxed text-text-muted">Only status updates are shown here. Sign in for full complaint details.</p>
+                      <p className="text-[14px] leading-relaxed text-text-muted">Public tracking does not show case descriptions or staff names. Full case details require an authorized account and tracking-number verification.</p>
                     </IconRow>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-tint px-5 py-3 sm:px-6">
-                  <ArrowLink href="/sign-in">Sign in for full details</ArrowLink>
+                  <ArrowLink href="/sign-in">Sign in for case access</ArrowLink>
                   <button type="button" onClick={() => { setResult(null); setSearched(false); setTracking(""); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-tint-100 hover:text-text-primary">
                     <RotateCcw size={14} aria-hidden="true" /> Track another
                   </button>

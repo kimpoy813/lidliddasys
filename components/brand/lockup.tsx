@@ -1,4 +1,4 @@
-import { MunicipalSeal } from "./seal";
+import { BaraActionMark } from "./mark";
 
 interface LockupProps {
   variant?: "light" | "dark";
@@ -7,11 +7,12 @@ interface LockupProps {
   showMunicipality?: boolean;
 }
 
-const sealSizes = { sm: 34, md: 42, lg: 52 };
+const markSizes = { sm: 34, md: 42, lg: 52 };
 
 /**
- * Consistent institutional branding lockup:
- * Seal + BaraAction + Community Complaint Handling System
+ * Consistent product-brand lockup: BaraAction's mark + name.
+ * The municipal seal remains a separate symbol for official municipal
+ * materials; this lockup identifies the software itself.
  */
 export function BrandLockup({
   variant = "dark",
@@ -22,7 +23,7 @@ export function BrandLockup({
   const isLight = variant === "light";
   return (
     <div className="flex items-center gap-3">
-      <MunicipalSeal size={sealSizes[size]} />
+      <BaraActionMark size={markSizes[size]} variant={isLight ? "inverse" : "brand"} />
       <div className="leading-tight">
         <div
           className={`font-bold tracking-tight ${

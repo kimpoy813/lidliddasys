@@ -121,7 +121,7 @@ export function Dialog({
         // The panel is a focus target only when a dialog has no fields. Its
         // ring is a replacement, not a removal: a container that can hold
         // focus still has to show where focus is.
-        className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl focus-visible:ring-[3px] focus-visible:ring-accent-500/20 ${
+        className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-xl focus-visible:ring-[3px] focus-visible:ring-accent-500/20 ${
           size === "lg" ? "max-w-3xl" : "max-w-md"
         }`}
       >

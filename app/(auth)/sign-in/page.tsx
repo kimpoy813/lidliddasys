@@ -85,20 +85,13 @@ function SignInForm() {
   return (
     <AuthShell
       title="Sign in to your account"
-      subtitle="Access your complaints, assignments, or municipal oversight workspace using your registered account."
+      subtitle="Sign in to open the BaraAction workspace for your account role."
     >
-      <div className="mb-7 lg:hidden">
-        <h2 className="text-[22px] font-semibold text-text-primary">Sign in</h2>
-        <p className="mt-1 text-[15px] text-text-secondary">
-          Access your BaraAction account.
-        </p>
-      </div>
-
-      <h2 className="hidden font-heading text-[28px] font-bold text-brand-navy lg:block">
-        Welcome back
+      <h2 className="font-heading text-[24px] font-semibold text-text-primary">
+        Sign in
       </h2>
-      <p className="mt-1 hidden text-[15px] text-text-secondary lg:block">
-        Enter your credentials to access your workspace.
+      <p className="mt-1 text-[15px] text-text-secondary">
+        Enter your registered email address and password.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
@@ -171,9 +164,15 @@ function SignInForm() {
       </form>
 
       <p className="mt-6 text-center text-[15px] text-text-secondary">
-        New resident user?{" "}
+        New resident?{" "}
         <Link href="/register" className="font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover">
           Create an account
+        </Link>
+      </p>
+      <p className="mt-3 text-center text-[13px] text-text-muted">
+        Need account help?{" "}
+        <Link href="/help#contact" className="font-medium text-brand-blue underline underline-offset-4">
+          Contact the Municipal Office
         </Link>
       </p>
 

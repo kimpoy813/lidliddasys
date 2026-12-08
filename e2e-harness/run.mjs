@@ -42,6 +42,9 @@ async function load(path, { cookie = "" } = {}) {
     // Recorded as a skip so the honest failure count stays meaningful.
     if (/ResizeObserver is not defined/.test(e.message)) return;
     if (/Could not parse CSS stylesheet/.test(e.message)) return;
+    // jsdom has no navigation implementation. Next's client runtime can touch
+    // this while hydrating links; only a real browser can validate navigation.
+    if (/Not implemented: navigation \(except hash changes\)/.test(e.message)) return;
     jsErrors.push(`${path}: ${e.message}`);
   });
   vc.on("error", (m) => {
@@ -49,6 +52,7 @@ async function load(path, { cookie = "" } = {}) {
     // thrown reference becomes. Folding both paths into one skip keeps the
     // suite honest: a real JavaScript fault still fails it.
     if (/ResizeObserver is not defined/.test(String(m))) return;
+    if (/Not implemented: navigation \(except hash changes\)/.test(String(m))) return;
     jsErrors.push(`${path}: ${m}`);
   });
 
@@ -106,7 +110,11 @@ async function publicSite() {
   }
 
   const home = await load("/");
-  check("public: home hydrated", /Report a concern/.test(text(home)));
+  check(
+    "public: service directory renders",
+    /What do you need to do\?/.test(text(home)) &&
+      !!home.document.querySelector('input[type="search"]')
+  );
 
   // No sample-data or demonstration language anywhere on the public site.
   let demoMentions = 0;

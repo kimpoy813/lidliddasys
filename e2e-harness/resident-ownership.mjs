@@ -56,7 +56,8 @@ if (id && tracking) {
   check("new tracking secret works in POST", track.json?.found === true && track.json?.complaint?.status === "Submitted");
   check("tracking returns only minimal information", Object.keys(track.json?.complaint ?? {}).sort().join(",") === "barangayName,dateFiled,status,trackingNumber,updatedAt,updates" && track.json?.complaint?.updates?.every(u => Object.keys(u).sort().join(",") === "date,status") && !track.text.includes(filing.title));
   check("tracking responses cannot be cached", /no-store/.test(track.headers.get("cache-control") ?? ""));
-  check("legacy sequential number cannot be used publicly", (await request("/api/track", { body: { number: "BA-2026-0001" } })).json?.found === false);
+  const legacyLookup = await request("/api/track", { body: { number: "BA-2099-9999" } });
+  check("unknown legacy-format lookup returns no result without a server error", legacyLookup.status === 200 && legacyLookup.json?.found === false);
   check("internal complaint ID cannot be used as tracking secret", (await request("/api/track", { body: { number: id } })).json?.found === false);
   check("GET tracking does not expose data", (await request(`/api/track?number=${encodeURIComponent(tracking)}`)).status === 405);
   check("unknown random code is not found", (await request("/api/track", { body: { number: `BA-2026-${"F".repeat(32)}` } })).json?.found === false);

@@ -102,7 +102,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border-tint bg-tint-50 px-4 py-5 sm:px-5">
+    <div className="rounded-lg border border-border-tint bg-tint-50 px-4 py-5 sm:px-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           {eyebrow && <p className="section-mark mb-1.5">{eyebrow}</p>}

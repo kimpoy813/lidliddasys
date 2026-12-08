@@ -43,7 +43,7 @@ export default async function ResidentDashboardPage() {
   const needsYou = myComplaints.filter((c) => c.status === "Resolved");
 
   return (
-    <div className="space-y-8 rise">
+    <div className="space-y-8">
       <PageHeader
         title="My complaints"
         description={
@@ -62,7 +62,7 @@ export default async function ResidentDashboardPage() {
 
       {/* Action prompt: only shown when the resident actually has to do something */}
       {needsYou.length > 0 && (
-        <section className="rounded-lg border border-[var(--warning-200)] bg-warning-50 px-3.5 py-3 shadow-xs">
+        <section className="rounded-lg border border-[var(--warning-200)] bg-warning-50 px-3.5 py-3">
           <div className="flex items-start gap-2.5">
             <span className="flex h-5 shrink-0 items-center text-[var(--warning-600)]">
               <AlertCircle size={16} aria-hidden="true" />
@@ -141,7 +141,7 @@ export default async function ResidentDashboardPage() {
           gets a bar rather than a fourth figure to read. Width is the real
           ratio; an empty register shows an honest empty track. */}
       {myComplaints.length > 0 && (
-        <div className="rounded-lg border border-border-tint bg-surface px-4 py-3 shadow-xs">
+        <div className="rounded-lg border border-border-tint bg-surface px-4 py-3">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[12px] font-medium text-text-muted">
               <LocalizedText>Closed out
@@ -201,7 +201,7 @@ export default async function ResidentDashboardPage() {
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface shadow-xs xl:block">
+            <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface xl:block">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -276,7 +276,7 @@ export default async function ResidentDashboardPage() {
             </div>
 
             {/* Mobile cards */}
-            <ul className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs divide-y divide-border xl:hidden">
+            <ul className="overflow-hidden rounded-lg border border-border bg-surface divide-y divide-border xl:hidden">
               {myComplaints.map((c) => {
                 const latest = c.timeline[c.timeline.length - 1];
                 return (
@@ -311,7 +311,7 @@ export default async function ResidentDashboardPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-border bg-surface px-4 py-3.5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface px-4 py-3.5">
         <h2 className="text-[15px] font-semibold text-text-primary">
           <LocalizedText>Need assistance?
         </LocalizedText></h2>

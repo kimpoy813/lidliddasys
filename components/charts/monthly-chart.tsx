@@ -160,8 +160,6 @@ export function StatusDonut({
                 strokeWidth="18"
                 strokeDasharray={`${dash} ${circumference - dash}`}
                 strokeDashoffset={offset}
-                className="donut-slice"
-                style={{ animationDelay: `${sliceIndex * 90}ms` }}
               />
             );
           })}

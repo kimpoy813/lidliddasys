@@ -19,16 +19,18 @@ component library or theme was adopted.
 
 ## What good looks like here
 
-- **Task first.** The public home starts with the service directory, not a
-  promotional hero or metric strip. The public header links to tracking once.
+- **Task first.** The public home opens with the two real actions—file and
+  track—then the searchable service directory. The split is a service entry
+  point, not a marketing hero; no public metrics, slogans, or invented claims.
 - **The record is the visual.** Show the actual status, date, and next useful
   step. Do not imply the public tracker exposes the full case file.
 - **Quiet chrome.** Use rules, neutral surfaces, and the tokenized civic palette.
-  A flat primary-blue structural field is reserved for workspace chrome; no
-  gradients or decorative washes.
-- **A surface earns its place.** Use cards when they clarify a distinct task or
-  comparison. Prefer tables for comparisons and ruled lists for roles or
-  sequential reference material.
+  Workspace navigation is light and neutral; selected links use a pale tint and
+  narrow blue rule. The blue structural field belongs to the footer, not a
+  sidebar. The software mark and municipal seal stay separate.
+- **A surface earns its place.** Use contained panels only for a distinct task
+  or comparison. Prefer tables for comparisons and ruled rows for metadata,
+  roles, and sequential reference material.
 
 ## The rules
 
@@ -46,13 +48,15 @@ phones.
 
 *Gate:* `no component uses transition-all`.
 
-### 3. Nothing decorative moves
+### 3. Motion only explains a state change
 
 A card may change its border or surface on hover; it may not lift, scale, or
-drift. Looping animation belongs only to loading skeletons.
+drift. Do not animate page arrival, static data, chart drawing, or decorative
+art. Menus, dialogs, and short feedback may transition for 120–180ms; reduced
+motion is respected. Looping animation belongs only to loading indicators.
 
-*Gate:* `no card or control moves on hover`; looping animation is limited to
-loading skeletons.
+*Gate:* no decorative movement or data animation; named state transitions stay
+within 180ms; reduced motion is honored.
 
 ### 4. Labels are sentence case, not tracked capitals
 
@@ -102,18 +106,31 @@ one `Clear search` action.
 *Gate:* reviewed for relevance and count, because a source pattern cannot decide
 whether an action is useful.
 
-### 9. Copy says what the system does
+### 9. Title and hierarchy are deliberate
+
+Use one semantic H1 per route. Shared page titles follow the type scale in
+`DESIGN.md`; section order follows task priority, not the order that is easiest
+to code. Keep labels sentence case and controls large enough to use comfortably.
+
+*Gate:* one H1 per route; deliberate mobile order; touch targets at least 44px
+where the layout permits.
+
+### 10. Copy says what the system does
 
 Avoid hype, greetings, unsupported guarantees, and claims of complete visibility
 or permanent history. Distinguish public status summaries, account-linked case
-access, in-system notices, and external delivery. If a policy depends on a
-municipal decision, state that it needs confirmation rather than inventing one.
+access, in-system notices, and external delivery. The home's tracking statement
+is limited to enabled records; do not claim a service-level commitment. If a
+policy depends on a municipal decision, state that it needs confirmation rather
+than inventing one.
 
 ## When adding a surface
 
 1. Read `DESIGN.md` for the implemented direction.
 2. Write the real task, labels, and empty/error states before styling.
 3. Apply this filter before the polish pass.
-4. Run `node e2e-harness/craft.mjs` and the relevant contrast/palette/structure
-   checks. If a rule fires, check whether the rule or the implementation is
-   wrong; document any deliberate exception in both places.
+4. Run `node e2e-harness/craft.mjs` and relevant contrast, palette, and
+   structure checks. Inspect responsive breakpoints, keyboard/focus behavior,
+   and rendered pages on mobile and desktop. Report only checks that actually
+   ran. If a rule fires, check whether the rule or implementation is wrong;
+   document any deliberate exception in both places.

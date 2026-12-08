@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 import { FooterOrnament } from "@/components/graphics/footer-ornament";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -33,10 +33,8 @@ const columns = [
  * home instead of scattering it. Text sits at white / 90 and / 75 strength,
  * both of which clear AA on this field.
  *
- * The seal keeps its original pixels. Its white box was cleared at the source
- * (`scripts/make-seal-transparent.py`), so it sits on the navy field directly:
- * no disc, no white plate, no crop. The white *inside* the ring — behind the
- * lettering — is part of the artwork and stays.
+ * This is product chrome, so the BaraAction mark belongs here. The municipal
+ * seal remains separate for the about page and authorized formal documents.
  */
 export function SiteFooter() {
   return (
@@ -50,7 +48,7 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-[1.7fr_1fr_1fr] md:gap-14">
           <div>
             <div className="flex items-center gap-3.5">
-              <MunicipalSeal size={50} className="shrink-0" />
+              <BaraActionMark size={42} variant="inverse" className="shrink-0" />
               <div>
                 <p className="font-heading text-[16px] font-semibold leading-none tracking-[-0.02em] text-white">
                   <LocalizedText>BaraAction

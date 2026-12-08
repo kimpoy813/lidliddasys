@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search, Home, Phone } from "lucide-react";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -20,7 +20,7 @@ export default function NotFound() {
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <MunicipalSeal size={32} />
+            <BaraActionMark size={32} />
             <span className="flex flex-col leading-none">
               <span className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
                 <LocalizedText>BaraAction
@@ -49,7 +49,7 @@ export default function NotFound() {
           <div className="mt-9 grid gap-3 sm:grid-cols-2">
             <Link
               href="/track"
-              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm"
+              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
                 <Search
@@ -69,7 +69,7 @@ export default function NotFound() {
             </Link>
             <a
               href="tel:+63776330100"
-              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-sm"
+              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
                 <Phone size={15} className="text-accent-700" aria-hidden="true" />
@@ -106,7 +106,7 @@ export default function NotFound() {
           <div className="mt-8">
             <Link
               href="/"
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-primary-hover"
             >
               <Home size={15} aria-hidden="true" />
               <LocalizedText>Go to the homepage

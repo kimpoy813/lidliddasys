@@ -210,7 +210,7 @@ export function TrackClientView() {
             )}
 
             {result && (
-              <section ref={resultRef} tabIndex={-1} aria-labelledby="tracking-result-heading" aria-live="polite" className="mt-5 scroll-mt-20 overflow-hidden rounded-lg border border-border-tint bg-surface shadow-sm">
+              <section ref={resultRef} tabIndex={-1} aria-labelledby="tracking-result-heading" aria-live="polite" className="mt-5 scroll-mt-20 overflow-hidden rounded-lg border border-border-tint bg-surface">
                 <div className="bg-brand-navy px-5 py-5 text-white sm:px-6 sm:py-6">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -326,7 +326,7 @@ export function TrackClientView() {
               </LocalizedText></p>
               <a
                 href="tel:+63776330100"
-                className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary shadow-xs transition-colors hover:bg-tint-50"
+                className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary transition-colors hover:bg-tint-50"
               >
                 <Phone size={14} aria-hidden="true" />
                 <span className="tnum"><LocalizedText>(077) 633-0100</LocalizedText></span>

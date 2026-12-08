@@ -272,7 +272,7 @@ export function UsersTable({
       )}
 
       {inviteLink && (
-        <div className="rounded-lg border border-border bg-surface px-4 py-3.5 shadow-xs">
+        <div className="rounded-lg border border-border bg-surface px-4 py-3.5">
           <p className="text-[13px] font-medium text-text-primary">
             <LocalizedText>Invitation link (valid 72 hours, shown once)
           </LocalizedText></p>
@@ -327,7 +327,7 @@ export function UsersTable({
         ]}
       />
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>

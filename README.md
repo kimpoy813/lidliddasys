@@ -115,9 +115,12 @@ npm run build
 npm audit
 ```
 
-Integration checks use an isolated local PGlite database, not production data:
+Integration checks use an isolated local PGlite database, not production data. The route smoke also works against a running app without a database:
 
 ```bash
+# With `npm run dev` (or `npm run start`) already serving on port 3000:
+node e2e-harness/route-smoke.mjs http://localhost:3000
+
 npm ci --prefix e2e-harness
 DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token npm run dev:pg
 # In another terminal:

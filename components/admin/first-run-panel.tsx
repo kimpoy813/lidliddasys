@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Check,
 } from "lucide-react";
-import { MunicipalSeal } from "@/components/brand/seal";
+import { BaraActionMark } from "@/components/brand/mark";
 import { Marker } from "@/components/ui/page";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -76,11 +76,11 @@ export function FirstRunPanel({
   return (
     <section
       aria-labelledby="first-run-heading"
-      className="rise overflow-hidden rounded-lg border border-border bg-surface shadow-xs"
+      className="overflow-hidden rounded-lg border border-border bg-surface"
     >
       <div className="flex flex-col gap-5 border-b border-border-tint bg-tint-25 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <MunicipalSeal size={52} />
+          <BaraActionMark size={42} />
           <div>
             <h2
               id="first-run-heading"
@@ -94,13 +94,13 @@ export function FirstRunPanel({
             </LocalizedText></p>
           </div>
         </div>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-border-tint bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-secondary shadow-xs">
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-border-tint bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-secondary">
           <ShieldCheck size={13} aria-hidden="true" className="text-[var(--success-600)]" />
           <LocalizedText>Ready to receive filings
         </LocalizedText></span>
       </div>
 
-      <ol className="settle-group divide-y divide-border-tint">
+      <ol className="divide-y divide-border-tint">
         {steps.map((step, i) => (
           <li key={step.title} className="flex items-start gap-3.5 px-5 py-4">
             <span
@@ -127,7 +127,6 @@ export function FirstRunPanel({
                 <LocalizedText>{step.action}</LocalizedText>
                 <ArrowRight
                   size={13}
-                  className="nudge-arrow"
                   aria-hidden="true"
                 />
               </Link>

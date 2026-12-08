@@ -55,7 +55,9 @@ export default async function HearingCalendarPage({
   const now = new Date();
   const nowMs = now.getTime();
   const current = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
-  const selected = /^\d{4}-\d{2}$/.test(params.month ?? "") ? (params.month as string) : current;
+  const selected = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(params.month ?? "")
+    ? (params.month as string)
+    : current;
   const [year, monthIndex] = selected.split("-").map(Number);
   const month = monthIndex - 1;
 
@@ -197,6 +199,77 @@ export default async function HearingCalendarPage({
         </form>
       )}
 
+      <section className="overflow-hidden border border-border bg-surface">
+        <div className="border-b border-border px-4 py-3">
+          <h2 className="text-[15px] font-semibold text-text-primary">
+            <LocalizedText>Upcoming hearings
+          </LocalizedText></h2>
+          <p className="mt-0.5 text-[13px] text-text-muted">
+            <LocalizedText
+              message="Scheduled and rescheduled sittings in {month} {year}, nearest first."
+              values={{ month: MONTHS[month], year }}
+              translateValueKeys={["month"]}
+            />
+          </p>
+        </div>
+        {upcoming.length === 0 ? (
+          <div className="px-4 py-6">
+            <p className="text-[14px] font-semibold text-text-primary">
+              <LocalizedText>No upcoming hearings
+            </LocalizedText></p>
+            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+              <LocalizedText>Schedule a hearing from the complaint record when one is needed.
+            </LocalizedText></p>
+            <Link
+              href="/admin/complaints"
+              className="mt-2 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
+            >
+              <LocalizedText>Open the complaint register
+            </LocalizedText></Link>
+          </div>
+        ) : (
+          <ul className="divide-y divide-border">
+            {upcoming.slice(0, 10).map((hearing) => {
+              const complaint = byId.get(hearing.complaintId);
+              return (
+                <li key={hearing.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <IconRow
+                      icon={<CalendarDays size={14} aria-hidden="true" className="text-text-muted" />}
+                    >
+                      <p className="tnum text-[13.5px] font-semibold text-text-primary">
+                        <time dateTime={hearing.hearingAt}>
+                          {formatHearingDate(hearing.hearingAt)} · {formatHearingTime(hearing.hearingAt)}
+                        </time>
+                      </p>
+                    </IconRow>
+                    <p className="mt-0.5 text-[13px] text-text-secondary">
+                      {complaint?.title ?? "Complaint"}
+                      {complaint ? ` · ${complaint.trackingNumber}` : ""}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-text-muted">
+                      <MapPin size={12} aria-hidden="true" />
+                      {hearing.venue}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {complaint && <StatusBadge status={complaint.status} />}
+                    <Link
+                      href={`/admin/complaints/verify?next=${encodeURIComponent(
+                        `/admin/complaints/${hearing.complaintId}`
+                      )}`}
+                      className="text-[12.5px] font-medium text-accent-700 hover:underline"
+                    >
+                      <LocalizedText>Open case
+                    </LocalizedText></Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
       {/* `data-format-cue` marks the weekday header row as a calendar key, not
           a tracked-capitals section label. */}
       <section data-format-cue className="overflow-hidden border border-border bg-surface">
@@ -268,70 +341,7 @@ export default async function HearingCalendarPage({
         </div>
       </section>
 
-      <section className="overflow-hidden border border-border bg-surface">
-        <div className="border-b border-border px-4 py-3">
-          <h2 className="text-[15px] font-semibold text-text-primary">
-            <LocalizedText>Upcoming hearings
-          </LocalizedText></h2>
-          <p className="mt-0.5 text-[13px] text-text-muted">
-            <LocalizedText>Nearest first, across every month.
-          </LocalizedText></p>
-        </div>
-        {upcoming.length === 0 ? (
-          <div className="px-4 py-6">
-            <p className="text-[14px] font-semibold text-text-primary">
-              <LocalizedText>No upcoming hearings
-            </LocalizedText></p>
-            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-              <LocalizedText>Schedule a hearing from the complaint record when one is needed.
-            </LocalizedText></p>
-            <Link
-              href="/admin/complaints"
-              className="mt-2 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
-            >
-              <LocalizedText>Open the complaint register
-            </LocalizedText></Link>
-          </div>
-        ) : (
-          <ul className="divide-y divide-border">
-            {upcoming.slice(0, 10).map((hearing) => {
-              const complaint = byId.get(hearing.complaintId);
-              return (
-                <li key={hearing.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <IconRow
-                      icon={<CalendarDays size={14} aria-hidden="true" className="text-text-muted" />}
-                    >
-                      <p className="tnum text-[13.5px] font-semibold text-text-primary">
-                        {formatHearingDate(hearing.hearingAt)}
-                      </p>
-                    </IconRow>
-                    <p className="mt-0.5 text-[13px] text-text-secondary">
-                      {complaint?.title ?? "Complaint"}
-                      {complaint ? ` · ${complaint.trackingNumber}` : ""}
-                    </p>
-                    <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-text-muted">
-                      <MapPin size={12} aria-hidden="true" />
-                      {hearing.venue}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {complaint && <StatusBadge status={complaint.status} />}
-                    <Link
-                      href={`/admin/complaints/verify?next=${encodeURIComponent(
-                        `/admin/complaints/${hearing.complaintId}`
-                      )}`}
-                      className="text-[12.5px] font-medium text-accent-700 hover:underline"
-                    >
-                      <LocalizedText>Open case
-                    </LocalizedText></Link>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+
     </div>
   );
 }

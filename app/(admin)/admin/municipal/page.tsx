@@ -160,7 +160,7 @@ export default async function MunicipalOverviewPage({
       )}
 
       {/* Barangay monitoring table: central element */}
-      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
             <h2 className="text-[15px] font-semibold text-text-primary">
@@ -191,7 +191,7 @@ export default async function MunicipalOverviewPage({
                 <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
-            <tbody className="settle-group">
+            <tbody>
               {barangayRows.map((row) => (
                 <tr key={row.barangay}>
                   <td className="font-medium">{row.barangay}</td>
@@ -223,7 +223,7 @@ export default async function MunicipalOverviewPage({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="px-4 py-3 border-b border-border">
           <h2 className="text-[15px] font-semibold text-text-primary">
             <LocalizedText>Recent complaint records
@@ -241,7 +241,7 @@ export default async function MunicipalOverviewPage({
                 <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
-            <tbody className="settle-group">
+            <tbody>
               {complaints.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center">
@@ -254,10 +254,10 @@ export default async function MunicipalOverviewPage({
                     </LocalizedText></p>
                     <Link
                       href="/admin/complaints/new"
-                      className="group mt-2.5 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+                      className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
                     >
                       <LocalizedText>Encode the first filing
-                      </LocalizedText><span className="nudge-arrow" aria-hidden="true"><LocalizedText>→</LocalizedText></span>
+                      </LocalizedText><span aria-hidden="true">→</span>
                     </Link>
                   </td>
                 </tr>

@@ -54,7 +54,7 @@ export default async function SettingsPage() {
         <InterfaceTranslationSettings initialEnabled={translationsEnabled} />
       )}
 
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Notifications</LocalizedText></h2>
         <p className="mt-1 text-[14px] text-text-secondary"><LocalizedText>Selected complaint events create in-system notices. Email, SMS, browser push delivery, and notification preferences are not implemented.</LocalizedText></p>
       </section>

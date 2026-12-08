@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { BaraActionMark } from "@/components/brand/mark";
 import { RouteFocus } from "@/components/ui/route-focus";
+import { IconRow } from "@/components/ui/page";
 import { Tooltip } from "@/components/ui/tooltip";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useTranslation , LocalizedText} from "@/components/i18n/language-provider";
@@ -174,18 +175,9 @@ export function AdminShell({
   const nav = role === "super_admin" ? superAdminNav : barangayNav;
 
   const sidebar = (isCollapsed: boolean) => (
-    <div className="flex h-full flex-col bg-primary text-white">
-      {/* On the blue field the global accent ring is only 1.54:1, so keyboard
-          focus in the sidebar is drawn in white instead. */}
-      <style>{`
-        .admin-sidebar a:focus-visible,
-        .admin-sidebar button:focus-visible {
-          outline: 2px solid #FFFFFF;
-          outline-offset: 2px;
-        }
-      `}</style>
+    <div className="flex h-full flex-col bg-surface text-text-primary">
       {/* BaraAction product identity */}
-      <div className="flex h-16 shrink-0 items-center border-b border-white/20 px-4">
+      <div className="flex h-16 shrink-0 items-center border-b border-border px-4">
         <Link
           href={role === "super_admin" ? "/admin/municipal" : "/admin/barangay"}
           className="flex items-center gap-2.5"
@@ -195,13 +187,13 @@ export function AdminShell({
               : "BaraAction barangay overview"
           }
         >
-          <BaraActionMark size={32} variant="inverse" />
+          <BaraActionMark size={32} />
           {!isCollapsed && (
             <div className="min-w-0 leading-none">
-              <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-white">
+              <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
                 <LocalizedText>BaraAction
               </LocalizedText></div>
-              <div className="mt-1 truncate text-[11.5px] font-medium text-white/80">
+              <div className="mt-1 truncate text-[11.5px] font-medium text-text-muted">
                 <LocalizedText>Lidlidda, Ilocos Sur
               </LocalizedText></div>
             </div>
@@ -210,11 +202,11 @@ export function AdminShell({
       </div>
 
       {!isCollapsed && (
-        <div className="mx-2.5 mt-2.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-2">
-          <p className="text-[11.5px] font-medium text-white/90">
+        <div className="mx-4 mt-3 border-b border-border px-1 pb-3">
+          <p className="text-[11.5px] font-medium text-text-muted">
             {t("Workspace")}
           </p>
-          <p className="mt-0.5 truncate text-[12.5px] font-medium leading-snug text-white">
+          <p className="mt-0.5 truncate text-[12.5px] font-medium leading-snug text-text-primary">
             {workspace}
           </p>
         </div>
@@ -225,7 +217,7 @@ export function AdminShell({
         {nav.map((group) => (
           <div key={group.label}>
             {!isCollapsed && (
-              <p className="mb-1 break-words px-2 text-[11.5px] font-medium leading-snug text-white/80">
+              <p className="mb-1 break-words px-2 text-[11.5px] font-medium leading-snug text-text-muted">
                 {t(group.label)}
               </p>
             )}
@@ -239,16 +231,16 @@ export function AdminShell({
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       title={isCollapsed ? t(item.label) : undefined}
-                      className={`flex min-h-9 items-start gap-2.5 rounded-md px-2 py-2 text-[13px] leading-snug transition-colors duration-100 ${
+                      className={`flex min-h-9 items-start gap-2.5 rounded-md border-l-2 px-2 py-2 text-[13px] leading-snug transition-colors duration-100 ${
                         active
-                          ? "bg-surface font-semibold text-accent-700 shadow-xs ring-1 ring-border-tint"
-                          : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
+                          ? "border-accent-600 bg-accent-50 font-semibold text-accent-700"
+                          : "border-transparent font-medium text-text-secondary hover:bg-[var(--gray-50)] hover:text-text-primary"
                       } ${isCollapsed ? "justify-center" : ""}`}
                     >
                       <item.icon
                         size={16}
                         strokeWidth={active ? 2 : 1.75}
-                        className={`mt-0.5 shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
+                        className={`mt-0.5 shrink-0 ${active ? "text-accent-600" : "text-text-muted"}`}
                         aria-hidden="true"
                       />
                       {!isCollapsed && (
@@ -266,7 +258,7 @@ export function AdminShell({
       </nav>
 
       {/* Account controls */}
-      <div className="border-t border-white/20 p-2.5">
+      <div className="border-t border-border p-2.5">
         <button
           type="button"
           onClick={() => {
@@ -275,22 +267,22 @@ export function AdminShell({
           }}
           aria-label={isCollapsed ? t("Expand sidebar to open account menu") : t("Account menu")}
           aria-expanded={!isCollapsed && userMenuOpen}
-          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/10 ${isCollapsed ? "justify-center" : ""}`}
+          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-[var(--gray-50)] ${isCollapsed ? "justify-center" : ""}`}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-[11px] font-semibold text-accent-700">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-50 text-[11px] font-semibold text-accent-700">
             {userName.slice(0, 2).toUpperCase()}
           </span>
           {!isCollapsed && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-medium text-white">
+                <span className="block truncate text-[12.5px] font-medium text-text-primary">
                   {userName}
                 </span>
-                <span className="block truncate text-[11px] text-white/80">
+                <span className="block truncate text-[11px] text-text-muted">
                   {t(userRoleLabel)}
                 </span>
               </span>
-              <ChevronDown size={14} className="shrink-0 text-white/80" aria-hidden="true" />
+              <ChevronDown size={14} className="shrink-0 text-text-muted" aria-hidden="true" />
             </>
           )}
         </button>
@@ -299,9 +291,10 @@ export function AdminShell({
             <Link href="/admin/settings" className="flex items-center gap-2 px-2.5 py-1.5 text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <Settings size={13} aria-hidden="true" /> {t("Account settings")}
             </Link>
-            <a href="tel:+63776330100" className="flex min-h-10 items-start gap-2 px-2.5 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
-              <Phone size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 break-words">{t("Contact the Municipal Office")}</span>
+            <a href="tel:+63776330100" className="block min-h-10 px-2.5 py-2 text-[12.5px] leading-snug text-text-secondary hover:bg-[var(--gray-100)]">
+              <IconRow icon={<Phone size={13} aria-hidden="true" />} className="gap-2">
+                <span className="min-w-0 break-words">{t("Contact the Municipal Office")}</span>
+              </IconRow>
             </a>
             <SignOutButton className="mt-1 flex w-full items-center gap-2 border-t border-border px-2.5 pb-1 pt-2 text-left text-[12.5px] text-text-secondary hover:bg-[var(--gray-100)]">
               <LogOut size={14} aria-hidden="true" /> {t("Sign out")}
@@ -325,29 +318,21 @@ export function AdminShell({
    * with no shape; nothing here is hidden behind a second tap.
    */
   const mobileNav = (
-    <div className="flex h-full flex-col bg-primary text-white">
-      <style>{`
-        #admin-mobile-nav a:focus-visible,
-        #admin-mobile-nav button:focus-visible {
-          outline: 2px solid #FFFFFF;
-          outline-offset: 2px;
-        }
-      `}</style>
-
-      <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/20 pl-4 pr-2">
-        <BaraActionMark size={26} variant="inverse" />
+    <div className="flex h-full flex-col bg-surface text-text-primary">
+      <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-border pl-4 pr-2">
+        <BaraActionMark size={26} />
         <div className="min-w-0 flex-1 leading-none">
-          <p className="font-heading text-[14px] font-semibold tracking-[-0.02em] text-white">
+          <p className="font-heading text-[14px] font-semibold tracking-[-0.02em] text-text-primary">
             <LocalizedText>BaraAction
           </LocalizedText></p>
-          <p className="mt-1 truncate text-[11.5px] font-medium text-white/80">
+          <p className="mt-1 truncate text-[11.5px] font-medium text-text-muted">
             {workspace}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-white/90 hover:bg-white/10"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)]"
           aria-label={t("Close navigation menu")}
         >
           <X size={18} aria-hidden="true" />
@@ -360,7 +345,7 @@ export function AdminShell({
       >
         {nav.map((group) => (
           <div key={group.label}>
-            <p className="mb-1 break-words px-2 text-[11.5px] font-medium leading-snug text-white/70">
+            <p className="mb-1 break-words px-2 text-[11.5px] font-medium leading-snug text-text-muted">
               {t(group.label)}
             </p>
             <ul>
@@ -373,16 +358,16 @@ export function AdminShell({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex min-h-11 items-start gap-3 rounded-md px-2.5 py-2 text-[14px] leading-snug transition-colors ${
+                      className={`flex min-h-11 items-start gap-3 rounded-md border-l-2 px-2.5 py-2 text-[14px] leading-snug transition-colors ${
                         active
-                          ? "bg-surface font-semibold text-accent-700"
-                          : "font-medium text-white/85 hover:bg-white/10"
+                          ? "border-accent-600 bg-accent-50 font-semibold text-accent-700"
+                          : "border-transparent font-medium text-text-secondary hover:bg-[var(--gray-50)]"
                       }`}
                     >
                       <item.icon
                         size={17}
                         strokeWidth={active ? 2 : 1.75}
-                        className={`mt-0.5 shrink-0 ${active ? "text-accent-600" : "text-white/80"}`}
+                        className={`mt-0.5 shrink-0 ${active ? "text-accent-600" : "text-text-muted"}`}
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">
@@ -397,21 +382,21 @@ export function AdminShell({
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-white/20 px-2.5 py-2">
+      <div className="shrink-0 border-t border-border px-2.5 py-2">
         <div className="flex items-center gap-2.5 px-1.5 py-1.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-[11px] font-semibold text-accent-700">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-50 text-[11px] font-semibold text-accent-700">
             {userName.slice(0, 2).toUpperCase()}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[13px] font-medium text-white">
+            <span className="block truncate text-[13px] font-medium text-text-primary">
               {userName}
             </span>
-            <span className="block truncate text-[11.5px] text-white/80">
+            <span className="block truncate text-[11.5px] text-text-muted">
               {t(userRoleLabel)}
             </span>
           </span>
         </div>
-        <SignOutButton className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-md px-2.5 text-left text-[14px] font-medium text-white/85 hover:bg-white/10">
+        <SignOutButton className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-md px-2.5 text-left text-[14px] font-medium text-text-secondary hover:bg-[var(--gray-50)]">
           <LogOut size={17} aria-hidden="true" /> {t("Sign out")}
         </SignOutButton>
       </div>
@@ -426,7 +411,7 @@ export function AdminShell({
 
       {/* Desktop sidebar */}
       <aside
-        className="admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-accent-700 bg-primary text-white transition-[width] duration-150 lg:flex"
+        className="admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-surface text-text-primary transition-[width] duration-150 lg:flex"
         style={{ width: collapsed ? 72 : "var(--sidebar-width)" }}
       >
         {sidebar(collapsed)}
@@ -447,14 +432,14 @@ export function AdminShell({
             aria-modal="true"
             id="admin-mobile-nav"
             aria-label={t("Navigation menu")}
-            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(300px,84vw)] border-r border-accent-700 bg-primary text-white shadow-xl outline-none"
+            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(300px,84vw)] border-r border-border bg-surface text-text-primary shadow-xl outline-none"
           >
             {mobileNav}
           </aside>
         </div>
       )}
 
-      <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]"}`}>
+      <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[260px]"}`}>
           {/* Top bar */}
           <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface px-4 sm:px-6">
             <Tooltip label={t("Open navigation menu")} side="bottom-start">
@@ -520,7 +505,7 @@ export function AdminShell({
                   type="search"
                   placeholder={t("Search tracking number or title")}
                   aria-label={t("Search complaints")}
-                  className="h-9 w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] shadow-xs placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
+                  className="h-9 w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
                 />
               </form>
               <Tooltip

@@ -6,12 +6,18 @@
  *
  *   node e2e-harness/structure.mjs [baseUrl]
  */
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { JSDOM } from "jsdom";
 
+const ROOT = new URL("..", import.meta.url).pathname;
 const base = process.argv[2] || "http://localhost:3000";
-// Public pages render for anyone. The workspaces are behind a sign-in guard, so
-// they are checked there instead — asserting a 200 on /admin would mean the
-// guard had stopped working.
+const inventory = JSON.parse(readFileSync(resolve(ROOT, "docs/routes.json"), "utf8"));
+const routes = inventory.routes ?? [];
+
+// Public and account pages render without an authenticated session. Workspaces
+// are deliberately not rendered here: source inventory is checked for all 38,
+// while live workspace HTML must be verified with role-scoped fixtures.
 const pages = [
   "/",
   "/how-to-file",
@@ -21,10 +27,22 @@ const pages = [
   "/ordinances",
   "/sign-in",
   "/register",
+  "/forgot-password",
+  "/invite/structure-check",
   "/setup",
 ];
 
 let issues = 0;
+const duplicatePaths = routes.filter((route, index) => routes.findIndex((item) => item.path === route.path) !== index);
+const missingSources = routes.filter((route) => !existsSync(resolve(ROOT, route.source)));
+const idsInOrder = routes.every((route, index) => route.id === index + 1);
+const inventoryOk = routes.length === 38 && duplicatePaths.length === 0 && missingSources.length === 0 && idsInOrder;
+if (!inventoryOk) issues += 1;
+console.log(
+  `${inventoryOk ? "PASS" : "FAIL"}  route inventory contains 38 unique, ordered routes with source files` +
+    (missingSources.length ? ` — missing: ${missingSources.map((route) => route.source).join(", ")}` : "")
+);
+
 for (const p of pages) {
   const res = await fetch(base + p);
   const d = new JSDOM(await res.text()).window.document;
@@ -32,6 +50,22 @@ for (const p of pages) {
 
   const h1 = d.querySelectorAll("h1");
   if (h1.length !== 1) bad.push(`h1 x${h1.length}`);
+
+  if (p === "/") {
+    const hero = d.querySelector("#home-heading")?.closest("section");
+    const services = d.querySelector("#services");
+    const directory = services?.querySelector("ul");
+    if (!hero || !services || !directory) bad.push("Civic Ledger hero or service directory missing");
+    else if (!(hero.compareDocumentPosition(services) & d.defaultView.Node.DOCUMENT_POSITION_FOLLOWING)) {
+      bad.push("service directory must follow the Civic Ledger actions");
+    }
+    if (!hero?.querySelector('a[href="/sign-in"]') || !hero?.querySelector('a[href="/track"]')) {
+      bad.push("filing/tracking actions missing from the hero");
+    }
+    if (directory && directory.querySelectorAll(":scope > li").length !== 6) {
+      bad.push(`service directory entries x${directory.querySelectorAll(":scope > li").length}`);
+    }
+  }
 
   const unlabelledImgs = [...d.querySelectorAll("img")].filter((i) => !i.hasAttribute("alt"));
   if (unlabelledImgs.length) bad.push(`img without alt x${unlabelledImgs.length}`);

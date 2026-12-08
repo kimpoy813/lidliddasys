@@ -37,7 +37,7 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
     finally { setPending(false); }
   }
   return (
-    <details className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+    <details className="rounded-lg border border-border bg-surface p-5">
       <summary className="cursor-pointer text-[15px] font-semibold text-text-primary"><LocalizedText>Help a complainant access this record</LocalizedText></summary>
       <p className="mt-3 text-[14px] text-text-secondary"><LocalizedText>Verify the complainant’s identity and authority through your office’s approved process before using either action. A name or old tracking number alone is not proof. Record the verification method, not identity-document numbers.</LocalizedText></p>
       <form onSubmit={submit} className="mt-4 space-y-4">

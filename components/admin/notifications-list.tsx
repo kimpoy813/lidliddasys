@@ -97,7 +97,7 @@ export function NotificationsList({
           </div>
         </section>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <ul className="divide-y divide-border">
             {items.map((notification) => {
               const Icon = iconMap[notification.type];

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, MapPin, Phone, Mail } from "lucide-react";
 import { ServiceDirectory } from "@/components/public/service-directory";
-import { PageIntro, PointList, IconRow } from "@/components/ui/page";
+import { PointList, IconRow } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
-import { ServiceHeroArtwork } from "@/components/public/page-hero-art";
+import { CivicLedgerHero } from "@/components/public/civic-ledger-hero";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -29,17 +29,27 @@ const faqs = [
 export default function HomePage() {
   return (
     <>
-      <div id="services">
-        <PageIntro
-          titleId="services-heading"
-          eyebrow="Official complaint service · Lidlidda, Ilocos Sur"
-          title="What do you need to do?"
-          description="File a concern, check a status, or find the right procedure. When enabled for a record, public tracking shows a limited summary—not the complaint description or staff notes."
-          artwork={<ServiceHeroArtwork />}
-        >
-          <ServiceDirectory />
-        </PageIntro>
-      </div>
+      <CivicLedgerHero />
+
+      <section
+        id="services"
+        aria-labelledby="services-heading"
+        className="mx-auto max-w-[1200px] px-5 py-8 sm:px-8 sm:py-10 lg:py-12"
+      >
+        <div className="mb-4">
+          <p className="section-mark"><LocalizedText>Services</LocalizedText></p>
+          <h2
+            id="services-heading"
+            className="mt-1.5 text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-text-primary sm:text-[24px]"
+          >
+            <LocalizedText>Find a service
+          </LocalizedText></h2>
+          <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+            <LocalizedText>Search by task or concern.
+          </LocalizedText></p>
+        </div>
+        <ServiceDirectory />
+      </section>
 
       <section aria-labelledby="process-heading" className="band-tint section-y">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
@@ -48,7 +58,7 @@ export default function HomePage() {
               <p className="section-mark"><LocalizedText>After filing</LocalizedText></p>
               <h2
                 id="process-heading"
-                className="mt-2.5 text-[30px] font-semibold leading-[1.12] tracking-[-0.026em] text-text-primary"
+                className="mt-2.5 text-[26px] font-semibold leading-[1.2] tracking-[-0.026em] text-text-primary"
               >
                 <LocalizedText>One record, with dated status changes
               </LocalizedText></h2>
@@ -88,7 +98,7 @@ export default function HomePage() {
             <p className="section-mark"><LocalizedText>Tracking and access</LocalizedText></p>
             <h2
               id="tracking-scope-heading"
-              className="mt-2.5 max-w-[28ch] text-[28px] font-semibold leading-[1.12] tracking-[-0.026em] text-text-primary"
+              className="mt-2.5 max-w-[28ch] text-[26px] font-semibold leading-[1.2] tracking-[-0.026em] text-text-primary"
             >
               <LocalizedText>What the public tracker shows
             </LocalizedText></h2>
@@ -144,7 +154,7 @@ export default function HomePage() {
             <p className="section-mark"><LocalizedText>Questions</LocalizedText></p>
             <h2
               id="faq-heading"
-              className="mt-2.5 text-[28px] font-semibold leading-[1.12] tracking-[-0.026em] text-text-primary"
+              className="mt-2.5 text-[26px] font-semibold leading-[1.2] tracking-[-0.026em] text-text-primary"
             >
               <LocalizedText>Common questions
             </LocalizedText></h2>

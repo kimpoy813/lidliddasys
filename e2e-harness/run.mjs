@@ -114,10 +114,23 @@ async function publicSite() {
   }
 
   const home = await load("/");
+  const homeDocument = home.document;
+  const homeHero = homeDocument.querySelector("#home-heading")?.closest("section");
+  const serviceSection = homeDocument.querySelector("#services");
+  const serviceLinks = serviceSection?.querySelectorAll("ul > li > a") ?? [];
   check(
-    "public: service directory renders",
-    /What do you need to do\?/.test(text(home)) &&
-      !!home.document.querySelector('input[type="search"]')
+    "public: task-first home presents filing and tracking before the directory",
+    !!homeHero &&
+      !!homeHero.querySelector('a[href="/sign-in"]') &&
+      !!homeHero.querySelector('a[href="/track"]') &&
+      !!serviceSection &&
+      Boolean(homeHero.compareDocumentPosition(serviceSection) & home.window.Node.DOCUMENT_POSITION_FOLLOWING)
+  );
+  check(
+    "public: six searchable service links render after the hero",
+    serviceLinks.length === 6 &&
+      !!serviceSection?.querySelector('input[type="search"]') &&
+      /Search by task or concern/.test(text(home))
   );
 
   // No sample-data or demonstration language anywhere on the public site.
@@ -159,6 +172,19 @@ async function trackPagePrivacy() {
   const missing = await fetch(BASE + "/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ number: "BA-2099-9999" }) });
   const json = await missing.json();
   check("track: an unknown number returns found:false", json.found === false);
+}
+
+async function publicReferenceData() {
+  const response = await fetch(`${BASE}/api/ordinances`);
+  const payload = await response.json();
+  const ordinances = Array.isArray(payload.ordinances) ? payload.ordinances : [];
+  check(
+    "public ordinance API excludes unpublished drafts",
+    response.ok && payload.ok === true && ordinances.length > 0 &&
+      payload.count === ordinances.length &&
+      ordinances.every((ordinance) => ordinance.status !== "Draft"),
+    `${ordinances.length} published reference entries`
+  );
 }
 
 async function workspaceGuards() {
@@ -406,6 +432,7 @@ async function setupPage() {
 async function main() {
   await publicSite();
   await trackPagePrivacy();
+  await publicReferenceData();
   await workspaceGuards();
   await apiPosture();
   await setupPage();

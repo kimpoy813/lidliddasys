@@ -471,7 +471,7 @@ export function OrdinanceManager({
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>

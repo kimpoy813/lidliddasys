@@ -5,11 +5,14 @@ import { PageIntro, PageBody, Panel, SectionHead, ArrowLink, Marker } from "@/co
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { CounterIllustration } from "@/components/graphics/illustrations";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { getCategories } from "@/lib/config";
 
 
 export const metadata: Metadata = {
   title: "How to File a Complaint | BaraAction",
 };
+
+export const dynamic = "force-dynamic";
 
 const requirements = [
   "Your name and contact number, unless filing anonymously",
@@ -25,19 +28,6 @@ const onlineSteps = [
   "Check the summary, then submit.",
   "Keep the tracking number private; it can show a limited summary when public tracking is enabled for the record.",
   "Open the complaint details to upload supporting evidence, if needed.",
-];
-
-const categories: [string, string][] = [
-  ["Road and Drainage", "Damaged roads, clogged canals, flooding"],
-  ["Waste Management", "Uncollected garbage, illegal dumping"],
-  ["Street Lighting", "Broken or failed streetlights"],
-  ["Water Supply", "Low pressure, service interruptions"],
-  ["Public Safety", "Safety hazards and concerns"],
-  ["Noise and Nuisance", "Disturbance beyond permitted hours"],
-  ["Sanitation", "Stagnant water, septic concerns"],
-  ["Public Infrastructure", "Damaged public facilities"],
-  ["Animal Control", "Stray animals and related concerns"],
-  ["Other", "Anything not covered above"],
 ];
 
 function StepList({ steps }: { steps: string[] }) {
@@ -62,7 +52,9 @@ function StepList({ steps }: { steps: string[] }) {
   );
 }
 
-export default function HowToFilePage() {
+export default async function HowToFilePage() {
+  const categories = await getCategories();
+
   return (
     <>
       <PageIntro
@@ -73,7 +65,7 @@ export default function HowToFilePage() {
         aside={
           <Link
             href="/sign-in"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-primary-hover"
           >
             <LocalizedText>File a complaint
             </LocalizedText><ArrowRight size={15} aria-hidden="true" />
@@ -93,13 +85,7 @@ export default function HowToFilePage() {
                 <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
                   <LocalizedText>File from the resident portal
                 </LocalizedText></h2>
-                <p className="on-tint-muted mt-1 text-[13px]">
-                  <LocalizedText>About five minutes.
-                </LocalizedText></p>
               </div>
-              <span className="tnum shrink-0 rounded-md bg-surface px-2 py-1 text-[11px] font-semibold text-text-muted">
-                <LocalizedText>~5 min
-              </LocalizedText></span>
             </div>
 
             <StepList steps={onlineSteps} />
@@ -107,7 +93,7 @@ export default function HowToFilePage() {
             <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-tint pt-4">
               <Link
                 href="/sign-in"
-                className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-[13px] font-medium text-white shadow-xs transition-colors hover:bg-primary-hover"
+                className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-primary-hover"
               >
                 <LocalizedText>Sign in to file
               </LocalizedText></Link>
@@ -160,7 +146,7 @@ export default function HowToFilePage() {
 
         {/* Process — one diagram replaces four paragraphs */}
         <section id="after-filing" className="mt-10 scroll-mt-28">
-          <div className="rounded-lg border border-border bg-surface px-5 py-7 shadow-xs sm:px-8">
+          <div className="rounded-lg border border-border bg-surface px-5 py-7 sm:px-8">
             <SectionHead
               title="What happens after you file"
               description="Status changes create dated timeline entries. Public tracking shows available status and date entries only."
@@ -180,20 +166,24 @@ export default function HowToFilePage() {
             description="The barangay may recategorize during review. Nothing is lost if you choose the wrong one."
           />
           <dl className="mt-5 grid gap-x-8 gap-y-0 sm:grid-cols-2">
-            {categories.map(([name, examples]) => (
+            {categories.map((category) => (
               <div
-                key={name}
+                key={category.id}
                 className="flex flex-col gap-0.5 border-b border-border py-2.5 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
               >
-                <dt className="text-[13px] font-semibold text-text-primary">{name}</dt>
-                <dd className="text-[12.5px] leading-relaxed text-text-muted">{examples}</dd>
+                <dt className="text-[13px] font-semibold text-text-primary">{category.name}</dt>
+                {category.description && (
+                  <dd className="text-[12.5px] leading-relaxed text-text-muted">
+                    {category.description}
+                  </dd>
+                )}
               </div>
             ))}
           </dl>
         </section>
 
         {/* Office hours — a strip, not a card */}
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-border bg-surface px-5 py-4 shadow-xs">
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-border bg-surface px-5 py-4">
           <p className="flex items-center gap-2 text-[13px] text-text-secondary">
             <Clock size={15} className="text-text-muted" aria-hidden="true" />
             <span className="font-medium text-text-primary"><LocalizedText>Mon to Fri</LocalizedText></span> <LocalizedText>8:00 AM to 5:00 PM

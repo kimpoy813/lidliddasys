@@ -48,7 +48,7 @@ export function InterfaceTranslationSettings({
   return (
     <section
       aria-busy={saving}
-      className="rounded-lg border border-border bg-surface p-5 shadow-xs"
+      className="rounded-lg border border-border bg-surface p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
@@ -82,11 +82,11 @@ export function InterfaceTranslationSettings({
 
       <p
         id="interface-translation-explanation"
-        className="mt-3 text-[13px] leading-relaxed text-text-muted"
+        className="mt-3 text-[14px] leading-relaxed text-text-muted"
       >
         <LocalizedText>When disabled, BaraAction is displayed in English and the language selector and first-visit prompt are hidden. User-entered complaint and ordinance content remains unchanged.</LocalizedText>
       </p>
-      <p className="mt-2 text-[13px] leading-relaxed text-text-muted">
+      <p className="mt-2 text-[14px] leading-relaxed text-text-muted">
         <LocalizedText>Changes apply on the next page load; open pages may need to be refreshed.</LocalizedText>
       </p>
 

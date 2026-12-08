@@ -81,7 +81,9 @@ const pairs = [
   ["focus ring on white", "--focus-ring", "--surface", 3.0],
   ["selected navigation text", "--accent-700", "--nav-selected", 4.5],
 
-  // Structural fields, including the composited sidebar text treatment.
+  // Structural fields: navy remains available for formal content; the footer
+  // carries white text on the institutional blue. Workspace navigation is
+  // neutral and covered by the surface/selected-navigation pairs above.
   ["white on municipal navy", "#FFFFFF", "--navy-800", 4.5],
   ["municipal navy on white", "--navy-800", "--surface", 4.5],
   ["white at 70 percent on primary field", composite("#FFFFFF", color("--primary"), 0.7), "--primary", 4.5],

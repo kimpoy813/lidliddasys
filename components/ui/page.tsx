@@ -14,9 +14,9 @@ export function PageShell({ children }: { children: ReactNode }) {
 }
 
 /**
- * Shared public-page hero: a tinted band, accent rule, eyebrow, large headline,
- * and supporting line. Pages may add a right-side illustration and action. The
- * band is the 30% field; the rule is the 10% accent.
+ * Shared public-page introduction: a restrained tinted band, optional eyebrow,
+ * page headline, supporting line, and optional illustration or action. The home
+ * page has its own task-first Civic Ledger composition.
  */
 export function PageIntro({
   eyebrow,
@@ -47,9 +47,8 @@ export function PageIntro({
             }`}
           >
             <div className="max-w-3xl">
-              <span className="accent-rule block" aria-hidden="true" />
-              {eyebrow && <p className="section-mark mt-4"><LocalizedText>{eyebrow}</LocalizedText></p>}
-              <h1 id={titleId} className="mt-3 max-w-[22ch] text-[34px] font-semibold leading-[1.06] tracking-[-0.032em] text-text-primary sm:text-[44px]">
+              {eyebrow && <p className="section-mark"><LocalizedText>{eyebrow}</LocalizedText></p>}
+              <h1 id={titleId} className={`${eyebrow ? "mt-3" : ""} max-w-[22ch] text-[36px] font-semibold leading-[1.06] tracking-[-0.032em] text-text-primary sm:text-[44px] lg:text-[48px]`}>
                 {typeof title === "string" ? <LocalizedText>{title}</LocalizedText> : title}
               </h1>
               {description && (
@@ -88,8 +87,8 @@ export function PageBody({
 }
 
 /**
- * A working surface: white card, hairline border, whisper of elevation.
- * The default container for any block of content.
+ * A working surface: white content group with a hairline border and no shadow.
+ * Use it only when the content benefits from a distinct bounded task area.
  */
 export function Panel({
   children,
@@ -108,7 +107,7 @@ export function Panel({
       ? "panel-tint"
       : tint === "strong"
         ? "panel-tint-strong"
-        : "rounded-lg border border-border bg-surface shadow-xs";
+        : "rounded-lg border border-border bg-surface";
   return (
     <div className={`${surface} ${padded ? "p-5 sm:p-6" : ""} ${className}`}>
       {children}
@@ -212,25 +211,20 @@ export function PointList({
   tint?: boolean;
 }) {
   return (
-    <ul className={`grid gap-3 sm:grid-cols-2 ${className}`}>
+    <ul
+      className={`divide-y border-y ${
+        tint ? "divide-border-tint border-border-tint" : "divide-border border-border"
+      } ${className}`}
+    >
       {points.map((point) => (
-        <li
-          key={point.title}
-          className={`rounded-lg p-4 ${
-            tint
-              ? "border border-border-tint bg-tint-50"
-              : "border border-border bg-surface shadow-xs"
-          }`}
-        >
-          <div className="grid grid-cols-[auto_1fr] items-start gap-2.5">
-            {point.icon && (
-              <span className="flex h-[1.55em] items-center text-accent-600">{point.icon}</span>
-            )}
+        <li key={point.title} className="py-3.5">
+          <div className="flex items-start gap-3">
+            {point.icon && <Marker className="text-accent-600">{point.icon}</Marker>}
             <div className="min-w-0">
-              <h3 className="text-[13.5px] font-semibold leading-snug text-text-primary">
+              <h3 className="text-[14px] font-semibold leading-snug text-text-primary">
                 <LocalizedText>{point.title}</LocalizedText>
               </h3>
-              <p className={`mt-1 text-[14px] leading-relaxed ${tint ? "on-tint-muted" : "text-text-muted"}`}>
+              <p className={`mt-1 text-[14px] leading-relaxed ${tint ? "on-tint-muted" : "text-text-secondary"}`}>
                 <LocalizedText>{point.body}</LocalizedText>
               </p>
             </div>
@@ -242,8 +236,8 @@ export function PointList({
 }
 
 /**
- * A quiet facts strip: label above value, separated by rules. Replaces a
- * paragraph that lists numbers in a sentence.
+ * A ruled metadata list: label and value share each row, with numeric values
+ * using tabular figures. Replaces decorative metric tiles.
  */
 export function FactStrip({
   facts,
@@ -256,16 +250,21 @@ export function FactStrip({
 }) {
   return (
     <dl
-      className={`grid grid-cols-2 gap-px overflow-hidden rounded-lg sm:grid-cols-4 ${
-        tint ? "bg-border-tint" : "bg-border"
+      className={`divide-y border-y ${
+        tint ? "divide-border-tint border-border-tint" : "divide-border border-border"
       } ${className}`}
     >
       {facts.map((fact) => (
-        <div key={fact.label} className={`px-4 py-3.5 ${tint ? "bg-tint-50" : "bg-surface"}`}>
-          <dt className={`text-[11px] font-medium leading-tight ${tint ? "on-tint-muted" : "text-text-muted"}`}>
+        <div
+          key={fact.label}
+          className="grid grid-cols-[minmax(100px,0.8fr)_minmax(0,1.2fr)] items-baseline gap-3 py-3 sm:grid-cols-[180px_1fr] sm:gap-5"
+        >
+          <dt className={`text-[13px] font-medium ${tint ? "on-tint-muted" : "text-text-muted"}`}>
             <LocalizedText>{fact.label}</LocalizedText>
           </dt>
-          <dd className="figure mt-1.5 text-[20px] text-text-primary">{fact.value}</dd>
+          <dd className="tnum min-w-0 text-right text-[14px] font-medium text-text-primary [overflow-wrap:anywhere] sm:text-left">
+            {fact.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -285,14 +284,10 @@ export function ArrowLink({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline ${className}`}
+      className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline ${className}`}
     >
       {children}
-      <ArrowRight
-        size={14}
-        className="transition-transform duration-150 group-hover:translate-x-0.5"
-        aria-hidden="true"
-      />
+      <ArrowRight size={14} aria-hidden="true" />
     </Link>
   );
 }

@@ -119,7 +119,7 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
         ]}
       />
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -134,7 +134,7 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
                 <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
             </thead>
-            <tbody className="settle-group">
+            <tbody>
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={8} className="px-4 py-14 text-center">

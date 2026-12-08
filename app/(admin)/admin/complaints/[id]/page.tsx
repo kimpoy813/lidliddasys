@@ -172,7 +172,7 @@ export default async function ComplaintDetailsPage({
         three buttons line up with the heading instead of floating against a
         three-line text column.
       */}
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="px-5 py-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="tnum text-[14px] font-semibold text-brand-blue">
@@ -226,7 +226,7 @@ export default async function ComplaintDetailsPage({
       <LegacyAccess complaintId={complaint.id} />
       <div className="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
         {/* Left content area */}
-        <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs divide-y divide-border">
+        <div className="overflow-hidden rounded-lg border border-border bg-surface divide-y divide-border">
           <Section title="Complaint description">
             <p className="text-[14px] leading-relaxed text-text-secondary">
               {complaint.description}
@@ -383,7 +383,7 @@ export default async function ComplaintDetailsPage({
             scrolling surface; the sidebar is short enough that pinning it bought
             nothing but that collision.
           */}
-          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               <LocalizedText>Case information
             </LocalizedText></h2>
@@ -418,7 +418,7 @@ export default async function ComplaintDetailsPage({
             </dl>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               <LocalizedText>Important dates
             </LocalizedText></h2>
@@ -431,7 +431,7 @@ export default async function ComplaintDetailsPage({
             </dl>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               <LocalizedText>Complaint timeline
             </LocalizedText></h2>
@@ -452,11 +452,6 @@ export default async function ComplaintDetailsPage({
                     }`}
                     aria-hidden="true"
                   >
-                    {/* The current stage keeps a slow halo. Only the newest
-                        entry gets it, so the timeline reads as "here, now". */}
-                    {i === complaint.timeline.length - 1 && (
-                      <span className="stage-halo absolute inset-0 rounded-full" />
-                    )}
                   </span>
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-text-primary leading-snug">
@@ -477,7 +472,7 @@ export default async function ComplaintDetailsPage({
             </ol>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
               <LocalizedText>Administrative metadata
             </LocalizedText></h2>

@@ -244,7 +244,7 @@ export default async function AnalyticsPage() {
       </PageHeader>
 
       {complaints.length === 0 && (
-        <section className="rounded-lg border border-border bg-surface px-6 py-12 text-center shadow-xs">
+        <section className="rounded-lg border border-border bg-surface px-6 py-12 text-center">
           <EmptyTrayIllustration className="mx-auto w-full max-w-[200px]" />
           <h2 className="mt-5 font-heading text-[20px] font-semibold text-text-primary">
             <LocalizedText>Nothing to analyse yet

@@ -58,7 +58,7 @@ export function AdminProfileForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-lg border border-border bg-surface shadow-xs"
+      className="rounded-lg border border-border bg-surface"
       noValidate
     >
       <div className="border-b border-border px-5 py-4">

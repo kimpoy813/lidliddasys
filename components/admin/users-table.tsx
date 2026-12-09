@@ -252,6 +252,7 @@ export function UsersTable({
   return (
     <div className="space-y-5">
       <PageHeader
+        icon={<UserCircle2 size={26} aria-hidden="true" />}
         title="User Management"
         description={
           <LocalizedText>Accounts and role assignments across the system. Each barangay

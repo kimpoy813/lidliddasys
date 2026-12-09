@@ -87,16 +87,9 @@ function SignInForm() {
 
   return (
     <AuthShell
-      title="Sign in to your account"
-      subtitle="Sign in to open the BaraAction workspace for your account role."
+      title="Sign in"
+      subtitle="Enter your registered email address and password."
     >
-      <h2 className="font-heading text-[24px] font-semibold text-text-primary">
-        <LocalizedText>Sign in
-      </LocalizedText></h2>
-      <p className="mt-1 text-[15px] text-text-secondary">
-        <LocalizedText>Enter your registered email address and password.
-      </LocalizedText></p>
-
       <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
         {error && (
           <div

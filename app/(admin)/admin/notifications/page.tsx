@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { RefreshRecords } from "@/components/ui/refresh-records";
 import { getSession } from "@/lib/session-server";
 import { PageHeader } from "@/components/ui/card";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { getNotifications } from "@/lib/repository";
 import { NotificationsList } from "@/components/admin/notifications-list";
 
@@ -18,10 +19,12 @@ export default async function NotificationsPage() {
   return (
     <div className="space-y-5 max-w-4xl">
       <PageHeader
+        icon={<BrandGraphicIcon name="notifications" size={28} />}
         title="Notifications"
         description="In-system notices for complaint filings and selected case events. Use Refresh to check for new notices; email, SMS, and browser push alerts are not sent."
-      />
-      <RefreshRecords />
+      >
+        <RefreshRecords />
+      </PageHeader>
       <NotificationsList initial={notifications} />
 
     </div>

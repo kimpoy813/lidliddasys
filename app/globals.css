@@ -475,6 +475,33 @@ h1 {
   }
 }
 
+/* Print-preview screenshots on narrow phones use the same print media as A4.
+   Keep the six-column barangay comparison within that viewport; the fixed
+   column plan is narrow-screen only, so full-size A4 output is unchanged. */
+@media print and (max-width: 380px) {
+  .print-distribution-table {
+    width: 100% !important;
+    table-layout: fixed;
+  }
+  .print-distribution-table th,
+  .print-distribution-table td {
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+    overflow-wrap: anywhere;
+    font-size: 8px;
+    line-height: 1.25;
+  }
+  .print-distribution-table th:first-child,
+  .print-distribution-table td:first-child {
+    width: 25%;
+    text-align: left;
+  }
+  .print-distribution-table th:not(:first-child),
+  .print-distribution-table td:not(:first-child) {
+    width: 15%;
+  }
+}
+
 .print-only {
   display: none;
 }

@@ -30,6 +30,9 @@ async function request(path, { body, cookies, method } = {}) {
   let json; try { json = JSON.parse(text); } catch { /* HTML page */ }
   return { status: response.status, text, json, headers: response.headers };
 }
+async function verify(cookies, trackingNumber, purpose) {
+  return request("/api/complaints/verify", { body: { trackingNumber, purpose }, cookies });
+}
 const admin = jar(), a = jar(), b = jar();
 const password = "Lidlidda-2026!";
 let r = await request("/api/setup", { body: { token: "harness-token", name: "Municipal Admin", email: "admin@lidlidda.gov.ph", password } });
@@ -49,7 +52,7 @@ const filed = await request("/api/complaints", { body: filing, cookies: a });
 check("resident files a complaint", filed.json?.ok, `${filed.status} ${filed.json?.error ?? ""}`);
 const id = filed.json?.id, tracking = filed.json?.trackingNumber;
 if (id && tracking) {
-  check("new tracking number has 128 bits of random data", /^BA-\d{4}-[A-F0-9]{32}$/.test(tracking));
+  check("new tracking number uses the unambiguous random format", /^BA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(tracking));
   const homepage = await request("/");
   check("home page does not reveal the new tracking number or case title", !homepage.text.includes(tracking) && !homepage.text.includes(filing.title));
   const track = await request("/api/track", { body: { number: tracking.toLowerCase().replaceAll("-", " ") } });
@@ -65,14 +68,21 @@ if (id && tracking) {
   const otherDashboard = await request("/resident", { cookies: b });
   check("owner sees complaint in dashboard", ownerDashboard.text.includes(tracking));
   check("same-named account does not see it", !otherDashboard.text.includes(tracking));
-  check("owner can open detail", (await request(`/resident/complaints/${id}`, { cookies: a })).status === 200);
+  const ownerGrant = await verify(a, tracking, "view");
+  check("resident verifies the tracking number before opening private case details", ownerGrant.status === 200 && ownerGrant.json?.ok);
+  const staffGrant = await verify(admin, tracking, "manage");
+  check("staff verifies the tracking number before managing the case", staffGrant.status === 200 && staffGrant.json?.ok);
+  const ownerDetail = await request(`/resident/complaints/${id}`, { cookies: a });
+  check("owner can open detail after verification", ownerDetail.status === 200 && ownerDetail.text.includes(filing.title));
   const otherDetail = await request(`/resident/complaints/${id}`, { cookies: b });
   // Next may stream a not-found boundary with HTTP 200; verify data is absent too.
   check("other resident cannot open detail", !otherDetail.text.includes(filing.title));
-  check("owner can print", (await request(`/print/complaint?id=${id}`, { cookies: a })).status === 200);
+  const ownerPrint = await request(`/print/complaint?id=${id}`, { cookies: a });
+  check("owner can print after verification", ownerPrint.status === 200 && ownerPrint.text.includes(filing.title));
   check("other resident cannot print", (await request(`/print/complaint?id=${id}`, { cookies: b })).status === 404);
-  check("cannot respond before resolution", (await request(`/api/complaints/${id}/resolution`, { body: { status: "Closed" }, cookies: a })).status === 404);
-  check("staff can resolve", (await request(`/api/complaints/${id}`, { body: { action: "status", status: "Resolved" }, cookies: admin })).json?.ok);
+  check("cannot respond before resolution", (await request(`/api/complaints/${id}/resolution`, { body: { status: "Resolved" }, cookies: a })).status === 404);
+  const staffResolution = await request(`/api/complaints/${id}`, { body: { action: "status", status: "Resolved" }, cookies: admin });
+  check("staff can resolve", staffResolution.status === 200 && staffResolution.json?.ok);
   const residentNotices = await request("/api/notifications", { cookies: a });
   const otherNotices = await request("/api/notifications", { cookies: b });
   const notice = residentNotices.json?.notifications?.find((n) => n.complaintId === id);
@@ -105,13 +115,21 @@ if (id && tracking) {
   for (let i = 0; i < 4; i++) check(`upload slot ${i + 2}`, (await upload(a, png)).json?.ok);
   check("file limit enforced", (await upload(a, png)).status === 409);
 
-  check("other resident cannot respond", (await request(`/api/complaints/${id}/resolution`, { body: { status: "Closed" }, cookies: b })).status === 404);
-  check("owner can reopen", (await request(`/api/complaints/${id}/resolution`, { body: { status: "Reopened" }, cookies: a })).json?.ok);
-  check("response cannot be repeated", (await request(`/api/complaints/${id}/resolution`, { body: { status: "Closed" }, cookies: a })).status === 404);
+  const otherResponse = await request(`/api/complaints/${id}/resolution`, { body: { status: "Resolved" }, cookies: b });
+  check("other resident cannot respond", [403, 404].includes(otherResponse.status) && otherResponse.json?.ok !== true);
+  const reopened = await request(`/api/complaints/${id}/resolution`, { body: { status: "In Progress" }, cookies: a });
+  check("owner can reopen", reopened.status === 200 && reopened.json?.ok && reopened.json?.status === "In Progress");
+  check("response cannot be repeated", (await request(`/api/complaints/${id}/resolution`, { body: { status: "Resolved" }, cookies: a })).status === 404);
   const staffList = await request("/api/complaints", { cookies: admin });
   check("account linkage not returned in staff API", !staffList.text.includes("residentUserId"));
   const anonymous = await request("/api/complaints", { body: { ...filing, title: "Anonymous street light", anonymous: true }, cookies: a });
-  check("anonymous filing belongs to its account", anonymous.json?.ok && (await request(`/resident/complaints/${anonymous.json?.id}`, { cookies: a })).status === 200);
+  const anonymousGrant = anonymous.json?.trackingNumber
+    ? await verify(a, anonymous.json.trackingNumber, "view")
+    : { status: 0, json: null };
+  const anonymousDetail = anonymous.json?.id
+    ? await request(`/resident/complaints/${anonymous.json.id}`, { cookies: a })
+    : { status: 0, text: "" };
+  check("anonymous filing belongs to its account", anonymous.json?.ok && anonymousGrant.status === 200 && anonymousDetail.status === 200 && anonymousDetail.text.includes("Anonymous street light"));
   check("anonymous filing hidden from other resident", !(await request(`/resident/complaints/${anonymous.json?.id}`, { cookies: b })).text.includes("Anonymous street light"));
   const walkIn = await request("/api/complaints", { body: { ...filing, channel: "Walk-in", title: "Walk-in case for verification" }, cookies: admin });
   const legacyId = walkIn.json?.id;
@@ -122,10 +140,15 @@ if (id && tracking) {
     check("verification is required", (await request(path, { body: { action: "link", email: "same-b@example.com", verified: false, reason: "Verified in person" }, cookies: admin })).status === 400);
     const linked = await request(path, { body: { action: "link", email: "same-b@example.com", verified: true, reason: "Identity checked in person" }, cookies: admin });
     check("staff links unlinked record after verification", linked.json?.ok, JSON.stringify(linked.json));
-    check("linked resident sees walk-in", (await request(`/resident/complaints/${legacyId}`, { cookies: b })).text.includes("Walk-in case for verification"));
     check("linked record cannot be silently reassigned", (await request(path, { body: { action: "link", email: "same-a@example.com", verified: true, reason: "Identity checked in person" }, cookies: admin })).status === 409);
     const rotated = await request(path, { body: { action: "reissue", verified: true, reason: "Identity checked in person" }, cookies: admin });
     check("staff can reissue private tracking", rotated.json?.ok && rotated.json?.trackingNumber !== walkIn.json?.trackingNumber);
+    const linkedGrant = rotated.json?.trackingNumber
+      ? await verify(b, rotated.json.trackingNumber, "view")
+      : { status: 0, json: null };
+    check("linked resident verifies the reissued tracking number", linkedGrant.status === 200 && linkedGrant.json?.ok);
+    const linkedDetail = await request(`/resident/complaints/${legacyId}`, { cookies: b });
+    check("linked resident sees walk-in after verification", linkedDetail.status === 200 && linkedDetail.text.includes("Walk-in case for verification"));
     check("previous tracking number is invalidated", (await request("/api/track", { body: { number: walkIn.json?.trackingNumber } })).json?.found === false);
     check("new tracking number works", (await request("/api/track", { body: { number: rotated.json?.trackingNumber } })).json?.found === true);
   }

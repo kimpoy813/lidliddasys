@@ -6,6 +6,7 @@ import {
   getResidentComplaintIds,
 } from "@/lib/repository";
 import { MunicipalSeal } from "@/components/brand/seal";
+import { BrandArtwork } from "@/components/brand/artwork";
 import { PrintControls } from "./print-controls";
 import { currentSessionHash, getSession } from "@/lib/session-server";
 import { hasGrant } from "@/lib/complaint-access";
@@ -100,15 +101,17 @@ export default async function PrintComplaintPage({
               <p className="text-[11px] text-[#526071]">
                 <LocalizedText>Under the supervision of the DILG Municipal Office
               </LocalizedText></p>
+              <BrandArtwork
+                variant="horizontal"
+                alt="BaraAction — Community Complaint Management"
+                className="mt-2 w-[148px]"
+              />
             </div>
           </div>
           <div className="mt-4 h-[2px] bg-brand-gold" aria-hidden="true" />
           <h1 className="mt-5 text-[18px] font-bold tracking-wide text-brand-navy uppercase">
             <LocalizedText>Complaint Acknowledgment
           </LocalizedText></h1>
-          <p className="mt-1 text-[12.5px] text-[#526071]">
-            <LocalizedText>BaraAction | Community Complaint Handling System
-          </LocalizedText></p>
         </header>
 
         <section className="mt-7">

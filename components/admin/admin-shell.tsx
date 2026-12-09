@@ -29,6 +29,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { BaraActionMark } from "@/components/brand/mark";
+import { BrandLockup } from "@/components/brand/lockup";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { IconRow } from "@/components/ui/page";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -187,16 +188,10 @@ export function AdminShell({
               : "BaraAction barangay overview"
           }
         >
-          <BaraActionMark size={32} />
-          {!isCollapsed && (
-            <div className="min-w-0 leading-none">
-              <div className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-text-primary">
-                <LocalizedText>BaraAction
-              </LocalizedText></div>
-              <div className="mt-1 truncate text-[11.5px] font-medium text-text-muted">
-                <LocalizedText>Lidlidda, Ilocos Sur
-              </LocalizedText></div>
-            </div>
+          {isCollapsed ? (
+            <BaraActionMark size={32} />
+          ) : (
+            <BrandLockup size="sm" showMunicipality />
           )}
         </Link>
       </div>
@@ -320,12 +315,9 @@ export function AdminShell({
   const mobileNav = (
     <div className="flex h-full flex-col bg-surface text-text-primary">
       <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-border pl-4 pr-2">
-        <BaraActionMark size={26} />
-        <div className="min-w-0 flex-1 leading-none">
-          <p className="font-heading text-[14px] font-semibold tracking-[-0.02em] text-text-primary">
-            <LocalizedText>BaraAction
-          </LocalizedText></p>
-          <p className="mt-1 truncate text-[11.5px] font-medium text-text-muted">
+        <div className="min-w-0 flex-1">
+          <BrandLockup size="sm" />
+          <p className="mt-0.5 truncate pl-[44px] text-[11.5px] font-medium text-text-muted">
             {workspace}
           </p>
         </div>

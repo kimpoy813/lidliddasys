@@ -2,7 +2,7 @@
 import { JSDOM } from 'jsdom';
 const base = process.argv[2] ?? 'http://localhost:3000';
 let failures = 0;
-function check(name, ok) { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failures++; }
+function check(name, ok, detail='') { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failures++; }
 function jar() { let cookie = ''; return { get: () => cookie, set: r => { const c = r.headers.getSetCookie(); if (c.length) cookie = c.map(x => x.split(';')[0]).join('; '); } }; }
 async function call(path, { body, cookies, method } = {}) {
   const res = await fetch(base + path, { method: method ?? (body ? 'POST' : 'GET'), headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(cookies ? { cookie: cookies.get() } : {}) }, body: body ? JSON.stringify(body) : undefined, redirect: 'manual' });
@@ -32,9 +32,14 @@ check('first page contains eight sorted matching records',rows.length===8 && row
 result=await call(`/admin/complaints?q=${q}&sort=title%3Aasc&page=2`,{cookies:admin}); rows=cards(result.text);
 check('second page contains remaining sorted records',rows.length===4 && rows[0].includes(titles[8].title) && rows[3].includes(titles[11].title));
 result=await call(`/admin/complaints?q=${q}&barangay=brgy-angad&sort=title%3Aasc`,{cookies:admin}); rows=cards(result.text);
-check('barangay filter and count cover all matching rows',rows.length===6 && rows.every((row,i)=>row.includes(titles[i*2+1].title)) && result.text.includes('6<!-- --> of'));
+const scopedMatch=rows.length===6&&rows.every((row,i)=>row.includes(titles[i*2+1].title));
+const scopedDoc=new JSDOM(result.text,{url:base}).window.document;
+const scopedSummary=(scopedDoc.querySelector('form[action="/admin/complaints"] p[role="status"]')?.textContent??'').replace(/\s+/g,' ').trim();
+check('barangay filter and count cover all matching rows',scopedMatch&&/^6\s+of\s+\d+\s+records$/i.test(scopedSummary),`rows=${rows.length}; count=${scopedSummary||'missing'}`);
 result=await call(`/admin/complaints?q=${q}&page=99999`,{cookies:admin});
-check('out-of-range page is clamped',cards(result.text).length===4 && result.text.includes('Page <!-- -->2<!-- --> of <!-- -->2'));
+const clampedRows=cards(result.text);
+const clampedText=(new JSDOM(result.text,{url:base}).window.document.body.textContent??'').replace(/\s+/g,' ').trim();
+check('out-of-range page is clamped',clampedRows.length===4&&/Page\s+2\s+of\s+2/i.test(clampedText),`rows=${clampedRows.length}; pager=${clampedText.match(/Page\s+\d+\s+of\s+\d+/i)?.[0]??'missing'}`);
 const created=await call('/api/users',{cookies:admin,body:{firstName:'Paginated',lastName:'Staff',email:`paginate-${stamp}@example.com`,role:'barangay_admin',barangayId:'brgy-poblacion'}});
 // Existing accounts might occupy this barangay; use the existing flow administrator when available.
 let token=created.json?.invite?.path?.split('/').pop();

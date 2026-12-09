@@ -227,7 +227,7 @@ export interface NotificationItem {
   message: string;
   date: string;
   read: boolean;
-  type: "status" | "assignment" | "system" | "feedback";
+  type: "status" | "assignment" | "system" | "feedback" | "hearing";
   complaintId?: string;
 }
 

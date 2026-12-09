@@ -104,6 +104,7 @@ export default async function ResidentRecordsPage({
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={<UserRound size={26} aria-hidden="true" />}
         title="Resident Records"
         description={
           <LocalizedText

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconRow } from "@/components/ui/page";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
 import type { Barangay } from "@/lib/types";
@@ -488,9 +489,12 @@ function ComplaintFormState({
 
       <div>
         <p className="eyebrow">{t(mode === "walk-in" ? "Walk-in intake" : "Resident portal")}</p>
-        <h1 className="mt-2 font-heading text-[32px] font-bold tracking-tight text-brand-navy">
-          {t(mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint")}
-        </h1>
+        <div className="mt-2 flex items-center gap-3">
+          <BrandGraphicIcon name="file-complaint" size={32} />
+          <h1 className="min-w-0 font-heading text-[32px] font-bold tracking-tight text-brand-navy">
+            {t(mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint")}
+          </h1>
+        </div>
         <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
           {t(mode === "walk-in"
             ? "Encode the details given by the resident. An acknowledgment with a tracking number is generated after submission."

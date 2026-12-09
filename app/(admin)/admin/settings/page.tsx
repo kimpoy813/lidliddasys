@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Settings } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { PasswordForm } from "@/components/ui/password-form";
 import { getSession } from "@/lib/session-server";
@@ -31,6 +32,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <PageHeader
+        icon={<Settings size={26} aria-hidden="true" />}
         title="Account Settings"
         description="Manage your account information and security."
       />

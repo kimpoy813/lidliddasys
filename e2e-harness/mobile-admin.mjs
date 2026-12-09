@@ -6,6 +6,8 @@ const base = process.argv[2] ?? 'http://localhost:3000';
 if (!process.env.CHROMIUM_PATH) throw new Error('Set CHROMIUM_PATH to a Chromium executable');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args:['--no-sandbox', '--no-zygote'], headless:true });
 const context = await browser.newContext({ viewport:{width:320,height:640}, isMobile:true, hasTouch:true });
+// Keep the first-visit language choice from covering the admin controls under test.
+await context.addCookies([{ name:'baraaction_language', value:'en', url:new URL(base).origin }]);
 const page = await context.newPage();
 let failures=0;
 function check(name, ok, detail='') { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failures++; }
@@ -32,13 +34,17 @@ try {
   await close.click();
   await page.goto(base+'/admin/complaints');
   check('shared refresh button has a 44px touch target',await page.getByRole('button',{name:'Refresh'}).evaluate(e=>e.getBoundingClientRect().height>=44));
-  await page.getByText('Search, filter & sort').click();
-  await page.getByRole('searchbox', {name:'Search', exact:true}).fill('no-such-complaint');
+  const filterPanel=page.locator('details').filter({hasText:'Search, filter & sort'});
+  const openFilterPanel=async()=>{if(!(await filterPanel.evaluate(el=>el.open))) await filterPanel.locator('summary').click();};
+  await openFilterPanel();
+  await page.locator('input[name="q"]').fill('no-such-complaint');
   await page.getByRole('button',{name:'Apply filters'}).click();
   await page.waitForURL('**/admin/complaints?*');
-  check('mobile filters submit and show active state',await page.getByText('1 active').isVisible() && await page.getByText('No complaint records found').isVisible());
-  await page.getByText('Search, filter & sort').click();
-  await page.getByRole('link',{name:'Clear filters'}).click();
+  const activeFilterShown=await page.getByText('1 active').isVisible();
+  const noMatchShown=await page.getByText('No records match these filters').isVisible();
+  check('mobile filters submit and show active state',activeFilterShown&&noMatchShown,`active=${activeFilterShown}, noMatch=${noMatchShown}`);
+  await openFilterPanel();
+  await filterPanel.getByRole('link',{name:'Clear filters'}).click();
   await page.waitForURL('**/admin/complaints');
   check('mobile filters clear',!(await page.getByText('1 active').count()));
   await page.getByRole('button',{name:'Open navigation menu'}).click();

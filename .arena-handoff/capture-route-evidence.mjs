@@ -1,0 +1,544 @@
+#!/usr/bin/env node
+/**
+ * Browser evidence runner for the 38-route BaraAction handoff.
+ *
+ * Run once against the pre-redesign commit and once against the current branch,
+ * each with an isolated PGlite-backed dev server. This deliberately creates
+ * only synthetic test accounts and complaints. It never reads production data.
+ *
+ * Required environment:
+ *   ROUTE_EVIDENCE_STAGE=before|after
+ *   ROUTE_EVIDENCE_BASE_URL=http://localhost:3000
+ *   SETUP_TOKEN=<the disposable server's setup token>
+ *   EVIDENCE_ADMIN_PASSWORD, EVIDENCE_RESIDENT_PASSWORD,
+ *   EVIDENCE_BARANGAY_PASSWORD
+ *
+ * The stage output is a temporary JSON manifest consumed by the merge step;
+ * screenshots are written under evidence/<stage>/ at 1440x900 and 390x844.
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+process.env.AWS_EXECUTION_ENV ??= "AWS_Lambda_nodejs22.x";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
+const stage = process.env.ROUTE_EVIDENCE_STAGE;
+const baseUrl = (process.env.ROUTE_EVIDENCE_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const setupToken = process.env.SETUP_TOKEN;
+const adminPassword = process.env.EVIDENCE_ADMIN_PASSWORD;
+const residentPassword = process.env.EVIDENCE_RESIDENT_PASSWORD;
+const barangayPassword = process.env.EVIDENCE_BARANGAY_PASSWORD;
+if (!["before", "after"].includes(stage ?? "")) throw new Error("ROUTE_EVIDENCE_STAGE must be before or after.");
+if (!setupToken || !adminPassword || !residentPassword || !barangayPassword) {
+  throw new Error("Set SETUP_TOKEN and the three EVIDENCE_*_PASSWORD environment variables.");
+}
+
+const requireFromRepo = createRequire(path.join(root, "e2e-harness", "package.json"));
+const { chromium } = requireFromRepo("playwright-core");
+const bundledChromium = requireFromRepo("@sparticuz/chromium").default;
+const template = JSON.parse(await readFile(path.join(here, "route-evidence-template.json"), "utf8"));
+const evidenceDir = path.join(here, "evidence");
+const screenshotDir = path.join(evidenceDir, stage);
+await mkdir(screenshotDir, { recursive: true });
+
+const FIXTURES = {
+  admin: { name: "Municipal Evidence Clerk", email: "municipal.evidence@example.test", password: adminPassword },
+  resident: { firstName: "Avery", lastName: "Example", name: "Avery Example", email: "resident.evidence@example.test", password: residentPassword, contact: "09170000000", address: "Purok 1, Poblacion", barangayId: "brgy-poblacion" },
+  barangay: { name: "Barangay Evidence Clerk", email: "barangay.evidence@example.test", password: barangayPassword, barangayId: "brgy-poblacion" },
+  complaint: { title: "Streetlight outage near the chapel", description: "The streetlight beside the chapel has been out for several evenings, leaving the footpath dark after sunset.", location: "Near the chapel", category: "Street Lighting" },
+  walkIn: { title: "Uncollected waste near the plaza", description: "Waste has remained beside the public plaza after the scheduled collection day.", location: "Beside the plaza", category: "Waste Management" },
+};
+
+const browser = await chromium.launch({
+  executablePath: await bundledChromium.executablePath(),
+  args: bundledChromium.args,
+  headless: true,
+});
+const contexts = {};
+const pageErrors = [];
+const consoleErrors = [];
+const routeResults = [];
+let fixtureResult;
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function newContext(role) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  contexts[role] = context;
+  return context;
+}
+
+async function api(context, pathname, method = "GET", body) {
+  const response = await context.request.fetch(`${baseUrl}${pathname}`, {
+    method,
+    ...(body === undefined ? {} : { data: body, headers: { "content-type": "application/json" } }),
+    timeout: 45_000,
+  });
+  const text = await response.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch { /* HTML or empty response */ }
+  return { status: response.status(), json, text };
+}
+
+async function visit(context, pathname, { print = false } = {}) {
+  const page = await context.newPage();
+  page.on("pageerror", (error) => pageErrors.push({ path: pathname, message: error.message }));
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push({ path: pathname, message: message.text().slice(0, 500) });
+  });
+  if (print) await page.emulateMedia({ media: "print" });
+  const response = await page.goto(`${baseUrl}${pathname}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await page.locator("body").waitFor({ state: "visible", timeout: 20_000 });
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  const languageChoice = page.locator('input[name="first-visit-language"][value="en"]');
+  if (await languageChoice.count()) {
+    await languageChoice.check({ force: true });
+    await page.getByRole("button", { name: /Continue in this language/ }).click();
+    await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 10_000 });
+  }
+  await page.evaluate(() => document.fonts?.ready ?? Promise.resolve());
+  await page.waitForTimeout(150);
+  return { page, response };
+}
+
+async function signIn(context, account, destination) {
+  const { page } = await visit(context, "/sign-in");
+  await page.locator("#email").fill(account.email);
+  await page.locator("#password").fill(account.password);
+  await page.getByRole("button", { name: /^Sign in$/ }).click();
+  await page.waitForURL((url) => url.pathname.startsWith(destination), { timeout: 30_000 });
+  const final = new URL(page.url());
+  assert(final.pathname.startsWith(destination), `${account.email} did not land in ${destination}; landed at ${final.pathname}`);
+  await page.close();
+}
+
+async function createSetupAdmin() {
+  const context = await newContext("setup-test");
+  const { page } = await visit(context, "/setup");
+  await page.locator("#token").fill(setupToken);
+  await page.locator("#setup-name").fill(FIXTURES.admin.name);
+  await page.locator("#setup-email").fill(FIXTURES.admin.email);
+  await page.locator("#setup-password").fill(adminPassword);
+  await page.locator("#setup-confirm").fill(adminPassword);
+  await page.getByRole("button", { name: /Create administrator/ }).click();
+  await page.getByText("Setup complete", { exact: true }).waitFor({ timeout: 30_000 });
+  const duplicate = await api(context, "/api/setup", "POST", {
+    token: setupToken,
+    name: "Duplicate Test Administrator",
+    email: "duplicate.evidence@example.test",
+    password: adminPassword,
+  });
+  assert(duplicate.status === 409, `setup accepted a second administrator (${duplicate.status})`);
+  await page.close();
+}
+
+async function registerResident() {
+  const context = await newContext("resident");
+  const { page } = await visit(context, "/register");
+  await page.locator("#firstName").fill(FIXTURES.resident.firstName);
+  await page.locator("#lastName").fill(FIXTURES.resident.lastName);
+  await page.locator("#reg-email").fill(FIXTURES.resident.email);
+  await page.locator("#contact").fill(FIXTURES.resident.contact);
+  await page.locator('select[name="barangayId"]').selectOption(FIXTURES.resident.barangayId);
+  await page.locator("#address").fill(FIXTURES.resident.address);
+  await page.locator("#reg-password").fill(residentPassword);
+  await page.locator("#privacy-consent").check();
+  await page.getByRole("button", { name: /Create Account/ }).click();
+  await page.getByText("Account created", { exact: true }).waitFor({ timeout: 30_000 });
+  await page.close();
+  await signIn(context, FIXTURES.resident, "/resident");
+  return context;
+}
+
+async function createBarangayAdmin(adminContext) {
+  const created = await api(adminContext, "/api/users", "POST", {
+    firstName: "Barangay",
+    lastName: "Evidence Clerk",
+    email: FIXTURES.barangay.email,
+    role: "barangay_admin",
+    barangayId: FIXTURES.barangay.barangayId,
+  });
+  assert(created.status === 200 && created.json?.ok && created.json?.invite?.path, `could not create invited barangay account: ${created.json?.error ?? created.status}`);
+  const context = await newContext("barangay_admin");
+  const invitePath = created.json.invite.path;
+  const { page } = await visit(context, invitePath);
+  await page.locator("#invite-password").fill(barangayPassword);
+  await page.locator("#invite-confirm").fill(barangayPassword);
+  await page.getByRole("button", { name: /^Set password$/ }).click();
+  await page.getByText("You're all set", { exact: true }).waitFor({ timeout: 30_000 });
+  await page.close();
+  await signIn(context, FIXTURES.barangay, "/admin/barangay");
+  return context;
+}
+
+async function completeComplaintForm(context, mode) {
+  const route = mode === "walk-in" ? "/admin/complaints/new" : "/resident/file";
+  const { page } = await visit(context, route);
+  await page.locator("#complainantName").fill(mode === "walk-in" ? "Casey Example" : FIXTURES.resident.name);
+  await page.locator("#contact").fill(mode === "walk-in" ? "09170000001" : FIXTURES.resident.contact);
+  await page.locator("#address").fill(mode === "walk-in" ? "Purok 2, Poblacion" : FIXTURES.resident.address);
+  await page.locator("#category").selectOption(FIXTURES[mode === "walk-in" ? "walkIn" : "complaint"].category);
+  const complaint = FIXTURES[mode === "walk-in" ? "walkIn" : "complaint"];
+  await page.locator("#title").fill(complaint.title);
+  await page.locator("#description").fill(complaint.description);
+  await page.getByRole("button", { name: /^Continue/ }).click();
+  const today = await page.evaluate(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
+  await page.locator("#incidentDate").fill(today);
+  const barangay = page.locator("#barangayId");
+  if (await barangay.isEnabled()) await barangay.selectOption(FIXTURES.resident.barangayId);
+  await page.locator("#location").fill(complaint.location);
+  await page.getByRole("button", { name: /^Continue/ }).click();
+  await page.locator("#confirm").check();
+  const submitName = mode === "walk-in" ? /^Record complaint/ : /^Submit complaint/;
+  await page.getByRole("button", { name: submitName }).click();
+  const confirmation = mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted";
+  await page.getByRole("heading", { name: confirmation }).waitFor({ timeout: 45_000 });
+  const bodyText = await page.locator("body").innerText();
+  const trackingNumber = bodyText.match(/BA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}/)?.[0];
+  assert(trackingNumber, `${mode} form did not display a tracking number`);
+  await page.close();
+  return { trackingNumber, title: complaint.title };
+}
+
+async function findComplaintId(adminContext, trackingNumber) {
+  const list = await api(adminContext, "/api/complaints");
+  assert(list.status === 200 && Array.isArray(list.json?.complaints), `could not read staff complaint register (${list.status})`);
+  const complaint = list.json.complaints.find((item) => item.trackingNumber === trackingNumber);
+  assert(complaint?.id, `could not find fixture ${trackingNumber} in the staff register`);
+  return complaint.id;
+}
+
+async function verifyThroughPage(context, route, trackingNumber, destination) {
+  const next = encodeURIComponent(destination);
+  const { page } = await visit(context, `${route}?next=${next}`);
+  await page.locator("#tracking-number").fill(trackingNumber);
+  await page.getByRole("button", { name: /Verify and open/ }).click();
+  await page.waitForURL((url) => url.pathname === new URL(destination, baseUrl).pathname, { timeout: 30_000 });
+  assert(new URL(page.url()).pathname === new URL(destination, baseUrl).pathname, `verification did not open ${destination}`);
+  await page.close();
+}
+
+const roleMatrix = Object.fromEntries(template.map((entry) => [entry.route, [...entry.suggested_roles]]));
+// The source gate permits both kinds of staff; the template's single role is a
+// planning hint, not an authorization rule.
+roleMatrix["/admin/complaints/verify"] = ["municipal_admin", "barangay_admin"];
+
+const headings = {
+  "/": "File and follow community complaints",
+  "/track": "Track a complaint",
+  "/ordinances": "Ordinances and penalties",
+  "/how-to-file": "How to file a complaint",
+  "/about": "About BaraAction",
+  "/privacy": "Privacy notice",
+  "/sign-in": "Sign in",
+  "/register": "Resident registration",
+  "/forgot-password": "Account recovery",
+  "/invite/[token]": "This invitation is no longer valid",
+  "/setup": "Set up BaraAction",
+  "/resident": "My complaints",
+  "/resident/file": "File a complaint",
+  "/resident/complaints/[id]": FIXTURES.complaint.title,
+  "/resident/notifications": "Notifications",
+  "/resident/profile": "My Profile",
+  "/resident/verify": "Verify and open a complaint",
+  "/admin": "Overview",
+  "/admin/barangay": "Barangay Overview",
+  "/admin/municipal": "Municipal Overview",
+  "/admin/complaints": "Complaints",
+  "/admin/complaints/new": "Record a walk-in complaint",
+  "/admin/complaints/[id]": FIXTURES.complaint.title,
+  "/admin/complaints/verify": "Complaint access verification",
+  "/admin/hearings": "Hearing Calendar",
+  "/admin/ordinances": "Ordinances",
+  "/admin/barangays": "Participating Barangays",
+  "/admin/categories": "Complaint Categories",
+  "/admin/residents": "Resident Records",
+  "/admin/users": "User Management",
+  "/admin/permissions": "Access Permissions",
+  "/admin/notifications": "Notifications",
+  "/admin/analytics": "Data analytics",
+  "/admin/reports": "Reports",
+  "/admin/audit": "Audit Trail",
+  "/admin/settings": "Account Settings",
+  "/print/complaint": "Complaint Acknowledgment",
+  "/print/report": "Complaint Report",
+};
+
+function pathFor(route, role, fixtures) {
+  if (route === "/invite/[token]") return "/invite/route-evidence-invalid-token";
+  if (route === "/resident/complaints/[id]") return `/resident/complaints/${fixtures.residentComplaintId}`;
+  if (route === "/admin/complaints/[id]") return `/admin/complaints/${fixtures.residentComplaintId}`;
+  if (route === "/resident/verify") return `/resident/verify?next=${encodeURIComponent(`/resident/complaints/${fixtures.residentComplaintId}`)}`;
+  if (route === "/admin/complaints/verify") return `/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${fixtures.residentComplaintId}`)}`;
+  if (route === "/admin/hearings") return `/admin/hearings?month=${fixtures.hearingMonth}`;
+  if (route === "/print/complaint") return `/print/complaint?id=${fixtures.residentComplaintId}`;
+  if (route === "/print/report") {
+    if (role === "barangay_admin") return `/print/report?report=barangay-report&barangayId=${fixtures.barangayId}&from=${fixtures.from}&to=${fixtures.to}`;
+    return `/print/report?report=municipal-summary&from=${fixtures.from}&to=${fixtures.to}`;
+  }
+  return route;
+}
+
+function matchesExpected(route, body, heading, role, finalUrl) {
+  let expected = headings[route] ? [headings[route]] : [];
+  if (route === "/admin") expected = [role === "barangay_admin" ? "Barangay Overview" : "Municipal Overview"];
+  if (route === "/print/report") expected = [role === "barangay_admin" ? "Barangay Complaint Report" : "Municipal Complaint Summary"];
+  if (route === "/resident/verify") {
+    // The pre-redesign page labels this gate "Open a complaint"; the refreshed
+    // route uses the more explicit heading "Verify and open a complaint".
+    expected = ["Open a complaint", "Verify and open a complaint"];
+  }
+  if (route === "/admin/complaints/verify") {
+    // This heading changed during the in-scope redesign; both are real page
+    // headings, unlike the persistent workspace navigation label.
+    expected = ["Verify a tracking number", "Complaint access verification"];
+  }
+  if (route === "/resident/complaints/[id]" || route === "/admin/complaints/[id]") expected = [FIXTURES.complaint.title];
+  const correctLanding = route !== "/admin" || new URL(finalUrl).pathname === (role === "barangay_admin" ? "/admin/barangay" : "/admin/municipal");
+  const headingMatches = expected.some((text) => heading.toLocaleLowerCase().includes(text.toLocaleLowerCase()));
+  return correctLanding && headingMatches && body.toLocaleLowerCase().includes(heading.toLocaleLowerCase());
+}
+
+async function captureCase(entry, role, context, fixtures) {
+  const pathname = pathFor(entry.route, role, fixtures);
+  const isPrint = entry.route.startsWith("/print/");
+  const { page, response } = await visit(context, pathname, { print: isPrint });
+  if (entry.route === "/track") {
+    await page.locator("#tracking").fill(fixtures.trackingNumber);
+    await page.getByRole("button", { name: /^Track$/ }).click();
+    await page.getByRole("heading", { name: "Status summary" }).waitFor({ timeout: 20_000 });
+  }
+  const body = await page.locator("body").innerText();
+  const finalUrl = page.url();
+  const heading = await page.locator("h1").first().innerText().catch(() => "");
+  const signInRedirect = entry.route !== "/sign-in" && new URL(finalUrl).pathname === "/sign-in";
+  const authorizedContent = !signInRedirect && matchesExpected(entry.route, body, heading, role, finalUrl);
+  const caseSlug = role.replaceAll("_", "-");
+  const desktopPath = `evidence/${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-desktop.png`;
+  const mobilePath = `evidence/${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-mobile.png`;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: path.join(here, desktopPath), animations: "disabled", caret: "hide" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: path.join(here, mobilePath), animations: "disabled", caret: "hide" });
+
+  const responsiveWidths = [320, 360, 430, 768, 1024, 1280, 1920];
+  const responsive = [];
+  for (const width of responsiveWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    // The document scroll width includes horizontally scrollable descendants,
+    // such as the ordinance table's own accessible scroller. Page-level
+    // overflow is measured against the body width instead.
+    responsive.push({
+      width,
+      ...dimensions,
+      overflow: dimensions.body > width + 1,
+      overflow_check: isPrint ? "A4 print layout; see PDF pagination" : "screen page width",
+    });
+  }
+  let pdfPath;
+  let pdfPages;
+  if (isPrint) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const pdf = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
+    pdfPath = `evidence/${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-a4.pdf`;
+    await writeFile(path.join(here, pdfPath), pdf);
+    pdfPages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
+  }
+
+  const pageErrorsForRoute = pageErrors.filter((error) => error.path === pathname);
+  const responsiveOverflow = responsive.filter((measurement) => measurement.overflow);
+  const routeCase = {
+    role,
+    url: `${baseUrl}${pathname}`,
+    final_url: finalUrl,
+    status: response?.status() ?? null,
+    heading,
+    authorized_content: authorizedContent,
+    redirect_to_sign_in: signInRedirect,
+    page_errors: pageErrorsForRoute.map((error) => error.message),
+    responsive,
+    responsive_overflow: responsiveOverflow,
+    responsive_check: isPrint ? "A4 print media and viewport body scroll width at all seven widths" : "viewport body scroll width at all seven widths",
+    pdf_path: pdfPath,
+    pdf_pages: pdfPages,
+    before_desktop: stage === "before" ? desktopPath : undefined,
+    after_desktop: stage === "after" ? desktopPath : undefined,
+    before_mobile: stage === "before" ? mobilePath : undefined,
+    after_mobile: stage === "after" ? mobilePath : undefined,
+    functional_check: authorizedContent && response && response.status() < 400 && pageErrorsForRoute.length === 0 && responsiveOverflow.length === 0 && (!isPrint || (pdfPages ?? 0) > 0) ? "pass" : "fail",
+  };
+  await page.close();
+  routeResults.push({ route: entry.route, case: routeCase });
+  console.log(`${routeCase.functional_check === "pass" ? "PASS" : "FAIL"} ${stage.padEnd(6)} ${role.padEnd(16)} ${entry.route} → ${new URL(finalUrl).pathname} [${response?.status() ?? "no response"}]`);
+  return routeCase;
+}
+
+async function runWorkflows() {
+  // First-run setup and sign-in are real UI submissions, on the isolated PGlite database.
+  await createSetupAdmin();
+  const anonymous = await newContext("anonymous");
+  const adminContext = await newContext("municipal_admin");
+  await signIn(adminContext, FIXTURES.admin, "/admin/municipal");
+
+  // Resident self-registration and sign-in use the shipped forms.
+  const residentContext = await registerResident();
+  const barangayContext = await createBarangayAdmin(adminContext);
+
+  // File a resident complaint and a staff walk-in through the three-step UI.
+  const residentSubmission = await completeComplaintForm(residentContext, "resident");
+  const residentComplaintId = await findComplaintId(adminContext, residentSubmission.trackingNumber);
+  const walkInSubmission = await completeComplaintForm(barangayContext, "walk-in");
+  const walkInId = await findComplaintId(adminContext, walkInSubmission.trackingNumber);
+
+  // Each role uses its own server session and verifies the same in-scope record.
+  const residentDetail = `/resident/complaints/${residentComplaintId}`;
+  const adminDetail = `/admin/complaints/${residentComplaintId}`;
+  await verifyThroughPage(residentContext, "/resident/verify", residentSubmission.trackingNumber, residentDetail);
+  await verifyThroughPage(adminContext, "/admin/complaints/verify", residentSubmission.trackingNumber, adminDetail);
+  await verifyThroughPage(barangayContext, "/admin/complaints/verify", residentSubmission.trackingNumber, adminDetail);
+
+  // Schedule one future hearing through the real staff UI after the case grant exists.
+  const hearingAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  hearingAt.setUTCHours(2, 30, 0, 0);
+  const hearingPage = await visit(barangayContext, adminDetail);
+  await hearingPage.page.getByRole("button", { name: "Schedule hearing" }).click();
+  await hearingPage.page.locator("#hearing-when").fill(hearingAt.toISOString().slice(0, 16));
+  await hearingPage.page.locator("#hearing-duration").selectOption("60");
+  await hearingPage.page.locator("#hearing-venue").fill("Poblacion Barangay Hall");
+  await hearingPage.page.locator("#hearing-purpose").fill("Review the reported streetlight outage");
+  await hearingPage.page.locator("#hearing-attendees").fill("Avery Example and barangay staff");
+  const hearingResponsePromise = hearingPage.page.waitForResponse((response) =>
+    response.url().includes(`/api/complaints/${residentComplaintId}/hearings`) && response.request().method() === "POST",
+    { timeout: 30_000 },
+  );
+  await hearingPage.page.getByRole("button", { name: "Save hearing" }).click();
+  const hearingResponse = await hearingResponsePromise;
+  const hearing = { status: hearingResponse.status(), json: await hearingResponse.json().catch(() => null) };
+  assert(hearing.status === 200 && hearing.json?.ok, `could not schedule the fixture hearing through the UI: ${hearing.json?.error ?? hearing.status}`);
+  await hearingPage.page.getByText(/Review the reported streetlight outage.*Poblacion Barangay Hall/).waitFor({ timeout: 30_000 });
+  await hearingPage.page.close();
+
+  // Check that public tracking returns a limited summary, never the resident's identity or narrative.
+  const trackContext = anonymous;
+  const trackingPage = await visit(trackContext, "/track");
+  await trackingPage.page.locator("#tracking").fill(residentSubmission.trackingNumber);
+  await trackingPage.page.getByRole("button", { name: /^Track$/ }).click();
+  await trackingPage.page.getByRole("heading", { name: "Status summary" }).waitFor({ timeout: 20_000 });
+  const publicSummary = await trackingPage.page.locator("body").innerText();
+  assert(publicSummary.includes(residentSubmission.trackingNumber), "public tracking omitted the number");
+  assert(!publicSummary.includes(FIXTURES.resident.name) && !publicSummary.includes(FIXTURES.complaint.description), "public tracking exposed complainant identity or narrative");
+  await trackingPage.page.close();
+
+  // Exercise public service search and the public ordinance filters.
+  const homePage = await visit(anonymous, "/");
+  const serviceSearch = homePage.page.getByRole("searchbox").first();
+  await serviceSearch.fill("Track an existing complaint");
+  assert((await homePage.page.locator("form[role=search] + ul li").count()) === 1, "home service search did not narrow to one result");
+  await homePage.page.close();
+  const ordinancePage = await visit(anonymous, "/ordinances");
+  await ordinancePage.page.getByLabel("Search ordinances").fill("Waste");
+  assert((await ordinancePage.page.locator("tbody tr").count()) > 0, "ordinance search returned no matching reference rows");
+  await ordinancePage.page.close();
+
+  // Test the staff register filter without changing any fixture data.
+  const registerPage = await visit(adminContext, "/admin/complaints");
+  await registerPage.page.locator('input[name="q"]').fill(FIXTURES.complaint.title);
+  await registerPage.page.getByRole("button", { name: "Apply filters" }).click();
+  await registerPage.page.waitForURL((url) => url.searchParams.has("q"), { timeout: 20_000 });
+  assert((await registerPage.page.locator("body").innerText()).includes(FIXTURES.complaint.title), "complaint register search did not return the fixture");
+  await registerPage.page.close();
+
+  // Save the signed-in resident's existing profile through its real form.
+  const profile = await visit(residentContext, "/resident/profile");
+  await profile.page.getByRole("button", { name: "Save Changes" }).click();
+  await profile.page.getByRole("status").filter({ hasText: "Profile saved." }).waitFor({ timeout: 20_000 });
+  await profile.page.close();
+
+  // Report selection must carry the chosen type, period and barangay to print.
+  const reports = await visit(barangayContext, "/admin/reports");
+  await reports.page.locator("#report-type").selectOption("barangay-report");
+  await reports.page.locator("#report-period").selectOption("30");
+  const lockedBarangay = reports.page.locator("#report-barangay");
+  assert(await lockedBarangay.isDisabled() && await lockedBarangay.inputValue() === FIXTURES.barangay.barangayId, "barangay report scope was not locked to the signed-in administrator's own barangay");
+  const reportHref = await reports.page.getByRole("link", { name: "Generate report" }).getAttribute("href");
+  assert(reportHref?.includes("report=barangay-report") && reportHref.includes(`barangayId=${FIXTURES.barangay.barangayId}`) && reportHref.includes("from="), "report picker discarded a selected parameter");
+  await reports.page.close();
+
+  // Update the administrator's own profile to the same values; the route/API must not change another account.
+  const settings = await visit(adminContext, "/admin/settings");
+  await settings.page.getByRole("button", { name: "Save Changes" }).click();
+  await settings.page.getByRole("status").filter({ hasText: "Profile details updated." }).waitFor({ timeout: 20_000 });
+  await settings.page.close();
+
+  fixtureResult = {
+    residentComplaintId,
+    residentTrackingNumber: residentSubmission.trackingNumber,
+    walkInId,
+    walkInTrackingNumber: walkInSubmission.trackingNumber,
+    residentName: FIXTURES.resident.name,
+    complaintTitle: FIXTURES.complaint.title,
+    barangayId: FIXTURES.barangay.barangayId,
+    hearingId: hearing.json.hearingId,
+    hearingMonth: `${hearingAt.getUTCFullYear()}-${String(hearingAt.getUTCMonth() + 1).padStart(2, "0")}`,
+    from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+    to: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  };
+  return { anonymous, residentContext, adminContext, barangayContext };
+}
+
+let contextsByRole;
+try {
+  contextsByRole = await runWorkflows();
+  // Every inventory entry is captured for each role the implementation permits.
+  for (const entry of template) {
+    for (const role of roleMatrix[entry.route] ?? []) {
+      const context = role === "anonymous" ? contextsByRole.anonymous
+        : role === "resident" ? contextsByRole.residentContext
+        : role === "municipal_admin" ? contextsByRole.adminContext
+        : contextsByRole.barangayContext;
+      await captureCase(entry, role, context, {
+        residentComplaintId: fixtureResult.residentComplaintId,
+        trackingNumber: fixtureResult.residentTrackingNumber,
+        barangayId: fixtureResult.barangayId,
+        hearingMonth: fixtureResult.hearingMonth,
+        from: fixtureResult.from,
+        to: fixtureResult.to,
+      });
+    }
+  }
+
+  const output = {
+    stage,
+    source: stage === "before" ? "1d100b0b310c8917e279a61faf2b9c6e7711d185" : "working tree on arena/513329de-lidliddasys",
+    base_url: baseUrl,
+    fixtures: fixtureResult,
+    role_cases: routeResults,
+    page_errors: pageErrors,
+    console_errors: consoleErrors,
+  };
+  await writeFile(path.join(evidenceDir, `.route-capture-${stage}.json`), JSON.stringify(output, null, 2) + "\n");
+
+  const failed = routeResults.filter((item) => item.case.functional_check !== "pass");
+  console.log(`\n${stage}: ${routeResults.length} role-route cases; ${failed.length} failed; ${pageErrors.length} page errors; ${consoleErrors.length} browser console errors.`);
+  if (failed.length) {
+    for (const item of failed) console.error(`FAILED ${item.case.role} ${item.route}: ${item.case.heading || "no h1"} [${item.case.status}]`);
+    process.exitCode = 1;
+  }
+} finally {
+  await browser.close();
+}

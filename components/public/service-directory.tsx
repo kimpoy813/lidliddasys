@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
+import { BrandGraphicIcon, type BrandGraphicIconName } from "@/components/brand/artwork";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
 
@@ -13,6 +14,7 @@ export interface ServiceItem {
   action: string;
   keywords: string;
   group: "Filing" | "Monitoring" | "Guidance";
+  icon: BrandGraphicIconName;
 }
 
 const services: ServiceItem[] = [
@@ -24,6 +26,7 @@ const services: ServiceItem[] = [
     action: "Sign in to file",
     keywords: "submit report online resident portal complaint evidence",
     group: "Filing",
+    icon: "file-complaint",
   },
   {
     title: "Track an existing complaint",
@@ -33,6 +36,7 @@ const services: ServiceItem[] = [
     action: "Open the tracker",
     keywords: "track status reference number follow up progress BA",
     group: "Monitoring",
+    icon: "track-complaint",
   },
   {
     title: "File at your barangay hall",
@@ -42,6 +46,7 @@ const services: ServiceItem[] = [
     action: "Read walk-in procedure",
     keywords: "walk in barangay hall in person assistance counter",
     group: "Filing",
+    icon: "case-records",
   },
   {
     title: "Complaint categories",
@@ -50,6 +55,7 @@ const services: ServiceItem[] = [
     action: "View categories",
     keywords: "category type drainage waste lighting water safety noise sanitation",
     group: "Guidance",
+    icon: "verification",
   },
   {
     title: "What happens after filing",
@@ -59,6 +65,7 @@ const services: ServiceItem[] = [
     action: "See the process",
     keywords: "process timeline validation assignment resolution next steps",
     group: "Guidance",
+    icon: "hearings",
   },
   {
     title: "Ordinances and penalties",
@@ -67,6 +74,7 @@ const services: ServiceItem[] = [
     action: "Open the directory",
     keywords: "ordinance penalty fine sanction law barangay municipal violation",
     group: "Guidance",
+    icon: "ordinances",
   },
 ];
 
@@ -142,8 +150,9 @@ export function ServiceDirectory() {
             <li key={service.title}>
               <Link
                 href={service.href}
-                className="group grid min-h-[84px] gap-2 py-4 transition-colors hover:bg-tint-25 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-3"
+                className="group grid min-h-[84px] grid-cols-[24px_minmax(0,1fr)] gap-x-3 gap-y-1 py-4 transition-colors hover:bg-tint-25 sm:grid-cols-[28px_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4 sm:gap-y-0 sm:px-3"
               >
+                <BrandGraphicIcon name={service.icon} size={24} className="row-span-2 sm:row-span-1" />
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="text-[15px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">

@@ -34,7 +34,7 @@ export function SiteHeader() {
           className="flex shrink-0 items-center gap-2.5"
           aria-label={t("BaraAction, Municipality of Lidlidda — home")}
         >
-          <BrandLockup size="sm" showSubtitle={false} showMunicipality />
+          <BrandLockup size="sm" showMunicipality />
         </Link>
 
         <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-0.5 gap-y-1 lg:flex" aria-label={t("Primary")}>

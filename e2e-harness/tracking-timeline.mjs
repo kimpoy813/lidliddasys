@@ -5,6 +5,7 @@ if (!process.env.CHROMIUM_PATH) throw new Error('Set CHROMIUM_PATH');
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--no-zygote']});
 const admin = await browser.newContext();
 const visitor = await browser.newContext({viewport:{width:320,height:720},isMobile:true,hasTouch:true});
+await visitor.addCookies([{name:'baraaction_language',value:'en',url:new URL(base).origin}]);
 const page = await visitor.newPage();
 let failures=0;
 function check(name, ok) { console.log(`${ok?'PASS':'FAIL'} ${name}`); if(!ok) failures++; }
@@ -15,8 +16,12 @@ try {
  const filing=await post(admin,'/api/complaints',{complainantName:'Private Person',contact:'09170000000',address:'Private Address',category:'Other',title:'Private Complaint Title',description:'Private incident details for testing.',incidentDate:'2026-01-01',barangayId:'brgy-poblacion',location:'Private location',channel:'Walk-in'});
  check('complaint filed',filing.json.ok);
  const id=filing.json.id, number=filing.json.trackingNumber;
- await post(admin,`/api/complaints/${id}`,{action:'status',status:'Under Review',remarks:'Private staff remarks'});
- await post(admin,`/api/complaints/${id}`,{action:'hearing',hearingAt:'2027-01-01T13:00',hearingWhere:'Private hearing room'});
+ const grant=await post(admin,'/api/complaints/verify',{trackingNumber:number,purpose:'manage'});
+ check('staff verifies the tracking number before managing the case',grant.status===200&&grant.json?.ok);
+ const review=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Under Review',remarks:'Private staff remarks'});
+ check('staff records a review status',review.status===200&&review.json?.status==='Under Review');
+ const hearing=await post(admin,`/api/complaints/${id}`,{action:'hearing',hearingAt:'2027-01-01T13:00',hearingWhere:'Private hearing room'});
+ check('staff records the hearing date and venue',hearing.status===200&&hearing.json?.status==='Hearing Scheduled');
  const result=await post(visitor,'/api/track',{number});
  const json=result.json.complaint;
  check('tracking returns recorded status events',json?.status==='Hearing Scheduled' && json.updates?.length===3 && new Set(json.updates.map(u=>u.status)).size===3);
@@ -41,9 +46,9 @@ try {
  await page.getByRole('button',{name:'Track',exact:true}).click();
  await page.getByText('No public tracking result').waitFor();
  check('unknown legacy-format number gets neutral no-result treatment',await page.getByText('No public tracking result').isVisible());
- const rejected=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Rejected',remarks:'private rejection reason'});
- check('rejected status update recorded',rejected.json.ok);
+ const resolved=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Resolved',remarks:'private resolution details'});
+ check('resolved status update recorded',resolved.status===200&&resolved.json?.ok);
  const again=await post(visitor,'/api/track',{number});
- check('rejected state retains recorded history without reason',again.json?.complaint?.status==='Rejected' && again.json.complaint.updates.some(u=>u.status==='Rejected') && !JSON.stringify(again.json).includes('private rejection reason'));
+ check('resolved state retains recorded history without private details',again.json?.complaint?.status==='Resolved' && again.json.complaint.updates.some(u=>u.status==='Resolved') && !JSON.stringify(again.json).includes('private resolution details'));
 } finally {await browser.close();}
 if(failures) process.exitCode=1;

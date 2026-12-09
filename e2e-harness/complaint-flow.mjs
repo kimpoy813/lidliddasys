@@ -83,6 +83,14 @@ async function page(path, cookies) {
   return { status: response.status, text };
 }
 
+async function verifyComplaint(cookies, trackingNumber) {
+  return api("/api/complaints/verify", {
+    method: "POST",
+    cookies,
+    body: { trackingNumber, purpose: "manage" },
+  });
+}
+
 const has = (text, needle) => text.includes(needle);
 
 /**
@@ -162,6 +170,14 @@ check(
 
 const id = filing.json?.id;
 const tracking = filing.json?.trackingNumber;
+const initialVerification = tracking
+  ? await verifyComplaint(admin, tracking)
+  : { status: 0, json: null };
+check(
+  "the municipal administrator verifies the tracking number before opening the case",
+  initialVerification.status === 200 && initialVerification.json?.ok === true,
+  `status ${initialVerification.status}`
+);
 
 const filed = {
   complainantName: "Maria Santos",
@@ -349,6 +365,12 @@ if (inviteToken) {
     `status ${bare.status} ${bare.json?.error ?? ""}`
   );
   if (bare.json?.id) {
+    const ownVerification = await verifyComplaint(barangayAdmin, bare.json.trackingNumber);
+    check(
+      "the barangay administrator verifies the walk-in before opening its record",
+      ownVerification.status === 200 && ownVerification.json?.ok === true,
+      `status ${ownVerification.status}`
+    );
     const ownPage = await page(`/admin/complaints/${bare.json.id}`, barangayAdmin);
     check(
       "the stored location names the barangay, then the place",
@@ -375,6 +397,12 @@ if (inviteToken) {
     },
   });
   if (restated.json?.id) {
+    const restatedVerification = await verifyComplaint(barangayAdmin, restated.json.trackingNumber);
+    check(
+      "the barangay administrator verifies the restated location record",
+      restatedVerification.status === 200 && restatedVerification.json?.ok === true,
+      `status ${restatedVerification.status}`
+    );
     const restatedPage = await page(
       `/admin/complaints/${restated.json.id}`,
       barangayAdmin
@@ -429,18 +457,32 @@ if (id) {
       incidentDate: "2026-12-04",
       barangayId: "brgy-poblacion",
       location: "Barangay Poblacion, Purok 3",
-      personsInvolved: "Eduardo Salazar (owner of the karaoke set)\nLiza Manalo (witness)",
+      involvesOthers: "Yes",
+      persons: [
+        {
+          name: "Eduardo Salazar",
+          involvement: "Owner of the karaoke set",
+          details: "Owner of the karaoke set",
+        },
+        { name: "Liza Manalo", involvement: "Witness" },
+      ],
       channel: "Walk-in",
     },
   });
   const namedId = named.json?.id;
   check(
-    "a complaint can name the persons involved, and omitting them still files",
+    "a complaint with structured persons involved is accepted",
     named.status === 200 && named.json?.ok === true,
     `status ${named.status} ${named.json?.error ?? ""}`
   );
 
   if (namedId) {
+    const namedVerification = await verifyComplaint(admin, named.json?.trackingNumber);
+    check(
+      "the municipal administrator verifies the named complaint before opening it",
+      namedVerification.status === 200 && namedVerification.json?.ok === true,
+      `status ${namedVerification.status}`
+    );
     const casePage = await page(`/admin/complaints/${namedId}`, admin);
     check(
       "the case page lists the persons named for the investigation",
@@ -453,35 +495,69 @@ if (id) {
       has(namedPrint.text, "Persons Involved") && has(namedPrint.text, "Eduardo Salazar")
     );
 
-    const hearing = await api(`/api/complaints/${namedId}`, {
+    // Keep reruns independent: a fixed slot would correctly conflict with a
+    // hearing written by the preceding run. Pick a future date in a broad
+    // window, and derive the calendar month/date assertions from that value.
+    const scheduledHearingAt = new Date(
+      Date.now() + (60 + Math.floor(Math.random() * 30)) * 24 * 60 * 60 * 1000
+    );
+    const hearingDateText = new Intl.DateTimeFormat("en-PH", {
+      timeZone: "Asia/Manila",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }).format(scheduledHearingAt);
+    const hearingMonthParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Manila",
+      year: "numeric",
+      month: "2-digit",
+    }).formatToParts(scheduledHearingAt);
+    const hearingMonth = `${hearingMonthParts.find((part) => part.type === "year")?.value}-${hearingMonthParts.find((part) => part.type === "month")?.value}`;
+
+    const hearing = await api(`/api/complaints/${namedId}/hearings`, {
       method: "POST",
       cookies: admin,
       body: {
-        action: "hearing",
-        hearingAt: "2026-12-15 14:00",
-        hearingWhere: "Barangay Hall, Session Room",
+        action: "schedule",
+        hearingAt: scheduledHearingAt.toISOString(),
+        durationMinutes: 60,
+        venue: "Barangay Hall, Session Room",
+        purpose: "First mediation conference",
+        attendees: "Rosario Bautista, Eduardo Salazar, Liza Manalo",
       },
     });
     check(
-      "a hearing can be called with a date and a venue",
-      hearing.status === 200 && hearing.json?.status === "Hearing Scheduled",
+      "a hearing can be scheduled with a date, purpose, and venue",
+      hearing.status === 200 && hearing.json?.ok === true && hearing.json?.status === "Scheduled",
       `status ${hearing.status} ${hearing.json?.error ?? ""}`
     );
 
     const afterHearing = await page(`/admin/complaints/${namedId}`, admin);
     check(
-      "the case page shows the hearing as a stage, with the date on it",
-      has(afterHearing.text, "Hearing called") &&
-        has(afterHearing.text, "2026-12-15 14:00") &&
-        has(afterHearing.text, "Hearing Scheduled")
+      "the case workspace shows the scheduled hearing, date, purpose, and venue",
+      has(afterHearing.text, "Next hearing:") &&
+        has(afterHearing.text, hearingDateText) &&
+        has(afterHearing.text, "First mediation conference") &&
+        has(afterHearing.text, "Barangay Hall, Session Room") &&
+        has(afterHearing.text, "Scheduled")
+    );
+
+    const calendar = await page(`/admin/hearings?month=${hearingMonth}`, admin);
+    check(
+      "the hearing calendar lists the event in the selected month",
+      has(calendar.text, "Karaoke past midnight at the corner house") &&
+        has(calendar.text, "Barangay Hall, Session Room") &&
+        has(calendar.text, hearingDateText)
     );
 
     const tracked = await api(
       "/api/track", { method: "POST", body: { number: named.json?.trackingNumber ?? "" } }
     );
     check(
-      "public tracking shows the hearing status but not private hearing details",
-      tracked.json?.complaint?.status === "Hearing Scheduled" && !tracked.json?.complaint?.hearing
+      "public tracking limits the hearing update to status and date",
+      tracked.json?.complaint?.status === "In Progress" &&
+        !tracked.json?.complaint?.hearing &&
+        !/First mediation conference|Barangay Hall, Session Room|Eduardo Salazar/.test(tracked.text)
     );
     check(
       "the tracking payload still carries no complainant identity",
@@ -499,12 +575,14 @@ if (id) {
       `status ${bogus.status}`
     );
 
-    // The complainant's own page, signed in as the barangay administrator it
-    // belongs to, should carry the hearing too.
+    // The scheduled event remains on the same verified case record; it does
+    // not create a new complaint status or a second case.
     const own = await page(`/admin/complaints/${namedId}`, admin);
     check(
-      "the hearing also appears on the register's own record",
-      has(own.text, "Hearing Scheduled") && !has(own.text, "No complaint records found")
+      "the scheduled hearing remains attached to its complaint",
+      has(own.text, named.json?.trackingNumber ?? "\u0000") &&
+        has(own.text, "First mediation conference") &&
+        has(own.text, "Barangay Hall, Session Room")
     );
   }
 }
@@ -522,6 +600,8 @@ const actionsSource = source("components/complaint/complaint-actions.tsx");
 const registerSource = source("components/admin/complaints-client.tsx");
 const formSource = source("components/complaint/complaint-form.tsx");
 const updateSource = source("app/api/complaints/[id]/route.ts");
+const hearingApiSource = source("app/api/complaints/[id]/hearings/route.ts");
+const complaintApiSource = source("app/api/complaints/route.ts");
 const detailSource = source("app/(admin)/admin/complaints/[id]/page.tsx");
 const ackSource = source("app/print/complaint/page.tsx");
 const trackSource = source("components/public/track-client.tsx");
@@ -537,11 +617,16 @@ check(
   /"Hearing Scheduled"/.test(actionsSource) && /"Hearing Scheduled"/.test(registerSource)
 );
 check(
-  "calling a hearing records when and where the parties must appear",
+  "hearing workflows persist the scheduled date, venue, and purpose",
   /action === "hearing"/.test(updateSource) &&
     /hearing_at/.test(updateSource) &&
     /hearing_where/.test(updateSource) &&
-    /hearingAt\?: string/.test(updateSource)
+    /hearingAt\?: string/.test(updateSource) &&
+    /action === "schedule"/.test(hearingApiSource) &&
+    /INSERT INTO hearings/.test(hearingApiSource) &&
+    /hearing_at/.test(hearingApiSource) &&
+    /venue/.test(hearingApiSource) &&
+    /purpose/.test(hearingApiSource)
 );
 check(
   "a status that is not a real state is refused",
@@ -555,12 +640,11 @@ check(
 
 // Persons involved: optional in the form, stored, and printed.
 check(
-  "persons involved is captured optionally and sent with the complaint",
-  /id="personsInvolved"[\s\S]{0,120}optional|optional[\s\S]{0,120}id="personsInvolved"/.test(
-    formSource.slice(formSource.indexOf("personsInvolved"))
-  ) &&
-    /personsInvolved: form\.personsInvolved/.test(formSource) &&
-    /persons_involved/.test(source("app/api/complaints/route.ts"))
+  "persons involved is optional, structured in the form, and stored by the API",
+  /involvesOthers === "Yes"/.test(formSource) &&
+    /persons:\s*involvesOthers === "Yes"[\s\S]{0,180}persons\.map/.test(formSource) &&
+    /persons_involved/.test(complaintApiSource) &&
+    /INSERT INTO complaint_persons/.test(complaintApiSource)
 );
 check(
   "persons involved appears on the case page and the printed acknowledgment",
@@ -569,11 +653,12 @@ check(
 
 // The walk-in location is composed from the account's own barangay.
 check(
-  "a locked walk-in writes the administrator's barangay into the location",
-  /composedLocation/.test(formSource) &&
-    /Barangay \$\{lockedBarangay\.name\}/.test(formSource) &&
-    /location: composedLocation/.test(formSource),
-  "the location could be typed without naming the barangay it sits in"
+  "walk-in locations combine the selected barangay and typed place exactly once",
+  /const composedLocation = selectedBarangay[\s\S]{0,180}Barangay \$\{selectedBarangay\.name\}/.test(formSource) &&
+    /location: composedLocation/.test(formSource) &&
+    /const prefix = barangay \? `Barangay \$\{barangay\.name\}`/.test(complaintApiSource) &&
+    /incidentLocation = `\$\{prefix\}, \$\{incidentLocation\}`/.test(complaintApiSource),
+  "a walk-in place could be omitted from or duplicated with its barangay"
 );
 
 console.log(

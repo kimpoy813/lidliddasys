@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 import { IconRow } from "@/components/ui/page";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Button } from "@/components/ui/button";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -102,8 +103,8 @@ export function VerifyForm({
     <form onSubmit={submit} className="mx-auto w-full max-w-[420px]">
       <div className="border border-border bg-surface">
         <div className="flex items-center gap-2.5 border-b border-border bg-tint-50 px-5 py-3.5">
-          <KeyRound size={16} className="text-accent-600" aria-hidden="true" />
-          <h1 className="text-[15px] font-semibold text-text-primary"><LocalizedText>{title}</LocalizedText></h1>
+          <BrandGraphicIcon name="verification" size={24} />
+          <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>{title}</LocalizedText></h2>
         </div>
 
         <div className="px-5 py-5">

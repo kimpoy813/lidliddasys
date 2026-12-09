@@ -9,6 +9,7 @@ import {
   Printer,
   FileText,
 } from "lucide-react";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PersonsList } from "@/components/complaint/persons-list";
@@ -81,9 +82,12 @@ export default async function ResidentComplaintDetailPage({
           </span>
           <StatusBadge status={complaint.status} />
         </div>
-        <h1 className="mt-2.5 font-heading text-[20px] font-bold tracking-tight text-text-primary leading-snug">
-          {complaint.title}
-        </h1>
+        <div className="mt-2.5 flex items-center gap-2.5">
+          <BrandGraphicIcon name="case-records" size={25} />
+          <h1 className="min-w-0 font-heading text-[20px] font-bold tracking-tight text-text-primary leading-snug">
+            {complaint.title}
+          </h1>
+        </div>
         <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
             <Calendar size={14} className="text-text-muted" aria-hidden="true" />

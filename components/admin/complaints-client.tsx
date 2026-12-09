@@ -6,6 +6,8 @@ import Link from "next/link";
 import { CheckCircle2, ChevronDown, Download, Eye, FilePlus2, Printer, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select } from "@/components/ui/field";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -48,6 +50,7 @@ export function ComplaintsClientView({ complaints, barangays, categories, filter
       </p>
     )}
     <PageHeader
+      icon={<BrandGraphicIcon name="case-records" size={28} />}
       title="Complaints"
       description={<LocalizedText>Review and monitor records from every submission channel.</LocalizedText>}
     >
@@ -83,40 +86,51 @@ export function ComplaintsClientView({ complaints, barangays, categories, filter
     <section aria-label={t("Complaint records")} className="space-y-3">
       {complaints.length > 0 && <label className="inline-flex min-h-10 items-center gap-2 text-[14px]"><input type="checkbox" className="h-5 w-5" checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(complaints.map(c => c.id)))} /> <LocalizedText>Select records on this page</LocalizedText></label>}
       {complaints.length === 0 ? (
-        <div className="border-y border-border bg-surface px-5 py-7" role="status">
-          <div className="mx-auto max-w-[440px]">
-            <h2 className="text-[15px] font-semibold text-text-primary">
-              {total === 0 ? (
-                <LocalizedText>No complaint records yet</LocalizedText>
-              ) : matched === 0 ? (
-                <LocalizedText>No records match these filters</LocalizedText>
-              ) : (
-                <LocalizedText>No records on this page</LocalizedText>
-              )}
-            </h2>
-            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-              {total === 0 ? (
-                <LocalizedText>New online submissions and walk-in records appear here after they are saved.</LocalizedText>
-              ) : matched === 0 ? (
-                <LocalizedText>Try a different search or clear the active filters.</LocalizedText>
-              ) : (
-                <LocalizedText>Choose another page to view the matching records.</LocalizedText>
-              )}
-            </p>
-            <Link
-              href={total === 0 ? "/admin/complaints/new" : matched === 0 ? "/admin/complaints" : pageUrl(1)}
-              className="mt-2 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
-            >
-              {total === 0 ? (
+        total === 0 ? (
+          <EmptyState
+            illustration="case-records"
+            title={<LocalizedText>No complaint records yet</LocalizedText>}
+            action={
+              <Link
+                href="/admin/complaints/new"
+                className="inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
+              >
                 <LocalizedText>Record a walk-in complaint</LocalizedText>
-              ) : matched === 0 ? (
-                <LocalizedText>Clear filters</LocalizedText>
-              ) : (
-                <LocalizedText>View first page</LocalizedText>
-              )}
-            </Link>
+              </Link>
+            }
+          >
+            <LocalizedText>New online submissions and walk-in records appear here after they are saved.</LocalizedText>
+          </EmptyState>
+        ) : (
+          <div className="border-y border-border bg-surface px-5 py-7" role="status">
+            <div className="mx-auto max-w-[440px]">
+              <h2 className="text-[15px] font-semibold text-text-primary">
+                {matched === 0 ? (
+                  <LocalizedText>No records match these filters</LocalizedText>
+                ) : (
+                  <LocalizedText>No records on this page</LocalizedText>
+                )}
+              </h2>
+              <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+                {matched === 0 ? (
+                  <LocalizedText>Try a different search or clear the active filters.</LocalizedText>
+                ) : (
+                  <LocalizedText>Choose another page to view the matching records.</LocalizedText>
+                )}
+              </p>
+              <Link
+                href={matched === 0 ? "/admin/complaints" : pageUrl(1)}
+                className="mt-2 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
+              >
+                {matched === 0 ? (
+                  <LocalizedText>Clear filters</LocalizedText>
+                ) : (
+                  <LocalizedText>View first page</LocalizedText>
+                )}
+              </Link>
+            </div>
           </div>
-        </div>
+        )
       ) : complaints.map(c => <article key={c.id} className="rounded-lg border border-border bg-surface p-4"><div className="flex flex-wrap items-start gap-3"><input className="h-5 w-5 shrink-0 self-start" type="checkbox" aria-label={t("Select {trackingNumber}", { trackingNumber: c.trackingNumber })} checked={selected.has(c.id)} onChange={() => setSelected(prev => { const next = new Set(prev); if (next.has(c.id)) next.delete(c.id); else next.add(c.id); return next; })} /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><Link href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`} className="break-all text-[13px] font-semibold text-brand-blue underline">{c.trackingNumber}</Link><StatusBadge status={c.status} />{c.priority === "Urgent" && <span className="text-brand-red"><LocalizedText>Urgent</LocalizedText></span>}{c.channel === "Walk-in" && <span><LocalizedText>Walk-in</LocalizedText></span>}</div><h2 className="mt-2 text-[16px] font-semibold"><Link href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`} className="hover:underline">{c.title}</Link></h2><p className="mt-2 break-words text-[13px] text-text-secondary">{c.isAnonymous ? <LocalizedText>Anonymous</LocalizedText> : c.complainantName} <LocalizedText>· </LocalizedText>{barangays.find(b => b.id === c.barangayId)?.name} <LocalizedText>· Filed </LocalizedText>{c.dateFiled} <LocalizedText>· </LocalizedText>{c.category}</p>{c.hearingAt && <p className="mt-1 text-[13px]"><LocalizedText>Hearing </LocalizedText>{c.hearingAt}</p>}</div><div className="ml-8 w-full sm:ml-0 sm:w-auto"><RowActions><RowActionLink href={`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${c.id}`)}`} label={t("View {trackingNumber}", { trackingNumber: c.trackingNumber })} icon={Eye} tone="primary" tipSide="end" /><RowActionLink href={`/print/complaint?id=${c.id}`} label={t("Print {trackingNumber}", { trackingNumber: c.trackingNumber })} icon={Printer} download tipSide="end" /><RowActionLink href={`/api/export/complaints?ids=${encodeURIComponent(c.id)}`} label={t("Export {trackingNumber} as CSV", { trackingNumber: c.trackingNumber })} icon={Download} download tipSide="end" /></RowActions></div></div></article>)}
       {matched > 0 && <nav aria-label={t("Complaint pages")} className="flex flex-wrap items-center justify-between gap-3 pt-2"><p className="text-[14px]"><LocalizedText>Showing </LocalizedText>{(page - 1) * 8 + 1}<LocalizedText>–</LocalizedText>{Math.min(page * 8, matched)} <LocalizedText>of </LocalizedText>{matched}</p><div className="flex items-center gap-3">{page > 1 ? <Link className="inline-flex min-h-10 items-center text-brand-blue underline" href={pageUrl(page - 1)}><LocalizedText>Previous</LocalizedText></Link> : <span className="text-text-muted"><LocalizedText>Previous</LocalizedText></span>}<span><LocalizedText>Page </LocalizedText>{page} <LocalizedText>of </LocalizedText>{pages}</span>{page < pages ? <Link className="inline-flex min-h-10 items-center text-brand-blue underline" href={pageUrl(page + 1)}><LocalizedText>Next</LocalizedText></Link> : <span className="text-text-muted"><LocalizedText>Next</LocalizedText></span>}</div></nav>}
     </section>

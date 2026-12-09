@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tooltip } from "@/components/ui/tooltip";
 import { IconRow } from "@/components/ui/page";
@@ -127,6 +128,7 @@ export default async function HearingCalendarPage({
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={<BrandGraphicIcon name="hearings" size={28} />}
         title="Hearing Calendar"
         description={
           <LocalizedText

@@ -19,8 +19,8 @@ import type { TrackedComplaint } from "@/app/api/track/route";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
-import { PageIntro, PageBody, Panel, ArrowLink } from "@/components/ui/page";
-import { RouteIllustration } from "@/components/graphics/illustrations";
+import { PageBody, PageShell, Panel, ArrowLink } from "@/components/ui/page";
+import { EmptyState } from "@/components/ui/empty-state";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -128,12 +128,19 @@ export function TrackClientView() {
 
   return (
     <>
-      <PageIntro
-        eyebrow="Monitoring"
-        title="Track a complaint"
-        description="Enter a current or supported older tracking number. A summary appears only when public tracking is enabled for that record; anyone with its number can see the summary, so keep it private."
-        artwork={<RouteIllustration className="w-full max-w-[250px]" />}
-      />
+      <section className="border-b border-border-tint bg-tint-50">
+        <PageShell>
+          <header className="max-w-3xl py-8 sm:py-10">
+            <p className="section-mark"><LocalizedText>Monitoring</LocalizedText></p>
+            <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[40px]">
+              <LocalizedText>Track a complaint</LocalizedText>
+            </h1>
+            <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
+              <LocalizedText>Enter a current or supported older tracking number. A summary appears only when public tracking is enabled for that record; anyone with its number can see the summary, so keep it private.</LocalizedText>
+            </p>
+          </header>
+        </PageShell>
+      </section>
 
       <PageBody>
         <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
@@ -184,29 +191,22 @@ export function TrackClientView() {
             </Panel>
 
             {searched && !result && (
-              <div className="mt-4 border-y border-border bg-surface px-4 py-4" role="status">
-                <div className="flex items-start gap-3">
-                  <FileSearch size={17} className="shrink-0 text-text-muted" aria-hidden="true" />
-                  <div>
-                    <h2 className="text-[14px] font-semibold text-text-primary">
-                      <LocalizedText>No public tracking result
-                    </LocalizedText></h2>
-                    <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-                      <LocalizedText>Check the number as printed on your acknowledgment. Public
-                      tracking only shows records enabled for lookup, so a missing
-                      result does not confirm that no complaint exists. Walk-in
-                      records appear after staff enter them.
-                    </LocalizedText></p>
-                    <a
-                      href="tel:+63776330100"
-                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-blue underline underline-offset-4"
-                    >
-                      <LocalizedText>Get tracking help
-                      </LocalizedText><ArrowRight size={14} aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-              </div>
+              <EmptyState
+                illustration="track-complaint"
+                title={<LocalizedText>No public tracking result</LocalizedText>}
+                className="mt-4"
+                action={
+                  <a
+                    href="tel:+63776330100"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-blue underline underline-offset-4"
+                  >
+                    <LocalizedText>Get tracking help</LocalizedText>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </a>
+                }
+              >
+                <LocalizedText>Check the number as printed on your acknowledgment. Public tracking only shows records enabled for lookup, so a missing result does not confirm that no complaint exists. Walk-in records appear after staff enter them.</LocalizedText>
+              </EmptyState>
             )}
 
             {result && (

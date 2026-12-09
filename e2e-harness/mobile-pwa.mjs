@@ -29,7 +29,7 @@ try {
   }
   await page.setViewportSize({width:320,height:812});
   await page.goto(base+'/');
-  await page.locator('button[aria-controls="language-switcher-options"]').click();
+  await page.locator('button[aria-controls="language-switcher-options"]:visible').first().click();
   await page.locator('#language-switcher-options').getByRole('button',{name:'Tagalog'}).click();
   await page.locator('button[aria-controls="mobile-navigation"]').click();
   const publicMenu = page.locator('#mobile-navigation');
@@ -39,7 +39,7 @@ try {
   const publicLinks = await publicMenu.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
   check('public mobile menu has no dead Help or install links', !publicLinks.includes('/help') && !publicLinks.includes('/install'));
   await page.locator('button[aria-controls="mobile-navigation"]').click();
-  await page.locator('button[aria-controls="language-switcher-options"]').click();
+  await page.locator('button[aria-controls="language-switcher-options"]:visible').first().click();
   await page.locator('#language-switcher-options').getByRole('button',{name:'English'}).click();
   const helpResponse = await page.goto(base+'/help');
   check('removed Help route returns 404', helpResponse?.status() === 404);
@@ -55,7 +55,7 @@ try {
   for(const icon of manifest?.icons ?? []) { const r=await ctx.request.get(base+icon.src);check(`manifest icon ${icon.src} is served`,r.ok() && r.headers()['content-type']?.includes('image/png')); }
   const promptWasSuppressed = await page.evaluate(()=>{ const e=new Event('beforeinstallprompt',{cancelable:true}); window.dispatchEvent(e); return e.defaultPrevented; });
   check('browser install prompt is not suppressed without a dedicated guide',!promptWasSuppressed);
-  await page.locator('button[aria-controls="language-switcher-options"]').click();
+  await page.locator('button[aria-controls="language-switcher-options"]:visible').first().click();
   await page.locator('#language-switcher-options').getByRole('button',{name:'Tagalog'}).click();
   await page.goto(base+'/resident');
   const bottomNav = page.locator('nav.fixed.bottom-0');
@@ -68,7 +68,7 @@ try {
   const residentMenuMetrics = await residentMenu.locator('a').evaluateAll(links=>links.map(link=>({scrollWidth:link.scrollWidth,clientWidth:link.clientWidth,height:link.getBoundingClientRect().height})));
   check('resident account menu has no dead Help or install links and translated rows wrap', !residentLinks.includes('/help') && !residentLinks.includes('/install') && residentMenuMetrics.every(link=>link.scrollWidth<=link.clientWidth+1 && link.height>=48));
   await page.locator('#resident-mobile-account button[aria-label]').click();
-  await page.locator('button[aria-controls="language-switcher-options"]').click();
+  await page.locator('button[aria-controls="language-switcher-options"]:visible').first().click();
   await page.locator('#language-switcher-options').getByRole('button',{name:'English'}).click();
   await page.goto(base+'/resident/file');
   check('filing inputs use mobile-readable text size', await page.locator('#contact').evaluate(e => parseFloat(getComputedStyle(e).fontSize) >= 16));

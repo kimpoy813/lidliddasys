@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Pencil, Plus, Ban, Search, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select, Textarea, FieldHint } from "@/components/ui/field";
 import { RowActionButton } from "@/components/admin/row-action-button";
@@ -399,6 +400,7 @@ export function OrdinanceManager({
   return (
     <div className="space-y-5">
       <PageHeader
+        icon={<BrandGraphicIcon name="ordinances" size={28} />}
         title="Ordinances"
         description={
           <>

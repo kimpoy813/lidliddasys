@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { STATUS_CHART_COLORS } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/card";
 import Link from "next/link";
-import { EmptyTrayIllustration } from "@/components/graphics/illustrations";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ChartPanel, ChartLegend } from "@/components/charts/chart-card";
 import {
   MonthlyFrequencyChart,
@@ -244,23 +244,20 @@ export default async function AnalyticsPage() {
       </PageHeader>
 
       {complaints.length === 0 && (
-        <section className="rounded-lg border border-border bg-surface px-6 py-12 text-center">
-          <EmptyTrayIllustration className="mx-auto w-full max-w-[200px]" />
-          <h2 className="mt-5 font-heading text-[20px] font-semibold text-text-primary">
-            <LocalizedText>Nothing to analyse yet
-          </LocalizedText></h2>
-          <p className="mx-auto mt-2 max-w-[52ch] text-[14px] leading-relaxed text-text-muted">
-            <LocalizedText>These figures are built from complaint records. Once the first one is
-            filed — online by a resident, or encoded at the hall — every panel on
-            this page fills in on its own.
-          </LocalizedText></p>
-          <Link
-            href="/admin/complaints/new"
-            className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-[14px] font-medium text-white transition-colors hover:bg-primary-hover"
-          >
-            <LocalizedText>Encode a walk-in complaint
-          </LocalizedText></Link>
-        </section>
+        <EmptyState
+          illustration="reports"
+          title={<LocalizedText>Nothing to analyse yet</LocalizedText>}
+          action={
+            <Link
+              href="/admin/complaints/new"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-[13.5px] font-medium text-white hover:bg-primary-hover"
+            >
+              <LocalizedText>Encode a walk-in complaint</LocalizedText>
+            </Link>
+          }
+        >
+          <LocalizedText>These figures are built from complaint records. Once the first one is filed — online by a resident, or encoded at the hall — every panel on this page fills in on its own.</LocalizedText>
+        </EmptyState>
       )}
 
       {complaints.length > 0 && (

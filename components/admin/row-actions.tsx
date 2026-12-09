@@ -53,6 +53,7 @@ export function RowActionLink({
       <Link
         href={href}
         aria-label={label}
+        prefetch={download ? false : undefined}
         download={download || undefined}
         className={`${base} ${tone === "primary" ? "text-brand-blue" : ""}`}
       >

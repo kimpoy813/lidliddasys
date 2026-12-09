@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { PageIntro, PageBody, SectionHead, ArrowLink } from "@/components/ui/page";
+import { PageBody, PageShell, SectionHead, ArrowLink } from "@/components/ui/page";
 import { OrdinanceDirectory } from "@/components/public/ordinance-directory";
-import { OrdinanceHeroArtwork } from "@/components/public/page-hero-art";
 import { OrdinanceReferenceNote } from "@/components/ordinance/ordinance-reference-note";
 import { OrdinanceStatusBadge } from "@/components/ordinance/ordinance-card";
 import { getBarangays, getOrdinances } from "@/lib/repository";
@@ -46,33 +45,38 @@ export default async function OrdinancesPage() {
 
   return (
     <>
-      <PageIntro
-        eyebrow="Reference"
-        title="Ordinances and penalties"
-        description="What applies in each barangay, and what a violation carries."
-        artwork={<OrdinanceHeroArtwork />}
-        aside={
-          <div className="flex flex-col gap-1.5 text-[12.5px] text-text-muted">
-            <span>
-              <span className="tnum text-[20px] font-semibold text-text-primary">
-                {live.length}
-              </span>{" "}
-              <LocalizedText>in force or approved
-            </LocalizedText></span>
-            <span>
-              {municipal.length} <LocalizedText>municipal · </LocalizedText>{barangayLaws.length} <LocalizedText>barangay
-            </LocalizedText></span>
-          </div>
-        }
-      />
+      <section className="border-b border-border-tint bg-tint-50">
+        <PageShell>
+          <header className="max-w-3xl py-8 sm:py-10">
+            <p className="section-mark"><LocalizedText>Reference</LocalizedText></p>
+            <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[40px]">
+              <LocalizedText>Ordinances and penalties</LocalizedText>
+            </h1>
+            <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
+              <LocalizedText>What applies in each barangay, and what a violation carries.</LocalizedText>
+            </p>
+          </header>
+        </PageShell>
+      </section>
 
       <PageBody>
+        <div className="mt-10">
+          <SectionHead
+            eyebrow="Directory"
+            title="What applies in your barangay"
+            action={<ArrowLink href="/how-to-file#categories"><LocalizedText>Complaint categories</LocalizedText></ArrowLink>}
+          />
+          <div className="mt-6">
+            <OrdinanceDirectory ordinances={published} barangays={barangays} />
+          </div>
+        </div>
+
         {/*
           The two facts that make the rest of the page readable: a barangay
           cannot fine more than ₱1,000, and a municipal ordinance cannot fine
           more than ₱2,500. Stated as a strip, not as prose.
         */}
-        <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
+        <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
           <div className="bg-surface px-4 py-4">
             <p className="text-[12px] font-medium text-text-muted"><LocalizedText>Barangay ordinance cap</LocalizedText></p>
             <p className="figure mt-1.5 text-[20px] text-text-primary"><LocalizedText>₱1,000</LocalizedText></p>
@@ -98,17 +102,6 @@ export default async function OrdinancesPage() {
             <p className="mt-1 text-[12px] leading-snug text-text-muted">
               <LocalizedText>Municipal ordinances apply everywhere
             </LocalizedText></p>
-          </div>
-        </div>
-
-        <div className="mt-10">
-          <SectionHead
-            eyebrow="Directory"
-            title="What applies in your barangay"
-            action={<ArrowLink href="/how-to-file#categories"><LocalizedText>Complaint categories</LocalizedText></ArrowLink>}
-          />
-          <div className="mt-6">
-            <OrdinanceDirectory ordinances={published} barangays={barangays} />
           </div>
         </div>
 

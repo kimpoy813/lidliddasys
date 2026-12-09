@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session-server";
 import { MunicipalSeal } from "@/components/brand/seal";
+import { BrandArtwork } from "@/components/brand/artwork";
 import { countByCategory, countByBarangay } from "@/lib/dataset";
 import { getAuditTrail, getBarangays, getComplaints } from "@/lib/repository";
 import { scopeFor, scopeComplaints } from "@/lib/scope";
@@ -108,8 +109,13 @@ export default async function PrintReportPage({
                 <LocalizedText>Municipality of Lidlidda, Ilocos Sur
               </LocalizedText></p>
               <p className="text-[11px] text-[#526071]">
-                <LocalizedText>DILG Municipal Office · BaraAction Community Complaint Handling System
+                <LocalizedText>DILG Municipal Office
               </LocalizedText></p>
+              <BrandArtwork
+                variant="horizontal"
+                alt="BaraAction — Community Complaint Management"
+                className="mt-2 w-[148px]"
+              />
             </div>
           </div>
           <div className="mt-4 h-[2px] bg-brand-gold" aria-hidden="true" />
@@ -167,7 +173,7 @@ export default async function PrintReportPage({
           <h2 className="text-[13px] font-bold uppercase tracking-wide text-brand-navy">
             <LocalizedText>II. Complaint Distribution by Barangay
           </LocalizedText></h2>
-          <table className="mt-2.5 w-full border-collapse text-[11px]">
+          <table className="print-distribution-table mt-2.5 w-full border-collapse text-[11px]">
             <thead>
               <tr className="bg-[#EEF4FF] text-brand-navy">
                 <th className="border border-[#E4E7EC] px-2.5 py-2 text-left font-semibold"><LocalizedText>Barangay</LocalizedText></th>

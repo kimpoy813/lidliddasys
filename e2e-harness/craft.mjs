@@ -890,5 +890,55 @@ check(
     /if \(!form\.location\.trim\(\)\)/.test(complaintForm)
 );
 
+// --- 24. About uses the supplied civic-records hero without replacing the other scenes ---
+// Keep the original brand assets and authored isometric ratio, select this
+// artwork only for About, preserve the mobile identity strip, and avoid adding
+// a UI surface around the decorative scene.
+const aboutArtworkSource = readFileSync(
+  join(ROOT, "components/public/about-hero-artwork.tsx"),
+  "utf8"
+);
+const publicPageHeroSource = readFileSync(
+  join(ROOT, "components/public/public-page-hero.tsx"),
+  "utf8"
+);
+const aboutSceneCss = cssSource.match(/\.public-page-hero__scene\s*\{([^}]+)\}/)?.[1] ?? "";
+const mobileBrandCss = cssSource.match(/\.public-page-hero__mobile-institution\s*\{([^}]+)\}/)?.[1] ?? "";
+const tabletHeroCss = [...cssSource.matchAll(/@media\s*\(min-width:\s*768px\)\s*\{([\s\S]*?)^\}/gm)]
+  .map((match) => match[1])
+  .find((block) => block.includes(".public-page-hero__scene")) ?? "";
+const artworkUsesOriginalAssets =
+  /viewBox="0 0 640 410"/.test(aboutArtworkSource) &&
+  /<image\s+href="\/images\/baraaction-horizontal\.png"[^>]*\/>/.test(aboutArtworkSource) &&
+  /<image\s+href="\/images\/lidlidda-seal\.png"[^>]*\/>/.test(aboutArtworkSource);
+check(
+  "About civic-records artwork keeps its isometric ratio and both original branding PNGs",
+  artworkUsesOriginalAssets
+);
+const aboutOnlyArtworkBranch =
+  /\{artwork === "about" \? \([\s\S]*?<AboutHeroArtwork\s*\/>[\s\S]*?\) : \([\s\S]*?<CivicHeroArtwork variant=\{artwork\} \/>[\s\S]*?\)\}/.test(publicPageHeroSource);
+check(
+  "the About hero is dedicated while other public-page illustrations keep their renderer",
+  aboutOnlyArtworkBranch
+);
+const artworkSurfaceClasses = [...aboutArtworkSource.matchAll(/className="([^"]+)"/g)]
+  .flatMap((match) => match[1].split(/\s+/));
+const noExtraArtworkSurface =
+  !artworkSurfaceClasses.some((name) => /^(?:bg-|rounded-|shadow-)/.test(name)) &&
+  !/(?:^|\n)\s*(?:background(?:-color|-image)?|box-shadow)\s*:/m.test(aboutSceneCss);
+check(
+  "About artwork introduces no card, background surface, shadow, or gradient container",
+  noExtraArtworkSurface
+);
+const mobileArtworkSwitch =
+  /artwork === "about" && \([\s\S]*?<div className="public-page-hero__mobile-institution">[\s\S]*?<BrandArtwork[\s\S]*?<MunicipalSeal/.test(publicPageHeroSource) &&
+  /display:\s*flex/.test(mobileBrandCss) &&
+  /\.public-page-hero__scene\s*\{\s*display:\s*block;/.test(tabletHeroCss) &&
+  /\.public-page-hero__mobile-institution\s*\{\s*display:\s*none;/.test(tabletHeroCss);
+check(
+  "mobile About branding remains visible below the shared hero-art breakpoint",
+  mobileArtworkSwitch
+);
+
 console.log(`\n${pass}/${pass + fail} craft checks passed`);
 process.exit(fail === 0 ? 0 : 1);

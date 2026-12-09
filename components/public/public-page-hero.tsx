@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { BrandArtwork } from "@/components/brand/artwork";
 import { MunicipalSeal } from "@/components/brand/seal";
+import { AboutHeroArtwork } from "@/components/public/about-hero-artwork";
 import {
   CivicHeroArtwork,
   type CivicArtworkVariant,
@@ -65,22 +66,10 @@ export function PublicPageHero({
           className="public-page-hero__scene"
           aria-hidden={artwork !== "about"}
         >
-          <CivicHeroArtwork variant={artwork} />
-          {artwork === "about" && (
-            <div className="public-page-hero__institution">
-              <BrandArtwork
-                variant="horizontal"
-                alt="BaraAction — Community Complaint Management"
-                priority
-                className="w-full max-w-[180px]"
-              />
-              <div className="flex flex-col items-center gap-1.5">
-                <MunicipalSeal size={88} priority className="h-[88px] w-[88px]" />
-                <span className="public-page-hero__seal-label">
-                  <LocalizedText>Official Municipal Seal</LocalizedText>
-                </span>
-              </div>
-            </div>
+          {artwork === "about" ? (
+            <AboutHeroArtwork />
+          ) : (
+            <CivicHeroArtwork variant={artwork} />
           )}
         </div>
       </div>

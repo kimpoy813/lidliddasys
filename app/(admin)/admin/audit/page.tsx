@@ -1,7 +1,7 @@
 import { getSession } from "@/lib/session-server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { Download } from "lucide-react";
+import { Download, ScrollText } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AuditClientView } from "@/components/admin/audit-client";
@@ -24,6 +24,7 @@ export default async function AuditTrailPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        icon={<ScrollText size={26} aria-hidden="true" />}
         title="Audit Trail"
         description="Selected administrative actions recorded by BaraAction. This log is not a complete history of every action."
       >

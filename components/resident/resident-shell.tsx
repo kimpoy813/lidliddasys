@@ -12,7 +12,7 @@ import { IconRow } from "@/components/ui/page";
 import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
-import { BaraActionMark } from "@/components/brand/mark";
+import { BrandArtwork } from "@/components/brand/artwork";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useTranslation , LocalizedText} from "@/components/i18n/language-provider";
 
@@ -84,7 +84,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
         <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
           <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4">
             <Link href="/resident" aria-label={t("BaraAction resident home")} className="min-w-0">
-              <BrandLockup size="sm" showSubtitle={false} showMunicipality />
+              <BrandLockup size="sm" showMunicipality />
             </Link>
 
             <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-0.5 gap-y-1 lg:flex" aria-label={t("Resident navigation")}>
@@ -261,10 +261,11 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
         <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           {/* The seal above is the municipality's; this mark is the
               software's. They are different things and both belong here. */}
-          <p className="flex items-center gap-2">
-            <BaraActionMark size={18} />
-            <span><LocalizedText>BaraAction · Municipality of Lidlidda, Ilocos Sur</LocalizedText></span>
-          </p>
+          <BrandArtwork
+            variant="inverse"
+            alt="BaraAction — Community Complaint Management"
+            className="w-[176px] max-w-full"
+          />
           <p className="flex items-center gap-1.5">
             <FileText size={13} aria-hidden="true" />
             <LocalizedText>For assistance, call</LocalizedText>{" "}

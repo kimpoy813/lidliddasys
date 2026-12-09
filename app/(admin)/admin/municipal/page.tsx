@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Button } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -88,6 +89,7 @@ export default async function MunicipalOverviewPage({
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={<BrandGraphicIcon name="reports" size={28} />}
         title="Municipal Overview"
         description="Monitor complaint handling activities across participating barangays."
       >

@@ -1,0 +1,7 @@
+desktop: 38/38 rendered; page overflow: []
+mobile: 38/38 rendered; page overflow: []
+Service search visible rows: 1
+Demo tracking result visible: True
+Register filter visible rows: 1
+Page errors: []
+Offline prototype only. No Next.js production build, full accessibility audit or external skill run performed.

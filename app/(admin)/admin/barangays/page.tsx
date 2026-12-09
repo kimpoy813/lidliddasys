@@ -35,6 +35,7 @@ export default async function BarangaysPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        icon={<Building2 size={26} aria-hidden="true" />}
         title="Participating Barangays"
         description="Manage the barangay directory used for complaint assignment and walk-in intake."
       >

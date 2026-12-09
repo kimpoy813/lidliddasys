@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BaraActionMark } from "@/components/brand/mark";
+import { BrandArtwork } from "@/components/brand/artwork";
 import { FooterOrnament } from "@/components/graphics/footer-ornament";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -47,17 +47,12 @@ export function SiteFooter() {
       <div className="relative mx-auto max-w-[1200px] px-5 py-12 sm:px-8">
         <div className="grid gap-10 md:grid-cols-[1.7fr_1fr_1fr] md:gap-14">
           <div>
-            <div className="flex items-center gap-3.5">
-              <BaraActionMark size={42} variant="inverse" className="shrink-0" />
-              <div>
-                <p className="font-heading text-[16px] font-semibold leading-none tracking-[-0.02em] text-white">
-                  <LocalizedText>BaraAction
-                </LocalizedText></p>
-                <p className="mt-1.5 text-[11.5px] leading-none text-white/80">
-                  <LocalizedText>Community Complaint Handling System
-                </LocalizedText></p>
-              </div>
-            </div>
+            <BrandArtwork
+              variant="inverse"
+              priority={false}
+              alt="BaraAction — Community Complaint Management"
+              className="w-[190px] max-w-full"
+            />
 
             <p className="mt-4 max-w-[44ch] text-[14px] leading-relaxed text-white/80">
               <LocalizedText>An official complaint handling service of the Municipality of

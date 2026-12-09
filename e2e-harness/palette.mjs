@@ -158,6 +158,13 @@ for (const file of sources) {
     const isBlue = b > r + 24 && b > g + 12 && saturationOf(hex) > 0.25;
     if (!isBlue) continue;
     const line = text.slice(0, m.index).split("\n").length;
+    const sourceLine = code.split("\n")[line - 1] ?? "";
+    // Browser/PWA theme-color metadata requires a literal CSS color; allow only
+    // the two platform metadata keys, and only when they match --accent-600.
+    const platformThemeColor =
+      (rel === "app/layout.tsx" && /\bthemeColor\s*:/.test(sourceLine)) ||
+      (rel === "app/manifest.ts" && /\btheme_color\s*:/.test(sourceLine));
+    if (platformThemeColor && hex === tokens["--accent-600"]?.toUpperCase()) continue;
     orphanBlues.push(`${rel}:${line} → ${hex}`);
   }
 }

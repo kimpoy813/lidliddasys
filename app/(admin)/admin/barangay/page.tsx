@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Marker } from "@/components/ui/page";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ export default async function BarangayOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={<BrandGraphicIcon name="case-records" size={28} />}
         title="Barangay Overview"
         description={
           barangay ? (

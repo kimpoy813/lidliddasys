@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/card";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { ReportsPicker } from "@/components/admin/reports-picker";
 import { getBarangays } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
@@ -83,6 +84,7 @@ export default async function ReportsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        icon={<BrandGraphicIcon name="reports" size={28} />}
         title="Reports"
         description={
           isMunicipal ? (

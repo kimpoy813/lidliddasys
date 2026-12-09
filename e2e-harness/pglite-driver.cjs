@@ -38,9 +38,12 @@ if (!PGlite) throw new Error("PGlite is not installed; run npm install in e2e-ha
 // One database for the whole server process. Webpack bundles this module into
 // each route chunk, so a module-level instance would give every route its own
 // empty database — setup would create the schema in one place and sign-in would
-// query another. The global keeps a single engine across all of them.
+// query another. The global keeps a single engine across all of them. Tests that
+// need to survive a Next dev-worker restart may opt into PGlite's durable data
+// directory; ordinary harness runs stay in memory by default.
 const g = globalThis;
-const db = (g.__BARA_PGLITE ??= new PGlite());
+const dataDir = process.env.BARA_PGLITE_DATA_DIR || undefined;
+const db = (g.__BARA_PGLITE ??= new PGlite(dataDir));
 
 // BARA_PGLITE_LEGACY=1 mimics a deployment created by an earlier release: the
 // record tables exist, but without the columns added since. Used by

@@ -92,31 +92,37 @@ export function PageHeader({
   title,
   description,
   eyebrow,
+  icon,
   children,
 }: {
   title: string;
   description?: ReactNode;
   eyebrow?: string;
+  /** Optional original service artwork for pages with a clear task identity. */
+  icon?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <div className="border-b border-border-tint pb-5 sm:pb-6">
+    <header className="border-b border-border-tint pb-5 sm:pb-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          {eyebrow && <p className="section-mark mb-2"><LocalizedText>{eyebrow}</LocalizedText></p>}
-          <h1 className={`${eyebrow ? "mt-2" : ""} font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.028em] text-text-primary sm:text-[32px]`}>
-            <LocalizedText>{title}</LocalizedText>
-          </h1>
-          {description && (
-            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
-              {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
-            </p>
-          )}
+        <div className="flex min-w-0 items-start gap-3">
+          {icon && <span className="shrink-0">{icon}</span>}
+          <div className="min-w-0">
+            {eyebrow && <p className="section-mark mb-2"><LocalizedText>{eyebrow}</LocalizedText></p>}
+            <h1 className={`${eyebrow ? "mt-2" : ""} font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.028em] text-text-primary sm:text-[32px]`}>
+              <LocalizedText>{title}</LocalizedText>
+            </h1>
+            {description && (
+              <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
+                {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
+              </p>
+            )}
+          </div>
         </div>
         {children && (
           <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
         )}
       </div>
-    </div>
+    </header>
   );
 }

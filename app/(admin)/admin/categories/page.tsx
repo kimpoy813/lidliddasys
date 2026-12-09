@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Tags } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { CategoryManager } from "@/components/admin/category-manager";
 import { getCategories } from "@/lib/config";
@@ -29,6 +30,7 @@ export default async function CategoriesPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
+        icon={<Tags size={26} aria-hidden="true" />}
         title="Complaint Categories"
         description="The categories a complaint can be filed under, across all barangays."
       />

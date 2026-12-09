@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from "lucide-react";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PersonsList } from "@/components/complaint/persons-list";
@@ -187,9 +188,12 @@ export default async function ComplaintDetailsPage({
             )}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <h1 className="min-w-0 font-heading text-[20px] font-bold leading-snug tracking-tight text-text-primary">
-              {complaint.title}
-            </h1>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <BrandGraphicIcon name="case-records" size={25} />
+              <h1 className="min-w-0 font-heading text-[20px] font-bold leading-snug tracking-tight text-text-primary">
+                {complaint.title}
+              </h1>
+            </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <ComplaintActions complaintId={complaint.id} />
               {canDelete && (

@@ -1,0 +1,1396 @@
+[
+  {
+    "id": 1,
+    "title": "Public home",
+    "route": "/",
+    "group": "Public",
+    "layout": "Task-first split hero with original isometric complaint-ledger artwork, then a searchable ruled directory. No public metrics, fabricated photography or promotional claims.",
+    "blocks": "Headline · File a complaint · Track a complaint · Six searchable services · Filing process · Tracking scope",
+    "refs": [
+      [
+        "Astryx · Editorial split hero, Top Nav, Search, List",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hairline · original explanatory SVG",
+        "https://hairline.lucasmarkes.com/skills"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Service navigation",
+        "https://design-system.service.gov.uk/patterns/navigate-a-service/"
+      ],
+      [
+        "USWDS · Search",
+        "https://designsystem.digital.gov/components/search/"
+      ]
+    ],
+    "guard": "No promotional metrics or fabricated municipal imagery.",
+    "file": "app/(public)/page.tsx",
+    "astryx": "Editorial split hero, Top Nav, Search, List"
+  },
+  {
+    "id": 2,
+    "title": "Track a complaint",
+    "route": "/track",
+    "group": "Public",
+    "layout": "Make the tracking number input prominent; reveal a limited status summary and dated events only on a successful lookup.",
+    "blocks": "Tracking number · Search · Status summary · Status history",
+    "refs": [
+      [
+        "Astryx · Text Input, Banner, Metadata List",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Search",
+        "https://designsystem.digital.gov/components/search/"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ],
+      [
+        "MOJ · Timeline",
+        "https://design-patterns.service.justice.gov.uk/components/timeline/"
+      ]
+    ],
+    "guard": "Never expose narratives, identities, contact details or staff names.",
+    "file": "app/(public)/track/page.tsx",
+    "astryx": "Text Input, Banner, Metadata List"
+  },
+  {
+    "id": 3,
+    "title": "Public ordinances",
+    "route": "/ordinances",
+    "group": "Public",
+    "layout": "Use a searchable directory with readable ordinance references and restrained row separators.",
+    "blocks": "Ordinance number · Title · Category · Reference details",
+    "refs": [
+      [
+        "Astryx · Power Search, Table, Pagination",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Search",
+        "https://designsystem.digital.gov/components/search/"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "MOJ · Filter",
+        "https://design-patterns.service.justice.gov.uk/components/filter/"
+      ]
+    ],
+    "guard": "Show only published reference information; do not imply legal advice.",
+    "file": "app/(public)/ordinances/page.tsx",
+    "astryx": "Power Search, Table, Pagination"
+  },
+  {
+    "id": 4,
+    "title": "How to file",
+    "route": "/how-to-file",
+    "group": "Public",
+    "layout": "Present short numbered steps with eligibility and next actions in plain language.",
+    "blocks": "Prepare your information · Sign in or create an account · Complete the complaint form · Save your tracking number",
+    "refs": [
+      [
+        "Astryx · Stepper, List, Divider",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hairline · original explanatory SVG",
+        "https://hairline.lucasmarkes.com/skills"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Process list",
+        "https://designsystem.digital.gov/components/process-list/"
+      ],
+      [
+        "USWDS · Summary box",
+        "https://designsystem.digital.gov/components/summary-box/"
+      ]
+    ],
+    "guard": "Do not suggest evidence is uploaded during initial filing if upload is only available afterward.",
+    "file": "app/(public)/how-to-file/page.tsx",
+    "astryx": "Stepper, List, Divider"
+  },
+  {
+    "id": 5,
+    "title": "About BaraAction",
+    "route": "/about",
+    "group": "Public",
+    "layout": "Use an editorial civic information page and preserve the official municipal seal separately from the software logo.",
+    "blocks": "Purpose of BaraAction · Resident services · Barangay and municipal roles · Contact information",
+    "refs": [
+      [
+        "Astryx · Section, Text, List",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Documentation template",
+        "https://designsystem.digital.gov/page-templates/docs/"
+      ],
+      [
+        "GOV.UK · Service navigation",
+        "https://design-system.service.gov.uk/patterns/navigate-a-service/"
+      ]
+    ],
+    "guard": "Municipal branding requires authorization.",
+    "file": "app/(public)/about/page.tsx",
+    "astryx": "Section, Text, List"
+  },
+  {
+    "id": 6,
+    "title": "Privacy notice",
+    "route": "/privacy",
+    "group": "Public",
+    "layout": "Use a readable long-form page with a contents navigation and last-reviewed information if available.",
+    "blocks": "Information collected · Use and access · Public tracking · Contact and rights",
+    "refs": [
+      [
+        "Astryx · Outline, Heading, Text",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Documentation template",
+        "https://designsystem.digital.gov/page-templates/docs/"
+      ],
+      [
+        "USWDS · Summary box",
+        "https://designsystem.digital.gov/components/summary-box/"
+      ]
+    ],
+    "guard": "Do not make unsupported retention or security guarantees.",
+    "file": "app/(public)/privacy/page.tsx",
+    "astryx": "Outline, Heading, Text"
+  },
+  {
+    "id": 7,
+    "title": "Sign in",
+    "route": "/sign-in",
+    "group": "Account",
+    "layout": "Keep the form central; use the wordmark and subtle supporting illustration only if space permits.",
+    "blocks": "Email address · Password",
+    "refs": [
+      [
+        "Astryx · Form Layout, Text Input, Button",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Sign-in form",
+        "https://designsystem.digital.gov/templates/form-templates/sign-in-form/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ]
+    ],
+    "guard": "Keep password help and register links visible; no unsupported single sign-on.",
+    "file": "app/(auth)/sign-in/page.tsx",
+    "astryx": "Form Layout, Text Input, Button"
+  },
+  {
+    "id": 8,
+    "title": "Resident registration",
+    "route": "/register",
+    "group": "Account",
+    "layout": "Focus on account creation with clear password guidance and contextual errors.",
+    "blocks": "Full name · Email address · Password · Confirm password",
+    "refs": [
+      [
+        "Astryx · Form Layout, Field, Banner",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Create accounts",
+        "https://design-system.service.gov.uk/patterns/create-accounts/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ]
+    ],
+    "guard": "Field list is illustrative; match actual registration schema.",
+    "file": "app/(auth)/register/page.tsx",
+    "astryx": "Form Layout, Field, Banner"
+  },
+  {
+    "id": 9,
+    "title": "Password assistance",
+    "route": "/forgot-password",
+    "group": "Account",
+    "layout": "Use a short assistance notice and clear office contact action instead of a reset-email form.",
+    "blocks": "Password assistance · Contact the Municipal Office · Return to sign in",
+    "refs": [
+      [
+        "Astryx · Banner, Text, Link",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Summary box",
+        "https://designsystem.digital.gov/components/summary-box/"
+      ],
+      [
+        "USWDS · Documentation template",
+        "https://designsystem.digital.gov/page-templates/docs/"
+      ]
+    ],
+    "guard": "Automated password recovery is not implemented.",
+    "file": "app/(auth)/forgot-password/page.tsx",
+    "astryx": "Banner, Text, Link"
+  },
+  {
+    "id": 10,
+    "title": "Accept staff invitation",
+    "route": "/invite/[token]",
+    "group": "Account",
+    "layout": "Show invitation context and a concise account activation form.",
+    "blocks": "Invitation details · Full name · Create password · Confirm password",
+    "refs": [
+      [
+        "Astryx · Form Layout, Field, Banner",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Create accounts",
+        "https://design-system.service.gov.uk/patterns/create-accounts/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ]
+    ],
+    "guard": "Invalid or expired links should not expose token or staff data.",
+    "file": "app/(auth)/invite/[token]/page.tsx",
+    "astryx": "Form Layout, Field, Banner"
+  },
+  {
+    "id": 11,
+    "title": "First-time setup",
+    "route": "/setup",
+    "group": "Account",
+    "layout": "Use a constrained administrative setup form with explicit warnings and final review where supported.",
+    "blocks": "Setup token · Administrator name · Email · Password",
+    "refs": [
+      [
+        "Astryx · Form Layout, Text Input, Banner",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ],
+      [
+        "GOV.UK · Check answers",
+        "https://design-system.service.gov.uk/patterns/check-answers/"
+      ]
+    ],
+    "guard": "Never display the setup token or create demo accounts.",
+    "file": "app/(auth)/setup/page.tsx",
+    "astryx": "Form Layout, Text Input, Banner"
+  },
+  {
+    "id": 12,
+    "title": "Resident home",
+    "route": "/resident",
+    "group": "Resident",
+    "layout": "Show the resident's current complaints and one prominent filing action; use mobile bottom navigation.",
+    "blocks": "My complaints · Recent updates · File a complaint · Complaint history",
+    "refs": [
+      [
+        "Astryx · App Shell, List, Status Dot",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hairline · original explanatory SVG",
+        "https://hairline.lucasmarkes.com/skills"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Service navigation",
+        "https://design-system.service.gov.uk/patterns/navigate-a-service/"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ],
+      [
+        "MOJ · Case list pages",
+        "https://design-patterns.service.justice.gov.uk/pages/case-list/"
+      ]
+    ],
+    "guard": "Only show records belonging to the signed-in resident.",
+    "file": "app/(resident)/resident/page.tsx",
+    "astryx": "App Shell, List, Status Dot"
+  },
+  {
+    "id": 13,
+    "title": "File a complaint",
+    "route": "/resident/file",
+    "group": "Resident",
+    "layout": "Use the existing three-step workflow with labelled fields and review before submission.",
+    "blocks": "Complaint information · Persons involved · Review and submit",
+    "refs": [
+      [
+        "Astryx · Stepper, Field, Selector, Error feedback",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Step indicator",
+        "https://designsystem.digital.gov/components/step-indicator/"
+      ],
+      [
+        "GOV.UK · Check answers",
+        "https://design-system.service.gov.uk/patterns/check-answers/"
+      ],
+      [
+        "GOV.UK · Confirmation pages",
+        "https://design-system.service.gov.uk/patterns/confirmation-pages/"
+      ]
+    ],
+    "guard": "Step names are illustrative; preserve actual fields and anonymous-filing behavior.",
+    "file": "app/(resident)/resident/file/page.tsx",
+    "astryx": "Stepper, Field, Selector, Error feedback"
+  },
+  {
+    "id": 14,
+    "title": "My complaint details",
+    "route": "/resident/complaints/[id]",
+    "group": "Resident",
+    "layout": "Place tracking number and status first, then readable record details, dated updates and authorized evidence.",
+    "blocks": "Case summary · Status history · Evidence · Resolution actions",
+    "refs": [
+      [
+        "Astryx · Metadata List, Tab List, List, Status Dot",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "MOJ · Identity bar",
+        "https://design-patterns.service.justice.gov.uk/components/identity-bar/"
+      ],
+      [
+        "MOJ · Timeline",
+        "https://design-patterns.service.justice.gov.uk/components/timeline/"
+      ],
+      [
+        "USWDS · File input",
+        "https://designsystem.digital.gov/components/file-input/"
+      ]
+    ],
+    "guard": "No staff-only data; evidence only after filing and within supported file limits.",
+    "file": "app/(resident)/resident/complaints/[id]/page.tsx",
+    "astryx": "Metadata List, Tab List, List, Status Dot"
+  },
+  {
+    "id": 15,
+    "title": "My notifications",
+    "route": "/resident/notifications",
+    "group": "Resident",
+    "layout": "Use a chronological list with a clear unread indicator and case link where appropriate.",
+    "blocks": "Recent notifications · Earlier notifications · Read state",
+    "refs": [
+      [
+        "Astryx · List, Timestamp, Empty State",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hairline · original explanatory SVG",
+        "https://hairline.lucasmarkes.com/skills"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Notification banner",
+        "https://design-system.service.gov.uk/components/notification-banner/"
+      ],
+      [
+        "MOJ · Timeline",
+        "https://design-patterns.service.justice.gov.uk/components/timeline/"
+      ]
+    ],
+    "guard": "In-system notices only; no SMS, email or push promises.",
+    "file": "app/(resident)/resident/notifications/page.tsx",
+    "astryx": "List, Timestamp, Empty State"
+  },
+  {
+    "id": 16,
+    "title": "My profile",
+    "route": "/resident/profile",
+    "group": "Resident",
+    "layout": "Separate profile editing and password updates into clearly labelled sections.",
+    "blocks": "Personal details · Account email · Change password",
+    "refs": [
+      [
+        "Astryx · Form Layout, Field, Button",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ]
+    ],
+    "guard": "Do not expose another resident's information.",
+    "file": "app/(resident)/resident/profile/page.tsx",
+    "astryx": "Form Layout, Field, Button"
+  },
+  {
+    "id": 17,
+    "title": "Verification guidance",
+    "route": "/resident/verify",
+    "group": "Resident",
+    "layout": "Use a concise instruction page that explains the verified office process and next action.",
+    "blocks": "Verification information · Required next steps · Office assistance",
+    "refs": [
+      [
+        "Astryx · Banner, List, Link",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hairline · original explanatory SVG",
+        "https://hairline.lucasmarkes.com/skills"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Summary box",
+        "https://designsystem.digital.gov/components/summary-box/"
+      ],
+      [
+        "USWDS · Process list",
+        "https://designsystem.digital.gov/components/process-list/"
+      ]
+    ],
+    "guard": "Do not imply the application independently verifies identity.",
+    "file": "app/(resident)/resident/verify/page.tsx",
+    "astryx": "Banner, List, Link"
+  },
+  {
+    "id": 18,
+    "title": "Administrative overview",
+    "route": "/admin",
+    "group": "Administration",
+    "layout": "Use a compact work queue and few decision-useful figures; sidebar remains stable.",
+    "blocks": "Complaint overview · Status breakdown · Recent complaints · Reporting period",
+    "refs": [
+      [
+        "Astryx · App Shell, Toolbar, Table, Status Dot",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "MOJ · Case list pages",
+        "https://design-patterns.service.justice.gov.uk/pages/case-list/"
+      ],
+      [
+        "USWDS · Data visualizations",
+        "https://designsystem.digital.gov/components/data-visualizations/"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ]
+    ],
+    "guard": "All metrics must be scoped to the authorized role; no fictional production counts.",
+    "file": "app/(admin)/admin/page.tsx",
+    "astryx": "App Shell, Toolbar, Table, Status Dot"
+  },
+  {
+    "id": 19,
+    "title": "Barangay overview",
+    "route": "/admin/barangay",
+    "group": "Administration",
+    "layout": "Prioritize actionable local records and an at-a-glance status breakdown.",
+    "blocks": "Barangay complaint overview · Pending cases · Recent activity · Local case register",
+    "refs": [
+      [
+        "Astryx · App Shell, Table, List",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "MOJ · Case list pages",
+        "https://design-patterns.service.justice.gov.uk/pages/case-list/"
+      ],
+      [
+        "USWDS · Data visualizations",
+        "https://designsystem.digital.gov/components/data-visualizations/"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ]
+    ],
+    "guard": "Limit information to the authorized barangay scope.",
+    "file": "app/(admin)/admin/barangay/page.tsx",
+    "astryx": "App Shell, Table, List"
+  },
+  {
+    "id": 20,
+    "title": "Municipal overview",
+    "route": "/admin/municipal",
+    "group": "Administration",
+    "layout": "Use municipality-level comparisons with clear reporting periods and supporting tables.",
+    "blocks": "Municipal complaint overview · Barangay comparison · Recent cases · Period filter",
+    "refs": [
+      [
+        "Astryx · App Shell, Table, Selector",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Data visualizations",
+        "https://designsystem.digital.gov/components/data-visualizations/"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "MOJ · Case list pages",
+        "https://design-patterns.service.justice.gov.uk/pages/case-list/"
+      ]
+    ],
+    "guard": "Show cross-barangay data only to authorized staff.",
+    "file": "app/(admin)/admin/municipal/page.tsx",
+    "astryx": "App Shell, Table, Selector"
+  },
+  {
+    "id": 21,
+    "title": "Complaint register",
+    "route": "/admin/complaints",
+    "group": "Administration",
+    "layout": "Make case IDs clickable; put search, filters and pagination close to the table.",
+    "blocks": "Tracking number · Barangay · Category · Status · Filed date",
+    "refs": [
+      [
+        "Astryx · Power Search, Selector, Table, Pagination",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "MOJ · Case list pages",
+        "https://design-patterns.service.justice.gov.uk/pages/case-list/"
+      ],
+      [
+        "MOJ · Filter",
+        "https://design-patterns.service.justice.gov.uk/components/filter/"
+      ],
+      [
+        "MOJ · Sortable table",
+        "https://design-patterns.service.justice.gov.uk/components/sortable-table/"
+      ]
+    ],
+    "guard": "Preserve server-side search, sort, pagination and role scope.",
+    "file": "app/(admin)/admin/complaints/page.tsx",
+    "astryx": "Power Search, Selector, Table, Pagination"
+  },
+  {
+    "id": 22,
+    "title": "Record a walk-in complaint",
+    "route": "/admin/complaints/new",
+    "group": "Administration",
+    "layout": "Match resident filing patterns while clarifying that staff record a walk-in.",
+    "blocks": "Complaint information · Persons involved · Review and record",
+    "refs": [
+      [
+        "Astryx · Stepper, Form Layout, Field",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Step indicator",
+        "https://designsystem.digital.gov/components/step-indicator/"
+      ],
+      [
+        "GOV.UK · Check answers",
+        "https://design-system.service.gov.uk/patterns/check-answers/"
+      ],
+      [
+        "GOV.UK · Confirmation pages",
+        "https://design-system.service.gov.uk/patterns/confirmation-pages/"
+      ]
+    ],
+    "guard": "Do not invent additional fields or automatic verification.",
+    "file": "app/(admin)/admin/complaints/new/page.tsx",
+    "astryx": "Stepper, Form Layout, Field"
+  },
+  {
+    "id": 23,
+    "title": "Complaint case workspace",
+    "route": "/admin/complaints/[id]",
+    "group": "Administration",
+    "layout": "Use a persistent case header, organized case sections and clearly scoped actions.",
+    "blocks": "Case record · Persons involved · Hearings · Evidence · Resolution · Activity history",
+    "refs": [
+      [
+        "Astryx · Metadata List, Tab List, File Input, Dialog",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "MOJ · Identity bar",
+        "https://design-patterns.service.justice.gov.uk/components/identity-bar/"
+      ],
+      [
+        "MOJ · Timeline",
+        "https://design-patterns.service.justice.gov.uk/components/timeline/"
+      ],
+      [
+        "USWDS · File input",
+        "https://designsystem.digital.gov/components/file-input/"
+      ]
+    ],
+    "guard": "Do not expose anonymous filer account associations; enforce authorized actions.",
+    "file": "app/(admin)/admin/complaints/[id]/page.tsx",
+    "astryx": "Metadata List, Tab List, File Input, Dialog"
+  },
+  {
+    "id": 24,
+    "title": "Complaint verification",
+    "route": "/admin/complaints/verify",
+    "group": "Administration",
+    "layout": "Give the verification queue a clear worklist and a review step with explicit attestation where required.",
+    "blocks": "Tracking number · Barangay · Verification state · Review action",
+    "refs": [
+      [
+        "Astryx · Table, Banner, Dialog",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "MOJ · Case list pages",
+        "https://design-patterns.service.justice.gov.uk/pages/case-list/"
+      ],
+      [
+        "MOJ · Filter",
+        "https://design-patterns.service.justice.gov.uk/components/filter/"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ]
+    ],
+    "guard": "Identity and authority must be checked through the approved office procedure.",
+    "file": "app/(admin)/admin/complaints/verify/page.tsx",
+    "astryx": "Table, Banner, Dialog"
+  },
+  {
+    "id": 25,
+    "title": "Hearings",
+    "route": "/admin/hearings",
+    "group": "Administration",
+    "layout": "Use a date-oriented worklist; emphasize upcoming appointments and case links.",
+    "blocks": "Complaint reference · Hearing date · Time · Venue · Status",
+    "refs": [
+      [
+        "Astryx · Date Range Input, Table, Calendar",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "MOJ · Contextual date",
+        "https://design-patterns.service.justice.gov.uk/components/contextual-date/"
+      ],
+      [
+        "MOJ · Filter",
+        "https://design-patterns.service.justice.gov.uk/components/filter/"
+      ]
+    ],
+    "guard": "Do not imply calendar synchronization or automatic reminders.",
+    "file": "app/(admin)/admin/hearings/page.tsx",
+    "astryx": "Date Range Input, Table, Calendar"
+  },
+  {
+    "id": 26,
+    "title": "Ordinance management",
+    "route": "/admin/ordinances",
+    "group": "Administration",
+    "layout": "Use a searchable management table and separate edit form with readable reference details.",
+    "blocks": "Ordinance number · Title · Category · Actions",
+    "refs": [
+      [
+        "Astryx · Table, Power Search, Dialog",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "MOJ · Filter",
+        "https://design-patterns.service.justice.gov.uk/components/filter/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ]
+    ],
+    "guard": "Respect actual permissions and publication behavior.",
+    "file": "app/(admin)/admin/ordinances/page.tsx",
+    "astryx": "Table, Power Search, Dialog"
+  },
+  {
+    "id": 27,
+    "title": "Barangay management",
+    "route": "/admin/barangays",
+    "group": "Administration",
+    "layout": "Use a compact directory and clear add/edit actions where supported.",
+    "blocks": "Barangay name · Record details · Actions",
+    "refs": [
+      [
+        "Astryx · Table, Field, Dialog",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ]
+    ],
+    "guard": "Do not invent barangay counts or population data.",
+    "file": "app/(admin)/admin/barangays/page.tsx",
+    "astryx": "Table, Field, Dialog"
+  },
+  {
+    "id": 28,
+    "title": "Complaint categories",
+    "route": "/admin/categories",
+    "group": "Administration",
+    "layout": "Make category labels easy to scan; keep editing scoped to a single record.",
+    "blocks": "Category name · Description · Actions",
+    "refs": [
+      [
+        "Astryx · Table, Field, Dialog",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ]
+    ],
+    "guard": "Preserve actual allowed operations and avoid accidental destructive changes.",
+    "file": "app/(admin)/admin/categories/page.tsx",
+    "astryx": "Table, Field, Dialog"
+  },
+  {
+    "id": 29,
+    "title": "Resident directory",
+    "route": "/admin/residents",
+    "group": "Administration",
+    "layout": "Provide precise search and a restrained, privacy-aware table.",
+    "blocks": "Resident name · Barangay · Account information · Actions",
+    "refs": [
+      [
+        "Astryx · Power Search, Table, Pagination",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Search",
+        "https://designsystem.digital.gov/components/search/"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "MOJ · Filter",
+        "https://design-patterns.service.justice.gov.uk/components/filter/"
+      ]
+    ],
+    "guard": "Only display fields and actions permitted by the signed-in role.",
+    "file": "app/(admin)/admin/residents/page.tsx",
+    "astryx": "Power Search, Table, Pagination"
+  },
+  {
+    "id": 30,
+    "title": "Staff user management",
+    "route": "/admin/users",
+    "group": "Administration",
+    "layout": "Show role and scope prominently; place invitation controls in a separate task.",
+    "blocks": "Staff name · Role · Barangay · Account status",
+    "refs": [
+      [
+        "Astryx · Table, Dropdown Menu, Dialog",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ],
+      [
+        "MOJ · Filter",
+        "https://design-patterns.service.justice.gov.uk/components/filter/"
+      ]
+    ],
+    "guard": "No public or resident exposure of staff account data.",
+    "file": "app/(admin)/admin/users/page.tsx",
+    "astryx": "Table, Dropdown Menu, Dialog"
+  },
+  {
+    "id": 31,
+    "title": "Role permissions",
+    "route": "/admin/permissions",
+    "group": "Administration",
+    "layout": "Group permissions by function and make effective access obvious using a matrix.",
+    "blocks": "Permission · Municipal admin · Barangay admin · Applicable role",
+    "refs": [
+      [
+        "Astryx · Table, Checkbox Input, Banner",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ]
+    ],
+    "guard": "Do not imply all permissions are editable if the existing system restricts them.",
+    "file": "app/(admin)/admin/permissions/page.tsx",
+    "astryx": "Table, Checkbox Input, Banner"
+  },
+  {
+    "id": 32,
+    "title": "Staff notifications",
+    "route": "/admin/notifications",
+    "group": "Administration",
+    "layout": "Use a chronological, account-specific notification feed.",
+    "blocks": "Recent case notices · Earlier notices · Read state",
+    "refs": [
+      [
+        "Astryx · List, Timestamp, Status Dot",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hairline · original explanatory SVG",
+        "https://hairline.lucasmarkes.com/skills"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Notification banner",
+        "https://design-system.service.gov.uk/components/notification-banner/"
+      ],
+      [
+        "MOJ · Timeline",
+        "https://design-patterns.service.justice.gov.uk/components/timeline/"
+      ]
+    ],
+    "guard": "No shared legacy notices or unsupported outbound channels.",
+    "file": "app/(admin)/admin/notifications/page.tsx",
+    "astryx": "List, Timestamp, Status Dot"
+  },
+  {
+    "id": 33,
+    "title": "Analytics",
+    "route": "/admin/analytics",
+    "group": "Administration",
+    "layout": "Use simple bar and line charts, readable labels and equivalent data tables.",
+    "blocks": "Reporting period · Complaints by status · Monthly trend · Category comparison",
+    "refs": [
+      [
+        "Astryx · Date Range Input, Section, Table",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "21st.dev · restrained component inspiration",
+        "https://21st.dev/community/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Data visualizations",
+        "https://designsystem.digital.gov/components/data-visualizations/"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ]
+    ],
+    "guard": "Descriptive analytics only; no predictive claims.",
+    "file": "app/(admin)/admin/analytics/page.tsx",
+    "astryx": "Date Range Input, Section, Table"
+  },
+  {
+    "id": 34,
+    "title": "Report generation",
+    "route": "/admin/reports",
+    "group": "Administration",
+    "layout": "Use a guided report configuration panel followed by a tabular preview or existing print action.",
+    "blocks": "Date range · Barangay scope · Report type · Preview and print",
+    "refs": [
+      [
+        "Astryx · Form Layout, Date Range Input, Selector",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ]
+    ],
+    "guard": "Expose only supported export and print formats.",
+    "file": "app/(admin)/admin/reports/page.tsx",
+    "astryx": "Form Layout, Date Range Input, Selector"
+  },
+  {
+    "id": 35,
+    "title": "Audit log",
+    "route": "/admin/audit",
+    "group": "Administration",
+    "layout": "Use a chronological, filterable register with clear event details.",
+    "blocks": "Timestamp · Actor · Action · Record reference",
+    "refs": [
+      [
+        "Astryx · Table, Timestamp, Pagination",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "MOJ · Filter",
+        "https://design-patterns.service.justice.gov.uk/components/filter/"
+      ],
+      [
+        "MOJ · Timeline",
+        "https://design-patterns.service.justice.gov.uk/components/timeline/"
+      ]
+    ],
+    "guard": "Keep audit access limited; avoid showing secrets or sensitive payloads.",
+    "file": "app/(admin)/admin/audit/page.tsx",
+    "astryx": "Table, Timestamp, Pagination"
+  },
+  {
+    "id": 36,
+    "title": "Settings",
+    "route": "/admin/settings",
+    "group": "Administration",
+    "layout": "Separate account-level and system-level controls according to permission.",
+    "blocks": "Profile details · Password settings · Interface preferences",
+    "refs": [
+      [
+        "Astryx · Side Nav, Form Layout, Field",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ],
+      [
+        "USWDS · Form templates",
+        "https://designsystem.digital.gov/templates/form-templates/"
+      ],
+      [
+        "USWDS · Side navigation",
+        "https://designsystem.digital.gov/components/side-navigation/"
+      ]
+    ],
+    "guard": "Only display supported settings; never expose secrets.",
+    "file": "app/(admin)/admin/settings/page.tsx",
+    "astryx": "Side Nav, Form Layout, Field"
+  },
+  {
+    "id": 37,
+    "title": "Complaint printout",
+    "route": "/print/complaint",
+    "group": "Print",
+    "layout": "Use A4-oriented typography, clean section rules, official seal where authorized and minimal decoration.",
+    "blocks": "Municipal letterhead · Complaint reference · Case information · Official record",
+    "refs": [
+      [
+        "Astryx · Metadata List, Divider",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ]
+    ],
+    "guard": "Exclude browser chrome and unauthorized personal information.",
+    "file": "app/print/complaint/page.tsx",
+    "astryx": "Metadata List, Divider"
+  },
+  {
+    "id": 38,
+    "title": "Report printout",
+    "route": "/print/report",
+    "group": "Print",
+    "layout": "Use a print-friendly report hierarchy, table headers and page-break-aware layout.",
+    "blocks": "Municipal letterhead · Reporting period · Scope and totals · Report table",
+    "refs": [
+      [
+        "Astryx · Table, Divider, Heading",
+        "https://astryx.atmeta.com/components"
+      ],
+      [
+        "Hallmark · audit and composition",
+        "https://usehallmark.com/"
+      ],
+      [
+        "Unslop · redline workflow",
+        "https://github.com/heydamir/unslop"
+      ],
+      [
+        "USWDS · Table",
+        "https://designsystem.digital.gov/components/table/"
+      ],
+      [
+        "USWDS · Data visualizations",
+        "https://designsystem.digital.gov/components/data-visualizations/"
+      ],
+      [
+        "GOV.UK · Summary list",
+        "https://design-system.service.gov.uk/components/summary-list/"
+      ]
+    ],
+    "guard": "Print only actual scoped data; do not fabricate figures.",
+    "file": "app/print/report/page.tsx",
+    "astryx": "Table, Divider, Heading"
+  }
+]

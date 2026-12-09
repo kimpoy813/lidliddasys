@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CheckCheck, FileText, UserPlus, Settings, MessageSquare } from "lucide-react";
+import { CheckCheck, FileText, UserPlus, Settings, MessageSquare, CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyTrayIllustration } from "@/components/graphics/illustrations";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { NotificationItem } from "@/lib/types";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
@@ -15,6 +15,7 @@ const iconMap = {
   assignment: UserPlus,
   system: Settings,
   feedback: MessageSquare,
+  hearing: CalendarClock,
 };
 
 export function NotificationsList({
@@ -78,24 +79,20 @@ export function NotificationsList({
       {error && <p role="alert" className="text-[14px] text-brand-red"><LocalizedText>{error}</LocalizedText></p>}
 
       {items.length === 0 ? (
-        <section className="border-y border-border bg-surface px-5 py-7" aria-labelledby="notifications-empty-heading">
-          <div className="mx-auto max-w-[420px] text-center">
-            <EmptyTrayIllustration className="mx-auto w-[128px]" />
-            <h2 id="notifications-empty-heading" className="mt-3 text-[16px] font-semibold text-text-primary">
-              <LocalizedText>No notifications yet
-            </LocalizedText></h2>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-              <LocalizedText>BaraAction creates notices for selected complaint events. Use Refresh
-              to check again; email, SMS, and browser push alerts are not sent.
-            </LocalizedText></p>
+        <EmptyState
+          illustration="notifications"
+          title={<LocalizedText>No notifications yet</LocalizedText>}
+          action={
             <Link
               href={workspace === "resident" ? "/resident" : "/admin/complaints"}
-              className="mt-3 inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
             >
               <LocalizedText>{workspace === "resident" ? "View your complaints" : "Open the complaint register"}</LocalizedText>
             </Link>
-          </div>
-        </section>
+          }
+        >
+          <LocalizedText>BaraAction creates notices for selected complaint events. Use Refresh to check again; email, SMS, and browser push alerts are not sent.</LocalizedText>
+        </EmptyState>
       ) : (
         <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <ul className="divide-y divide-border">

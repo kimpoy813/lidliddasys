@@ -4,7 +4,8 @@ import Link from "next/link";
 import { FilePlus2, ArrowRight, AlertCircle, Eye, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
-import { EmptyTrayIllustration } from "@/components/graphics/illustrations";
+import { BrandGraphicIcon } from "@/components/brand/artwork";
+import { EmptyState } from "@/components/ui/empty-state";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints, getResidentComplaintIds } from "@/lib/repository";
@@ -45,6 +46,7 @@ export default async function ResidentDashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader
+        icon={<BrandGraphicIcon name="case-records" size={30} />}
         title="My complaints"
         description={
           <LocalizedText>Follow the progress of each complaint and see what the barangay has
@@ -186,18 +188,20 @@ export default async function ResidentDashboardPage() {
         </div>
 
         {myComplaints.length === 0 ? (
-          <div className="rounded-lg border border-border-tint bg-tint-50 px-6 py-14 text-center">
-            <EmptyTrayIllustration className="mx-auto w-full max-w-[170px]" />
-            <p className="mt-3 text-[15px] font-semibold text-text-primary">
-              <LocalizedText>No complaints filed yet
-            </LocalizedText></p>
-            <p className="on-tint-muted mx-auto mt-1 max-w-sm text-[14px] leading-relaxed">
-              <LocalizedText>A filed complaint appears here with its current status. Open it to see the available case timeline.
-            </LocalizedText></p>
-            <Link href="/resident/file" className="mt-5 inline-block">
-              <Button><LocalizedText>File your first complaint</LocalizedText></Button>
-            </Link>
-          </div>
+          <EmptyState
+            illustration="case-records"
+            title={<LocalizedText>No complaints filed yet</LocalizedText>}
+            action={
+              <Link
+                href="/resident/file"
+                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-[13.5px] font-medium text-white hover:bg-primary-hover"
+              >
+                <LocalizedText>File your first complaint</LocalizedText>
+              </Link>
+            }
+          >
+            <LocalizedText>A filed complaint appears here with its current status. Open it to see the available case timeline.</LocalizedText>
+          </EmptyState>
         ) : (
           <>
             {/* Desktop table */}

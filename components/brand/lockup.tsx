@@ -1,58 +1,40 @@
-import { BaraActionMark } from "./mark";
+import { BrandArtwork } from "./artwork";
 import { LocalizedText } from "@/components/i18n/language-provider";
-
 
 interface LockupProps {
   variant?: "light" | "dark";
   size?: "sm" | "md" | "lg";
-  showSubtitle?: boolean;
   showMunicipality?: boolean;
 }
 
-const markSizes = { sm: 34, md: 42, lg: 52 };
+const logoWidths = { sm: "w-[168px]", md: "w-[210px]", lg: "w-[252px]" };
+const municipalityOffsets = { sm: "pl-[27.5%]", md: "pl-[27.5%]", lg: "pl-[27.5%]" };
 
 /**
- * Consistent product-brand lockup: BaraAction's mark + name.
- * The municipal seal remains a separate symbol for official municipal
- * materials; this lockup identifies the software itself.
+ * The original horizontal artwork is the software logo. The municipal seal is
+ * a separate mark and is never substituted for BaraAction branding.
  */
 export function BrandLockup({
   variant = "dark",
   size = "md",
-  showSubtitle = true,
   showMunicipality = false,
 }: LockupProps) {
-  const isLight = variant === "light";
   return (
-    <div className="flex items-center gap-3">
-      <BaraActionMark size={markSizes[size]} variant={isLight ? "inverse" : "brand"} />
-      <div className="leading-tight">
-        <div
-          className={`font-bold tracking-tight ${
-            size === "lg" ? "text-[22px]" : size === "md" ? "text-[18px]" : "text-[15px]"
-          } ${isLight ? "text-white" : "text-brand-navy"}`}
+    <span className="inline-flex min-w-0 flex-col items-start">
+      <BrandArtwork
+        variant={variant === "light" ? "inverse" : "horizontal"}
+        alt="BaraAction — Community Complaint Management"
+        className={`${logoWidths[size]} max-w-full`}
+      />
+      {showMunicipality && (
+        <span
+          className={`${municipalityOffsets[size]} mt-0.5 block w-full truncate text-[10.5px] font-medium leading-tight ${
+            variant === "light" ? "text-white/75" : "text-text-muted"
+          }`}
         >
-          <LocalizedText>BaraAction
-        </LocalizedText></div>
-        {showSubtitle && (
-          <div
-            className={`${
-              size === "lg" ? "text-[12.5px]" : "text-[11px]"
-            } ${isLight ? "text-white/70" : "text-text-secondary"}`}
-          >
-            <LocalizedText>Community Complaint Handling System
-          </LocalizedText></div>
-        )}
-        {showMunicipality && (
-          <div
-            className={`text-[11px] ${
-              isLight ? "text-white/55" : "text-text-muted"
-            }`}
-          >
-            <LocalizedText>Municipality of Lidlidda, Ilocos Sur
-          </LocalizedText></div>
-        )}
-      </div>
-    </div>
+          <LocalizedText>Lidlidda, Ilocos Sur</LocalizedText>
+        </span>
+      )}
+    </span>
   );
 }

@@ -1,0 +1,4273 @@
+[
+  {
+    "id": 1,
+    "route": "/",
+    "source": "app/(public)/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/",
+        "final_url": "http://localhost:3001/",
+        "status": 200,
+        "heading": "File and follow community complaints",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/01-anonymous-desktop.png",
+        "after_desktop": "evidence/after/01-anonymous-desktop.png",
+        "before_mobile": "evidence/before/01-anonymous-mobile.png",
+        "after_mobile": "evidence/after/01-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “File and follow community complaints”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Home service search narrowed to the requested service. Baseline role cases: 1, with 1 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 2,
+    "route": "/track",
+    "source": "app/(public)/track/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/track",
+        "final_url": "http://localhost:3001/track",
+        "status": 200,
+        "heading": "Track a complaint",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/02-anonymous-desktop.png",
+        "after_desktop": "evidence/after/02-anonymous-desktop.png",
+        "before_mobile": "evidence/before/02-anonymous-mobile.png",
+        "after_mobile": "evidence/after/02-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “Track a complaint”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Tracking displayed the status summary while excluding resident identity and complaint narrative. Baseline role cases: 1, with 1 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 3,
+    "route": "/ordinances",
+    "source": "app/(public)/ordinances/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/ordinances",
+        "final_url": "http://localhost:3001/ordinances",
+        "status": 200,
+        "heading": "Ordinances and penalties",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 617,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 617,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 617,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/03-anonymous-desktop.png",
+        "after_desktop": "evidence/after/03-anonymous-desktop.png",
+        "before_mobile": "evidence/before/03-anonymous-mobile.png",
+        "after_mobile": "evidence/after/03-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “Ordinances and penalties”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Public ordinance search returned matching Waste Management rows. Baseline role cases: 1, with 1 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 4,
+    "route": "/how-to-file",
+    "source": "app/(public)/how-to-file/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/how-to-file",
+        "final_url": "http://localhost:3001/how-to-file",
+        "status": 200,
+        "heading": "How to file a complaint",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/04-anonymous-desktop.png",
+        "after_desktop": "evidence/after/04-anonymous-desktop.png",
+        "before_mobile": "evidence/before/04-anonymous-mobile.png",
+        "after_mobile": "evidence/after/04-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “How to file a complaint”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 1 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 5,
+    "route": "/about",
+    "source": "app/(public)/about/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/about",
+        "final_url": "http://localhost:3001/about",
+        "status": 200,
+        "heading": "About BaraAction",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/05-anonymous-desktop.png",
+        "after_desktop": "evidence/after/05-anonymous-desktop.png",
+        "before_mobile": "evidence/before/05-anonymous-mobile.png",
+        "after_mobile": "evidence/after/05-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “About BaraAction”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 1 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 6,
+    "route": "/privacy",
+    "source": "app/(public)/privacy/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/privacy",
+        "final_url": "http://localhost:3001/privacy",
+        "status": 200,
+        "heading": "Privacy notice",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/06-anonymous-desktop.png",
+        "after_desktop": "evidence/after/06-anonymous-desktop.png",
+        "before_mobile": "evidence/before/06-anonymous-mobile.png",
+        "after_mobile": "evidence/after/06-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “Privacy notice”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 1 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 7,
+    "route": "/sign-in",
+    "source": "app/(auth)/sign-in/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/sign-in",
+        "final_url": "http://localhost:3001/sign-in",
+        "status": 200,
+        "heading": "Sign in",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/07-anonymous-desktop.png",
+        "after_desktop": "evidence/after/07-anonymous-desktop.png",
+        "before_mobile": "evidence/before/07-anonymous-mobile.png",
+        "after_mobile": "evidence/after/07-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “Sign in”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 8,
+    "route": "/register",
+    "source": "app/(auth)/register/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/register",
+        "final_url": "http://localhost:3001/register",
+        "status": 200,
+        "heading": "Resident registration",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/08-anonymous-desktop.png",
+        "after_desktop": "evidence/after/08-anonymous-desktop.png",
+        "before_mobile": "evidence/before/08-anonymous-mobile.png",
+        "after_mobile": "evidence/after/08-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “Resident registration”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Resident self-registration and sign-in completed through the shipped form. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 9,
+    "route": "/forgot-password",
+    "source": "app/(auth)/forgot-password/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/forgot-password",
+        "final_url": "http://localhost:3001/forgot-password",
+        "status": 200,
+        "heading": "Account recovery",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/09-anonymous-desktop.png",
+        "after_desktop": "evidence/after/09-anonymous-desktop.png",
+        "before_mobile": "evidence/before/09-anonymous-mobile.png",
+        "after_mobile": "evidence/after/09-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “Account recovery”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 10,
+    "route": "/invite/[token]",
+    "source": "app/(auth)/invite/[token]/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/invite/route-evidence-invalid-token",
+        "final_url": "http://localhost:3001/invite/route-evidence-invalid-token",
+        "status": 200,
+        "heading": "This invitation is no longer valid",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/10-anonymous-desktop.png",
+        "after_desktop": "evidence/after/10-anonymous-desktop.png",
+        "before_mobile": "evidence/before/10-anonymous-mobile.png",
+        "after_mobile": "evidence/after/10-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “This invitation is no longer valid”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Invalid-invite state was rendered; the separate fixture invitation workflow set a barangay password. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 11,
+    "route": "/setup",
+    "source": "app/(auth)/setup/page.tsx",
+    "suggested_roles": [
+      "anonymous"
+    ],
+    "actual_cases": [
+      {
+        "role": "anonymous",
+        "url": "http://localhost:3001/setup",
+        "final_url": "http://localhost:3001/setup",
+        "status": 200,
+        "heading": "Set up BaraAction",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/11-anonymous-desktop.png",
+        "after_desktop": "evidence/after/11-anonymous-desktop.png",
+        "before_mobile": "evidence/before/11-anonymous-mobile.png",
+        "after_mobile": "evidence/after/11-anonymous-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for anonymous: HTTP 200 and expected H1 “Set up BaraAction”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. First administrator setup completed in the real form; a second setup attempt was rejected with HTTP 409. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 12,
+    "route": "/resident",
+    "source": "app/(resident)/resident/page.tsx",
+    "suggested_roles": [
+      "resident"
+    ],
+    "actual_cases": [
+      {
+        "role": "resident",
+        "url": "http://localhost:3001/resident",
+        "final_url": "http://localhost:3001/resident",
+        "status": 200,
+        "heading": "My complaints",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/12-resident-desktop.png",
+        "after_desktop": "evidence/after/12-resident-desktop.png",
+        "before_mobile": "evidence/before/12-resident-mobile.png",
+        "after_mobile": "evidence/after/12-resident-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for resident: HTTP 200 and expected H1 “My complaints”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 13,
+    "route": "/resident/file",
+    "source": "app/(resident)/resident/file/page.tsx",
+    "suggested_roles": [
+      "resident"
+    ],
+    "actual_cases": [
+      {
+        "role": "resident",
+        "url": "http://localhost:3001/resident/file",
+        "final_url": "http://localhost:3001/resident/file",
+        "status": 200,
+        "heading": "File a complaint",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/13-resident-desktop.png",
+        "after_desktop": "evidence/after/13-resident-desktop.png",
+        "before_mobile": "evidence/before/13-resident-mobile.png",
+        "after_mobile": "evidence/after/13-resident-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for resident: HTTP 200 and expected H1 “File a complaint”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Resident complaint was filed through the three-step form and received a tracking number. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 14,
+    "route": "/resident/complaints/[id]",
+    "source": "app/(resident)/resident/complaints/[id]/page.tsx",
+    "suggested_roles": [
+      "resident"
+    ],
+    "actual_cases": [
+      {
+        "role": "resident",
+        "url": "http://localhost:3001/resident/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "final_url": "http://localhost:3001/resident/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "status": 200,
+        "heading": "Streetlight outage near the chapel",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/14-resident-desktop.png",
+        "after_desktop": "evidence/after/14-resident-desktop.png",
+        "before_mobile": "evidence/before/14-resident-mobile.png",
+        "after_mobile": "evidence/after/14-resident-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for resident: HTTP 200 and expected H1 “Streetlight outage near the chapel”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. A fixture complaint rendered for its owner; tracking-number verification opened the detail page. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 15,
+    "route": "/resident/notifications",
+    "source": "app/(resident)/resident/notifications/page.tsx",
+    "suggested_roles": [
+      "resident"
+    ],
+    "actual_cases": [
+      {
+        "role": "resident",
+        "url": "http://localhost:3001/resident/notifications",
+        "final_url": "http://localhost:3001/resident/notifications",
+        "status": 200,
+        "heading": "Notifications",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/15-resident-desktop.png",
+        "after_desktop": "evidence/after/15-resident-desktop.png",
+        "before_mobile": "evidence/before/15-resident-mobile.png",
+        "after_mobile": "evidence/after/15-resident-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for resident: HTTP 200 and expected H1 “Notifications”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. The resident notification route was rendered after the fixture hearing workflow. Baseline role cases: 1, with 1 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 16,
+    "route": "/resident/profile",
+    "source": "app/(resident)/resident/profile/page.tsx",
+    "suggested_roles": [
+      "resident"
+    ],
+    "actual_cases": [
+      {
+        "role": "resident",
+        "url": "http://localhost:3001/resident/profile",
+        "final_url": "http://localhost:3001/resident/profile",
+        "status": 200,
+        "heading": "My Profile",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/16-resident-desktop.png",
+        "after_desktop": "evidence/after/16-resident-desktop.png",
+        "before_mobile": "evidence/before/16-resident-mobile.png",
+        "after_mobile": "evidence/after/16-resident-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for resident: HTTP 200 and expected H1 “My Profile”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Resident profile was saved through its form and returned the success status. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 17,
+    "route": "/resident/verify",
+    "source": "app/(resident)/resident/verify/page.tsx",
+    "suggested_roles": [
+      "resident"
+    ],
+    "actual_cases": [
+      {
+        "role": "resident",
+        "url": "http://localhost:3001/resident/verify?next=%2Fresident%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "final_url": "http://localhost:3001/resident/verify?next=%2Fresident%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "status": 200,
+        "heading": "Verify and open a complaint",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/17-resident-desktop.png",
+        "after_desktop": "evidence/after/17-resident-desktop.png",
+        "before_mobile": "evidence/before/17-resident-mobile.png",
+        "after_mobile": "evidence/after/17-resident-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for resident: HTTP 200 and expected H1 “Verify and open a complaint”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Tracking-number verification opened the authorized resident complaint. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 18,
+    "route": "/admin",
+    "source": "app/(admin)/admin/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin",
+        "final_url": "http://localhost:3001/admin/municipal",
+        "status": 200,
+        "heading": "Municipal Overview",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/18-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/18-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/18-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/18-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin",
+        "final_url": "http://localhost:3001/admin/barangay",
+        "status": 200,
+        "heading": "Barangay Overview",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/18-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/18-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/18-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/18-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Municipal Overview” / “Barangay Overview”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. The intentional role-specific landing redirect ended at the correct municipal or barangay overview. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 19,
+    "route": "/admin/barangay",
+    "source": "app/(admin)/admin/barangay/page.tsx",
+    "suggested_roles": [
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/barangay",
+        "final_url": "http://localhost:3001/admin/barangay",
+        "status": 200,
+        "heading": "Barangay Overview",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/19-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/19-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/19-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/19-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for barangay admin: HTTP 200 and expected H1 “Barangay Overview”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 20,
+    "route": "/admin/municipal",
+    "source": "app/(admin)/admin/municipal/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/municipal",
+        "final_url": "http://localhost:3001/admin/municipal",
+        "status": 200,
+        "heading": "Municipal Overview",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/20-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/20-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/20-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/20-municipal-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin: HTTP 200 and expected H1 “Municipal Overview”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 21,
+    "route": "/admin/complaints",
+    "source": "app/(admin)/admin/complaints/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/complaints",
+        "final_url": "http://localhost:3001/admin/complaints",
+        "status": 200,
+        "heading": "Complaints",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/21-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/21-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/21-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/21-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/complaints",
+        "final_url": "http://localhost:3001/admin/complaints",
+        "status": 200,
+        "heading": "Complaints",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/21-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/21-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/21-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/21-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Complaints”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. The complaint register filter returned the fixture complaint. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 22,
+    "route": "/admin/complaints/new",
+    "source": "app/(admin)/admin/complaints/new/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/complaints/new",
+        "final_url": "http://localhost:3001/admin/complaints/new",
+        "status": 200,
+        "heading": "Record a walk-in complaint",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/22-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/22-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/22-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/22-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/complaints/new",
+        "final_url": "http://localhost:3001/admin/complaints/new",
+        "status": 200,
+        "heading": "Record a walk-in complaint",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/22-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/22-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/22-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/22-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Record a walk-in complaint”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Barangay staff recorded a walk-in complaint through the three-step form. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 23,
+    "route": "/admin/complaints/[id]",
+    "source": "app/(admin)/admin/complaints/[id]/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "final_url": "http://localhost:3001/admin/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "status": 200,
+        "heading": "Streetlight outage near the chapel",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/23-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/23-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/23-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/23-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "final_url": "http://localhost:3001/admin/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "status": 200,
+        "heading": "Streetlight outage near the chapel",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/23-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/23-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/23-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/23-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Streetlight outage near the chapel”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Authorized staff opened the fixture complaint; a hearing was scheduled through the staff UI and confirmed in the rendered case history. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 24,
+    "route": "/admin/complaints/verify",
+    "source": "app/(admin)/admin/complaints/verify/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "final_url": "http://localhost:3001/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "status": 200,
+        "heading": "Complaint access verification",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/24-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/24-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/24-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/24-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "final_url": "http://localhost:3001/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "status": 200,
+        "heading": "Complaint access verification",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/24-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/24-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/24-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/24-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Complaint access verification”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Both municipal and barangay staff verified the tracking number and opened the authorized case. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 25,
+    "route": "/admin/hearings",
+    "source": "app/(admin)/admin/hearings/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/hearings?month=2026-12",
+        "final_url": "http://localhost:3001/admin/hearings?month=2026-12",
+        "status": 200,
+        "heading": "Hearing Calendar",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/25-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/25-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/25-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/25-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/hearings?month=2026-12",
+        "final_url": "http://localhost:3001/admin/hearings?month=2026-12",
+        "status": 200,
+        "heading": "Hearing Calendar",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/25-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/25-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/25-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/25-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Hearing Calendar”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. The hearings route rendered for both staff roles with the scheduled fixture hearing available. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 26,
+    "route": "/admin/ordinances",
+    "source": "app/(admin)/admin/ordinances/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/ordinances",
+        "final_url": "http://localhost:3001/admin/ordinances",
+        "status": 200,
+        "heading": "Ordinances",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/26-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/26-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/26-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/26-municipal-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin: HTTP 200 and expected H1 “Ordinances”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 27,
+    "route": "/admin/barangays",
+    "source": "app/(admin)/admin/barangays/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/barangays",
+        "final_url": "http://localhost:3001/admin/barangays",
+        "status": 200,
+        "heading": "Participating Barangays",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/27-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/27-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/27-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/27-municipal-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin: HTTP 200 and expected H1 “Participating Barangays”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 28,
+    "route": "/admin/categories",
+    "source": "app/(admin)/admin/categories/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/categories",
+        "final_url": "http://localhost:3001/admin/categories",
+        "status": 200,
+        "heading": "Complaint Categories",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/28-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/28-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/28-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/28-municipal-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin: HTTP 200 and expected H1 “Complaint Categories”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 29,
+    "route": "/admin/residents",
+    "source": "app/(admin)/admin/residents/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/residents",
+        "final_url": "http://localhost:3001/admin/residents",
+        "status": 200,
+        "heading": "Resident Records",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/29-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/29-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/29-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/29-municipal-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin: HTTP 200 and expected H1 “Resident Records”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 30,
+    "route": "/admin/users",
+    "source": "app/(admin)/admin/users/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/users",
+        "final_url": "http://localhost:3001/admin/users",
+        "status": 200,
+        "heading": "User Management",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/30-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/30-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/30-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/30-municipal-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin: HTTP 200 and expected H1 “User Management”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 31,
+    "route": "/admin/permissions",
+    "source": "app/(admin)/admin/permissions/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/permissions",
+        "final_url": "http://localhost:3001/admin/permissions",
+        "status": 200,
+        "heading": "Access Permissions",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/31-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/31-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/31-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/31-municipal-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin: HTTP 200 and expected H1 “Access Permissions”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 32,
+    "route": "/admin/notifications",
+    "source": "app/(admin)/admin/notifications/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/notifications",
+        "final_url": "http://localhost:3001/admin/notifications",
+        "status": 200,
+        "heading": "Notifications",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/32-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/32-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/32-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/32-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/notifications",
+        "final_url": "http://localhost:3001/admin/notifications",
+        "status": 200,
+        "heading": "Notifications",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/32-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/32-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/32-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/32-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Notifications”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 2, with 2 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 33,
+    "route": "/admin/analytics",
+    "source": "app/(admin)/admin/analytics/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/analytics",
+        "final_url": "http://localhost:3001/admin/analytics",
+        "status": 200,
+        "heading": "Data analytics",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/33-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/33-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/33-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/33-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/analytics",
+        "final_url": "http://localhost:3001/admin/analytics",
+        "status": 200,
+        "heading": "Data analytics",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/33-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/33-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/33-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/33-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Data analytics”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 34,
+    "route": "/admin/reports",
+    "source": "app/(admin)/admin/reports/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/reports",
+        "final_url": "http://localhost:3001/admin/reports",
+        "status": 200,
+        "heading": "Reports",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/34-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/34-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/34-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/34-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/reports",
+        "final_url": "http://localhost:3001/admin/reports",
+        "status": 200,
+        "heading": "Reports",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/34-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/34-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/34-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/34-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Reports”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Report type, period, and barangay scope were checked; barangay scope remained locked to the signed-in administrator. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 35,
+    "route": "/admin/audit",
+    "source": "app/(admin)/admin/audit/page.tsx",
+    "suggested_roles": [
+      "municipal_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/audit",
+        "final_url": "http://localhost:3001/admin/audit",
+        "status": 200,
+        "heading": "Audit Trail",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/35-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/35-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/35-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/35-municipal-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin: HTTP 200 and expected H1 “Audit Trail”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Expected route content rendered for the authorized role; no route-specific workflow was required for this capture. Baseline role cases: 1, with 0 failing; current cases: 1, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 36,
+    "route": "/admin/settings",
+    "source": "app/(admin)/admin/settings/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/admin/settings",
+        "final_url": "http://localhost:3001/admin/settings",
+        "status": 200,
+        "heading": "Account Settings",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/36-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/36-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/36-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/36-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/admin/settings",
+        "final_url": "http://localhost:3001/admin/settings",
+        "status": 200,
+        "heading": "Account Settings",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "viewport body scroll width at all seven widths",
+        "before_desktop": "evidence/before/36-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/36-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/36-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/36-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “Account Settings”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. The municipal administrator profile was saved through the settings form. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 37,
+    "route": "/print/complaint",
+    "source": "app/print/complaint/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/print/complaint?id=cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "final_url": "http://localhost:3001/print/complaint?id=cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "status": 200,
+        "heading": "COMPLAINT ACKNOWLEDGMENT",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "A4 print media and viewport body scroll width at all seven widths",
+        "pdf_pages": 2,
+        "before_desktop": "evidence/before/37-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/37-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/37-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/37-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/print/complaint?id=cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "final_url": "http://localhost:3001/print/complaint?id=cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "status": 200,
+        "heading": "COMPLAINT ACKNOWLEDGMENT",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "A4 print media and viewport body scroll width at all seven widths",
+        "pdf_pages": 2,
+        "before_desktop": "evidence/before/37-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/37-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/37-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/37-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “COMPLAINT ACKNOWLEDGMENT”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Authorized print view was captured in print media and produced a non-empty A4 PDF. municipal admin PDF 2 pages; barangay admin PDF 2 pages. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  },
+  {
+    "id": 38,
+    "route": "/print/report",
+    "source": "app/print/report/page.tsx",
+    "suggested_roles": [
+      "municipal_admin",
+      "barangay_admin"
+    ],
+    "actual_cases": [
+      {
+        "role": "municipal_admin",
+        "url": "http://localhost:3001/print/report?report=municipal-summary&from=2026-11-08&to=2026-12-09",
+        "final_url": "http://localhost:3001/print/report?report=municipal-summary&from=2026-11-08&to=2026-12-09",
+        "status": 200,
+        "heading": "MUNICIPAL COMPLAINT SUMMARY",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "A4 print media and viewport body scroll width at all seven widths",
+        "pdf_pages": 2,
+        "before_desktop": "evidence/before/38-municipal-admin-desktop.png",
+        "after_desktop": "evidence/after/38-municipal-admin-desktop.png",
+        "before_mobile": "evidence/before/38-municipal-admin-mobile.png",
+        "after_mobile": "evidence/after/38-municipal-admin-mobile.png"
+      },
+      {
+        "role": "barangay_admin",
+        "url": "http://localhost:3001/print/report?report=barangay-report&barangayId=brgy-poblacion&from=2026-11-08&to=2026-12-09",
+        "final_url": "http://localhost:3001/print/report?report=barangay-report&barangayId=brgy-poblacion&from=2026-11-08&to=2026-12-09",
+        "status": 200,
+        "heading": "BARANGAY COMPLAINT REPORT",
+        "authorized_content": true,
+        "redirect_to_sign_in": false,
+        "functional_check": "pass",
+        "page_errors": [],
+        "console_errors": 0,
+        "responsive": [
+          {
+            "width": 320,
+            "viewport": 320,
+            "document": 320,
+            "body": 320,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 360,
+            "viewport": 360,
+            "document": 360,
+            "body": 360,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 430,
+            "viewport": 430,
+            "document": 430,
+            "body": 430,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 768,
+            "viewport": 768,
+            "document": 768,
+            "body": 768,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1024,
+            "viewport": 1024,
+            "document": 1024,
+            "body": 1024,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1280,
+            "viewport": 1280,
+            "document": 1280,
+            "body": 1280,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          },
+          {
+            "width": 1920,
+            "viewport": 1920,
+            "document": 1920,
+            "body": 1920,
+            "overflow": false,
+            "overflow_check": "A4 print layout; see PDF pagination"
+          }
+        ],
+        "responsive_overflow": [],
+        "responsive_check": "A4 print media and viewport body scroll width at all seven widths",
+        "pdf_pages": 1,
+        "before_desktop": "evidence/before/38-barangay-admin-desktop.png",
+        "after_desktop": "evidence/after/38-barangay-admin-desktop.png",
+        "before_mobile": "evidence/before/38-barangay-admin-mobile.png",
+        "after_mobile": "evidence/after/38-barangay-admin-mobile.png"
+      }
+    ],
+    "review_notes": "Reviewed automated route evidence for municipal admin, barangay admin: HTTP 200 and expected H1 “MUNICIPAL COMPLAINT SUMMARY” / “BARANGAY COMPLAINT REPORT”; intended content was authorized with no sign-in redirect or page error. Page-body width passed at 320, 360, 430, 768, 1024, 1280, 1920px; screenshots are paired before/after at desktop and mobile. Municipal and barangay report print views were captured in print media; each produced a non-empty A4 PDF and passed all seven narrow-to-wide page-body width checks. municipal admin PDF 2 pages; barangay admin PDF 1 page. Baseline role cases: 2, with 0 failing; current cases: 2, all passing. This is functional/responsive evidence review, not a substitute for exhaustive manual visual inspection.",
+    "status": "reviewed"
+  }
+]

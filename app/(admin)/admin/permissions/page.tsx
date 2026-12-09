@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui/card";
 import { PermissionMatrix } from "@/components/admin/permission-matrix";
@@ -29,6 +30,7 @@ export default async function PermissionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={<ShieldCheck size={26} aria-hidden="true" />}
         title="Access Permissions"
         description="What each role may do in BaraAction. Changes apply to every account in that role."
       />

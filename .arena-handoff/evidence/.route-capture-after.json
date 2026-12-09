@@ -1,29 +1,30 @@
 {
   "stage": "after",
-  "source": "working tree on arena/513329de-lidliddasys",
-  "base_url": "http://localhost:3001",
+  "source": "working tree on arena/4ed8e2e1-lidliddasys",
+  "base_url": "http://127.0.0.1:3000",
   "fixtures": {
-    "residentComplaintId": "cmp-c05318be-adef-485e-b507-082f6bafc009",
-    "residentTrackingNumber": "BA-QVKL-XTJJ",
-    "walkInId": "cmp-81703880-b926-4931-809d-93e08063f178",
-    "walkInTrackingNumber": "BA-9CRC-C7SD",
+    "residentComplaintId": "cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+    "residentTrackingNumber": "BA-R848-6L8Z",
+    "walkInId": "cmp-d9ac2ece-ee14-48ec-941e-ab0165186fde",
+    "walkInTrackingNumber": "BA-WM2G-TLBU",
     "residentName": "Avery Example",
     "complaintTitle": "Streetlight outage near the chapel",
     "barangayId": "brgy-poblacion",
-    "hearingId": "hrg-7065795a-29df-4af1-a6a6-2b30810ffad5",
+    "hearingId": "hrg-94343133-220d-486a-99e7-2ea26afdffa9",
     "hearingMonth": "2026-12",
-    "from": "2026-11-08",
-    "to": "2026-12-09"
+    "from": "2026-11-09",
+    "to": "2026-12-10"
   },
   "role_cases": [
     {
       "route": "/",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/",
-        "final_url": "http://localhost:3001/",
+        "url": "http://127.0.0.1:3000/",
+        "final_url": "http://127.0.0.1:3000/",
         "status": 200,
         "heading": "File and follow community complaints",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -41,6 +42,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -77,6 +86,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -86,7 +103,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/01-anonymous-desktop.png",
         "after_mobile": "evidence/after/01-anonymous-mobile.png",
         "functional_check": "pass"
@@ -96,10 +113,11 @@
       "route": "/track",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/track",
-        "final_url": "http://localhost:3001/track",
+        "url": "http://127.0.0.1:3000/track",
+        "final_url": "http://127.0.0.1:3000/track",
         "status": 200,
         "heading": "Track a complaint",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -117,6 +135,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -153,6 +179,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -162,7 +196,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/02-anonymous-desktop.png",
         "after_mobile": "evidence/after/02-anonymous-mobile.png",
         "functional_check": "pass"
@@ -172,10 +206,11 @@
       "route": "/ordinances",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/ordinances",
-        "final_url": "http://localhost:3001/ordinances",
+        "url": "http://127.0.0.1:3000/ordinances",
+        "final_url": "http://127.0.0.1:3000/ordinances",
         "status": 200,
         "heading": "Ordinances and penalties",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -183,7 +218,7 @@
           {
             "width": 320,
             "viewport": 320,
-            "document": 617,
+            "document": 320,
             "body": 320,
             "overflow": false,
             "overflow_check": "screen page width"
@@ -191,15 +226,23 @@
           {
             "width": 360,
             "viewport": 360,
-            "document": 617,
+            "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
           {
             "width": 430,
             "viewport": 430,
-            "document": 617,
+            "document": 430,
             "body": 430,
             "overflow": false,
             "overflow_check": "screen page width"
@@ -229,6 +272,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -238,7 +289,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/03-anonymous-desktop.png",
         "after_mobile": "evidence/after/03-anonymous-mobile.png",
         "functional_check": "pass"
@@ -248,10 +299,11 @@
       "route": "/how-to-file",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/how-to-file",
-        "final_url": "http://localhost:3001/how-to-file",
+        "url": "http://127.0.0.1:3000/how-to-file",
+        "final_url": "http://127.0.0.1:3000/how-to-file",
         "status": 200,
         "heading": "How to file a complaint",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -269,6 +321,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -305,6 +365,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -314,7 +382,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/04-anonymous-desktop.png",
         "after_mobile": "evidence/after/04-anonymous-mobile.png",
         "functional_check": "pass"
@@ -324,10 +392,11 @@
       "route": "/about",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/about",
-        "final_url": "http://localhost:3001/about",
+        "url": "http://127.0.0.1:3000/about",
+        "final_url": "http://127.0.0.1:3000/about",
         "status": 200,
         "heading": "About BaraAction",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -345,6 +414,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -381,6 +458,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -390,7 +475,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/05-anonymous-desktop.png",
         "after_mobile": "evidence/after/05-anonymous-mobile.png",
         "functional_check": "pass"
@@ -400,10 +485,11 @@
       "route": "/privacy",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/privacy",
-        "final_url": "http://localhost:3001/privacy",
+        "url": "http://127.0.0.1:3000/privacy",
+        "final_url": "http://127.0.0.1:3000/privacy",
         "status": 200,
         "heading": "Privacy notice",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -421,6 +507,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -457,6 +551,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -466,7 +568,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/06-anonymous-desktop.png",
         "after_mobile": "evidence/after/06-anonymous-mobile.png",
         "functional_check": "pass"
@@ -476,10 +578,11 @@
       "route": "/sign-in",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/sign-in",
-        "final_url": "http://localhost:3001/sign-in",
+        "url": "http://127.0.0.1:3000/sign-in",
+        "final_url": "http://127.0.0.1:3000/sign-in",
         "status": 200,
         "heading": "Sign in",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -497,6 +600,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -533,6 +644,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -542,7 +661,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/07-anonymous-desktop.png",
         "after_mobile": "evidence/after/07-anonymous-mobile.png",
         "functional_check": "pass"
@@ -552,10 +671,11 @@
       "route": "/register",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/register",
-        "final_url": "http://localhost:3001/register",
+        "url": "http://127.0.0.1:3000/register",
+        "final_url": "http://127.0.0.1:3000/register",
         "status": 200,
         "heading": "Resident registration",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -573,6 +693,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -609,6 +737,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -618,7 +754,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/08-anonymous-desktop.png",
         "after_mobile": "evidence/after/08-anonymous-mobile.png",
         "functional_check": "pass"
@@ -628,10 +764,11 @@
       "route": "/forgot-password",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/forgot-password",
-        "final_url": "http://localhost:3001/forgot-password",
+        "url": "http://127.0.0.1:3000/forgot-password",
+        "final_url": "http://127.0.0.1:3000/forgot-password",
         "status": 200,
         "heading": "Account recovery",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -649,6 +786,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -685,6 +830,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -694,7 +847,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/09-anonymous-desktop.png",
         "after_mobile": "evidence/after/09-anonymous-mobile.png",
         "functional_check": "pass"
@@ -704,10 +857,11 @@
       "route": "/invite/[token]",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/invite/route-evidence-invalid-token",
-        "final_url": "http://localhost:3001/invite/route-evidence-invalid-token",
+        "url": "http://127.0.0.1:3000/invite/route-evidence-invalid-token",
+        "final_url": "http://127.0.0.1:3000/invite/route-evidence-invalid-token",
         "status": 200,
         "heading": "This invitation is no longer valid",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -725,6 +879,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -761,6 +923,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -770,7 +940,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/10-anonymous-desktop.png",
         "after_mobile": "evidence/after/10-anonymous-mobile.png",
         "functional_check": "pass"
@@ -780,10 +950,11 @@
       "route": "/setup",
       "case": {
         "role": "anonymous",
-        "url": "http://localhost:3001/setup",
-        "final_url": "http://localhost:3001/setup",
+        "url": "http://127.0.0.1:3000/setup",
+        "final_url": "http://127.0.0.1:3000/setup",
         "status": 200,
         "heading": "Set up BaraAction",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -801,6 +972,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -837,6 +1016,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -846,7 +1033,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/11-anonymous-desktop.png",
         "after_mobile": "evidence/after/11-anonymous-mobile.png",
         "functional_check": "pass"
@@ -856,10 +1043,11 @@
       "route": "/resident",
       "case": {
         "role": "resident",
-        "url": "http://localhost:3001/resident",
-        "final_url": "http://localhost:3001/resident",
+        "url": "http://127.0.0.1:3000/resident",
+        "final_url": "http://127.0.0.1:3000/resident",
         "status": 200,
         "heading": "My complaints",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -877,6 +1065,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -913,6 +1109,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -922,7 +1126,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/12-resident-desktop.png",
         "after_mobile": "evidence/after/12-resident-mobile.png",
         "functional_check": "pass"
@@ -932,10 +1136,11 @@
       "route": "/resident/file",
       "case": {
         "role": "resident",
-        "url": "http://localhost:3001/resident/file",
-        "final_url": "http://localhost:3001/resident/file",
+        "url": "http://127.0.0.1:3000/resident/file",
+        "final_url": "http://127.0.0.1:3000/resident/file",
         "status": 200,
         "heading": "File a complaint",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -953,6 +1158,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -989,6 +1202,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -998,7 +1219,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/13-resident-desktop.png",
         "after_mobile": "evidence/after/13-resident-mobile.png",
         "functional_check": "pass"
@@ -1008,10 +1229,11 @@
       "route": "/resident/complaints/[id]",
       "case": {
         "role": "resident",
-        "url": "http://localhost:3001/resident/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
-        "final_url": "http://localhost:3001/resident/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "url": "http://127.0.0.1:3000/resident/complaints/cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+        "final_url": "http://127.0.0.1:3000/resident/complaints/cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
         "status": 200,
         "heading": "Streetlight outage near the chapel",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1029,6 +1251,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1065,6 +1295,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1074,7 +1312,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/14-resident-desktop.png",
         "after_mobile": "evidence/after/14-resident-mobile.png",
         "functional_check": "pass"
@@ -1084,10 +1322,11 @@
       "route": "/resident/notifications",
       "case": {
         "role": "resident",
-        "url": "http://localhost:3001/resident/notifications",
-        "final_url": "http://localhost:3001/resident/notifications",
+        "url": "http://127.0.0.1:3000/resident/notifications",
+        "final_url": "http://127.0.0.1:3000/resident/notifications",
         "status": 200,
         "heading": "Notifications",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1105,6 +1344,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1141,6 +1388,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1150,7 +1405,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/15-resident-desktop.png",
         "after_mobile": "evidence/after/15-resident-mobile.png",
         "functional_check": "pass"
@@ -1160,10 +1415,11 @@
       "route": "/resident/profile",
       "case": {
         "role": "resident",
-        "url": "http://localhost:3001/resident/profile",
-        "final_url": "http://localhost:3001/resident/profile",
+        "url": "http://127.0.0.1:3000/resident/profile",
+        "final_url": "http://127.0.0.1:3000/resident/profile",
         "status": 200,
         "heading": "My Profile",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1181,6 +1437,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1217,6 +1481,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1226,7 +1498,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/16-resident-desktop.png",
         "after_mobile": "evidence/after/16-resident-mobile.png",
         "functional_check": "pass"
@@ -1236,10 +1508,11 @@
       "route": "/resident/verify",
       "case": {
         "role": "resident",
-        "url": "http://localhost:3001/resident/verify?next=%2Fresident%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
-        "final_url": "http://localhost:3001/resident/verify?next=%2Fresident%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "url": "http://127.0.0.1:3000/resident/verify?next=%2Fresident%2Fcomplaints%2Fcmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+        "final_url": "http://127.0.0.1:3000/resident/verify?next=%2Fresident%2Fcomplaints%2Fcmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
         "status": 200,
         "heading": "Verify and open a complaint",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1257,6 +1530,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1293,6 +1574,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1302,7 +1591,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/17-resident-desktop.png",
         "after_mobile": "evidence/after/17-resident-mobile.png",
         "functional_check": "pass"
@@ -1312,10 +1601,11 @@
       "route": "/admin",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin",
-        "final_url": "http://localhost:3001/admin/municipal",
+        "url": "http://127.0.0.1:3000/admin",
+        "final_url": "http://127.0.0.1:3000/admin/municipal",
         "status": 200,
         "heading": "Municipal Overview",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1333,6 +1623,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1369,6 +1667,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1378,7 +1684,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/18-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/18-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -1388,10 +1694,11 @@
       "route": "/admin",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin",
-        "final_url": "http://localhost:3001/admin/barangay",
+        "url": "http://127.0.0.1:3000/admin",
+        "final_url": "http://127.0.0.1:3000/admin/barangay",
         "status": 200,
         "heading": "Barangay Overview",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1409,6 +1716,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1445,6 +1760,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1454,7 +1777,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/18-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/18-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -1464,10 +1787,11 @@
       "route": "/admin/barangay",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/barangay",
-        "final_url": "http://localhost:3001/admin/barangay",
+        "url": "http://127.0.0.1:3000/admin/barangay",
+        "final_url": "http://127.0.0.1:3000/admin/barangay",
         "status": 200,
         "heading": "Barangay Overview",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1485,6 +1809,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1521,6 +1853,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1530,7 +1870,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/19-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/19-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -1540,10 +1880,11 @@
       "route": "/admin/municipal",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/municipal",
-        "final_url": "http://localhost:3001/admin/municipal",
+        "url": "http://127.0.0.1:3000/admin/municipal",
+        "final_url": "http://127.0.0.1:3000/admin/municipal",
         "status": 200,
         "heading": "Municipal Overview",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1561,6 +1902,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1597,6 +1946,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1606,7 +1963,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/20-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/20-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -1616,10 +1973,11 @@
       "route": "/admin/complaints",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/complaints",
-        "final_url": "http://localhost:3001/admin/complaints",
+        "url": "http://127.0.0.1:3000/admin/complaints",
+        "final_url": "http://127.0.0.1:3000/admin/complaints",
         "status": 200,
         "heading": "Complaints",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1637,6 +1995,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1673,6 +2039,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1682,7 +2056,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/21-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/21-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -1692,10 +2066,11 @@
       "route": "/admin/complaints",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/complaints",
-        "final_url": "http://localhost:3001/admin/complaints",
+        "url": "http://127.0.0.1:3000/admin/complaints",
+        "final_url": "http://127.0.0.1:3000/admin/complaints",
         "status": 200,
         "heading": "Complaints",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1713,6 +2088,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1749,6 +2132,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1758,7 +2149,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/21-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/21-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -1768,10 +2159,11 @@
       "route": "/admin/complaints/new",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/complaints/new",
-        "final_url": "http://localhost:3001/admin/complaints/new",
+        "url": "http://127.0.0.1:3000/admin/complaints/new",
+        "final_url": "http://127.0.0.1:3000/admin/complaints/new",
         "status": 200,
         "heading": "Record a walk-in complaint",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1789,6 +2181,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1825,6 +2225,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1834,7 +2242,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/22-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/22-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -1844,10 +2252,11 @@
       "route": "/admin/complaints/new",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/complaints/new",
-        "final_url": "http://localhost:3001/admin/complaints/new",
+        "url": "http://127.0.0.1:3000/admin/complaints/new",
+        "final_url": "http://127.0.0.1:3000/admin/complaints/new",
         "status": 200,
         "heading": "Record a walk-in complaint",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1865,6 +2274,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1901,6 +2318,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1910,7 +2335,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/22-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/22-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -1920,10 +2345,11 @@
       "route": "/admin/complaints/[id]",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
-        "final_url": "http://localhost:3001/admin/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "url": "http://127.0.0.1:3000/admin/complaints/cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+        "final_url": "http://127.0.0.1:3000/admin/complaints/cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
         "status": 200,
         "heading": "Streetlight outage near the chapel",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -1941,6 +2367,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -1977,6 +2411,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -1986,7 +2428,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/23-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/23-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -1996,10 +2438,11 @@
       "route": "/admin/complaints/[id]",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
-        "final_url": "http://localhost:3001/admin/complaints/cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "url": "http://127.0.0.1:3000/admin/complaints/cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+        "final_url": "http://127.0.0.1:3000/admin/complaints/cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
         "status": 200,
         "heading": "Streetlight outage near the chapel",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2017,6 +2460,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2053,6 +2504,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2062,7 +2521,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/23-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/23-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -2072,10 +2531,11 @@
       "route": "/admin/complaints/verify",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
-        "final_url": "http://localhost:3001/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "url": "http://127.0.0.1:3000/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+        "final_url": "http://127.0.0.1:3000/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
         "status": 200,
         "heading": "Complaint access verification",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2093,6 +2553,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2129,6 +2597,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2138,7 +2614,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/24-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/24-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2148,10 +2624,11 @@
       "route": "/admin/complaints/verify",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
-        "final_url": "http://localhost:3001/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-c05318be-adef-485e-b507-082f6bafc009",
+        "url": "http://127.0.0.1:3000/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+        "final_url": "http://127.0.0.1:3000/admin/complaints/verify?next=%2Fadmin%2Fcomplaints%2Fcmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
         "status": 200,
         "heading": "Complaint access verification",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2169,6 +2646,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2205,6 +2690,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2214,7 +2707,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/24-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/24-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -2224,10 +2717,11 @@
       "route": "/admin/hearings",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/hearings?month=2026-12",
-        "final_url": "http://localhost:3001/admin/hearings?month=2026-12",
+        "url": "http://127.0.0.1:3000/admin/hearings?month=2026-12",
+        "final_url": "http://127.0.0.1:3000/admin/hearings?month=2026-12",
         "status": 200,
         "heading": "Hearing Calendar",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2245,6 +2739,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2281,6 +2783,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2290,7 +2800,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/25-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/25-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2300,10 +2810,11 @@
       "route": "/admin/hearings",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/hearings?month=2026-12",
-        "final_url": "http://localhost:3001/admin/hearings?month=2026-12",
+        "url": "http://127.0.0.1:3000/admin/hearings?month=2026-12",
+        "final_url": "http://127.0.0.1:3000/admin/hearings?month=2026-12",
         "status": 200,
         "heading": "Hearing Calendar",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2321,6 +2832,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2357,6 +2876,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2366,7 +2893,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/25-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/25-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -2376,10 +2903,11 @@
       "route": "/admin/ordinances",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/ordinances",
-        "final_url": "http://localhost:3001/admin/ordinances",
+        "url": "http://127.0.0.1:3000/admin/ordinances",
+        "final_url": "http://127.0.0.1:3000/admin/ordinances",
         "status": 200,
         "heading": "Ordinances",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2397,6 +2925,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2433,6 +2969,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2442,7 +2986,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/26-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/26-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2452,10 +2996,11 @@
       "route": "/admin/barangays",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/barangays",
-        "final_url": "http://localhost:3001/admin/barangays",
+        "url": "http://127.0.0.1:3000/admin/barangays",
+        "final_url": "http://127.0.0.1:3000/admin/barangays",
         "status": 200,
         "heading": "Participating Barangays",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2473,6 +3018,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2509,6 +3062,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2518,7 +3079,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/27-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/27-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2528,10 +3089,11 @@
       "route": "/admin/categories",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/categories",
-        "final_url": "http://localhost:3001/admin/categories",
+        "url": "http://127.0.0.1:3000/admin/categories",
+        "final_url": "http://127.0.0.1:3000/admin/categories",
         "status": 200,
         "heading": "Complaint Categories",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2549,6 +3111,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2585,6 +3155,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2594,7 +3172,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/28-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/28-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2604,10 +3182,11 @@
       "route": "/admin/residents",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/residents",
-        "final_url": "http://localhost:3001/admin/residents",
+        "url": "http://127.0.0.1:3000/admin/residents",
+        "final_url": "http://127.0.0.1:3000/admin/residents",
         "status": 200,
         "heading": "Resident Records",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2625,6 +3204,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2661,6 +3248,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2670,7 +3265,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/29-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/29-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2680,10 +3275,11 @@
       "route": "/admin/users",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/users",
-        "final_url": "http://localhost:3001/admin/users",
+        "url": "http://127.0.0.1:3000/admin/users",
+        "final_url": "http://127.0.0.1:3000/admin/users",
         "status": 200,
         "heading": "User Management",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2701,6 +3297,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2737,6 +3341,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2746,7 +3358,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/30-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/30-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2756,10 +3368,11 @@
       "route": "/admin/permissions",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/permissions",
-        "final_url": "http://localhost:3001/admin/permissions",
+        "url": "http://127.0.0.1:3000/admin/permissions",
+        "final_url": "http://127.0.0.1:3000/admin/permissions",
         "status": 200,
         "heading": "Access Permissions",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2777,6 +3390,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2813,6 +3434,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2822,7 +3451,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/31-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/31-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2832,10 +3461,11 @@
       "route": "/admin/notifications",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/notifications",
-        "final_url": "http://localhost:3001/admin/notifications",
+        "url": "http://127.0.0.1:3000/admin/notifications",
+        "final_url": "http://127.0.0.1:3000/admin/notifications",
         "status": 200,
         "heading": "Notifications",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2853,6 +3483,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2889,6 +3527,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2898,7 +3544,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/32-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/32-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -2908,10 +3554,11 @@
       "route": "/admin/notifications",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/notifications",
-        "final_url": "http://localhost:3001/admin/notifications",
+        "url": "http://127.0.0.1:3000/admin/notifications",
+        "final_url": "http://127.0.0.1:3000/admin/notifications",
         "status": 200,
         "heading": "Notifications",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -2929,6 +3576,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -2965,6 +3620,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -2974,7 +3637,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/32-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/32-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -2984,10 +3647,11 @@
       "route": "/admin/analytics",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/analytics",
-        "final_url": "http://localhost:3001/admin/analytics",
+        "url": "http://127.0.0.1:3000/admin/analytics",
+        "final_url": "http://127.0.0.1:3000/admin/analytics",
         "status": 200,
         "heading": "Data analytics",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3005,6 +3669,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -3041,6 +3713,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -3050,7 +3730,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/33-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/33-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -3060,10 +3740,11 @@
       "route": "/admin/analytics",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/analytics",
-        "final_url": "http://localhost:3001/admin/analytics",
+        "url": "http://127.0.0.1:3000/admin/analytics",
+        "final_url": "http://127.0.0.1:3000/admin/analytics",
         "status": 200,
         "heading": "Data analytics",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3081,6 +3762,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -3117,6 +3806,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -3126,7 +3823,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/33-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/33-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -3136,10 +3833,11 @@
       "route": "/admin/reports",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/reports",
-        "final_url": "http://localhost:3001/admin/reports",
+        "url": "http://127.0.0.1:3000/admin/reports",
+        "final_url": "http://127.0.0.1:3000/admin/reports",
         "status": 200,
         "heading": "Reports",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3157,6 +3855,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -3193,6 +3899,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -3202,7 +3916,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/34-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/34-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -3212,10 +3926,11 @@
       "route": "/admin/reports",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/reports",
-        "final_url": "http://localhost:3001/admin/reports",
+        "url": "http://127.0.0.1:3000/admin/reports",
+        "final_url": "http://127.0.0.1:3000/admin/reports",
         "status": 200,
         "heading": "Reports",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3233,6 +3948,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -3269,6 +3992,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -3278,7 +4009,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/34-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/34-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -3288,10 +4019,11 @@
       "route": "/admin/audit",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/audit",
-        "final_url": "http://localhost:3001/admin/audit",
+        "url": "http://127.0.0.1:3000/admin/audit",
+        "final_url": "http://127.0.0.1:3000/admin/audit",
         "status": 200,
         "heading": "Audit Trail",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3309,6 +4041,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -3345,6 +4085,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -3354,7 +4102,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/35-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/35-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -3364,10 +4112,11 @@
       "route": "/admin/settings",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/admin/settings",
-        "final_url": "http://localhost:3001/admin/settings",
+        "url": "http://127.0.0.1:3000/admin/settings",
+        "final_url": "http://127.0.0.1:3000/admin/settings",
         "status": 200,
         "heading": "Account Settings",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3385,6 +4134,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -3421,6 +4178,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -3430,7 +4195,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/36-municipal-admin-desktop.png",
         "after_mobile": "evidence/after/36-municipal-admin-mobile.png",
         "functional_check": "pass"
@@ -3440,10 +4205,11 @@
       "route": "/admin/settings",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/admin/settings",
-        "final_url": "http://localhost:3001/admin/settings",
+        "url": "http://127.0.0.1:3000/admin/settings",
+        "final_url": "http://127.0.0.1:3000/admin/settings",
         "status": 200,
         "heading": "Account Settings",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3461,6 +4227,14 @@
             "viewport": 360,
             "document": 360,
             "body": 360,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
             "overflow": false,
             "overflow_check": "screen page width"
           },
@@ -3497,6 +4271,14 @@
             "overflow_check": "screen page width"
           },
           {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen page width"
+          },
+          {
             "width": 1920,
             "viewport": 1920,
             "document": 1920,
@@ -3506,7 +4288,7 @@
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "viewport body scroll width at all seven widths",
+        "responsive_check": "viewport body scroll width at all 9 widths",
         "after_desktop": "evidence/after/36-barangay-admin-desktop.png",
         "after_mobile": "evidence/after/36-barangay-admin-mobile.png",
         "functional_check": "pass"
@@ -3516,10 +4298,11 @@
       "route": "/print/complaint",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/print/complaint?id=cmp-c05318be-adef-485e-b507-082f6bafc009",
-        "final_url": "http://localhost:3001/print/complaint?id=cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "url": "http://127.0.0.1:3000/print/complaint?id=cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+        "final_url": "http://127.0.0.1:3000/print/complaint?id=cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
         "status": 200,
         "heading": "COMPLAINT ACKNOWLEDGMENT",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3530,7 +4313,7 @@
             "document": 320,
             "body": 320,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 360,
@@ -3538,7 +4321,15 @@
             "document": 360,
             "body": 360,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
+            "overflow": false,
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 430,
@@ -3546,7 +4337,7 @@
             "document": 430,
             "body": 430,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 768,
@@ -3554,7 +4345,7 @@
             "document": 768,
             "body": 768,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1024,
@@ -3562,7 +4353,7 @@
             "document": 1024,
             "body": 1024,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1280,
@@ -3570,7 +4361,15 @@
             "document": 1280,
             "body": 1280,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
+          },
+          {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1920,
@@ -3578,11 +4377,11 @@
             "document": 1920,
             "body": 1920,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "A4 print media and viewport body scroll width at all seven widths",
+        "responsive_check": "A4 print media and viewport body scroll width at all 9 widths",
         "pdf_path": "evidence/after/37-municipal-admin-a4.pdf",
         "pdf_pages": 2,
         "after_desktop": "evidence/after/37-municipal-admin-desktop.png",
@@ -3594,10 +4393,11 @@
       "route": "/print/complaint",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/print/complaint?id=cmp-c05318be-adef-485e-b507-082f6bafc009",
-        "final_url": "http://localhost:3001/print/complaint?id=cmp-c05318be-adef-485e-b507-082f6bafc009",
+        "url": "http://127.0.0.1:3000/print/complaint?id=cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
+        "final_url": "http://127.0.0.1:3000/print/complaint?id=cmp-17dbc67e-2982-4495-8749-0c1c325dfefa",
         "status": 200,
         "heading": "COMPLAINT ACKNOWLEDGMENT",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3608,7 +4408,7 @@
             "document": 320,
             "body": 320,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 360,
@@ -3616,7 +4416,15 @@
             "document": 360,
             "body": 360,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
+            "overflow": false,
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 430,
@@ -3624,7 +4432,7 @@
             "document": 430,
             "body": 430,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 768,
@@ -3632,7 +4440,7 @@
             "document": 768,
             "body": 768,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1024,
@@ -3640,7 +4448,7 @@
             "document": 1024,
             "body": 1024,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1280,
@@ -3648,7 +4456,15 @@
             "document": 1280,
             "body": 1280,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
+          },
+          {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1920,
@@ -3656,11 +4472,11 @@
             "document": 1920,
             "body": 1920,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "A4 print media and viewport body scroll width at all seven widths",
+        "responsive_check": "A4 print media and viewport body scroll width at all 9 widths",
         "pdf_path": "evidence/after/37-barangay-admin-a4.pdf",
         "pdf_pages": 2,
         "after_desktop": "evidence/after/37-barangay-admin-desktop.png",
@@ -3672,10 +4488,11 @@
       "route": "/print/report",
       "case": {
         "role": "municipal_admin",
-        "url": "http://localhost:3001/print/report?report=municipal-summary&from=2026-11-08&to=2026-12-09",
-        "final_url": "http://localhost:3001/print/report?report=municipal-summary&from=2026-11-08&to=2026-12-09",
+        "url": "http://127.0.0.1:3000/print/report?report=municipal-summary&from=2026-11-09&to=2026-12-10",
+        "final_url": "http://127.0.0.1:3000/print/report?report=municipal-summary&from=2026-11-09&to=2026-12-10",
         "status": 200,
         "heading": "MUNICIPAL COMPLAINT SUMMARY",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3686,7 +4503,7 @@
             "document": 320,
             "body": 320,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 360,
@@ -3694,7 +4511,15 @@
             "document": 360,
             "body": 360,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 393,
+            "body": 393,
+            "overflow": false,
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 430,
@@ -3702,7 +4527,7 @@
             "document": 430,
             "body": 430,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 768,
@@ -3710,7 +4535,7 @@
             "document": 768,
             "body": 768,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1024,
@@ -3718,7 +4543,7 @@
             "document": 1024,
             "body": 1024,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1280,
@@ -3726,7 +4551,15 @@
             "document": 1280,
             "body": 1280,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
+          },
+          {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1920,
@@ -3734,11 +4567,11 @@
             "document": 1920,
             "body": 1920,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "A4 print media and viewport body scroll width at all seven widths",
+        "responsive_check": "A4 print media and viewport body scroll width at all 9 widths",
         "pdf_path": "evidence/after/38-municipal-admin-a4.pdf",
         "pdf_pages": 2,
         "after_desktop": "evidence/after/38-municipal-admin-desktop.png",
@@ -3750,10 +4583,11 @@
       "route": "/print/report",
       "case": {
         "role": "barangay_admin",
-        "url": "http://localhost:3001/print/report?report=barangay-report&barangayId=brgy-poblacion&from=2026-11-08&to=2026-12-09",
-        "final_url": "http://localhost:3001/print/report?report=barangay-report&barangayId=brgy-poblacion&from=2026-11-08&to=2026-12-09",
+        "url": "http://127.0.0.1:3000/print/report?report=barangay-report&barangayId=brgy-poblacion&from=2026-11-09&to=2026-12-10",
+        "final_url": "http://127.0.0.1:3000/print/report?report=barangay-report&barangayId=brgy-poblacion&from=2026-11-09&to=2026-12-10",
         "status": 200,
         "heading": "BARANGAY COMPLAINT REPORT",
+        "h1_count": 1,
         "authorized_content": true,
         "redirect_to_sign_in": false,
         "page_errors": [],
@@ -3764,7 +4598,7 @@
             "document": 320,
             "body": 320,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 360,
@@ -3772,7 +4606,15 @@
             "document": 360,
             "body": 360,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
+          },
+          {
+            "width": 390,
+            "viewport": 390,
+            "document": 390,
+            "body": 390,
+            "overflow": false,
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 430,
@@ -3780,7 +4622,7 @@
             "document": 430,
             "body": 430,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 768,
@@ -3788,7 +4630,7 @@
             "document": 768,
             "body": 768,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1024,
@@ -3796,7 +4638,7 @@
             "document": 1024,
             "body": 1024,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1280,
@@ -3804,7 +4646,15 @@
             "document": 1280,
             "body": 1280,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
+          },
+          {
+            "width": 1440,
+            "viewport": 1440,
+            "document": 1440,
+            "body": 1440,
+            "overflow": false,
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           },
           {
             "width": 1920,
@@ -3812,11 +4662,11 @@
             "document": 1920,
             "body": 1920,
             "overflow": false,
-            "overflow_check": "A4 print layout; see PDF pagination"
+            "overflow_check": "screen fit is not applicable to fixed A4 print media; see PDF pagination"
           }
         ],
         "responsive_overflow": [],
-        "responsive_check": "A4 print media and viewport body scroll width at all seven widths",
+        "responsive_check": "A4 print media and viewport body scroll width at all 9 widths",
         "pdf_path": "evidence/after/38-barangay-admin-a4.pdf",
         "pdf_pages": 1,
         "after_desktop": "evidence/after/38-barangay-admin-desktop.png",

@@ -1,0 +1,81 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "checks": [
+    {
+      "name": "first-visit language dialog is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "continue is disabled before a choice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "radio label selection enables continue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "language selection is saved as a cookie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "homepage hero retains filing and tracking destinations",
+      "ok": true,
+      "detail": "[{\"text\":\"File a complaint\",\"href\":\"/sign-in\"},{\"text\":\"Track a complaint\",\"href\":\"/track\"}]"
+    },
+    {
+      "name": "tracking form follows hero and appears once",
+      "ok": true,
+      "detail": "{\"forms\":1,\"afterHero\":true}"
+    },
+    {
+      "name": "filing hero links sign-in and walk-in section",
+      "ok": true,
+      "detail": "[{\"text\":\"File a complaint\",\"href\":\"/sign-in\"},{\"text\":\"Walk-in assistance\",\"href\":\"#walk-in\"}]"
+    },
+    {
+      "name": "filing guidance retains anonymity and emergency warning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "walk-in action reaches its section",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ordinance action reaches directory",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ordinance search filters to matching records",
+      "ok": true,
+      "detail": "3 visible rows"
+    },
+    {
+      "name": "About action reaches role section",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "About privacy action targets the privacy notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy section links all resolve",
+      "ok": true,
+      "detail": "10 links"
+    },
+    {
+      "name": "privacy last-updated date and qualification remain visible",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failures": 0
+}

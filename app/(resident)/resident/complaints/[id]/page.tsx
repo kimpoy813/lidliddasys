@@ -84,7 +84,7 @@ export default async function ResidentComplaintDetailPage({
         </div>
         <div className="mt-2.5 flex items-center gap-2.5">
           <BrandGraphicIcon name="case-records" size={25} />
-          <h1 className="min-w-0 font-heading text-[20px] font-bold tracking-tight text-text-primary leading-snug">
+          <h1 className="min-w-0 font-heading text-[20px] font-bold tracking-tight text-navy-800 leading-snug">
             {complaint.title}
           </h1>
         </div>

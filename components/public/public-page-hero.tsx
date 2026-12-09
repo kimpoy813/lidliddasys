@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 import { BrandArtwork } from "@/components/brand/artwork";
-import { SealCrest } from "@/components/brand/seal";
+import { MunicipalSeal } from "@/components/brand/seal";
+import {
+  CivicHeroArtwork,
+  type CivicArtworkVariant,
+} from "@/components/public/civic-hero-artwork";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
-/** Shared public-page hero: homepage typography with the municipal brand pair. */
+/** Shared, task-specific hero for the five public pages below the homepage. */
 export function PublicPageHero({
   titleId,
   eyebrow,
@@ -11,6 +15,7 @@ export function PublicPageHero({
   description,
   actions,
   note,
+  artwork,
 }: {
   titleId: string;
   eyebrow: string;
@@ -18,11 +23,12 @@ export function PublicPageHero({
   description: string;
   actions?: ReactNode;
   note?: ReactNode;
+  artwork: CivicArtworkVariant;
 }) {
   return (
     <section
       aria-labelledby={titleId}
-      className="civic-ledger-hero border-b border-border-tint bg-tint-50"
+      className="civic-ledger-hero civic-ledger-hero--secondary border-b border-border-tint bg-tint-50"
     >
       <div className="civic-ledger-hero__inner">
         <div className="civic-ledger-hero__copy">
@@ -38,24 +44,44 @@ export function PublicPageHero({
           </p>
           {actions && <div className="civic-ledger-hero__actions">{actions}</div>}
           {note && <div className="civic-ledger-hero__note">{note}</div>}
-        </div>
-        <div className="public-page-hero__art">
-          <div className="public-page-hero__composition">
-            <div className="public-page-hero__brand">
+          {artwork === "about" && (
+            <div className="public-page-hero__mobile-institution">
               <BrandArtwork
                 variant="horizontal"
                 alt="BaraAction — Community Complaint Management"
                 priority
-                className="public-page-hero__logo"
+                className="public-page-hero__mobile-logo"
               />
+              <div className="public-page-hero__mobile-seal">
+                <MunicipalSeal size={56} priority className="h-14 w-14" />
+                <span className="public-page-hero__seal-label">
+                  <LocalizedText>Official Municipal Seal</LocalizedText>
+                </span>
+              </div>
             </div>
-            <div className="public-page-hero__seal">
-              <SealCrest size={88} />
-              <span className="public-page-hero__seal-label">
-                <LocalizedText>Official Municipal Seal</LocalizedText>
-              </span>
+          )}
+        </div>
+        <div
+          className="public-page-hero__scene"
+          aria-hidden={artwork !== "about"}
+        >
+          <CivicHeroArtwork variant={artwork} />
+          {artwork === "about" && (
+            <div className="public-page-hero__institution">
+              <BrandArtwork
+                variant="horizontal"
+                alt="BaraAction — Community Complaint Management"
+                priority
+                className="w-full max-w-[180px]"
+              />
+              <div className="flex flex-col items-center gap-1.5">
+                <MunicipalSeal size={88} priority className="h-[88px] w-[88px]" />
+                <span className="public-page-hero__seal-label">
+                  <LocalizedText>Official Municipal Seal</LocalizedText>
+                </span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

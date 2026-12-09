@@ -212,7 +212,7 @@ export function OrdinanceDirectory({
           </div>
 
           <div className="mt-2 overflow-hidden rounded-lg border border-border bg-surface">
-            <div className="overflow-x-auto">
+            <div className="min-w-0 overflow-x-auto [contain:layout]">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-border bg-[var(--gray-50)]">

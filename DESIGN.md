@@ -24,6 +24,23 @@ fabricated municipal imagery. Role descriptions and metadata use ruled rows;
 use a contained surface only when it groups a distinct task or comparison. Data
 that invites comparison belongs in a table.
 
+The five secondary public pages use the shared `PublicPageHero` with a distinct,
+static civic illustration for filing, tracking, ordinances, About, and privacy.
+The homepage composition and `public/images/complaint-ledger.svg` remain the
+reference and are unchanged. The secondary band keeps the home alignment,
+Public Sans hierarchy, gold rule, navy heading, supporting copy, and real
+page-specific actions; the tracking form follows its hero directly rather than
+adding a duplicate call to action. Artwork is hidden below tablet width except
+for About's separate, original BaraAction wordmark and municipal seal, which
+remain visible and unaltered on phones. No illustration is a claim about
+security or municipal facilities.
+
+Auth headings stay above their forms with a small gold rule; they do not gain a
+public-size hero. Resident and admin workspaces keep compact, task-oriented
+headers (28–32px) in municipal navy, thin dividers, and existing service icons.
+Complaint details and forms remain working records rather than promotional
+banners, and the two formal print layouts are unchanged.
+
 Use the BaraAction product mark in app chrome. Keep it separate from the
 Municipality of Lidlidda seal, which identifies the institution on the about
 page and authorized formal documents; the seal is not a software logo. Do not

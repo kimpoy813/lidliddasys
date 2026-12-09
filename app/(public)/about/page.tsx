@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import {
   PageBody,
@@ -46,8 +48,27 @@ export default function AboutPage() {
       <PublicPageHero
         titleId="about-heading"
         eyebrow="The system"
+        artwork="about"
         title="About BaraAction"
         description="BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern."
+        actions={
+          <>
+            <Link
+              href="#roles"
+              className="civic-ledger-hero__action civic-ledger-hero__action--primary"
+            >
+              <LocalizedText>Who can do what</LocalizedText>
+              <ArrowDown size={15} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/privacy"
+              className="civic-ledger-hero__action civic-ledger-hero__action--secondary"
+            >
+              <LocalizedText>Privacy notice</LocalizedText>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </>
+        }
       />
 
       <PageBody>

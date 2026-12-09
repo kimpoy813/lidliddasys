@@ -17,6 +17,7 @@
  * screenshots are written under evidence/<stage>/ at 1440x900 and 390x844.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 import process from "node:process";
@@ -25,6 +26,7 @@ import { fileURLToPath } from "node:url";
 process.env.AWS_EXECUTION_ENV ??= "AWS_Lambda_nodejs22.x";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
+const currentBranch = execFileSync("git", ["branch", "--show-current"], { cwd: root, encoding: "utf8" }).trim();
 const stage = process.env.ROUTE_EVIDENCE_STAGE;
 const baseUrl = (process.env.ROUTE_EVIDENCE_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const setupToken = process.env.SETUP_TOKEN;
@@ -318,9 +320,10 @@ async function captureCase(entry, role, context, fixtures) {
   }
   const body = await page.locator("body").innerText();
   const finalUrl = page.url();
+  const h1Count = await page.locator("h1").count();
   const heading = await page.locator("h1").first().innerText().catch(() => "");
   const signInRedirect = entry.route !== "/sign-in" && new URL(finalUrl).pathname === "/sign-in";
-  const authorizedContent = !signInRedirect && matchesExpected(entry.route, body, heading, role, finalUrl);
+  const authorizedContent = !signInRedirect && h1Count === 1 && matchesExpected(entry.route, body, heading, role, finalUrl);
   const caseSlug = role.replaceAll("_", "-");
   const desktopPath = `evidence/${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-desktop.png`;
   const mobilePath = `evidence/${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-mobile.png`;
@@ -331,7 +334,7 @@ async function captureCase(entry, role, context, fixtures) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: path.join(here, mobilePath), animations: "disabled", caret: "hide" });
 
-  const responsiveWidths = [320, 360, 430, 768, 1024, 1280, 1920];
+  const responsiveWidths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
   const responsive = [];
   for (const width of responsiveWidths) {
     await page.setViewportSize({ width, height: 900 });
@@ -346,8 +349,8 @@ async function captureCase(entry, role, context, fixtures) {
     responsive.push({
       width,
       ...dimensions,
-      overflow: dimensions.body > width + 1,
-      overflow_check: isPrint ? "A4 print layout; see PDF pagination" : "screen page width",
+      overflow: !isPrint && dimensions.body > width + 1,
+      overflow_check: isPrint ? "screen fit is not applicable to fixed A4 print media; see PDF pagination" : "screen page width",
     });
   }
   let pdfPath;
@@ -368,12 +371,13 @@ async function captureCase(entry, role, context, fixtures) {
     final_url: finalUrl,
     status: response?.status() ?? null,
     heading,
+    h1_count: h1Count,
     authorized_content: authorizedContent,
     redirect_to_sign_in: signInRedirect,
     page_errors: pageErrorsForRoute.map((error) => error.message),
     responsive,
     responsive_overflow: responsiveOverflow,
-    responsive_check: isPrint ? "A4 print media and viewport body scroll width at all seven widths" : "viewport body scroll width at all seven widths",
+    responsive_check: isPrint ? `A4 print media and viewport body scroll width at all ${responsiveWidths.length} widths` : `viewport body scroll width at all ${responsiveWidths.length} widths`,
     pdf_path: pdfPath,
     pdf_pages: pdfPages,
     before_desktop: stage === "before" ? desktopPath : undefined,
@@ -524,7 +528,7 @@ try {
 
   const output = {
     stage,
-    source: stage === "before" ? "1d100b0b310c8917e279a61faf2b9c6e7711d185" : "working tree on arena/513329de-lidliddasys",
+    source: stage === "before" ? "1d100b0b310c8917e279a61faf2b9c6e7711d185" : `working tree on ${currentBranch}`,
     base_url: baseUrl,
     fixtures: fixtureResult,
     role_cases: routeResults,

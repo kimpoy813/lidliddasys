@@ -44,7 +44,8 @@ export function AuthShell({
           </Link>
 
           <header className="mb-6 border-b border-border-tint pb-5">
-            <h1 className="font-heading text-[28px] font-semibold leading-[1.18] tracking-[-0.028em] text-text-primary sm:text-[32px]">
+            <span className="gold-rule mb-3" aria-hidden="true" />
+            <h1 className="font-heading text-[28px] font-semibold leading-[1.18] tracking-[-0.028em] text-navy-800 sm:text-[32px]">
               {localizedTitle}
             </h1>
             {subtitle && (

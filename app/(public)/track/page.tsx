@@ -21,6 +21,7 @@ export default function TrackPage() {
       <PublicPageHero
         titleId="track-heading"
         eyebrow="Monitoring"
+        artwork="track"
         title="Track a complaint"
         description="Enter a current or supported older tracking number. A summary appears only when public tracking is enabled for that record; anyone with its number can see the summary, so keep it private."
       />

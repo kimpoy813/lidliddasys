@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowDown } from "lucide-react";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import { PageBody, SectionHead, ArrowLink } from "@/components/ui/page";
 import { OrdinanceDirectory } from "@/components/public/ordinance-directory";
@@ -49,12 +51,22 @@ export default async function OrdinancesPage() {
       <PublicPageHero
         titleId="ordinances-heading"
         eyebrow="Reference"
+        artwork="ordinances"
         title="Ordinances and penalties"
         description="What applies in each barangay, and what a violation carries."
+        actions={
+          <Link
+            href="#ordinance-directory"
+            className="civic-ledger-hero__action civic-ledger-hero__action--primary"
+          >
+            <LocalizedText>Browse the directory</LocalizedText>
+            <ArrowDown size={15} aria-hidden="true" />
+          </Link>
+        }
       />
 
       <PageBody>
-        <div className="mt-10">
+        <section id="ordinance-directory" className="scroll-mt-28">
           <SectionHead
             eyebrow="Directory"
             title="What applies in your barangay"
@@ -63,7 +75,7 @@ export default async function OrdinancesPage() {
           <div className="mt-6">
             <OrdinanceDirectory ordinances={published} barangays={barangays} />
           </div>
-        </div>
+        </section>
 
         {/*
           The two facts that make the rest of the page readable: a barangay

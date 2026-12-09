@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, AlertCircle, Clock, MapPin, ArrowRight } from "lucide-react";
+import { Check, AlertCircle, Clock, MapPin, ArrowRight, ArrowDown } from "lucide-react";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import { PageBody, Panel, SectionHead, ArrowLink, Marker } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
@@ -61,17 +61,27 @@ export default async function HowToFilePage() {
       <PublicPageHero
         titleId="how-to-file-heading"
         eyebrow="Procedure"
+        artwork="filing"
         title="How to file a complaint"
         description="Online and walk-in complaints use the same case workflow. Each record receives its own tracking number."
         actions={
-          <Link
-            href="/sign-in"
-            className="civic-ledger-hero__action civic-ledger-hero__action--primary"
-          >
-            <BrandGraphicIcon name="file-complaint" size={19} />
-            <LocalizedText>File a complaint</LocalizedText>
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+          <>
+            <Link
+              href="/sign-in"
+              className="civic-ledger-hero__action civic-ledger-hero__action--primary"
+            >
+              <BrandGraphicIcon name="file-complaint" size={19} />
+              <LocalizedText>File a complaint</LocalizedText>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link
+              href="#walk-in"
+              className="civic-ledger-hero__action civic-ledger-hero__action--secondary"
+            >
+              <LocalizedText>Walk-in assistance</LocalizedText>
+              <ArrowDown size={15} aria-hidden="true" />
+            </Link>
+          </>
         }
       />
 

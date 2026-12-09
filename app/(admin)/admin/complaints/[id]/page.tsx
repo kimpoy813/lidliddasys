@@ -190,7 +190,7 @@ export default async function ComplaintDetailsPage({
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <BrandGraphicIcon name="case-records" size={25} />
-              <h1 className="min-w-0 font-heading text-[20px] font-bold leading-snug tracking-tight text-text-primary">
+              <h1 className="min-w-0 font-heading text-[20px] font-bold leading-snug tracking-tight text-navy-800">
                 {complaint.title}
               </h1>
             </div>

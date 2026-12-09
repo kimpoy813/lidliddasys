@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import { PageBody } from "@/components/ui/page";
 import { LocalizedText } from "@/components/i18n/language-provider";
@@ -45,8 +47,27 @@ export default function PrivacyPage() {
       <PublicPageHero
         titleId="privacy-heading"
         eyebrow="Privacy"
+        artwork="privacy"
         title="Privacy notice"
         description="What BaraAction currently records and shows about complaints, and where to ask the Municipal Office about its privacy practices."
+        actions={
+          <>
+            <Link
+              href="#1-information-in-complaint-records"
+              className="civic-ledger-hero__action civic-ledger-hero__action--primary"
+            >
+              <LocalizedText>Read the notice</LocalizedText>
+              <ArrowDown size={15} aria-hidden="true" />
+            </Link>
+            <Link
+              href="#7-contact"
+              className="civic-ledger-hero__action civic-ledger-hero__action--secondary"
+            >
+              <LocalizedText>Contact the Municipal Office</LocalizedText>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </>
+        }
         note={<LocalizedText>Last updated December 2026</LocalizedText>}
       />
 

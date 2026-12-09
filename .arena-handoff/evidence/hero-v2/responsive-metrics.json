@@ -1,0 +1,431 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "viewportScreenshots": {
+    "desktop": "1440x900",
+    "mobile": "390x844"
+  },
+  "widths": [
+    1440,
+    1024,
+    768,
+    390,
+    320
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "pageErrors": [],
+      "measurements": [
+        {
+          "document": 1440,
+          "body": 1440,
+          "h1Count": 1,
+          "h1Text": "File and follow community complaints",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1440
+        },
+        {
+          "document": 1024,
+          "body": 1024,
+          "h1Count": 1,
+          "h1Text": "File and follow community complaints",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1024
+        },
+        {
+          "document": 768,
+          "body": 768,
+          "h1Count": 1,
+          "h1Text": "File and follow community complaints",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 768
+        },
+        {
+          "document": 390,
+          "body": 390,
+          "h1Count": 1,
+          "h1Text": "File and follow community complaints",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 390
+        },
+        {
+          "document": 320,
+          "body": 320,
+          "h1Count": 1,
+          "h1Text": "File and follow community complaints",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 320
+        }
+      ],
+      "extra": {}
+    },
+    {
+      "route": "/track",
+      "status": 200,
+      "pageErrors": [],
+      "measurements": [
+        {
+          "document": 1440,
+          "body": 1440,
+          "h1Count": 1,
+          "h1Text": "Track a complaint",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1440
+        },
+        {
+          "document": 1024,
+          "body": 1024,
+          "h1Count": 1,
+          "h1Text": "Track a complaint",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1024
+        },
+        {
+          "document": 768,
+          "body": 768,
+          "h1Count": 1,
+          "h1Text": "Track a complaint",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 768
+        },
+        {
+          "document": 390,
+          "body": 390,
+          "h1Count": 1,
+          "h1Text": "Track a complaint",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 390
+        },
+        {
+          "document": 320,
+          "body": 320,
+          "h1Count": 1,
+          "h1Text": "Track a complaint",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 320
+        }
+      ],
+      "extra": {
+        "formCount": 1,
+        "trackingFormAfterHero": true
+      }
+    },
+    {
+      "route": "/ordinances",
+      "status": 200,
+      "pageErrors": [],
+      "measurements": [
+        {
+          "document": 1440,
+          "body": 1440,
+          "h1Count": 1,
+          "h1Text": "Ordinances and penalties",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1440
+        },
+        {
+          "document": 1024,
+          "body": 1024,
+          "h1Count": 1,
+          "h1Text": "Ordinances and penalties",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1024
+        },
+        {
+          "document": 768,
+          "body": 768,
+          "h1Count": 1,
+          "h1Text": "Ordinances and penalties",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 768
+        },
+        {
+          "document": 390,
+          "body": 390,
+          "h1Count": 1,
+          "h1Text": "Ordinances and penalties",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 390
+        },
+        {
+          "document": 320,
+          "body": 320,
+          "h1Count": 1,
+          "h1Text": "Ordinances and penalties",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 320
+        }
+      ],
+      "extra": {}
+    },
+    {
+      "route": "/how-to-file",
+      "status": 200,
+      "pageErrors": [],
+      "measurements": [
+        {
+          "document": 1440,
+          "body": 1440,
+          "h1Count": 1,
+          "h1Text": "How to file a complaint",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1440
+        },
+        {
+          "document": 1024,
+          "body": 1024,
+          "h1Count": 1,
+          "h1Text": "How to file a complaint",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1024
+        },
+        {
+          "document": 768,
+          "body": 768,
+          "h1Count": 1,
+          "h1Text": "How to file a complaint",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 768
+        },
+        {
+          "document": 390,
+          "body": 390,
+          "h1Count": 1,
+          "h1Text": "How to file a complaint",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 390
+        },
+        {
+          "document": 320,
+          "body": 320,
+          "h1Count": 1,
+          "h1Text": "How to file a complaint",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 320
+        }
+      ],
+      "extra": {}
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "pageErrors": [],
+      "measurements": [
+        {
+          "document": 1440,
+          "body": 1440,
+          "h1Count": 1,
+          "h1Text": "About BaraAction",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1440
+        },
+        {
+          "document": 1024,
+          "body": 1024,
+          "h1Count": 1,
+          "h1Text": "About BaraAction",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1024
+        },
+        {
+          "document": 768,
+          "body": 768,
+          "h1Count": 1,
+          "h1Text": "About BaraAction",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 768
+        },
+        {
+          "document": 390,
+          "body": 390,
+          "h1Count": 1,
+          "h1Text": "About BaraAction",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": true,
+          "noOverflow": true,
+          "ok": true,
+          "width": 390
+        },
+        {
+          "document": 320,
+          "body": 320,
+          "h1Count": 1,
+          "h1Text": "About BaraAction",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": true,
+          "noOverflow": true,
+          "ok": true,
+          "width": 320
+        }
+      ],
+      "extra": {
+        "mobileBrandingSeparate": true,
+        "mobileBrandingVisible": true
+      }
+    },
+    {
+      "route": "/privacy",
+      "status": 200,
+      "pageErrors": [],
+      "measurements": [
+        {
+          "document": 1440,
+          "body": 1440,
+          "h1Count": 1,
+          "h1Text": "Privacy notice",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1440
+        },
+        {
+          "document": 1024,
+          "body": 1024,
+          "h1Count": 1,
+          "h1Text": "Privacy notice",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 1024
+        },
+        {
+          "document": 768,
+          "body": 768,
+          "h1Count": 1,
+          "h1Text": "Privacy notice",
+          "brokenImages": [],
+          "sceneVisible": true,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 768
+        },
+        {
+          "document": 390,
+          "body": 390,
+          "h1Count": 1,
+          "h1Text": "Privacy notice",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 390
+        },
+        {
+          "document": 320,
+          "body": 320,
+          "h1Count": 1,
+          "h1Text": "Privacy notice",
+          "brokenImages": [],
+          "sceneVisible": false,
+          "mobileInstitutionVisible": false,
+          "noOverflow": true,
+          "ok": true,
+          "width": 320
+        }
+      ],
+      "extra": {}
+    }
+  ],
+  "environment": "Isolated production build with a local PGlite test database; no production data."
+}

@@ -109,7 +109,7 @@ export function PageHeader({
           {icon && <span className="shrink-0">{icon}</span>}
           <div className="min-w-0">
             {eyebrow && <p className="section-mark mb-2"><LocalizedText>{eyebrow}</LocalizedText></p>}
-            <h1 className={`${eyebrow ? "mt-2" : ""} font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.028em] text-text-primary sm:text-[32px]`}>
+            <h1 className={`${eyebrow ? "mt-2" : ""} font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.028em] text-navy-800 sm:text-[32px]`}>
               <LocalizedText>{title}</LocalizedText>
             </h1>
             {description && (

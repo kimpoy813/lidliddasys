@@ -3,7 +3,6 @@ import { SealCrest } from "@/components/brand/seal";
 import { BrandArtwork } from "@/components/brand/artwork";
 import {
   PageBody,
-  PageShell,
   SectionHead,
   ArrowLink,
   FactStrip,
@@ -45,26 +44,42 @@ const principles = [
 export default function AboutPage() {
   return (
     <>
-      <section className="border-b border-border-tint bg-tint-50">
-        <PageShell>
-          <header className="grid gap-6 py-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:py-10">
-            <div className="max-w-3xl">
-              <p className="section-mark"><LocalizedText>The system</LocalizedText></p>
-              <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[40px]">
-                <LocalizedText>About BaraAction</LocalizedText>
-              </h1>
-              <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
-                <LocalizedText>BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern.</LocalizedText>
-              </p>
+      <section
+        aria-labelledby="about-heading"
+        className="civic-ledger-hero border-b border-border-tint bg-tint-50"
+      >
+        <div className="civic-ledger-hero__inner">
+          <div className="civic-ledger-hero__copy">
+            <span className="gold-rule" aria-hidden="true" />
+            <p className="civic-ledger-hero__context">
+              <LocalizedText>The system</LocalizedText>
+            </p>
+            <h1 id="about-heading" className="civic-ledger-hero__title">
+              <LocalizedText>About BaraAction</LocalizedText>
+            </h1>
+            <p className="civic-ledger-hero__description">
+              <LocalizedText>BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern.</LocalizedText>
+            </p>
+          </div>
+          <div className="about-page-hero__art">
+            <div className="about-page-hero__composition">
+              <div className="about-page-hero__brand">
+                <BrandArtwork
+                  variant="horizontal"
+                  alt="BaraAction — Community Complaint Management"
+                  priority
+                  className="about-page-hero__logo"
+                />
+              </div>
+              <div className="about-page-hero__seal">
+                <SealCrest size={88} />
+                <span className="about-page-hero__seal-label">
+                  <LocalizedText>Official Municipal Seal</LocalizedText>
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-3 border-y border-border-tint py-3 sm:border-y-0 sm:border-l sm:py-0 sm:pl-5">
-              <SealCrest size={70} />
-              <span className="max-w-[130px] text-[11px] font-medium leading-snug text-text-muted">
-                <LocalizedText>Official Municipal Seal</LocalizedText>
-              </span>
-            </div>
-          </header>
-        </PageShell>
+          </div>
+        </div>
       </section>
 
       <PageBody>
@@ -102,14 +117,7 @@ export default function AboutPage() {
           </div>
 
           <aside>
-            <div className="border-y border-border-tint py-4">
-              <BrandArtwork
-                variant="horizontal"
-                alt="BaraAction — Community Complaint Management"
-                className="w-[220px] max-w-full"
-              />
-            </div>
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="border-t border-border pt-4">
               <RecordsShieldIllustration className="mx-auto w-full max-w-[190px]" />
               <h2 className="mt-4 text-[14px] font-semibold text-text-primary">
                 <LocalizedText>Personal information and tracking

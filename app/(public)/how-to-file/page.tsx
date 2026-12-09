@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, AlertCircle, Clock, MapPin, ArrowRight } from "lucide-react";
-import { PageBody, PageShell, Panel, SectionHead, ArrowLink, Marker } from "@/components/ui/page";
+import { PublicPageHero } from "@/components/public/public-page-hero";
+import { PageBody, Panel, SectionHead, ArrowLink, Marker } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { LocalizedText } from "@/components/i18n/language-provider";
@@ -57,29 +58,22 @@ export default async function HowToFilePage() {
 
   return (
     <>
-      <section className="border-b border-border-tint bg-tint-50">
-        <PageShell>
-          <header className="flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:py-10">
-            <div className="max-w-3xl">
-              <p className="section-mark"><LocalizedText>Procedure</LocalizedText></p>
-              <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[40px]">
-                <LocalizedText>How to file a complaint</LocalizedText>
-              </h1>
-              <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
-                <LocalizedText>Online and walk-in complaints use the same case workflow. Each record receives its own tracking number.</LocalizedText>
-              </p>
-            </div>
-            <Link
-              href="/sign-in"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-primary-hover"
-            >
-              <BrandGraphicIcon name="file-complaint" size={19} />
-              <LocalizedText>File a complaint</LocalizedText>
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </header>
-        </PageShell>
-      </section>
+      <PublicPageHero
+        titleId="how-to-file-heading"
+        eyebrow="Procedure"
+        title="How to file a complaint"
+        description="Online and walk-in complaints use the same case workflow. Each record receives its own tracking number."
+        actions={
+          <Link
+            href="/sign-in"
+            className="civic-ledger-hero__action civic-ledger-hero__action--primary"
+          >
+            <BrandGraphicIcon name="file-complaint" size={19} />
+            <LocalizedText>File a complaint</LocalizedText>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        }
+      />
 
       <PageBody>
         <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10">

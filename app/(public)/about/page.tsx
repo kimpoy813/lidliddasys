@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { SealCrest } from "@/components/brand/seal";
-import { BrandArtwork } from "@/components/brand/artwork";
+import { PublicPageHero } from "@/components/public/public-page-hero";
 import {
   PageBody,
-  PageShell,
   SectionHead,
   ArrowLink,
   FactStrip,
@@ -45,27 +43,12 @@ const principles = [
 export default function AboutPage() {
   return (
     <>
-      <section className="border-b border-border-tint bg-tint-50">
-        <PageShell>
-          <header className="grid gap-6 py-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:py-10">
-            <div className="max-w-3xl">
-              <p className="section-mark"><LocalizedText>The system</LocalizedText></p>
-              <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[40px]">
-                <LocalizedText>About BaraAction</LocalizedText>
-              </h1>
-              <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
-                <LocalizedText>BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern.</LocalizedText>
-              </p>
-            </div>
-            <div className="flex items-center gap-3 border-y border-border-tint py-3 sm:border-y-0 sm:border-l sm:py-0 sm:pl-5">
-              <SealCrest size={70} />
-              <span className="max-w-[130px] text-[11px] font-medium leading-snug text-text-muted">
-                <LocalizedText>Official Municipal Seal</LocalizedText>
-              </span>
-            </div>
-          </header>
-        </PageShell>
-      </section>
+      <PublicPageHero
+        titleId="about-heading"
+        eyebrow="The system"
+        title="About BaraAction"
+        description="BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern."
+      />
 
       <PageBody>
         <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:gap-14">
@@ -102,14 +85,7 @@ export default function AboutPage() {
           </div>
 
           <aside>
-            <div className="border-y border-border-tint py-4">
-              <BrandArtwork
-                variant="horizontal"
-                alt="BaraAction — Community Complaint Management"
-                className="w-[220px] max-w-full"
-              />
-            </div>
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="border-t border-border pt-4">
               <RecordsShieldIllustration className="mx-auto w-full max-w-[190px]" />
               <h2 className="mt-4 text-[14px] font-semibold text-text-primary">
                 <LocalizedText>Personal information and tracking

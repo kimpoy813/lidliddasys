@@ -19,7 +19,7 @@ import type { TrackedComplaint } from "@/app/api/track/route";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
-import { PageBody, PageShell, Panel, ArrowLink } from "@/components/ui/page";
+import { PageBody, Panel, ArrowLink } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -128,20 +128,6 @@ export function TrackClientView() {
 
   return (
     <>
-      <section className="border-b border-border-tint bg-tint-50">
-        <PageShell>
-          <header className="max-w-3xl py-8 sm:py-10">
-            <p className="section-mark"><LocalizedText>Monitoring</LocalizedText></p>
-            <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[40px]">
-              <LocalizedText>Track a complaint</LocalizedText>
-            </h1>
-            <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
-              <LocalizedText>Enter a current or supported older tracking number. A summary appears only when public tracking is enabled for that record; anyone with its number can see the summary, so keep it private.</LocalizedText>
-            </p>
-          </header>
-        </PageShell>
-      </section>
-
       <PageBody>
         <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
           <div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PageShell, PageBody } from "@/components/ui/page";
+import { PublicPageHero } from "@/components/public/public-page-hero";
+import { PageBody } from "@/components/ui/page";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -41,20 +42,13 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <>
-      <section className="border-b border-border-tint bg-tint-50">
-        <PageShell>
-          <header className="py-8 sm:py-10">
-            <p className="section-mark"><LocalizedText>Privacy</LocalizedText></p>
-            <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[40px]">
-              <LocalizedText>Privacy notice</LocalizedText>
-            </h1>
-            <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
-              <LocalizedText>What BaraAction currently records and shows about complaints, and where to ask the Municipal Office about its privacy practices.</LocalizedText>
-            </p>
-            <p className="mt-3 text-[12px] text-text-muted"><LocalizedText>Last updated December 2026</LocalizedText></p>
-          </header>
-        </PageShell>
-      </section>
+      <PublicPageHero
+        titleId="privacy-heading"
+        eyebrow="Privacy"
+        title="Privacy notice"
+        description="What BaraAction currently records and shows about complaints, and where to ask the Municipal Office about its privacy practices."
+        note={<LocalizedText>Last updated December 2026</LocalizedText>}
+      />
 
       <PageBody>
         <div className="grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-14">

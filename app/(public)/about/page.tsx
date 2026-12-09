@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { SealCrest } from "@/components/brand/seal";
-import { BrandArtwork } from "@/components/brand/artwork";
+import { PublicPageHero } from "@/components/public/public-page-hero";
 import {
   PageBody,
   SectionHead,
@@ -44,43 +43,12 @@ const principles = [
 export default function AboutPage() {
   return (
     <>
-      <section
-        aria-labelledby="about-heading"
-        className="civic-ledger-hero border-b border-border-tint bg-tint-50"
-      >
-        <div className="civic-ledger-hero__inner">
-          <div className="civic-ledger-hero__copy">
-            <span className="gold-rule" aria-hidden="true" />
-            <p className="civic-ledger-hero__context">
-              <LocalizedText>The system</LocalizedText>
-            </p>
-            <h1 id="about-heading" className="civic-ledger-hero__title">
-              <LocalizedText>About BaraAction</LocalizedText>
-            </h1>
-            <p className="civic-ledger-hero__description">
-              <LocalizedText>BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern.</LocalizedText>
-            </p>
-          </div>
-          <div className="about-page-hero__art">
-            <div className="about-page-hero__composition">
-              <div className="about-page-hero__brand">
-                <BrandArtwork
-                  variant="horizontal"
-                  alt="BaraAction — Community Complaint Management"
-                  priority
-                  className="about-page-hero__logo"
-                />
-              </div>
-              <div className="about-page-hero__seal">
-                <SealCrest size={88} />
-                <span className="about-page-hero__seal-label">
-                  <LocalizedText>Official Municipal Seal</LocalizedText>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PublicPageHero
+        titleId="about-heading"
+        eyebrow="The system"
+        title="About BaraAction"
+        description="BaraAction records online and walk-in community complaints for the Municipality of Lidlidda, Ilocos Sur. Status and timing depend on the office handling each concern."
+      />
 
       <PageBody>
         <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:gap-14">

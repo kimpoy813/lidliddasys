@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PageBody, PageShell, SectionHead, ArrowLink } from "@/components/ui/page";
+import { PublicPageHero } from "@/components/public/public-page-hero";
+import { PageBody, SectionHead, ArrowLink } from "@/components/ui/page";
 import { OrdinanceDirectory } from "@/components/public/ordinance-directory";
 import { OrdinanceReferenceNote } from "@/components/ordinance/ordinance-reference-note";
 import { OrdinanceStatusBadge } from "@/components/ordinance/ordinance-card";
@@ -45,19 +46,12 @@ export default async function OrdinancesPage() {
 
   return (
     <>
-      <section className="border-b border-border-tint bg-tint-50">
-        <PageShell>
-          <header className="max-w-3xl py-8 sm:py-10">
-            <p className="section-mark"><LocalizedText>Reference</LocalizedText></p>
-            <h1 className="mt-2 text-[32px] font-semibold leading-[1.12] tracking-[-0.028em] text-text-primary sm:text-[40px]">
-              <LocalizedText>Ordinances and penalties</LocalizedText>
-            </h1>
-            <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
-              <LocalizedText>What applies in each barangay, and what a violation carries.</LocalizedText>
-            </p>
-          </header>
-        </PageShell>
-      </section>
+      <PublicPageHero
+        titleId="ordinances-heading"
+        eyebrow="Reference"
+        title="Ordinances and penalties"
+        description="What applies in each barangay, and what a violation carries."
+      />
 
       <PageBody>
         <div className="mt-10">

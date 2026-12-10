@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button } from "./button";
+import { Button, type ButtonSize } from "./button";
+
+type ActionButtonVariant = "primary" | "secondary" | "destructive" | "ghost" | "outline-danger";
 
 interface ActionButtonProps {
   children: ReactNode;
-  variant?: "primary" | "secondary" | "destructive" | "ghost" | "outline-danger";
-  size?: "sm" | "md" | "lg";
+  variant?: ActionButtonVariant;
+  size?: ButtonSize;
   className?: string;
   /** Message shown after the action is confirmed. */
   confirmation: string;

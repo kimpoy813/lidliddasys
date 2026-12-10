@@ -39,7 +39,8 @@ Auth headings stay above their forms with a small gold rule; they do not gain a
 public-size hero. Resident and admin workspaces keep compact, task-oriented
 headers (28–32px) in municipal navy, thin dividers, and existing service icons.
 Complaint details and forms remain working records rather than promotional
-banners, and the two formal print layouts are unchanged.
+banners. The formal acknowledgment and report keep their record-first A4
+structure; their navy and gold accents follow the shared brand tokens.
 
 Use the BaraAction product mark in app chrome. Keep it separate from the
 Municipality of Lidlidda seal, which identifies the institution on the about
@@ -61,6 +62,10 @@ for content that needs grouping, not for another layer of chrome.
   not generic product benefits.
 - Controls and links have a visible keyboard focus treatment. Interactive
   targets should be at least 44px high where the layout permits.
+- Public hero actions remain 48px high. When a hero link uses the shared
+  `ButtonLink`, preserve the approved anchor appearance: no generic 1px pressed
+  translation or shadow on `.civic-ledger-hero__action`; keep the existing hover
+  colors, dimensions and spacing.
 - Empty states explain why the area is empty and offer one relevant next step.
   A filter with no matches is neutral, explains the result, and offers one
   action to clear it; it is not presented as an error.
@@ -70,7 +75,10 @@ for content that needs grouping, not for another layer of chrome.
   month grid as a secondary view. Do not imply calendar synchronization or
   reminders.
 - Printed records use A4 layout, repeating table headings and browser-managed
-  pagination; never hardcode a page count.
+  pagination; never hardcode a page count. The 2026-12-07 visual audit found an
+  existing complaint-acknowledgment pagination issue (instructions and footer
+  alone on page 2); see `docs/REDESIGN-REVIEW.md` before calling print output
+  visually clean.
 - Use one semantic H1 per route. Workspace titles are 28–32px; section headings
   are 22–26px; body text is 15–16px; secondary metadata is 13–14px.
 - Keep motion to state transitions of 120–180ms. No page-arrival effects, chart
@@ -122,3 +130,15 @@ Run the relevant checks after changing a shared surface or token:
 - `node e2e-harness/contrast.mjs`
 - `node e2e-harness/palette.mjs http://localhost:3000` with the app running
 - `node e2e-harness/structure.mjs http://localhost:3000` with the app running
+
+### Consistency-v3 evidence (2026-12-07)
+
+The full command log, scoped visual findings, and remaining print blocker are in
+`docs/REDESIGN-REVIEW.md`. The route, locale, coarse-pointer and screenshot
+manifest is `.arena-handoff/evidence/consistency-v3/capture-after.json`; images
+and A4 PDFs are under `.arena-handoff/evidence/consistency-v3/after/`. The
+capture passed 50/50 role-route checks, 46/46 applicable coarse-pointer checks,
+and 150/150 localized checks, with no browser page or console errors. It predates
+the final hero CTA pressed-state exception, which was rebuilt and compared
+separately as recorded in the review. The complaint-acknowledgment's footer-only
+second page is still an open print issue.

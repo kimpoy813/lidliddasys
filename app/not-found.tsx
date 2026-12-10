@@ -18,7 +18,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 sm:px-8">
+        <div className="layout-public flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <BaraActionMark size={32} />
             <span className="flex flex-col leading-none">
@@ -34,7 +34,7 @@ export default function NotFound() {
         </div>
       </header>
 
-      <main className="relative mx-auto w-full max-w-[1200px] flex-1 px-5 py-16 sm:px-8 lg:py-20">
+      <main className="layout-public relative flex-1 py-16 lg:py-20">
         <div className="relative max-w-3xl">
           <p className="tnum section-mark"><LocalizedText>Error 404</LocalizedText></p>
           <h1 className="mt-4 max-w-[20ch] text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] text-text-primary sm:text-[46px]">

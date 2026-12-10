@@ -26,7 +26,7 @@ function AccountStatus({ active }: { active: boolean }) {
     >
       <span
         className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-          active ? "bg-success-600" : "bg-gray-400"
+          active ? "bg-success-600" : "bg-[var(--gray-400)]"
         }`}
         aria-hidden="true"
       />
@@ -152,7 +152,7 @@ export default async function ResidentRecordsPage({
             id="barangay"
             name="barangay"
             defaultValue={barangayFilter}
-            className="mt-1 h-10 rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
+            className="form-control-size form-control-text mt-1 rounded-sm border border-border-strong bg-surface px-3 text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
           >
             <option value=""><LocalizedText>All barangays</LocalizedText></option>
             {barangays.map((barangay) => (
@@ -170,7 +170,7 @@ export default async function ResidentRecordsPage({
             id="status"
             name="status"
             defaultValue={statusFilter}
-            className="mt-1 h-10 rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
+            className="form-control-size form-control-text mt-1 rounded-sm border border-border-strong bg-surface px-3 text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
           >
             <option value=""><LocalizedText>Any</LocalizedText></option>
             <option value="active"><LocalizedText>Active</LocalizedText></option>
@@ -179,14 +179,14 @@ export default async function ResidentRecordsPage({
         </div>
         <button
           type="submit"
-          className="h-10 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
+          className="touch-target-compact h-10 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
         >
           <LocalizedText>Apply
         </LocalizedText></button>
         {(query || barangayFilter || statusFilter) && (
           <Link
             href="/admin/residents"
-            className="inline-flex h-10 items-center px-2 text-[13.5px] font-medium text-accent-700 hover:underline"
+            className="touch-target-compact inline-flex h-10 items-center px-2 text-[13.5px] font-medium text-accent-700 hover:underline"
           >
             <LocalizedText>Clear
           </LocalizedText></Link>
@@ -216,7 +216,7 @@ export default async function ResidentRecordsPage({
           <table className="w-full border-collapse text-left">
             <caption className="sr-only"><LocalizedText>Resident accounts and their complaint counts</LocalizedText></caption>
             <thead>
-              <tr className="border-b border-border bg-[#F9FAFB]">
+              <tr className="border-b border-border bg-[var(--gray-50)]">
                 {["Resident", "Barangay", "Contact", "Registered", "Complaints", "Account"].map(
                   (heading) => (
                     <th

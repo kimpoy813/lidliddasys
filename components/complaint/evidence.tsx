@@ -42,7 +42,7 @@ export function Evidence({ complaintId, files }: { complaintId: string; files: A
       <form onSubmit={upload} className="space-y-2">
         <Label htmlFor="evidence-file"><LocalizedText>Add evidence</LocalizedText></Label>
         <p className="text-[13px] text-text-secondary"><LocalizedText>JPEG, PNG or PDF, up to 2 MB per file and five files per complaint. Files are not virus-scanned; only open files you trust.</LocalizedText></p>
-        <input ref={input} id="evidence-file" type="file" accept=".jpg,.jpeg,.png,.pdf" className="block max-w-full text-[14px]" required />
+        <input ref={input} id="evidence-file" type="file" accept=".jpg,.jpeg,.png,.pdf" className="form-control-size form-control-text block max-w-full text-text-primary" required />
         <Button type="submit" variant="secondary" disabled={pending}><LocalizedText>{pending ? "Uploading…" : "Upload file"}</LocalizedText></Button>
         {message && <p role="status" className="text-[13px] text-brand-green"><LocalizedText>{message}</LocalizedText></p>}
         {error && <p role="alert" className="text-[13px] text-brand-red"><LocalizedText>{error}</LocalizedText></p>}

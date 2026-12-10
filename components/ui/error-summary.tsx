@@ -47,7 +47,7 @@ export function ErrorSummary({
         <div>
           <h2
             id="error-summary-title"
-            className="font-heading text-[18px] font-bold text-[#912018]"
+            className="font-heading text-[18px] font-bold text-[var(--danger-700)]"
           >
             <LocalizedText>{title}</LocalizedText>
           </h2>
@@ -56,7 +56,7 @@ export function ErrorSummary({
               <li key={error.field}>
                 <a
                   href={error.href}
-                  className="text-[15px] font-medium text-[#912018] underline decoration-1 underline-offset-4 hover:decoration-2"
+                  className="text-[15px] font-medium text-[var(--danger-700)] underline decoration-1 underline-offset-4 hover:decoration-2"
                 >
                   <LocalizedText>{error.message}</LocalizedText>
                 </a>

@@ -44,7 +44,7 @@ export function SiteFooter() {
         className="pointer-events-none absolute -right-6 -top-6 h-[280px] w-[380px] text-white/[0.13]"
       />
 
-      <div className="relative mx-auto max-w-[1200px] px-5 py-12 sm:px-8">
+      <div className="layout-public relative py-12">
         <div className="grid gap-10 md:grid-cols-[1.7fr_1fr_1fr] md:gap-14">
           <div>
             <BrandArtwork
@@ -112,7 +112,7 @@ export function SiteFooter() {
           </LocalizedText></p>
           <p className="flex items-center gap-1.5 text-white/85">
             <span
-              className="h-1.5 w-1.5 rounded-full bg-[var(--success-300)]"
+              className="h-1.5 w-1.5 rounded-full bg-[var(--success-600)]"
               aria-hidden="true"
             />
             <LocalizedText>Official municipal service

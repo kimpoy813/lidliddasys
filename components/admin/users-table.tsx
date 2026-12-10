@@ -25,9 +25,9 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
 
 
 const roleLabels = {
-  super_admin: { label: "Super Administrator", color: "#0C111D", bg: "#EEF4FF" },
-  barangay_admin: { label: "Barangay Administrator", color: "var(--info-600)", bg: "#EEF8FA" },
-  resident: { label: "Resident", color: "#526071", bg: "#F2F4F7" },
+  super_admin: { label: "Super Administrator", color: "var(--gray-950)", bg: "var(--accent-50)" },
+  barangay_admin: { label: "Barangay Administrator", color: "var(--info-600)", bg: "var(--info-50)" },
+  resident: { label: "Resident", color: "var(--text-secondary)", bg: "var(--gray-100)" },
 };
 
 interface UserForm {

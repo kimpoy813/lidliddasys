@@ -124,7 +124,7 @@ export function NotificationsList({
                       {notification.complaintId && (
                         <Link
                           href={`/${workspace === "resident" ? "resident" : "admin/complaints"}/verify?next=${encodeURIComponent(`/${workspace}/complaints/${notification.complaintId}`)}`}
-                          className="text-[13px] font-medium text-brand-blue underline underline-offset-4"
+                          className="touch-target-compact inline-flex items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
                         >
                           <LocalizedText>View complaint
                         </LocalizedText></Link>
@@ -134,7 +134,7 @@ export function NotificationsList({
                           type="button"
                           disabled={pending}
                           onClick={() => persist({ ids: [notification.id] })}
-                          className="text-[13px] text-text-muted hover:text-text-secondary"
+                          className="touch-target-compact inline-flex items-center text-[13px] text-text-muted hover:text-text-secondary"
                         >
                           <LocalizedText>Mark as read
                         </LocalizedText></button>

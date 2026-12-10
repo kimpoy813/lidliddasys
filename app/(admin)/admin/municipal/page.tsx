@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { countByBarangay } from "@/lib/dataset";
@@ -98,12 +98,10 @@ export default async function MunicipalOverviewPage({
           range={range}
           barangay={barangayFilter}
         />
-        <Link href="/admin/reports">
-          <Button variant="secondary">
-            <Download size={15} aria-hidden="true" />
-            <LocalizedText>Export Report
-          </LocalizedText></Button>
-        </Link>
+        <ButtonLink href="/admin/reports" variant="secondary" size="regular">
+          <Download size={15} aria-hidden="true" />
+          <LocalizedText>Export Report</LocalizedText>
+        </ButtonLink>
       </PageHeader>
 
       {isEmptyRegister && (
@@ -153,7 +151,7 @@ export default async function MunicipalOverviewPage({
           </LocalizedText></p>
           <Link
             href="/admin/analytics"
-            className="inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline"
+            className="touch-target-compact inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline"
           >
             <LocalizedText>Open Data Analytics
             </LocalizedText><ArrowRight size={14} aria-hidden="true" />
@@ -174,7 +172,7 @@ export default async function MunicipalOverviewPage({
           </div>
           <Link
             href="/admin/barangays"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+            className="touch-target-compact inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
           >
             <LocalizedText>Manage barangays
           </LocalizedText></Link>

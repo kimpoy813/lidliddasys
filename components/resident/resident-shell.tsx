@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { SignOutButton } from "@/components/ui/sign-out-button";
 import { useSession } from "@/lib/session";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState, useRef, useCallback, useEffect, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, UserCircle2, FileText, Phone, Menu, X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -13,6 +13,7 @@ import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
 import { useDismissable } from "@/lib/use-dismissable";
 import { BrandLockup } from "@/components/brand/lockup";
 import { BrandArtwork } from "@/components/brand/artwork";
+import { isResidentNavItemActive } from "@/lib/navigation";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useTranslation , LocalizedText} from "@/components/i18n/language-provider";
 
@@ -49,6 +50,7 @@ function initials(name: string): string {
 export function ResidentShell({ children, unreadNotifications = 0 }: { children: ReactNode; unreadNotifications?: number }) {
   const session = useSession();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const t = useTranslation();
   const [userOpen, setUserOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -81,7 +83,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
         <LocalizedText>Skip to main content
       </LocalizedText></a>
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface">
-        <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
+        <div className="layout-resident">
           <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4">
             <Link href="/resident" aria-label={t("BaraAction resident home")} className="min-w-0">
               <BrandLockup size="sm" showMunicipality />
@@ -89,17 +91,15 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
 
             <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-0.5 gap-y-1 lg:flex" aria-label={t("Resident navigation")}>
               {navItems.map((item) => {
-                const active = item.exact
-                  ? pathname === item.href
-                  : pathname.startsWith(item.href);
+                const active = isResidentNavItemActive(pathname, item.href, searchParams.get("next"));
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`max-w-[136px] break-words whitespace-normal rounded-md px-2 py-2 text-center text-[12.5px] font-medium leading-tight transition-colors ${
+                    className={`touch-target-compact max-w-[136px] break-words whitespace-normal rounded-md px-2 py-2 text-center text-[12.5px] font-medium leading-tight transition-colors ${
                       active
-                        ? "bg-tint-100 text-accent-700"
+                        ? "nav-current"
                         : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
                     }`}
                   >
@@ -112,7 +112,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
             <div className="flex items-center gap-2">
               <LanguageSwitcher responsive />
               <Tooltip label={unreadNotifications ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}` : t("Notifications")} side="bottom-end">
-                <Link href="/resident/notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]" aria-label={unreadNotifications ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}` : t("Notifications")}>
+                <Link href="/resident/notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[var(--gray-50)]" aria-label={unreadNotifications ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}` : t("Notifications")}>
                   <Bell size={16} aria-hidden="true" />
                   {unreadNotifications > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand-red" aria-hidden="true" />}
                 </Link>
@@ -122,7 +122,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                   ref={mobileTriggerRef}
                   type="button"
                   onClick={() => setMobileOpen(true)}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB] focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 sm:hidden"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[var(--gray-50)] focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 sm:hidden"
                   aria-label={t("Account and settings")}
                   aria-expanded={mobileOpen}
                   aria-controls="resident-mobile-account"
@@ -135,7 +135,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                   ref={userTriggerRef}
                   type="button"
                   onClick={() => setUserOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 hover:bg-[#F9FAFB]"
+                  className="touch-target-compact flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 hover:bg-[var(--gray-50)]"
                   aria-expanded={userOpen}
                 >
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-100 text-[10.5px] font-semibold text-accent-700">
@@ -251,14 +251,14 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
           the last row of a list is never hidden behind it. */}
       <main
         id="resident-main"
-        className="mx-auto max-w-[1120px] px-5 py-6 pb-[calc(72px+env(safe-area-inset-bottom))] sm:px-8 sm:py-7 lg:pb-7"
+        className="layout-resident py-6 pb-[calc(72px+env(safe-area-inset-bottom))] sm:py-7 lg:pb-7"
       >
         <RouteFocus targetId="resident-main" />
         {children}
       </main>
 
       <footer className="mb-[calc(56px+env(safe-area-inset-bottom))] mt-8 bg-primary text-white lg:mb-0">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-1.5 px-5 py-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="layout-resident flex flex-col gap-1.5 py-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between">
           {/* The seal above is the municipality's; this mark is the
               software's. They are different things and both belong here. */}
           <BrandArtwork

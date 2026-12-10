@@ -147,7 +147,7 @@ export default async function HearingCalendarPage({
             <LocalizedLink
               href={monthParam(monthKey(previous))}
               label="Previous month"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
+              className="touch-target-square-compact inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
             >
               <ChevronLeft size={16} aria-hidden="true" />
             </LocalizedLink>
@@ -163,7 +163,7 @@ export default async function HearingCalendarPage({
             <LocalizedLink
               href={monthParam(monthKey(next))}
               label="Next month"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
+              className="touch-target-square-compact inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
             >
               <ChevronRight size={16} aria-hidden="true" />
             </LocalizedLink>
@@ -182,7 +182,7 @@ export default async function HearingCalendarPage({
               id="barangay"
               name="barangay"
               defaultValue={requestedBarangay}
-              className="mt-1 h-10 rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
+              className="form-control-size form-control-text mt-1 rounded-sm border border-border-strong bg-surface px-3 text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
             >
               <option value=""><LocalizedText>All barangays</LocalizedText></option>
               {barangays.map((barangay) => (
@@ -194,7 +194,7 @@ export default async function HearingCalendarPage({
           </div>
           <button
             type="submit"
-            className="h-10 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
+            className="touch-target-compact h-10 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
           >
             <LocalizedText>Apply
           </LocalizedText></button>
@@ -260,7 +260,7 @@ export default async function HearingCalendarPage({
                       href={`/admin/complaints/verify?next=${encodeURIComponent(
                         `/admin/complaints/${hearing.complaintId}`
                       )}`}
-                      className="text-[12.5px] font-medium text-accent-700 hover:underline"
+                      className="touch-target-compact inline-flex items-center text-[12.5px] font-medium text-accent-700 hover:underline"
                     >
                       <LocalizedText>Open case
                     </LocalizedText></Link>
@@ -275,7 +275,7 @@ export default async function HearingCalendarPage({
       {/* `data-format-cue` marks the weekday header row as a calendar key, not
           a tracked-capitals section label. */}
       <section data-format-cue className="overflow-hidden border border-border bg-surface">
-        <div className="grid grid-cols-7 border-b border-border bg-[#F9FAFB]">
+        <div className="grid grid-cols-7 border-b border-border bg-[var(--gray-50)]">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label) => (
             <div
               key={label}
@@ -288,7 +288,7 @@ export default async function HearingCalendarPage({
         <div className="grid grid-cols-7">
           {cells.map((cell, index) => {
             if (!cell) {
-              return <div key={`empty-${index}`} className="min-h-[88px] border-b border-r border-border bg-[#FCFCFD]" />;
+              return <div key={`empty-${index}`} className="min-h-[88px] border-b border-r border-border bg-[var(--gray-25)]" />;
             }
             const dayRows = byDay.get(cell.iso) ?? [];
             const isToday = cell.iso === todayKey;
@@ -319,9 +319,9 @@ export default async function HearingCalendarPage({
                           title={`${complaint?.trackingNumber ?? ""} · ${hearing.purpose} · ${hearing.status}`}
                           className={`block truncate border-l-2 px-1.5 py-1 text-[11.5px] leading-tight ${
                             cancelled
-                              ? "border-l-danger-400 bg-danger-50 text-danger-700 line-through"
+                              ? "border-l-danger-600 bg-danger-50 text-danger-700 line-through"
                               : hearing.status === "Conducted"
-                                ? "border-l-success-500 bg-success-50 text-success-800"
+                                ? "border-l-success-600 bg-success-50 text-success-700"
                                 : "border-l-accent-500 bg-accent-50 text-accent-800"
                           }`}
                         >

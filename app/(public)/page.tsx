@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin, Phone, Mail } from "lucide-react";
 import { ServiceDirectory } from "@/components/public/service-directory";
 import { PointList, IconRow } from "@/components/ui/page";
+import { Heading } from "@/components/ui/heading";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { CivicLedgerHero } from "@/components/public/civic-ledger-hero";
 import { LocalizedText } from "@/components/i18n/language-provider";
@@ -34,16 +35,13 @@ export default function HomePage() {
       <section
         id="services"
         aria-labelledby="services-heading"
-        className="mx-auto max-w-[1200px] px-5 py-8 sm:px-8 sm:py-10 lg:py-12"
+        className="layout-public py-8 sm:py-10 lg:py-12"
       >
         <div className="mb-4">
           <p className="section-mark"><LocalizedText>Services</LocalizedText></p>
-          <h2
-            id="services-heading"
-            className="mt-1.5 text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-text-primary sm:text-[24px]"
-          >
-            <LocalizedText>Find a service
-          </LocalizedText></h2>
+          <Heading as="h2" variant="section-compact" id="services-heading" className="mt-1.5">
+            <LocalizedText>Find a service</LocalizedText>
+          </Heading>
           <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
             <LocalizedText>Search by task or concern.
           </LocalizedText></p>
@@ -52,16 +50,13 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="process-heading" className="band-tint section-y">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="layout-public">
           <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
             <div>
               <p className="section-mark"><LocalizedText>After filing</LocalizedText></p>
-              <h2
-                id="process-heading"
-                className="mt-2.5 text-[26px] font-semibold leading-[1.2] tracking-[-0.026em] text-text-primary"
-              >
-                <LocalizedText>One record, with dated status changes
-              </LocalizedText></h2>
+              <Heading as="h2" variant="section-editorial" id="process-heading" className="mt-2.5">
+                <LocalizedText>One record, with dated status changes</LocalizedText>
+              </Heading>
               <p className="on-tint-secondary mt-3 max-w-[44ch] text-[14px] leading-relaxed text-text-secondary">
                 <LocalizedText>Online and walk-in complaints use the same record. The public
                 tracker shows available status and date entries, not the full
@@ -91,17 +86,14 @@ export default function HomePage() {
 
       <section
         aria-labelledby="tracking-scope-heading"
-        className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-16"
+        className="layout-public py-14 lg:py-16"
       >
         <div className="grid gap-8 lg:grid-cols-[1fr_300px] lg:gap-16">
           <div>
             <p className="section-mark"><LocalizedText>Tracking and access</LocalizedText></p>
-            <h2
-              id="tracking-scope-heading"
-              className="mt-2.5 max-w-[28ch] text-[26px] font-semibold leading-[1.2] tracking-[-0.026em] text-text-primary"
-            >
-              <LocalizedText>What the public tracker shows
-            </LocalizedText></h2>
+            <Heading as="h2" variant="section-editorial" id="tracking-scope-heading" className="mt-2.5 max-w-[28ch]">
+              <LocalizedText>What the public tracker shows</LocalizedText>
+            </Heading>
             <PointList
               className="mt-5"
               points={[
@@ -149,15 +141,12 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="faq-heading" className="band-tint">
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_300px] lg:gap-16 lg:py-16">
+        <div className="layout-public grid gap-10 py-14 lg:grid-cols-[1fr_300px] lg:gap-16 lg:py-16">
           <div>
             <p className="section-mark"><LocalizedText>Questions</LocalizedText></p>
-            <h2
-              id="faq-heading"
-              className="mt-2.5 text-[26px] font-semibold leading-[1.2] tracking-[-0.026em] text-text-primary"
-            >
-              <LocalizedText>Common questions
-            </LocalizedText></h2>
+            <Heading as="h2" variant="section-editorial" id="faq-heading" className="mt-2.5">
+              <LocalizedText>Common questions</LocalizedText>
+            </Heading>
             <div className="mt-5 overflow-hidden border-y border-border-tint bg-surface">
               {faqs.map((faq, i) => (
                 <details

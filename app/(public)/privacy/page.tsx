@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import { PageBody } from "@/components/ui/page";
 import { LocalizedText } from "@/components/i18n/language-provider";
@@ -52,20 +53,14 @@ export default function PrivacyPage() {
         description="What BaraAction currently records and shows about complaints, and where to ask the Municipal Office about its privacy practices."
         actions={
           <>
-            <Link
-              href="#1-information-in-complaint-records"
-              className="civic-ledger-hero__action civic-ledger-hero__action--primary"
-            >
+            <ButtonLink href="#1-information-in-complaint-records" variant="primary" size="hero" className="civic-ledger-hero__action civic-ledger-hero__action--primary">
               <LocalizedText>Read the notice</LocalizedText>
               <ArrowDown size={15} aria-hidden="true" />
-            </Link>
-            <Link
-              href="#7-contact"
-              className="civic-ledger-hero__action civic-ledger-hero__action--secondary"
-            >
+            </ButtonLink>
+            <ButtonLink href="#7-contact" variant="secondary" size="hero" className="civic-ledger-hero__action civic-ledger-hero__action--secondary">
               <LocalizedText>Contact the Municipal Office</LocalizedText>
               <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            </ButtonLink>
           </>
         }
         note={<LocalizedText>Last updated December 2026</LocalizedText>}
@@ -111,9 +106,9 @@ export default function PrivacyPage() {
                   id={section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
                   className="scroll-mt-28 py-5"
                 >
-                  <h2 className="text-[15px] font-semibold text-text-primary">
+                  <Heading as="h2" variant="panel">
                     <LocalizedText>{section.title}</LocalizedText>
-                  </h2>
+                  </Heading>
                   <p className="mt-1.5 text-[14px] leading-[1.72] text-text-secondary">
                     <LocalizedText>{section.body}</LocalizedText>
                   </p>

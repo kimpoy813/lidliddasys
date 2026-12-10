@@ -79,7 +79,7 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
             <LocalizedText>Which role may perform each action
           </LocalizedText></caption>
           <thead>
-            <tr className="border-b border-border bg-[#F9FAFB]">
+            <tr className="border-b border-border bg-[var(--gray-50)]">
               <th scope="col" className="px-4 py-2.5 text-[12.5px] font-semibold text-text-secondary">
                 <LocalizedText>Action
               </LocalizedText></th>
@@ -118,7 +118,7 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
                   const allowed = allowedFor(role, capability.key);
                   return (
                     <td key={role} className="px-4 py-3 text-center align-top">
-                      <label className="inline-flex cursor-pointer flex-col items-center gap-1">
+                      <label className="touch-target-compact inline-flex cursor-pointer flex-col items-center gap-1">
                         <input
                           type="checkbox"
                           checked={allowed}
@@ -156,7 +156,7 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
                 return (
                   <label
                     key={role}
-                    className="flex min-h-10 cursor-pointer items-center justify-between gap-3 border border-border-strong px-3"
+                    className="touch-target-compact flex min-h-10 cursor-pointer items-center justify-between gap-3 border border-border-strong px-3"
                   >
                     <span className="text-[13.5px] text-text-primary"><LocalizedText>{ROLE_LABELS[role]}</LocalizedText></span>
                     <span className="flex items-center gap-2">
@@ -179,7 +179,7 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
         ))}
       </ul>
 
-      <div className="border border-border bg-[#F9FAFB] px-4 py-3">
+      <div className="border border-border bg-[var(--gray-50)] px-4 py-3">
         <p className="text-[14px] leading-relaxed text-text-secondary">
           <LocalizedText>A dash is not &ldquo;denied&rdquo; — it is a combination the system does
           not have. The three roles are fixed: there is no fourth role to create,

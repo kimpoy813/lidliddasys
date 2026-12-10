@@ -61,8 +61,8 @@ export default function GlobalError({
       <body
         style={{
           fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-          background: "#F7F9FC",
-          color: "#101828",
+          background: "var(--background)",
+          color: "var(--text-primary)",
           margin: 0,
           display: "flex",
           minHeight: "100vh",
@@ -75,9 +75,9 @@ export default function GlobalError({
           style={{
             maxWidth: 440,
             width: "100%",
-            background: "#FFFFFF",
-            border: "1px solid #E4E7EC",
-            borderRadius: 12,
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-lg)",
             padding: "24px 28px 32px",
             textAlign: "center",
           }}
@@ -89,7 +89,7 @@ export default function GlobalError({
                 value={locale}
                 onChange={(event) => changeLocale(event.target.value as Locale)}
                 aria-label={translate(locale, "Change language")}
-                style={{ minHeight: 36, border: "1px solid #D0D5DD", borderRadius: 6, padding: "0 8px", background: "#FFFFFF" }}
+                style={{ minHeight: 44, border: "1px solid var(--border-strong)", borderRadius: "var(--radius-md)", padding: "0 8px", background: "var(--surface)" }}
               >
                 <option value="en">English</option>
                 <option value="tl">Tagalog</option>
@@ -104,7 +104,7 @@ export default function GlobalError({
             style={{
               fontSize: 14,
               lineHeight: 1.6,
-              color: "#475467",
+              color: "var(--text-secondary)",
               margin: "10px 0 0",
             }}
           >
@@ -115,12 +115,12 @@ export default function GlobalError({
             onClick={() => reset()}
             style={{
               marginTop: 20,
-              height: 40,
+              minHeight: 44,
               padding: "0 18px",
-              borderRadius: 8,
+              borderRadius: "var(--radius-md)",
               border: "none",
-              background: "var(--accent-600)",
-              color: "#FFFFFF",
+              background: "var(--primary)",
+              color: "var(--on-primary)",
               fontSize: 14,
               fontWeight: 500,
               cursor: "pointer",
@@ -129,7 +129,7 @@ export default function GlobalError({
             {translate(locale, "Try again")}
           </button>
           {error.digest && (
-            <p style={{ fontSize: 11.5, color: "#98A2B3", marginTop: 24 }}>
+            <p style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 24 }}>
               {translate(locale, "Reference:")} {error.digest}
             </p>
           )}

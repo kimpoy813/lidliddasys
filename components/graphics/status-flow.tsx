@@ -128,10 +128,10 @@ export function StatusFlow({
       </ol>
 
       <div className="mt-4 grid gap-1.5 border-t border-border-tint pt-3 sm:grid-cols-2 sm:gap-4">
-        <p className="text-[12.5px] leading-snug text-[#93370D]">
+        <p className="text-[12.5px] leading-snug text-[var(--warning-700)]">
           <span className="font-semibold"><LocalizedText>Reopened</LocalizedText></span> <LocalizedText>by a linked resident if the concern persists
         </LocalizedText></p>
-        <p className="text-[12.5px] leading-snug text-[#912018]">
+        <p className="text-[12.5px] leading-snug text-[var(--danger-700)]">
           <span className="font-semibold"><LocalizedText>Rejected</LocalizedText></span> <LocalizedText>is a legacy label; contact the office for case details
         </LocalizedText></p>
       </div>

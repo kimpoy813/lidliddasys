@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { Printer, Calendar, FileBarChart } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
@@ -156,12 +155,10 @@ export function ReportsPicker({
               ))}
             </Select>
           </div>
-          <Link href={href}>
-            <Button size="md">
-              <Printer size={16} aria-hidden="true" />
-              <LocalizedText>Generate report
-            </LocalizedText></Button>
-          </Link>
+          <ButtonLink href={href} size="md">
+            <Printer size={16} aria-hidden="true" />
+            <LocalizedText>Generate report</LocalizedText>
+          </ButtonLink>
         </div>
       </div>
 
@@ -171,7 +168,7 @@ export function ReportsPicker({
             <LocalizedText>Available reports
           </LocalizedText></h2>
         </div>
-        <ul className="divide-y divide-[#F2F4F7]">
+        <ul className="divide-y divide-[var(--gray-100)]">
           {reports.map((report) => (
             <li
               key={report.slug}
@@ -188,7 +185,7 @@ export function ReportsPicker({
                   <h3 className="text-[14px] font-semibold text-text-primary">
                     <LocalizedText>{report.title}</LocalizedText>
                   </h3>
-                  <span className="rounded-md bg-[#F2F4F7] px-1.5 py-0.5 text-[12.5px] font-medium text-text-secondary">
+                  <span className="rounded-md bg-[var(--gray-100)] px-1.5 py-0.5 text-[12.5px] font-medium text-text-secondary">
                     <LocalizedText>{report.type}</LocalizedText>
                   </span>
                 </div>
@@ -201,12 +198,10 @@ export function ReportsPicker({
                   <Calendar size={13} aria-hidden="true" />
                   <LocalizedText>{report.covers}</LocalizedText> <LocalizedText>· </LocalizedText><LocalizedText>{periodLabel}</LocalizedText>
                 </span>
-                <Link href={hrefFor(report.slug)}>
-                  <Button variant="secondary" size="sm">
-                    <Printer size={14} aria-hidden="true" />
-                    <LocalizedText>Generate
-                  </LocalizedText></Button>
-                </Link>
+                <ButtonLink href={hrefFor(report.slug)} variant="secondary" size="sm">
+                  <Printer size={14} aria-hidden="true" />
+                  <LocalizedText>Generate</LocalizedText>
+                </ButtonLink>
               </div>
             </li>
           ))}

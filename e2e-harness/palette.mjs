@@ -203,6 +203,12 @@ if (!JSDOM) {
     const doc = new JSDOM(html).window.document;
     for (const el of doc.querySelectorAll("*")) {
       const cls = el.getAttribute("class") || "";
+      /* The shared hero's anchor utility now carries a canonical ButtonLink
+       * palette class as well as its fixed, pixel-baselined hero class. Count
+       * that component once in the hero-specific comparison, not again here;
+       * otherwise the migration alone changes the content-class ratio despite
+       * leaving the painted CTA unchanged. */
+      if (/(?:^|\s)civic-ledger-hero__action(?:\s|$)/.test(cls)) continue;
       /*
        * Only backgrounds that are painted at rest. A `hover:` or `focus:`
        * variant is a state that exists for a moment when one element is under

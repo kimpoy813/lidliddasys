@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { BaraActionMark } from "@/components/brand/mark";
 import { BrandLockup } from "@/components/brand/lockup";
+import { isRouteActive } from "@/lib/navigation";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { IconRow } from "@/components/ui/page";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -218,7 +219,7 @@ export function AdminShell({
             )}
             <ul className="space-y-0.5">
               {group.items.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(item.href + "/");
+                const active = isRouteActive(pathname, item.href);
                 return (
                   <li key={item.href}>
                     <Link
@@ -226,9 +227,9 @@ export function AdminShell({
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       title={isCollapsed ? t(item.label) : undefined}
-                      className={`flex min-h-9 items-start gap-2.5 rounded-md border-l-2 px-2 py-2 text-[13px] leading-snug transition-colors duration-100 ${
+                      className={`touch-target-compact flex items-start gap-2.5 rounded-md border-l-2 px-2 py-2 text-[13px] leading-snug transition-colors duration-100 ${
                         active
-                          ? "border-accent-600 bg-accent-50 font-semibold text-accent-700"
+                          ? "nav-current border-accent-600"
                           : "border-transparent font-medium text-text-secondary hover:bg-[var(--gray-50)] hover:text-text-primary"
                       } ${isCollapsed ? "justify-center" : ""}`}
                     >
@@ -262,7 +263,7 @@ export function AdminShell({
           }}
           aria-label={isCollapsed ? t("Expand sidebar to open account menu") : t("Account menu")}
           aria-expanded={!isCollapsed && userMenuOpen}
-          className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-[var(--gray-50)] ${isCollapsed ? "justify-center" : ""}`}
+          className={`touch-target-compact flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-[var(--gray-50)] ${isCollapsed ? "justify-center" : ""}`}
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-50 text-[11px] font-semibold text-accent-700">
             {userName.slice(0, 2).toUpperCase()}
@@ -324,7 +325,7 @@ export function AdminShell({
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)]"
+          className="touch-target-square-compact inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)]"
           aria-label={t("Close navigation menu")}
         >
           <X size={18} aria-hidden="true" />
@@ -342,8 +343,7 @@ export function AdminShell({
             </p>
             <ul>
               {group.items.map((item) => {
-                const active =
-                  pathname === item.href || pathname.startsWith(item.href + "/");
+                const active = isRouteActive(pathname, item.href);
                 return (
                   <li key={item.href}>
                     <Link
@@ -352,7 +352,7 @@ export function AdminShell({
                       onClick={() => setMobileOpen(false)}
                       className={`flex min-h-11 items-start gap-3 rounded-md border-l-2 px-2.5 py-2 text-[14px] leading-snug transition-colors ${
                         active
-                          ? "border-accent-600 bg-accent-50 font-semibold text-accent-700"
+                          ? "nav-current border-accent-600"
                           : "border-transparent font-medium text-text-secondary hover:bg-[var(--gray-50)]"
                       }`}
                     >
@@ -449,7 +449,7 @@ export function AdminShell({
             <Tooltip label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} side="bottom-start">
               <button
                 type="button"
-                className="hidden h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[var(--gray-100)] hover:text-text-secondary lg:inline-flex"
+                className="touch-target-square-compact hidden h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-[var(--gray-100)] hover:text-text-secondary lg:inline-flex"
                 onClick={() => setCollapsed((v) => !v)}
                 aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")}
               >
@@ -460,14 +460,14 @@ export function AdminShell({
             <div className="flex min-w-0 items-center gap-2 md:hidden">
               <BaraActionMark size={22} />
               <p className="min-w-0 max-w-[42vw] break-words text-[13px] font-semibold leading-tight text-brand-navy">
-                {t(nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace")}
+                {t(nav.flatMap((g) => g.items).find((i) => isRouteActive(pathname, i.href))?.label ?? "Workspace")}
               </p>
             </div>
             <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label={t("Breadcrumb")}>
               <span className="truncate">{workspace}</span>
               <ChevronRight size={13} className="shrink-0" aria-hidden="true" />
               <span className="max-w-[220px] break-words font-medium leading-tight text-text-primary">
-                {t(nav.flatMap((g) => g.items).find((i) => pathname === i.href || pathname.startsWith(i.href + "/"))?.label ?? "Workspace")}
+                {t(nav.flatMap((g) => g.items).find((i) => isRouteActive(pathname, i.href))?.label ?? "Workspace")}
               </span>
             </nav>
 
@@ -497,7 +497,7 @@ export function AdminShell({
                   type="search"
                   placeholder={t("Search tracking number or title")}
                   aria-label={t("Search complaints")}
-                  className="h-9 w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 text-[12.5px] placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
+                  className="form-control-size form-control-text w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
                 />
               </form>
               <Tooltip
@@ -510,7 +510,7 @@ export function AdminShell({
               >
               <Link
                 href="/admin/notifications"
-                className="relative inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[#F9FAFB]"
+                className="touch-target-square-compact relative inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[var(--gray-50)]"
                 aria-label={
                   unreadNotifications > 0
                     ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}`

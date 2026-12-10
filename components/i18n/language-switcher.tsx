@@ -36,7 +36,7 @@ export function LanguageSwitcher({
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-[12.5px] font-medium text-text-secondary transition-colors hover:bg-tint-25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
+        className="touch-target-square-compact inline-flex h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-[12.5px] font-medium text-text-secondary transition-colors hover:bg-tint-25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
         aria-label={`${t("Change language")}: ${names[locale]}`}
         aria-expanded={open}
         aria-haspopup="true"
@@ -67,7 +67,7 @@ export function LanguageSwitcher({
               }}
               aria-pressed={locale === option}
               lang={option}
-              className="flex min-h-10 w-full items-center justify-between rounded px-2.5 text-left text-[13px] text-text-primary hover:bg-tint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+              className="touch-target-compact flex min-h-10 w-full items-center justify-between rounded px-2.5 text-left text-[13px] text-text-primary hover:bg-tint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
             >
               {names[option]}
               {locale === option && <Check size={14} aria-hidden="true" />}

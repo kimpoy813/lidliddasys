@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { BrandArtwork } from "@/components/brand/artwork";
 import { BrandLockup } from "@/components/brand/lockup";
 import { RouteFocus } from "@/components/ui/route-focus";
+import { Heading } from "@/components/ui/heading";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useTranslation, LocalizedText } from "@/components/i18n/language-provider";
 
@@ -45,9 +46,7 @@ export function AuthShell({
 
           <header className="mb-6 border-b border-border-tint pb-5">
             <span className="gold-rule mb-3" aria-hidden="true" />
-            <h1 className="font-heading text-[28px] font-semibold leading-[1.18] tracking-[-0.028em] text-navy-800 sm:text-[32px]">
-              {localizedTitle}
-            </h1>
+            <Heading as="h1" variant="auth">{localizedTitle}</Heading>
             {subtitle && (
               <p className="mt-2.5 max-w-[48ch] text-[14px] leading-[1.65] text-text-secondary sm:text-[15px]">
                 {t(subtitle)}

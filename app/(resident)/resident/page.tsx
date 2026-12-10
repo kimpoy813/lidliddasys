@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RefreshRecords } from "@/components/ui/refresh-records";
 import Link from "next/link";
 import { FilePlus2, ArrowRight, AlertCircle, Eye, Printer } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -54,12 +54,10 @@ export default async function ResidentDashboardPage() {
         </LocalizedText>}
       >
         <RefreshRecords />
-        <Link href="/resident/file" className="shrink-0">
-          <Button size="md">
-            <FilePlus2 size={15} aria-hidden="true" />
-            <LocalizedText>File a complaint
-          </LocalizedText></Button>
-        </Link>
+        <ButtonLink href="/resident/file" size="md" className="shrink-0">
+          <FilePlus2 size={15} aria-hidden="true" />
+          <LocalizedText>File a complaint</LocalizedText>
+        </ButtonLink>
       </PageHeader>
 
       {/* Action prompt: only shown when the resident actually has to do something */}

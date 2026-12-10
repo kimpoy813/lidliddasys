@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, AlertCircle, Clock, MapPin, ArrowRight, ArrowDown } from "lucide-react";
 import { PublicPageHero } from "@/components/public/public-page-hero";
+import { ButtonLink } from "@/components/ui/button";
 import { PageBody, Panel, SectionHead, ArrowLink, Marker } from "@/components/ui/page";
 import { ProcessDiagram } from "@/components/graphics/process-diagram";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
@@ -66,21 +67,15 @@ export default async function HowToFilePage() {
         description="Online and walk-in complaints use the same case workflow. Each record receives its own tracking number."
         actions={
           <>
-            <Link
-              href="/sign-in"
-              className="civic-ledger-hero__action civic-ledger-hero__action--primary"
-            >
+            <ButtonLink href="/sign-in" variant="primary" size="hero" className="civic-ledger-hero__action civic-ledger-hero__action--primary">
               <BrandGraphicIcon name="file-complaint" size={19} />
               <LocalizedText>File a complaint</LocalizedText>
               <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-            <Link
-              href="#walk-in"
-              className="civic-ledger-hero__action civic-ledger-hero__action--secondary"
-            >
+            </ButtonLink>
+            <ButtonLink href="#walk-in" variant="secondary" size="hero" className="civic-ledger-hero__action civic-ledger-hero__action--secondary">
               <LocalizedText>Walk-in assistance</LocalizedText>
               <ArrowDown size={15} aria-hidden="true" />
-            </Link>
+            </ButtonLink>
           </>
         }
       />
@@ -103,12 +98,9 @@ export default async function HowToFilePage() {
             <StepList steps={onlineSteps} />
 
             <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border-tint pt-4">
-              <Link
-                href="/sign-in"
-                className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-primary-hover"
-              >
-                <LocalizedText>Sign in to file
-              </LocalizedText></Link>
+              <ButtonLink href="/sign-in" variant="primary" size="dense">
+                <LocalizedText>Sign in to file</LocalizedText>
+              </ButtonLink>
               <Link href="/register" className="text-[13px] font-medium text-brand-blue hover:underline">
                 <LocalizedText>Create an account
               </LocalizedText></Link>

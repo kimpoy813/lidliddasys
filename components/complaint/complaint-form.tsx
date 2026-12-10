@@ -13,7 +13,8 @@ import {
   Copy,
   Info,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
 import { IconRow } from "@/components/ui/page";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
@@ -388,13 +389,13 @@ function ComplaintFormState({
       <div className="mx-auto max-w-2xl">
         <div className="rounded-lg border border-[var(--success-200)] bg-surface px-6 py-10">
           <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#ECFDF3]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[var(--success-50)]">
               <FileCheck2 size={26} className="text-brand-green" aria-hidden="true" />
             </span>
             <div>
-              <h1 className="font-heading text-[28px] font-bold leading-tight text-brand-navy">
+              <Heading as="h1" variant="workspace">
                 {t(mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted")}
-              </h1>
+              </Heading>
               <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
                 {t(mode === "walk-in"
                   ? "The complaint is now in the record. Issue the printed acknowledgment with the tracking number to the complainant."
@@ -433,8 +434,12 @@ function ComplaintFormState({
 
           {savedId && <p className="mt-6 text-[14px] text-text-secondary"><LocalizedText>You can add supporting evidence now or later from the complaint details page.</LocalizedText></p>}
           <div className="mt-6 flex flex-wrap gap-2.5">
-            {savedId && <Link href={`${mode === "walk-in" ? "/admin" : "/resident"}/complaints/${savedId}#supporting-evidence`} className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium text-text-primary hover:bg-surface-muted"><LocalizedText>Add supporting evidence</LocalizedText></Link>}
-            <Link
+            {savedId && (
+              <ButtonLink href={`${mode === "walk-in" ? "/admin" : "/resident"}/complaints/${savedId}#supporting-evidence`} variant="secondary" size="regular">
+                <LocalizedText>Add supporting evidence</LocalizedText>
+              </ButtonLink>
+            )}
+            <ButtonLink
               href={
                 !savedId
                   ? "/track"
@@ -442,11 +447,12 @@ function ComplaintFormState({
                     ? `/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${savedId}`)}`
                     : `/resident/complaints/${savedId}`
               }
-              className="inline-flex min-h-10 items-center justify-center rounded-md border border-primary bg-primary px-4 text-[14px] font-medium text-white hover:bg-primary-hover"
+              variant="primary"
+              size="regular"
             >
-              <LocalizedText>View complaint status
-            </LocalizedText></Link>
-            <Link
+              <LocalizedText>View complaint status</LocalizedText>
+            </ButtonLink>
+            <ButtonLink
               href={
                 savedId
                   ? mode === "walk-in"
@@ -454,15 +460,15 @@ function ComplaintFormState({
                     : `/resident/verify?next=${encodeURIComponent(`/print/complaint?id=${savedId}`)}`
                   : "/track"
               }
-            /* A resident's acknowledgment is unlocked by the tracking number
-               they were just given, so they are sent through verification with
-               the number already on screen. Staff printing a walk-in form are
-               already inside a verified workspace. */ className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
-              <Printer size={16} aria-hidden="true" /> <LocalizedText>Print acknowledgment
-            </LocalizedText></Link>
-            <Link href="/track" className="inline-flex min-h-10 items-center rounded-md border border-border-strong bg-surface px-4 text-[14px] font-medium hover:bg-surface-muted">
-              <LocalizedText>Track later
-            </LocalizedText></Link>
+              variant="secondary"
+              size="regular"
+            >
+              <Printer size={16} aria-hidden="true" />
+              <LocalizedText>Print acknowledgment</LocalizedText>
+            </ButtonLink>
+            <ButtonLink href="/track" variant="secondary" size="regular">
+              <LocalizedText>Track later</LocalizedText>
+            </ButtonLink>
           </div>
         </div>
       </div>
@@ -481,7 +487,7 @@ function ComplaintFormState({
     <div className="mx-auto max-w-3xl space-y-6">
       <Link
         href={backHref}
-        className="inline-flex items-center gap-1.5 text-[14px] font-medium text-text-secondary hover:text-brand-navy"
+        className="touch-target-compact inline-flex items-center gap-1.5 text-[14px] font-medium text-text-secondary hover:text-brand-navy"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         <LocalizedText>{backLabel}</LocalizedText>
@@ -491,9 +497,9 @@ function ComplaintFormState({
         <p className="eyebrow">{t(mode === "walk-in" ? "Walk-in intake" : "Resident portal")}</p>
         <div className="mt-2 flex items-center gap-3">
           <BrandGraphicIcon name="file-complaint" size={32} />
-          <h1 className="min-w-0 font-heading text-[32px] font-bold tracking-tight text-brand-navy">
+          <Heading as="h1" variant="workspace" className="min-w-0">
             {t(mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint")}
-          </h1>
+          </Heading>
         </div>
         <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
           {t(mode === "walk-in"
@@ -875,7 +881,7 @@ function ComplaintFormState({
                       className={`flex cursor-pointer items-start gap-3 border-2 px-4 py-3 transition-colors ${
                         form.priority === option.value
                           ? "border-brand-navy bg-surface-muted"
-                          : "border-border hover:border-[#98A2B3]"
+                          : "border-border hover:border-[var(--gray-400)]"
                       }`}
                     >
                       <input
@@ -901,10 +907,10 @@ function ComplaintFormState({
               </fieldset>
 
               <div className="flex items-start gap-2.5 rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
-                <span className="flex h-[1.625em] shrink-0 items-center text-[#93370D]">
+                <span className="flex h-[1.625em] shrink-0 items-center text-[var(--warning-700)]">
                   <AlertCircle size={18} aria-hidden="true" />
                 </span>
-                <p className="text-[14px] leading-relaxed text-[#93370D]">
+                <p className="text-[14px] leading-relaxed text-[var(--warning-700)]">
                   <LocalizedText>For emergencies or immediate threats to life and property,
                   contact your barangay office or emergency services directly.
                   BaraAction is not an emergency response system.
@@ -926,7 +932,7 @@ function ComplaintFormState({
 
               {outstanding.length > 0 && (
                 <div className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
-                  <p className="text-[15px] font-semibold text-[#93370D]">
+                  <p className="text-[15px] font-semibold text-[var(--warning-700)]">
                     {t("Items still need attention before you can submit: {count}.", {
                       count: outstanding.length,
                     })}
@@ -1043,10 +1049,10 @@ function ComplaintFormState({
                 <AlertCircle size={18} aria-hidden="true" />
               </span>
               <div>
-                <p className="text-[15px] font-semibold text-[#912018]">
+                <p className="text-[15px] font-semibold text-[var(--danger-700)]">
                   <LocalizedText>The complaint was not submitted
                 </LocalizedText></p>
-                <p className="mt-0.5 text-[14px] text-[#912018]">
+                <p className="mt-0.5 text-[14px] text-[var(--danger-700)]">
                   <LocalizedText>{submitError}</LocalizedText>{" "}<LocalizedText>Your answers are still here. Try again.
                 </LocalizedText></p>
               </div>

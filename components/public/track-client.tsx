@@ -312,7 +312,7 @@ export function TrackClientView() {
               </LocalizedText></p>
               <a
                 href="tel:+63776330100"
-                className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary transition-colors hover:bg-tint-50"
+                className="mt-3 touch-target-compact inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-[13px] font-medium text-text-primary transition-colors hover:bg-tint-50"
               >
                 <Phone size={14} aria-hidden="true" />
                 <span className="tnum"><LocalizedText>(077) 633-0100</LocalizedText></span>

@@ -97,7 +97,7 @@ export function SetupForm() {
         this deployment&apos;s environment. It is used once and never stored.
       </LocalizedText></p>
 
-      <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
+      <form method="post" className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
         {error && (
           <div
             role="alert"

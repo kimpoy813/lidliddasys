@@ -57,7 +57,7 @@ export function newPerson(): PersonInvolved {
 }
 
 const FIELD =
-  "mt-1 w-full rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
+  "form-control-text mt-1 w-full rounded-sm border border-border-strong bg-surface px-3 text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
 const LABEL = "block text-[12.5px] font-semibold text-text-primary";
 
 export function PersonsInvolved({
@@ -146,7 +146,7 @@ export function PersonsInvolved({
                   <button
                     type="button"
                     onClick={() => remove(person.key)}
-                    className="inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[12.5px] font-medium text-danger-700 hover:bg-danger-50"
+                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[12.5px] font-medium text-danger-700 hover:bg-danger-50"
                   >
                     <Trash2 size={13} aria-hidden="true" />
                     <LocalizedText>Remove
@@ -163,7 +163,7 @@ export function PersonsInvolved({
                       value={person.name}
                       onChange={(e) => patch(person.key, { name: e.target.value })}
                       placeholder={t("Leave blank if unknown")}
-                      className={`${FIELD} h-10`}
+                      className={`${FIELD} form-control-size`}
                     />
                   </div>
                   <div>
@@ -176,7 +176,7 @@ export function PersonsInvolved({
                       value={person.address}
                       onChange={(e) => patch(person.key, { address: e.target.value })}
                       placeholder={t("Purok, street, or landmark")}
-                      className={`${FIELD} h-10`}
+                      className={`${FIELD} form-control-size`}
                     />
                   </div>
                   <div>
@@ -191,7 +191,7 @@ export function PersonsInvolved({
                           involvement: e.target.value as PersonInvolvement,
                         })
                       }
-                      className={`${FIELD} h-10`}
+                      className={`${FIELD} form-control-size`}
                     >
                       {INVOLVEMENTS.map((option) => (
                         <option key={option} value={option}>
@@ -209,7 +209,7 @@ export function PersonsInvolved({
                       value={person.details}
                       onChange={(e) => patch(person.key, { details: e.target.value })}
                       placeholder={t("Anything the barangay should know")}
-                      className={`${FIELD} h-10`}
+                      className={`${FIELD} form-control-size`}
                     />
                   </div>
                 </div>
@@ -224,7 +224,7 @@ export function PersonsInvolved({
           <button
             type="button"
             onClick={add}
-            className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
+            className="mt-3 touch-target-compact inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
           >
             <Plus size={14} aria-hidden="true" />
             <LocalizedText>Add a person

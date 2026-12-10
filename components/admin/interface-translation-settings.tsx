@@ -67,16 +67,18 @@ export function InterfaceTranslationSettings({
           >
             <LocalizedText>{enabled ? "Translations are enabled" : "Translations are disabled"}</LocalizedText>
           </span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={enabled}
-            disabled={saving}
-            aria-label={t(enabled ? "Disable interface translations" : "Enable interface translations")}
-            aria-describedby="interface-translation-explanation"
-            onChange={(event) => void save(event.currentTarget.checked)}
-            className="h-5 w-5 cursor-pointer accent-[var(--accent-600)] disabled:cursor-wait"
-          />
+          <label className="touch-target-square-compact inline-flex shrink-0 cursor-pointer items-center justify-center">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={enabled}
+              disabled={saving}
+              aria-label={t(enabled ? "Disable interface translations" : "Enable interface translations")}
+              aria-describedby="interface-translation-explanation"
+              onChange={(event) => void save(event.currentTarget.checked)}
+              className="h-5 w-5 cursor-pointer accent-[var(--accent-600)] disabled:cursor-wait"
+            />
+          </label>
         </div>
       </div>
 

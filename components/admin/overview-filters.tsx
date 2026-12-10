@@ -56,7 +56,7 @@ export function OverviewFilters({
       </span>
       <Select
         aria-label="Date range"
-        className="h-9 w-[150px] text-[14px]"
+        className="w-[150px]"
         value={range}
         onChange={(e) => apply("range", e.target.value)}
       >

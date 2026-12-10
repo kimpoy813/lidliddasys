@@ -190,7 +190,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-0 top-0 h-10 w-10 inline-flex items-center justify-center text-text-muted hover:text-text-secondary"
+              className="touch-target-square-compact absolute right-0 top-0 h-10 w-10 inline-flex items-center justify-center text-text-muted hover:text-text-secondary"
               aria-label={t(showPassword ? "Hide password" : "Show password")}
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}

@@ -10,7 +10,9 @@ import {
   FileText,
 } from "lucide-react";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
+import { InsetNotice, RecordHeader } from "@/components/ui/surface";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PersonsList } from "@/components/complaint/persons-list";
 import { getBarangays, getComplaintById, getResidentComplaintIds } from "@/lib/repository";
@@ -69,13 +71,13 @@ export default async function ResidentComplaintDetailPage({
     <div className="max-w-3xl mx-auto space-y-5">
       <Link
         href="/resident"
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
+        className="touch-target-compact inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
         <LocalizedText>Back to My Complaints
       </LocalizedText></Link>
 
-      <div className="rounded-lg border border-border bg-surface px-5 py-5">
+      <RecordHeader className="px-5 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="tnum min-w-0 break-all text-[14px] font-semibold text-brand-blue">
             {complaint.trackingNumber}
@@ -84,9 +86,9 @@ export default async function ResidentComplaintDetailPage({
         </div>
         <div className="mt-2.5 flex items-center gap-2.5">
           <BrandGraphicIcon name="case-records" size={25} />
-          <h1 className="min-w-0 font-heading text-[20px] font-bold tracking-tight text-navy-800 leading-snug">
+          <Heading as="h1" variant="record">
             {complaint.title}
-          </h1>
+          </Heading>
         </div>
         <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
@@ -102,14 +104,14 @@ export default async function ResidentComplaintDetailPage({
             {complaint.category}
           </span>
         </div>
-      </div>
+      </RecordHeader>
 
       {/* Plain-language progress: what stage it is at and what happens next */}
       <section className="border border-border bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
-          <h2 className="text-[15px] font-semibold text-text-primary">
-            <LocalizedText>Progress
-          </LocalizedText></h2>
+          <Heading as="h2" variant="panel">
+            <LocalizedText>Progress</LocalizedText>
+          </Heading>
           <span className="text-[14px] text-text-secondary">
             <LocalizedText>Last updated </LocalizedText><span className="tnum">{complaint.updatedAt}</span>
           </span>
@@ -179,24 +181,24 @@ export default async function ResidentComplaintDetailPage({
       </section>
 
       {complaint.status === "Resolved" && (
-        <div className="rounded-md border border-[#ABEFC6] bg-[#ECFDF3] px-5 py-4">
+        <InsetNotice tone="success" className="px-5 py-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={18} className="text-brand-green" aria-hidden="true" />
             <h2 className="text-[14px] font-semibold text-brand-green">
               <LocalizedText>This complaint has been resolved
             </LocalizedText></h2>
           </div>
-          <p className="mt-2 text-[14px] leading-relaxed text-[#067647]">
+          <p className="mt-2 text-[14px] leading-relaxed text-[var(--success-700)]">
             {complaint.resolution}
           </p>
           <ResolutionActions complaintId={complaint.id} />
-        </div>
+        </InsetNotice>
       )}
 
       <div className="rounded-lg border border-border bg-surface px-5 py-5">
-        <h2 className="text-[15px] font-semibold text-text-primary">
-          <LocalizedText>Complaint details
-        </LocalizedText></h2>
+        <Heading as="h2" variant="panel">
+          <LocalizedText>Complaint details</LocalizedText>
+        </Heading>
         <p className="mt-2.5 text-[14px] leading-relaxed text-text-secondary">
           {complaint.description}
         </p>
@@ -258,14 +260,16 @@ export default async function ResidentComplaintDetailPage({
       </div>
 
       <div className="rounded-lg border border-border bg-surface px-5 py-5">
-        <h2 id="supporting-evidence" tabIndex={-1} className="mb-3 scroll-mt-6 text-[15px] font-semibold text-text-primary"><LocalizedText>Supporting evidence</LocalizedText></h2>
+        <Heading as="h2" variant="panel" id="supporting-evidence" tabIndex={-1} className="mb-3 scroll-mt-6">
+          <LocalizedText>Supporting evidence</LocalizedText>
+        </Heading>
         <Evidence complaintId={complaint.id} files={complaint.evidence} />
       </div>
 
       <div className="rounded-lg border border-border bg-surface px-5 py-5">
-        <h2 className="text-[15px] font-semibold text-text-primary">
-          <LocalizedText>Complaint timeline
-        </LocalizedText></h2>
+        <Heading as="h2" variant="panel">
+          <LocalizedText>Complaint timeline</LocalizedText>
+        </Heading>
         <p className="mt-0.5 text-[13px] text-text-muted">
           <LocalizedText>Status changes and actions taken on your complaint
         </LocalizedText></p>
@@ -282,7 +286,7 @@ export default async function ResidentComplaintDetailPage({
                 className={`relative mt-1.5 h-[11px] w-[11px] rounded-full border-2 shrink-0 ${
                   i === complaint.timeline.length - 1
                     ? "border-brand-blue bg-brand-blue"
-                    : "border-[#D0D5DD] bg-surface"
+                    : "border-[var(--gray-300)] bg-surface"
                 }`}
                 aria-hidden="true"
               />
@@ -306,15 +310,13 @@ export default async function ResidentComplaintDetailPage({
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
-        <Link href={`/print/complaint?id=${complaint.id}`}>
-          <Button variant="secondary">
-            <Printer size={16} aria-hidden="true" />
-            <LocalizedText>Print acknowledgment
-          </LocalizedText></Button>
-        </Link>
-        <Link href="/resident">
-          <Button variant="ghost"><LocalizedText>Back to my complaints</LocalizedText></Button>
-        </Link>
+        <ButtonLink href={`/print/complaint?id=${complaint.id}`} variant="secondary" size="regular">
+          <Printer size={16} aria-hidden="true" />
+          <LocalizedText>Print acknowledgment</LocalizedText>
+        </ButtonLink>
+        <ButtonLink href="/resident" variant="ghost" size="regular">
+          <LocalizedText>Back to my complaints</LocalizedText>
+        </ButtonLink>
         <p className="ml-auto text-[14px] text-text-secondary">
           <LocalizedText>Need help?</LocalizedText>{" "}
           <a

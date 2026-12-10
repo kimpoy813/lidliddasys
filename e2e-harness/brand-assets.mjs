@@ -12,6 +12,7 @@
  *   node e2e-harness/brand-assets.mjs
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import zlib from "node:zlib";
 import { join } from "node:path";
 
@@ -218,14 +219,26 @@ const navBlock = headerSrc.slice(
 const hasHome = /href:\s*"\/"/.test(navBlock) && /label:\s*"Home"/.test(navBlock);
 check("the primary nav links to the homepage", hasHome, hasHome ? "" : "no Home item in navItems");
 
-// A "/" entry must not light up on every page: it matches exactly, unlike the
-// other hrefs which also match their children.
+// A "/" entry must not light up on every page. The public shell now uses the
+// shared matcher, whose segment rule explicitly keeps the root route exact.
+const navigationSrc = readFileSync(join(ROOT, "lib", "navigation.ts"), "utf8");
+const rootRequire = createRequire(join(ROOT, "package.json"));
+const ts = rootRequire("typescript");
+const compiledNavigation = ts.transpileModule(navigationSrc, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const navigationModule = { exports: {} };
+new Function("exports", "module", compiledNavigation)(navigationModule.exports, navigationModule);
+const { isRouteActive } = navigationModule.exports;
 const homeActiveOk =
-  /item\.href !== "\/" && pathname\.startsWith\(item\.href \+ "\/"\)/.test(headerSrc);
+  /isRouteActive\(pathname, item\.href\)/.test(headerSrc) &&
+  isRouteActive("/", "/") &&
+  !isRouteActive("/track", "/") &&
+  !isRouteActive("/how-to-file/", "/");
 check(
   "the Home item is active only on the homepage",
   hasHome ? homeActiveOk : true,
-  hasHome && !homeActiveOk ? "startsWith would match every path" : ""
+  hasHome && !homeActiveOk ? "shared matcher failed exact-root selection" : ""
 );
 
 console.log(`\n${pass}/${pass + fail} brand-asset checks passed`);

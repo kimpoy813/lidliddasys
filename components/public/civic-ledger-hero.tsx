@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 /** A task-first welcome: the filing and tracking routes are the two actions. */
@@ -22,12 +22,12 @@ export function CivicLedgerHero() {
             <LocalizedText>Report a concern in Lidlidda, check its status, and learn what happens after filing.
           </LocalizedText></p>
           <div className="civic-ledger-hero__actions">
-            <Link href="/sign-in" className="civic-ledger-hero__action civic-ledger-hero__action--primary">
-              <LocalizedText>File a complaint
-            </LocalizedText></Link>
-            <Link href="/track" className="civic-ledger-hero__action civic-ledger-hero__action--secondary">
-              <LocalizedText>Track a complaint
-            </LocalizedText></Link>
+            <ButtonLink href="/sign-in" variant="primary" size="hero" className="civic-ledger-hero__action civic-ledger-hero__action--primary">
+              <LocalizedText>File a complaint</LocalizedText>
+            </ButtonLink>
+            <ButtonLink href="/track" variant="secondary" size="hero" className="civic-ledger-hero__action civic-ledger-hero__action--secondary">
+              <LocalizedText>Track a complaint</LocalizedText>
+            </ButtonLink>
           </div>
           <p className="civic-ledger-hero__note">
             <LocalizedText>Public tracking shows a limited status summary when enabled for a record.

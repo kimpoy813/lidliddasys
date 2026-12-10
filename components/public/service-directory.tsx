@@ -114,7 +114,7 @@ export function ServiceDirectory() {
             aria-describedby={hintId}
             placeholder={t("Search services: drainage, tracking, walk-in")}
             autoComplete="off"
-            className="h-11 w-full rounded-md border border-border-strong bg-surface pl-9 pr-3 text-[14px] text-text-primary transition-[color,box-shadow,border-color] placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15"
+            className="form-control-size form-control-text w-full rounded-md border border-border-strong bg-surface pl-9 pr-3 text-text-primary transition-[color,box-shadow,border-color] placeholder:text-text-faint hover:border-[var(--gray-400)] focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15"
           />
         </div>
         <p id={hintId} className="mt-1.5 text-[12.5px] text-text-muted" aria-live="polite">

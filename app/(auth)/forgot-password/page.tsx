@@ -26,7 +26,7 @@ export default function ForgotPasswordPage() {
       </a>
       <Link
         href="/sign-in"
-        className="mt-5 flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
+        className="mt-5 touch-target-compact flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
         <LocalizedText>Back to sign in

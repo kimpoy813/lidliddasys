@@ -21,7 +21,7 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
  */
 
 const FIELD =
-  "mt-1 w-full rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
+  "form-control-text mt-1 w-full rounded-sm border border-border-strong bg-surface px-3 text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
 const LABEL = "block text-[12.5px] font-semibold text-text-primary";
 
 const ATTENDANCE_OPTIONS = [
@@ -34,8 +34,8 @@ const ATTENDANCE_OPTIONS = [
 
 const STATUS_TONE: Record<string, string> = {
   Scheduled: "bg-accent-50 text-accent-800 border-accent-200",
-  Rescheduled: "bg-gold-50 text-gold-800 border-gold-200",
-  Conducted: "bg-success-50 text-success-800 border-success-200",
+  Rescheduled: "bg-warning-50 text-warning-700 border-warning-200",
+  Conducted: "bg-success-50 text-success-700 border-success-200",
   Cancelled: "bg-danger-50 text-danger-700 border-danger-200",
 };
 
@@ -135,7 +135,7 @@ export function HearingPanel({
       {live.length > 0 && (
         <div className="mt-3 border-l-2 border-l-accent-400 bg-accent-50/60 px-3 py-2">
           <IconRow
-            icon={<AlertTriangle size={14} aria-hidden="true" className="text-gold-700" />}
+            icon={<AlertTriangle size={14} aria-hidden="true" className="text-warning-700" />}
           >
             <p className="text-[14px] text-text-primary">
               <LocalizedText>Next hearing:</LocalizedText>{" "}
@@ -148,7 +148,7 @@ export function HearingPanel({
 
       {mode !== "none" && !readOnly && (
         <form
-          className="mt-4 border border-border bg-[#F9FAFB] p-4"
+          className="mt-4 border border-border bg-[var(--gray-50)] p-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (mode === "schedule") {
@@ -204,7 +204,7 @@ export function HearingPanel({
                   type="datetime-local"
                   value={when}
                   onChange={(e) => setWhen(e.target.value)}
-                  className={`${FIELD} h-10`}
+                  className={`${FIELD} form-control-size`}
                   required
                 />
                 <p className="mt-1 text-[12px] text-text-muted">
@@ -219,7 +219,7 @@ export function HearingPanel({
                   id="hearing-duration"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  className={`${FIELD} h-10`}
+                  className={`${FIELD} form-control-size`}
                 >
                   {[30, 45, 60, 90, 120].map((minutes) => (
                     <option key={minutes} value={minutes}>
@@ -237,7 +237,7 @@ export function HearingPanel({
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
                   maxLength={120}
-                  className={`${FIELD} h-10`}
+                  className={`${FIELD} form-control-size`}
                 />
               </div>
               <div>
@@ -249,7 +249,7 @@ export function HearingPanel({
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
                   maxLength={160}
-                  className={`${FIELD} h-10`}
+                  className={`${FIELD} form-control-size`}
                   required
                 />
               </div>
@@ -263,7 +263,7 @@ export function HearingPanel({
                   onChange={(e) => setAttendees(e.target.value)}
                   placeholder={t("Complainant, respondent, witnesses, barangay tanod")}
                   maxLength={240}
-                  className={`${FIELD} h-10`}
+                  className={`${FIELD} form-control-size`}
                 />
               </div>
             </div>
@@ -279,7 +279,7 @@ export function HearingPanel({
                   id="hearing-attendance"
                   value={attendance}
                   onChange={(e) => setAttendance(e.target.value)}
-                  className={`${FIELD} h-10`}
+                  className={`${FIELD} form-control-size`}
                 >
                   {ATTENDANCE_OPTIONS.map((option) => (
                     <option key={option} value={option}>{t(option)}</option>
@@ -406,7 +406,7 @@ export function HearingPanel({
                       setOutcome("");
                       setError("");
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
+                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
                   >
                     <CheckCircle2 size={13} aria-hidden="true" />
                     <LocalizedText>Record outcome
@@ -422,7 +422,7 @@ export function HearingPanel({
                       setPurpose(hearing.purpose);
                       setError("");
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
+                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
                   >
                     <CalendarPlus size={13} aria-hidden="true" />
                     <LocalizedText>Reschedule
@@ -434,7 +434,7 @@ export function HearingPanel({
                       setTarget(hearing);
                       setError("");
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[12.5px] font-medium text-danger-700 hover:bg-danger-50"
+                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[12.5px] font-medium text-danger-700 hover:bg-danger-50"
                   >
                     <Ban size={13} aria-hidden="true" />
                     <LocalizedText>Cancel

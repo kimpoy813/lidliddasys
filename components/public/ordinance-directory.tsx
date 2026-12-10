@@ -205,7 +205,7 @@ export function OrdinanceDirectory({
             <button
               type="button"
               onClick={() => setExpandAll(expandAll === true ? false : true)}
-              className="inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
+              className="touch-target-compact inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
             >
               <LocalizedText>{expandAll === true ? "Hide all" : "Read everything"}</LocalizedText>
             </button>

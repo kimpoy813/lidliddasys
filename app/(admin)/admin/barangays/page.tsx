@@ -105,7 +105,7 @@ export default async function BarangaysPage() {
                         </IconRow>
                         <a
                           href={`tel:${barangay.contact.replace(/[^\d+]/g, "")}`}
-                          className="mt-0.5 inline-flex min-h-9 items-center gap-1.5 text-[12.5px] text-brand-blue underline underline-offset-2"
+                          className="mt-0.5 touch-target-compact inline-flex min-h-9 items-center gap-1.5 text-[12.5px] text-brand-blue underline underline-offset-2"
                         >
                           <Phone size={12} aria-hidden="true" />
                           <span className="tnum">{barangay.contact}</span>

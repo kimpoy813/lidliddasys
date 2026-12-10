@@ -40,7 +40,7 @@ const statusStyles: Record<OrdinanceStatus, { text: string; bg: string; border: 
     text: "var(--success-700)",
     bg: "var(--success-50)",
     border: "var(--success-200)",
-    dot: "#12A45C",
+    dot: "var(--success-600)",
   },
   Repealed: {
     text: "var(--danger-700)",
@@ -259,7 +259,7 @@ export function OrdinanceRow({
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls={panelId}
-            className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
+            className="touch-target-compact inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-[13px] font-medium text-brand-blue transition-colors hover:bg-[var(--gray-100)] hover:text-accent-700"
           >
             <LocalizedText>{open ? "Hide" : "Read everything"}</LocalizedText>
             <ChevronDown

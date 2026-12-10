@@ -27,7 +27,7 @@ import { Tooltip } from "@/components/ui/tooltip";
  */
 
 const base =
-  "inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md text-text-secondary transition-colors " +
+  "touch-target-square-compact inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md text-text-secondary transition-colors " +
   "hover:bg-surface-muted hover:text-brand-navy focus-visible:outline-none focus-visible:ring-2 " +
   "focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40";
 

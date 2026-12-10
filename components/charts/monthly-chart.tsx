@@ -204,7 +204,7 @@ export function StatusDonut({
 export function AgeingChart({ data }: { data: Array<{ bucket: string; count: number }> }) {
   const max = Math.max(1, ...data.map((d) => d.count));
   // Oldest last in the array; the chart reads left-to-right from fresh to stale.
-  const colour = ["var(--accent-600)", "var(--steel-500)", "#B54708", "#B42318"];
+  const colour = ["var(--accent-600)", "var(--steel-500)", "var(--warning-600)", "var(--danger-600)"];
 
   return (
     <div className="space-y-3">

@@ -16,7 +16,7 @@ import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Marker } from "@/components/ui/page";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints } from "@/lib/repository";
@@ -84,12 +84,10 @@ export default async function BarangayOverviewPage() {
         }
       >
         <RefreshRecords />
-        <Link href="/admin/complaints/new">
-          <Button>
-            <FilePlus2 size={16} aria-hidden="true" />
-            <LocalizedText>Record Walk-in Complaint
-          </LocalizedText></Button>
-        </Link>
+        <ButtonLink href="/admin/complaints/new" size="regular">
+          <FilePlus2 size={16} aria-hidden="true" />
+          <LocalizedText>Record Walk-in Complaint</LocalizedText>
+        </ButtonLink>
       </PageHeader>
 
       <StatRow columns={5}>
@@ -113,7 +111,7 @@ export default async function BarangayOverviewPage() {
           </div>
           <Link
             href="/admin/complaints"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
+            className="touch-target-compact inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"
           >
             <LocalizedText>View all records
           </LocalizedText></Link>
@@ -189,7 +187,7 @@ export default async function BarangayOverviewPage() {
               <LocalizedText>Recent complaint activity
             </LocalizedText></h2>
           </div>
-          <ul className="divide-y divide-[#F2F4F7]">
+          <ul className="divide-y divide-[var(--gray-100)]">
             {local
               .flatMap((c) =>
                 c.timeline.map((t) => ({ ...t, trackingNumber: c.trackingNumber, complaintId: c.id }))
@@ -245,7 +243,7 @@ export default async function BarangayOverviewPage() {
               />
             </p>
           ) : (
-            <ul className="divide-y divide-[#F2F4F7]">
+            <ul className="divide-y divide-[var(--gray-100)]">
               {hearings.map((c) => (
                 <li key={c.id} className="px-5 py-3.5">
                   <div className="flex items-center justify-between gap-3">

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { FileText, PlusCircle, Bell, UserRound } from "lucide-react";
+import { isResidentNavItemActive } from "@/lib/navigation";
 import { useTranslation } from "@/components/i18n/language-provider";
 
 /**
@@ -56,31 +57,18 @@ const items = [
 
 export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotifications?: number }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const t = useTranslation();
-
-  /**
-   * Whether an entry is the current page.
-   *
-   * My Complaints covers the dashboard and a single complaint's page, because
-   * opening a record is still being inside the list rather than a new place in
-   * the product.
-   */
-  const isCurrent = (href: string, exact?: boolean) => {
-    if (href === "/resident") {
-      return pathname === "/resident" || pathname.startsWith("/resident/complaints");
-    }
-    return exact ? pathname === href : pathname.startsWith(href + "/") || pathname === href;
-  };
 
   return (
     <nav
       aria-label={t("Resident quick navigation")}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto flex max-w-[1120px] items-stretch">
+      <ul className="layout-resident--flush flex items-stretch">
         {items.map((item) => {
           const Icon = item.icon;
-          const isActive = isCurrent(item.href, item.exact);
+          const isActive = isResidentNavItemActive(pathname, item.href, searchParams.get("next"));
           return (
             <li key={item.label} className="min-w-0 flex-1">
               <Link
@@ -89,7 +77,7 @@ export function ResidentBottomNav({ unreadNotifications = 0 }: { unreadNotificat
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] ${
                   isActive
-                    ? "font-semibold text-navy-800"
+                    ? "nav-current"
                     : "font-medium text-text-secondary hover:bg-tint-25"
                 }`}
               >

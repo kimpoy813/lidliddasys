@@ -11,7 +11,9 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
+import { InsetNotice, RecordHeader } from "@/components/ui/surface";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PersonsList } from "@/components/complaint/persons-list";
 import { Marker } from "@/components/ui/page";
@@ -54,7 +56,9 @@ function Section({
 }) {
   return (
     <section className="px-5 py-5">
-      <h2 className="text-[15px] font-semibold leading-snug text-text-primary"><LocalizedText>{title}</LocalizedText></h2>
+      <Heading as="h2" variant="panel">
+        <LocalizedText>{title}</LocalizedText>
+      </Heading>
       {description && (
         <p className="mt-0.5 text-[14px] leading-relaxed text-text-muted"><LocalizedText>{description}</LocalizedText></p>
       )}
@@ -160,7 +164,7 @@ export default async function ComplaintDetailsPage({
     <div className="space-y-5">
       <Link
         href="/admin/complaints"
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
+        className="touch-target-compact inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
         <LocalizedText>Back to complaint records
@@ -173,7 +177,7 @@ export default async function ComplaintDetailsPage({
         three buttons line up with the heading instead of floating against a
         three-line text column.
       */}
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <RecordHeader>
         <div className="px-5 py-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="tnum text-[14px] font-semibold text-brand-blue">
@@ -181,7 +185,7 @@ export default async function ComplaintDetailsPage({
             </span>
             <StatusBadge status={complaint.status} />
             {complaint.priority === "Urgent" && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3F2] px-2 py-[3px] text-[12.5px] font-medium text-brand-red">
+              <span className="inline-flex items-center gap-1 rounded-md bg-[var(--danger-50)] px-2 py-[3px] text-[12.5px] font-medium text-brand-red">
                 <AlertTriangle size={12} aria-hidden="true" />
                 <LocalizedText>Urgent
               </LocalizedText></span>
@@ -190,9 +194,9 @@ export default async function ComplaintDetailsPage({
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <BrandGraphicIcon name="case-records" size={25} />
-              <h1 className="min-w-0 font-heading text-[20px] font-bold leading-snug tracking-tight text-navy-800">
+              <Heading as="h1" variant="record">
                 {complaint.title}
-              </h1>
+              </Heading>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <ComplaintActions complaintId={complaint.id} />
@@ -202,12 +206,10 @@ export default async function ComplaintDetailsPage({
                   trackingNumber={complaint.trackingNumber}
                 />
               )}
-              <Link href={`/print/complaint?id=${complaint.id}`}>
-                <Button variant="secondary" size="sm">
-                  <Printer size={14} aria-hidden="true" />
-                  <LocalizedText>Print record
-                </LocalizedText></Button>
-              </Link>
+              <ButtonLink href={`/print/complaint?id=${complaint.id}`} variant="secondary" size="sm">
+                <Printer size={14} aria-hidden="true" />
+                <LocalizedText>Print record</LocalizedText>
+              </ButtonLink>
             </div>
           </div>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-text-secondary">
@@ -225,7 +227,7 @@ export default async function ComplaintDetailsPage({
             </LocalizedText></span>
           </div>
         </div>
-      </div>
+      </RecordHeader>
 
       <LegacyAccess complaintId={complaint.id} />
       <div className="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
@@ -272,7 +274,7 @@ export default async function ComplaintDetailsPage({
               provided" on every street-lighting record.
             */}
             {(complaint.persons?.length || complaint.involvesOthers || complaint.personsInvolved) && (
-              <div className="mt-4 rounded-md border border-border bg-[#F9FAFB] px-4 py-3">
+              <div className="mt-4 rounded-md border border-border bg-[var(--gray-50)] px-4 py-3">
                 <PersonsList complaint={complaint} tone="quiet" />
               </div>
             )}
@@ -338,29 +340,29 @@ export default async function ComplaintDetailsPage({
 
           <Section title="Resolution details">
             {complaint.resolution ? (
-              <div className="rounded-md border border-[#ABEFC6] bg-[#ECFDF3] px-4 py-3.5">
+              <InsetNotice tone="success" className="px-4 py-3.5">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={17} className="text-brand-green" aria-hidden="true" />
                   <p className="text-[14px] font-semibold text-brand-green">
                     <LocalizedText>Resolved on </LocalizedText><span className="tnum">{complaint.resolutionDate}</span>
                   </p>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#067647]">
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--success-700)]">
                   {complaint.resolution}
                 </p>
-              </div>
+              </InsetNotice>
             ) : complaint.rejectionReason ? (
-              <div className="rounded-md border border-[#FECDCA] bg-[#FEF3F2] px-4 py-3.5">
+              <InsetNotice tone="danger" className="px-4 py-3.5">
                 <div className="flex items-center gap-2">
                   <AlertTriangle size={17} className="text-brand-red" aria-hidden="true" />
                   <p className="text-[14px] font-semibold text-brand-red">
                     <LocalizedText>Complaint rejected
                   </LocalizedText></p>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#912018]">
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--danger-700)]">
                   {complaint.rejectionReason}
                 </p>
-              </div>
+              </InsetNotice>
             ) : (
               <p className="text-[14px] text-text-muted">
                 <LocalizedText>This complaint has not been resolved yet. Resolution details will
@@ -388,9 +390,9 @@ export default async function ComplaintDetailsPage({
             nothing but that collision.
           */}
           <div className="overflow-hidden rounded-lg border border-border bg-surface">
-            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              <LocalizedText>Case information
-            </LocalizedText></h2>
+            <Heading as="h2" variant="panel" className="px-5 pt-4">
+              <LocalizedText>Case information</LocalizedText>
+            </Heading>
             <dl className="mt-3.5 space-y-4 px-5 pb-4">
               <Field label="Current status" value={<StatusBadge status={complaint.status} />} />
               <Field label="Category" value={complaint.category} />
@@ -423,9 +425,9 @@ export default async function ComplaintDetailsPage({
           </div>
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface">
-            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              <LocalizedText>Important dates
-            </LocalizedText></h2>
+            <Heading as="h2" variant="panel" className="px-5 pt-4">
+              <LocalizedText>Important dates</LocalizedText>
+            </Heading>
             <dl className="mt-3.5 space-y-3.5 px-5 pb-4">
               <Field label="Date filed" value={complaint.dateFiled} mono />
               <Field label="Last updated" value={complaint.updatedAt} mono />
@@ -436,9 +438,9 @@ export default async function ComplaintDetailsPage({
           </div>
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface">
-            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              <LocalizedText>Complaint timeline
-            </LocalizedText></h2>
+            <Heading as="h2" variant="panel" className="px-5 pt-4">
+              <LocalizedText>Complaint timeline</LocalizedText>
+            </Heading>
             <ol className="mt-3.5 space-y-0 px-5 pb-4">
               {complaint.timeline.map((entry, i) => (
                 <li key={entry.id} className="relative flex gap-3 pb-5 last:pb-0">
@@ -452,7 +454,7 @@ export default async function ComplaintDetailsPage({
                     className={`relative mt-1.5 h-[11px] w-[11px] rounded-full border-2 shrink-0 ${
                       i === complaint.timeline.length - 1
                         ? "border-brand-blue bg-brand-blue"
-                        : "border-[#D0D5DD] bg-surface"
+                        : "border-[var(--gray-300)] bg-surface"
                     }`}
                     aria-hidden="true"
                   >
@@ -477,17 +479,17 @@ export default async function ComplaintDetailsPage({
           </div>
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface">
-            <h2 className="px-5 pt-4 text-[15px] font-semibold leading-snug text-text-primary">
-              <LocalizedText>Administrative metadata
-            </LocalizedText></h2>
+            <Heading as="h2" variant="panel" className="px-5 pt-4">
+              <LocalizedText>Administrative metadata</LocalizedText>
+            </Heading>
             <dl className="mt-3.5 space-y-3 px-5 pb-4 text-[13px]">
-              <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
+              <div className="flex justify-between gap-3 border-b border-[var(--gray-100)] pb-2">
                 <dt className="text-text-muted"><LocalizedText>Record ID</LocalizedText></dt>
                 <dd className="tnum min-w-0 text-right text-text-secondary [overflow-wrap:anywhere]">
                   {complaint.id}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3 border-b border-[#F2F4F7] pb-2">
+              <div className="flex justify-between gap-3 border-b border-[var(--gray-100)] pb-2">
                 <dt className="text-text-muted"><LocalizedText>Encoding</LocalizedText></dt>
                 <dd className="text-text-secondary">
                   <LocalizedText>{complaint.channel === "Walk-in" ? "Barangay encoded" : "Resident submitted"}</LocalizedText>

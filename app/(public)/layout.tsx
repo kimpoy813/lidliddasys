@@ -22,7 +22,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
          * search result before filing — did not. It renders nothing at all when
          * storage is configured.
          */}
-        <div className="mx-auto w-full max-w-[1200px] px-5 pt-4 empty:hidden sm:px-8">
+        <div className="layout-public pt-4 empty:hidden">
           <StorageNotice configured={isDatabaseConfigured()} />
         </div>
         {children}

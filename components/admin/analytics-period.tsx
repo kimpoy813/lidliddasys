@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import type { Complaint } from "@/lib/types";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
@@ -35,7 +35,7 @@ export function AnalyticsPeriodSelect({ complaints }: { complaints: Complaint[] 
     <div className="flex items-center gap-2">
       <Select
         aria-label={t("Reporting period")}
-        className="h-9 w-[200px] text-[14px]"
+        className="w-[200px]"
         value={period}
         onChange={(e) => setPeriod(e.target.value)}
       >
@@ -49,12 +49,10 @@ export function AnalyticsPeriodSelect({ complaints }: { complaints: Complaint[] 
           </option>
         ))}
       </Select>
-      <a href={href} download>
-        <Button variant="secondary">
-          <Download size={15} aria-hidden="true" />
-          <LocalizedText>Export Data
-        </LocalizedText></Button>
-      </a>
+      <ButtonLink href={href} download variant="secondary" size="regular">
+        <Download size={15} aria-hidden="true" />
+        <LocalizedText>Export Data</LocalizedText>
+      </ButtonLink>
     </div>
   );
 }

@@ -1,0 +1,22 @@
+{
+  "role_route_cases": 50,
+  "failed_role_route_cases": 0,
+  "coarse_pointer_cases": 50,
+  "failed_coarse_pointer_cases": 0,
+  "localized_role_route_cases": 150,
+  "failed_localized_role_route_cases": 0,
+  "supported_locales": [
+    "en",
+    "tl",
+    "ilo"
+  ],
+  "responsive_widths": [
+    320,
+    390,
+    768,
+    1024,
+    1440
+  ],
+  "page_errors": 0,
+  "console_errors": 0
+}

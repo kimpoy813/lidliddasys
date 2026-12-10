@@ -9,6 +9,8 @@
  * Required environment:
  *   ROUTE_EVIDENCE_STAGE=before|after
  *   ROUTE_EVIDENCE_BASE_URL=http://localhost:3000
+ *   ROUTE_EVIDENCE_DIR=.arena-handoff/evidence (optional; never overwrites historical folders)
+ *   ROUTE_EVIDENCE_SOURCE=<commit or explicit working-tree description> (optional)
  *   SETUP_TOKEN=<the disposable server's setup token>
  *   EVIDENCE_ADMIN_PASSWORD, EVIDENCE_RESIDENT_PASSWORD,
  *   EVIDENCE_BARANGAY_PASSWORD
@@ -29,6 +31,8 @@ const root = path.resolve(here, "..");
 const currentBranch = execFileSync("git", ["branch", "--show-current"], { cwd: root, encoding: "utf8" }).trim();
 const stage = process.env.ROUTE_EVIDENCE_STAGE;
 const baseUrl = (process.env.ROUTE_EVIDENCE_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const evidenceDir = path.resolve(root, process.env.ROUTE_EVIDENCE_DIR ?? ".arena-handoff/evidence");
+const sourceRevision = process.env.ROUTE_EVIDENCE_SOURCE ?? execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
 const setupToken = process.env.SETUP_TOKEN;
 const adminPassword = process.env.EVIDENCE_ADMIN_PASSWORD;
 const residentPassword = process.env.EVIDENCE_RESIDENT_PASSWORD;
@@ -42,7 +46,6 @@ const requireFromRepo = createRequire(path.join(root, "e2e-harness", "package.js
 const { chromium } = requireFromRepo("playwright-core");
 const bundledChromium = requireFromRepo("@sparticuz/chromium").default;
 const template = JSON.parse(await readFile(path.join(here, "route-evidence-template.json"), "utf8"));
-const evidenceDir = path.join(here, "evidence");
 const screenshotDir = path.join(evidenceDir, stage);
 await mkdir(screenshotDir, { recursive: true });
 
@@ -63,6 +66,10 @@ const contexts = {};
 const pageErrors = [];
 const consoleErrors = [];
 const routeResults = [];
+const localizedResults = [];
+const coarseResults = [];
+const requiredWidths = [320, 390, 768, 1024, 1440];
+const supportedLocales = ["en", "tl", "ilo"];
 let fixtureResult;
 
 function assert(condition, message) {
@@ -106,6 +113,287 @@ async function visit(context, pathname, { print = false } = {}) {
   await page.evaluate(() => document.fonts?.ready ?? Promise.resolve());
   await page.waitForTimeout(150);
   return { page, response };
+}
+
+async function setLocale(context, locale) {
+  await context.addCookies([{ name: "baraaction_language", value: locale, url: baseUrl }]);
+}
+
+async function waitForImages(page) {
+  await page.evaluate(() => {
+    for (const image of document.images) image.loading = "eager";
+  });
+  await page.waitForFunction(
+    () => [...document.images].every((image) => image.complete),
+    null,
+    { timeout: 10_000 },
+  ).catch(() => {});
+}
+
+async function inspectStructure(page) {
+  return page.evaluate(() => {
+    const interactiveSelector = [
+      "a[href]",
+      "button",
+      "input:not([type=hidden])",
+      "select",
+      "textarea",
+      '[role="button"]',
+      '[role="link"]',
+      '[role="checkbox"]',
+      '[role="radio"]',
+      '[role="switch"]',
+      '[tabindex]:not([tabindex="-1"])',
+    ].join(",");
+    const interactives = [...document.querySelectorAll(interactiveSelector)];
+    const nested = [];
+    for (const element of interactives) {
+      const ancestor = element.parentElement?.closest(interactiveSelector);
+      if (ancestor) {
+        nested.push(`${ancestor.tagName.toLowerCase()} > ${element.tagName.toLowerCase()}`);
+      }
+    }
+    const brokenImages = [...document.images]
+      .filter((image) => image.complete && image.currentSrc && image.naturalWidth === 0)
+      .map((image) => ({ src: image.currentSrc, alt: image.alt }));
+    return {
+      h1_count: document.querySelectorAll("h1").length,
+      html_lang: document.documentElement.lang,
+      nested_interactive: nested,
+      broken_images: brokenImages,
+    };
+  });
+}
+
+async function settleViewport(page) {
+  // Breakpoint changes can start CSS transitions (notably the admin shell's
+  // sidebar/padding transition). Four animation frames alone can still measure
+  // the intermediate, wider layout. Wait for finite CSS transitions and then
+  // read after two more frames so responsive evidence describes the settled UI.
+  await page.evaluate(async () => {
+    const nextFrames = (count) => new Promise((resolve) => {
+      const step = () => {
+        if (count-- <= 0) resolve();
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    await nextFrames(4);
+    await document.fonts?.ready;
+    const deadline = performance.now() + 500;
+    while (performance.now() < deadline) {
+      const transitions = document.getAnimations().filter((animation) =>
+        animation.playState === "running" &&
+        animation.constructor.name === "CSSTransition" &&
+        Number.isFinite(animation.effect?.getComputedTiming().endTime),
+      );
+      if (transitions.length === 0) break;
+      await Promise.race([
+        Promise.allSettled(transitions.map((animation) => animation.finished)),
+        new Promise((resolve) => setTimeout(resolve, 50)),
+      ]);
+    }
+    await nextFrames(2);
+  });
+}
+
+async function measureResponsive(page, widths, isPrint = false) {
+  const measurements = [];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await settleViewport(page);
+    const dimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    measurements.push({
+      width,
+      ...dimensions,
+      overflow: !isPrint && dimensions.body > width + 1,
+      overflow_check: isPrint ? "print media; screen-page overflow is not applicable" : "page body scroll width",
+    });
+  }
+  return measurements;
+}
+
+async function auditCoarseControls(context, entry, role, fixtures) {
+  const pathname = pathFor(entry.route, role, fixtures);
+  const isPrint = entry.route.startsWith("/print/");
+  if (isPrint) {
+    const result = { route: entry.route, role, status: "not-applicable-print", pathname };
+    coarseResults.push(result);
+    return result;
+  }
+
+  await setLocale(context, "en");
+  const { page, response } = await visit(context, pathname);
+  await waitForImages(page);
+  const structure = await inspectStructure(page);
+  const pointer = await page.evaluate(() => ({
+    primaryCoarse: matchMedia("(pointer: coarse)").matches,
+    anyCoarse: matchMedia("(any-pointer: coarse)").matches,
+  }));
+  const responsive = [];
+  for (const width of requiredWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    await settleViewport(page);
+    const measurement = await page.evaluate(() => {
+      const visible = (element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden" &&
+          Number.parseFloat(style.opacity) > 0 && rect.bottom > 0 && rect.top < innerHeight &&
+          rect.right > 0 && rect.left < innerWidth;
+      };
+      const controls = [...document.querySelectorAll(
+        "button, input:not([type=hidden]), select, textarea, a[href], [role=button]",
+      )];
+      const targets = [];
+      const textSizeViolations = [];
+      for (const control of controls) {
+        if (!visible(control) || control.disabled || control.getAttribute("aria-disabled") === "true") continue;
+        const tag = control.tagName.toLowerCase();
+        const type = control instanceof HTMLInputElement ? control.type : "";
+        let target = control;
+        if (type === "checkbox" || type === "radio") target = control.labels?.[0] ?? control.closest("label") ?? control;
+        if (tag === "a") {
+          const style = getComputedStyle(control);
+          const className = typeof control.className === "string" ? control.className : "";
+          const designedTarget =
+            control.closest("nav") ||
+            /button-size-|touch-target-|(?:^|\s)min-h-(?:9|10|11|12|\[)/.test(className) ||
+            style.display === "flex" || style.display === "inline-flex";
+          if (!designedTarget) continue;
+        }
+        const rect = target.getBoundingClientRect();
+        const squareTarget =
+          target.classList?.contains("touch-target-square-compact") ||
+          type === "checkbox" ||
+          type === "radio" ||
+          (tag === "button" && !control.textContent.trim() && control.querySelector("svg"));
+        if (rect.height < 44 || (squareTarget && rect.width < 44)) {
+          targets.push({
+            tag,
+            type,
+            label: control.getAttribute("aria-label") ?? control.textContent.trim().slice(0, 48),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            classes: typeof control.className === "string" ? control.className : "",
+          });
+        }
+        if (tag === "input" || tag === "select" || tag === "textarea") {
+          if (!["checkbox", "radio"].includes(type)) {
+            const size = Number.parseFloat(getComputedStyle(control).fontSize);
+            if (size < 16) textSizeViolations.push({ tag, type, size, id: control.id });
+          }
+        }
+      }
+      return {
+        viewport: window.innerWidth,
+        body_width: document.body.scrollWidth,
+        document_width: document.documentElement.scrollWidth,
+        targets,
+        text_size_violations: textSizeViolations,
+      };
+    });
+    responsive.push({
+      ...measurement,
+      overflow: measurement.body_width > width + 1,
+      pass: pointer.primaryCoarse && pointer.anyCoarse &&
+        measurement.body_width <= width + 1 &&
+        measurement.targets.length === 0 &&
+        measurement.text_size_violations.length === 0,
+    });
+  }
+  const finalUrl = page.url();
+  const redirectToSignIn = new URL(finalUrl).pathname === "/sign-in" && entry.route !== "/sign-in";
+  const result = {
+    route: entry.route,
+    role,
+    url: `${baseUrl}${pathname}`,
+    final_url: finalUrl,
+    status: response?.status() ?? null,
+    html_lang: structure.html_lang,
+    h1_count: structure.h1_count,
+    nested_interactive: structure.nested_interactive,
+    broken_images: structure.broken_images,
+    redirect_to_sign_in: redirectToSignIn,
+    pointer,
+    responsive,
+    page_errors: pageErrors.filter((error) => error.path === pathname).map((error) => error.message),
+    console_errors: consoleErrors.filter((error) => error.path === pathname).map((error) => error.message),
+    pass: Boolean(response && response.status() < 400) &&
+      pointer.primaryCoarse && pointer.anyCoarse &&
+      structure.html_lang === "en" && structure.h1_count === 1 &&
+      structure.nested_interactive.length === 0 && structure.broken_images.length === 0 &&
+      !redirectToSignIn &&
+      pageErrors.every((error) => error.path !== pathname) &&
+      consoleErrors.every((error) => error.path !== pathname) &&
+      responsive.every((item) => item.pass),
+  };
+  await page.close();
+  coarseResults.push(result);
+  await setLocale(context, "en");
+  console.log(`${result.pass ? "PASS" : "FAIL"} ${stage.padEnd(6)} ${role.padEnd(16)} ${entry.route} coarse-pointer controls`);
+  return result;
+}
+
+async function auditLocalizedRoute(context, entry, role, fixtures, locale) {
+  const pathname = pathFor(entry.route, role, fixtures);
+  const isPrint = entry.route.startsWith("/print/");
+  await setLocale(context, locale);
+  const { page, response } = await visit(context, pathname, { print: isPrint });
+  await waitForImages(page);
+  const structure = await inspectStructure(page);
+  const localeSignals = await page.evaluate(() => ({
+    languageControl: document.querySelector('button[aria-controls="language-switcher-options"]')?.getAttribute("aria-label") ?? null,
+    aboutLinks: [...document.querySelectorAll('a[href="/about"]')].map((link) => link.textContent?.trim() ?? ""),
+  }));
+  const expectedControlPrefix = {
+    en: "Change language: English",
+    tl: "Palitan ang wika: Tagalog",
+    ilo: "Sukatan ti pagsasao: Iloko",
+  }[locale];
+  const expectedAboutLabel = { en: "About", tl: "Tungkol", ilo: "Maipanggep" }[locale];
+  const localeControlPass = !localeSignals.languageControl || localeSignals.languageControl === expectedControlPrefix;
+  const localeNavigationPass = entry.route !== "/" || localeSignals.aboutLinks.includes(expectedAboutLabel);
+  const responsive = await measureResponsive(page, requiredWidths, isPrint);
+  const finalUrl = page.url();
+  const redirectToSignIn = new URL(finalUrl).pathname === "/sign-in" && entry.route !== "/sign-in";
+  const routePageErrors = pageErrors.filter((error) => error.path === pathname);
+  const routeConsoleErrors = consoleErrors.filter((error) => error.path === pathname);
+  const result = {
+    route: entry.route,
+    role,
+    locale,
+    url: `${baseUrl}${pathname}`,
+    final_url: finalUrl,
+    status: response?.status() ?? null,
+    ...structure,
+    locale_signals: localeSignals,
+    locale_control_pass: localeControlPass,
+    locale_navigation_pass: localeNavigationPass,
+    page_errors: routePageErrors.map((error) => error.message),
+    console_errors: routeConsoleErrors.map((error) => error.message),
+    responsive,
+    responsive_overflow: responsive.filter((measurement) => measurement.overflow),
+    redirect_to_sign_in: redirectToSignIn,
+    pass: Boolean(response && response.status() < 400) &&
+      structure.html_lang === locale &&
+      localeControlPass && localeNavigationPass &&
+      structure.h1_count === 1 &&
+      structure.nested_interactive.length === 0 &&
+      structure.broken_images.length === 0 &&
+      routePageErrors.length === 0 && routeConsoleErrors.length === 0 &&
+      responsive.every((measurement) => !measurement.overflow) &&
+      !redirectToSignIn,
+  };
+  await page.close();
+  localizedResults.push(result);
+  await setLocale(context, "en");
+  console.log(`${result.pass ? "PASS" : "FAIL"} ${stage.padEnd(6)} ${role.padEnd(16)} ${locale} ${entry.route}`);
+  return result;
 }
 
 async function signIn(context, account, destination) {
@@ -318,26 +606,35 @@ async function captureCase(entry, role, context, fixtures) {
     await page.getByRole("button", { name: /^Track$/ }).click();
     await page.getByRole("heading", { name: "Status summary" }).waitFor({ timeout: 20_000 });
   }
+  await waitForImages(page);
   const body = await page.locator("body").innerText();
   const finalUrl = page.url();
   const h1Count = await page.locator("h1").count();
   const heading = await page.locator("h1").first().innerText().catch(() => "");
+  const structure = await inspectStructure(page);
+  const pointer = await page.evaluate(() => ({
+    primaryFine: matchMedia("(pointer: fine)").matches,
+    anyFine: matchMedia("(any-pointer: fine)").matches,
+  }));
   const signInRedirect = entry.route !== "/sign-in" && new URL(finalUrl).pathname === "/sign-in";
   const authorizedContent = !signInRedirect && h1Count === 1 && matchesExpected(entry.route, body, heading, role, finalUrl);
   const caseSlug = role.replaceAll("_", "-");
-  const desktopPath = `evidence/${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-desktop.png`;
-  const mobilePath = `evidence/${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-mobile.png`;
+  const desktopPath = `${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-desktop.png`;
+  const mobilePath = `${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-mobile.png`;
   await page.setViewportSize({ width: 1440, height: 900 });
+  await settleViewport(page);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: path.join(here, desktopPath), animations: "disabled", caret: "hide" });
+  await page.screenshot({ path: path.join(evidenceDir, desktopPath), animations: "disabled", caret: "hide" });
   await page.setViewportSize({ width: 390, height: 844 });
+  await settleViewport(page);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: path.join(here, mobilePath), animations: "disabled", caret: "hide" });
+  await page.screenshot({ path: path.join(evidenceDir, mobilePath), animations: "disabled", caret: "hide" });
 
   const responsiveWidths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
   const responsive = [];
   for (const width of responsiveWidths) {
     await page.setViewportSize({ width, height: 900 });
+    await settleViewport(page);
     const dimensions = await page.evaluate(() => ({
       viewport: window.innerWidth,
       document: document.documentElement.scrollWidth,
@@ -358,23 +655,29 @@ async function captureCase(entry, role, context, fixtures) {
   if (isPrint) {
     await page.setViewportSize({ width: 1440, height: 900 });
     const pdf = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
-    pdfPath = `evidence/${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-a4.pdf`;
-    await writeFile(path.join(here, pdfPath), pdf);
+    pdfPath = `${stage}/${String(entry.id).padStart(2, "0")}-${caseSlug}-a4.pdf`;
+    await writeFile(path.join(evidenceDir, pdfPath), pdf);
     pdfPages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
   }
 
   const pageErrorsForRoute = pageErrors.filter((error) => error.path === pathname);
+  const consoleErrorsForRoute = consoleErrors.filter((error) => error.path === pathname);
   const responsiveOverflow = responsive.filter((measurement) => measurement.overflow);
   const routeCase = {
     role,
     url: `${baseUrl}${pathname}`,
     final_url: finalUrl,
     status: response?.status() ?? null,
+    html_lang: structure.html_lang,
     heading,
     h1_count: h1Count,
     authorized_content: authorizedContent,
     redirect_to_sign_in: signInRedirect,
+    pointer,
+    nested_interactive: structure.nested_interactive,
+    broken_images: structure.broken_images,
     page_errors: pageErrorsForRoute.map((error) => error.message),
+    console_errors: consoleErrorsForRoute.map((error) => error.message),
     responsive,
     responsive_overflow: responsiveOverflow,
     responsive_check: isPrint ? `A4 print media and viewport body scroll width at all ${responsiveWidths.length} widths` : `viewport body scroll width at all ${responsiveWidths.length} widths`,
@@ -384,7 +687,11 @@ async function captureCase(entry, role, context, fixtures) {
     after_desktop: stage === "after" ? desktopPath : undefined,
     before_mobile: stage === "before" ? mobilePath : undefined,
     after_mobile: stage === "after" ? mobilePath : undefined,
-    functional_check: authorizedContent && response && response.status() < 400 && pageErrorsForRoute.length === 0 && responsiveOverflow.length === 0 && (!isPrint || (pdfPages ?? 0) > 0) ? "pass" : "fail",
+    functional_check: authorizedContent && response && response.status() < 400 &&
+      pointer.primaryFine && pointer.anyFine &&
+      structure.nested_interactive.length === 0 && structure.broken_images.length === 0 &&
+      pageErrorsForRoute.length === 0 && consoleErrorsForRoute.length === 0 &&
+      responsiveOverflow.length === 0 && (!isPrint || (pdfPages ?? 0) > 0) ? "pass" : "fail",
   };
   await page.close();
   routeResults.push({ route: entry.route, case: routeCase });
@@ -506,41 +813,83 @@ async function runWorkflows() {
 }
 
 let contextsByRole;
+let coarseContextsByRole;
 try {
   contextsByRole = await runWorkflows();
+  const contextForRole = {
+    anonymous: contextsByRole.anonymous,
+    resident: contextsByRole.residentContext,
+    municipal_admin: contextsByRole.adminContext,
+    barangay_admin: contextsByRole.barangayContext,
+  };
+  coarseContextsByRole = {};
+  for (const [role, context] of Object.entries(contextForRole)) {
+    coarseContextsByRole[role] = await browser.newContext({
+      storageState: await context.storageState(),
+      viewport: { width: 1440, height: 900 },
+      deviceScaleFactor: 1,
+      hasTouch: true,
+    });
+  }
+
+  const routeFixtures = {
+    residentComplaintId: fixtureResult.residentComplaintId,
+    trackingNumber: fixtureResult.residentTrackingNumber,
+    barangayId: fixtureResult.barangayId,
+    hearingMonth: fixtureResult.hearingMonth,
+    from: fixtureResult.from,
+    to: fixtureResult.to,
+  };
   // Every inventory entry is captured for each role the implementation permits.
+  // The original contexts represent fine pointers; cloned contexts exercise
+  // coarse-pointer styles independently without mutating the signed-in sessions.
   for (const entry of template) {
     for (const role of roleMatrix[entry.route] ?? []) {
-      const context = role === "anonymous" ? contextsByRole.anonymous
-        : role === "resident" ? contextsByRole.residentContext
-        : role === "municipal_admin" ? contextsByRole.adminContext
-        : contextsByRole.barangayContext;
-      await captureCase(entry, role, context, {
-        residentComplaintId: fixtureResult.residentComplaintId,
-        trackingNumber: fixtureResult.residentTrackingNumber,
-        barangayId: fixtureResult.barangayId,
-        hearingMonth: fixtureResult.hearingMonth,
-        from: fixtureResult.from,
-        to: fixtureResult.to,
-      });
+      const context = contextForRole[role];
+      await captureCase(entry, role, context, routeFixtures);
+      await auditCoarseControls(coarseContextsByRole[role], entry, role, routeFixtures);
+      for (const locale of supportedLocales) {
+        await auditLocalizedRoute(context, entry, role, routeFixtures, locale);
+      }
     }
   }
 
   const output = {
     stage,
-    source: stage === "before" ? "1d100b0b310c8917e279a61faf2b9c6e7711d185" : `working tree on ${currentBranch}`,
+    source: `${sourceRevision} (${currentBranch}${stage === "after" ? ", post-change" : ", baseline"})`,
     base_url: baseUrl,
+    supported_locales: supportedLocales,
+    required_widths: requiredWidths,
     fixtures: fixtureResult,
     role_cases: routeResults,
+    coarse_pointer_cases: coarseResults,
+    localized_cases: localizedResults,
     page_errors: pageErrors,
     console_errors: consoleErrors,
   };
-  await writeFile(path.join(evidenceDir, `.route-capture-${stage}.json`), JSON.stringify(output, null, 2) + "\n");
+  await writeFile(path.join(evidenceDir, `capture-${stage}.json`), JSON.stringify(output, null, 2) + "\n");
 
   const failed = routeResults.filter((item) => item.case.functional_check !== "pass");
-  console.log(`\n${stage}: ${routeResults.length} role-route cases; ${failed.length} failed; ${pageErrors.length} page errors; ${consoleErrors.length} browser console errors.`);
-  if (failed.length) {
-    for (const item of failed) console.error(`FAILED ${item.case.role} ${item.route}: ${item.case.heading || "no h1"} [${item.case.status}]`);
+  const failedCoarse = coarseResults.filter((item) => item.status !== "not-applicable-print" && !item.pass);
+  const failedLocalized = localizedResults.filter((item) => !item.pass);
+  const auditSummary = {
+    role_route_cases: routeResults.length,
+    failed_role_route_cases: failed.length,
+    coarse_pointer_cases: coarseResults.length,
+    failed_coarse_pointer_cases: failedCoarse.length,
+    localized_role_route_cases: localizedResults.length,
+    failed_localized_role_route_cases: failedLocalized.length,
+    supported_locales: supportedLocales,
+    responsive_widths: requiredWidths,
+    page_errors: pageErrors.length,
+    console_errors: consoleErrors.length,
+  };
+  await writeFile(path.join(evidenceDir, `audit-summary-${stage}.json`), JSON.stringify(auditSummary, null, 2) + "\n");
+  console.log(`\n${stage}: ${routeResults.length} role-route cases (${failed.length} failed); ${coarseResults.length} coarse-pointer cases (${failedCoarse.length} failed); ${localizedResults.length} localized cases (${failedLocalized.length} failed); ${pageErrors.length} page errors; ${consoleErrors.length} browser console errors.`);
+  if (failed.length || failedCoarse.length || failedLocalized.length) {
+    for (const item of failed) console.error(`FAILED fine ${item.case.role} ${item.route}: ${item.case.heading || "no h1"} [${item.case.status}]`);
+    for (const item of failedCoarse) console.error(`FAILED coarse ${item.role} ${item.route}: ${JSON.stringify(item.responsive?.filter((width) => !width.pass))}`);
+    for (const item of failedLocalized) console.error(`FAILED locale ${item.locale} ${item.role} ${item.route}: lang=${item.html_lang}, h1=${item.h1_count}, status=${item.status}`);
     process.exitCode = 1;
   }
 } finally {

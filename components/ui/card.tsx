@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { Heading } from "@/components/ui/heading";
 
 /**
  * Surface primitives. Hairline borders define content groups; elevation is
@@ -43,9 +44,9 @@ export function CardHeader({
       className={`flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 ${className}`}
     >
       <div className="min-w-0">
-        <h2 className="text-[14px] font-semibold leading-5 text-text-primary">
+        <Heading as="h2" variant="panel-compact">
           {title}
-        </h2>
+        </Heading>
         {description && (
           <p className="mt-0.5 text-[12.5px] leading-5 text-text-muted">
             {description}
@@ -71,9 +72,9 @@ export function SectionHeading({
   return (
     <div className={`flex flex-wrap items-start justify-between gap-3 ${className}`}>
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold leading-snug text-text-primary">
+        <Heading as="h2" variant="panel">
           {title}
-        </h2>
+        </Heading>
         {description && (
           <p className="mt-0.5 text-[14px] leading-relaxed text-text-muted">
             {description}
@@ -109,9 +110,9 @@ export function PageHeader({
           {icon && <span className="shrink-0">{icon}</span>}
           <div className="min-w-0">
             {eyebrow && <p className="section-mark mb-2"><LocalizedText>{eyebrow}</LocalizedText></p>}
-            <h1 className={`${eyebrow ? "mt-2" : ""} font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.028em] text-navy-800 sm:text-[32px]`}>
+            <Heading as="h1" variant="workspace" className={eyebrow ? "mt-2" : ""}>
               <LocalizedText>{title}</LocalizedText>
-            </h1>
+            </Heading>
             {description && (
               <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
                 {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}

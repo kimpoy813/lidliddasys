@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useCallback } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
 import { useDismissable } from "@/lib/use-dismissable";
+import { isRouteActive } from "@/lib/navigation";
 import { BrandLockup } from "@/components/brand/lockup";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useTranslation , LocalizedText} from "@/components/i18n/language-provider";
@@ -28,7 +30,7 @@ export function SiteHeader() {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface">
-      <div className="mx-auto flex min-h-16 max-w-[1200px] items-center gap-4 py-2 px-5 sm:gap-8 sm:px-8">
+      <div className="layout-public flex min-h-16 items-center gap-4 py-2 sm:gap-8">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5"
@@ -39,18 +41,15 @@ export function SiteHeader() {
 
         <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-0.5 gap-y-1 lg:flex" aria-label={t("Primary")}>
           {navItems.map((item) => {
-            // "/" matches exactly; every other href also lights its children.
-            const active =
-              pathname === item.href ||
-              (item.href !== "/" && pathname.startsWith(item.href + "/"));
+            const active = isRouteActive(pathname, item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`max-w-[136px] break-words whitespace-normal rounded-md px-2 py-2 text-center text-[12.5px] font-medium leading-tight transition-colors ${
+                className={`touch-target-compact max-w-[136px] break-words whitespace-normal rounded-md px-2 py-2 text-center text-[12.5px] font-medium leading-tight transition-colors ${
                   active
-                    ? "bg-tint-100 text-accent-700"
+                    ? "nav-current"
                     : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
                 }`}
               >
@@ -62,13 +61,10 @@ export function SiteHeader() {
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
           <LanguageSwitcher />
-          <Link
-            href="/sign-in"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-primary-hover"
-          >
+          <ButtonLink href="/sign-in" variant="primary" size="dense" className="site-header-action">
             {t("Sign in")}
             <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
+          </ButtonLink>
         </div>
 
         <LanguageSwitcher responsive className="ml-auto lg:hidden" />
@@ -76,7 +72,7 @@ export function SiteHeader() {
         <button
           ref={triggerRef}
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-tint-100 lg:hidden"
+          className="touch-target-square-compact inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-tint-100 lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-navigation"
@@ -94,9 +90,7 @@ export function SiteHeader() {
         >
           <ul className="divide-y divide-border">
             {navItems.map((item) => {
-              const active =
-                pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(item.href + "/"));
+              const active = isRouteActive(pathname, item.href);
               return (
                 <li key={item.href}>
                   <Link
@@ -105,7 +99,7 @@ export function SiteHeader() {
                     aria-current={active ? "page" : undefined}
                     className={`flex min-h-11 min-w-0 items-center border-l-2 py-2 pl-3 pr-2 text-[14px] leading-snug whitespace-normal break-words ${
                       active
-                        ? "border-accent-600 font-semibold text-accent-700"
+                        ? "nav-current border-accent-600"
                         : "border-transparent text-text-secondary"
                     }`}
                   >

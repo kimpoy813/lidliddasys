@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { Heading } from "@/components/ui/heading";
+import { PanelSurface } from "@/components/ui/surface";
 
 /**
  * Shared page furniture. Every public page is composed from these, so the
@@ -10,7 +12,7 @@ import { LocalizedText } from "@/components/i18n/language-provider";
 
 /** Outer container — matches the homepage max width and gutters. */
 export function PageShell({ children }: { children: ReactNode }) {
-  return <div className="mx-auto max-w-[1200px] px-5 sm:px-8">{children}</div>;
+  return <div className="layout-public">{children}</div>;
 }
 
 /**
@@ -48,9 +50,9 @@ export function PageIntro({
           >
             <div className="max-w-3xl">
               {eyebrow && <p className="section-mark"><LocalizedText>{eyebrow}</LocalizedText></p>}
-              <h1 id={titleId} className={`${eyebrow ? "mt-3" : ""} max-w-[22ch] text-[36px] font-semibold leading-[1.06] tracking-[-0.032em] text-text-primary sm:text-[44px] lg:text-[48px]`}>
+              <Heading as="h1" variant="public-secondary" id={titleId} className={`${eyebrow ? "mt-3" : ""} max-w-[22ch]`}>
                 {typeof title === "string" ? <LocalizedText>{title}</LocalizedText> : title}
-              </h1>
+              </Heading>
               {description && (
                 <p className="on-tint-secondary mt-3 max-w-[58ch] text-[15px] leading-[1.6] text-text-secondary">
                   {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
@@ -80,7 +82,7 @@ export function PageBody({
   className?: string;
 }) {
   return (
-    <div className={`mx-auto max-w-[1200px] px-5 py-12 sm:px-8 lg:py-16 ${className}`}>
+    <div className={`layout-public py-12 lg:py-16 ${className}`}>
       {children}
     </div>
   );
@@ -102,16 +104,11 @@ export function Panel({
   /** "soft" and "strong" are the 30% field. "none" is a plain white card. */
   tint?: "none" | "soft" | "strong";
 }) {
-  const surface =
-    tint === "soft"
-      ? "panel-tint"
-      : tint === "strong"
-        ? "panel-tint-strong"
-        : "rounded-lg border border-border bg-surface";
+  const variant = tint === "soft" ? "soft" : tint === "strong" ? "strong" : "plain";
   return (
-    <div className={`${surface} ${padded ? "p-5 sm:p-6" : ""} ${className}`}>
+    <PanelSurface variant={variant} className={`${padded ? "p-5 sm:p-6" : ""} ${className}`}>
       {children}
-    </div>
+    </PanelSurface>
   );
 }
 
@@ -135,9 +132,9 @@ export function SectionHead({
     >
       <div className="max-w-2xl">
         {eyebrow && <p className="section-mark"><LocalizedText>{eyebrow}</LocalizedText></p>}
-        <h2 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.024em] text-text-primary">
+        <Heading as="h2" variant="section" className="mt-2">
           {typeof title === "string" ? <LocalizedText>{title}</LocalizedText> : title}
-        </h2>
+        </Heading>
         {description && (
           <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
             {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
@@ -284,7 +281,7 @@ export function ArrowLink({
   return (
     <Link
       href={href}
-      className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline ${className}`}
+      className={`touch-target-compact inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline ${className}`}
     >
       {children}
       <ArrowRight size={14} aria-hidden="true" />

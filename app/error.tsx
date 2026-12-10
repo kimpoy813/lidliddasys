@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { BaraActionMark } from "@/components/brand/mark";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -33,9 +32,9 @@ export default function GlobalError({
           <Button variant="secondary" onClick={() => reset()}>
             <LocalizedText>Try again
           </LocalizedText></Button>
-          <Link href="/">
-            <Button><LocalizedText>Go to Homepage</LocalizedText></Button>
-          </Link>
+          <ButtonLink href="/">
+            <LocalizedText>Go to Homepage</LocalizedText>
+          </ButtonLink>
         </div>
       </div>
     </div>

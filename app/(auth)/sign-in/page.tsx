@@ -144,7 +144,7 @@ function SignInForm() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center text-text-secondary hover:text-brand-navy"
+              className="touch-target-square-compact absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center text-text-secondary hover:text-brand-navy"
               aria-label={t(showPassword ? "Hide password" : "Show password")}
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -161,7 +161,7 @@ function SignInForm() {
 
       <p className="mt-6 text-center text-[15px] text-text-secondary">
         <LocalizedText>New resident?</LocalizedText>{" "}
-        <Link href="/register" className="font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover">
+        <Link href="/register" className="touch-target-compact inline-flex items-center font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover">
           <LocalizedText>Create an account
         </LocalizedText></Link>
       </p>

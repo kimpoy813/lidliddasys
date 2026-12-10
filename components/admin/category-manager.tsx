@@ -92,7 +92,7 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
 
       {adding && (
         <form
-          className="border border-border bg-[#F9FAFB] p-4"
+          className="border border-border bg-[var(--gray-50)] p-4"
           onSubmit={async (event) => {
             event.preventDefault();
             const ok = await send(
@@ -237,7 +237,7 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                       setDraftDescription(category.description ?? "");
                       setError("");
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
+                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
                   >
                     <Pencil size={13} aria-hidden="true" />
                     <LocalizedText>Rename
@@ -257,7 +257,7 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
                         category.active ? "Category switched off." : "Category switched on."
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[12.5px] font-medium text-text-secondary hover:bg-tint-25"
+                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[12.5px] font-medium text-text-secondary hover:bg-tint-25"
                   >
                     <LocalizedText>{category.active ? "Switch off" : "Switch on"}</LocalizedText>
                   </button>

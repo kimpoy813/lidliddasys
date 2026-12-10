@@ -138,7 +138,7 @@ export function Dialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[#F2F4F7] hover:text-brand-navy"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-secondary hover:bg-[var(--gray-100)] hover:text-brand-navy"
                 aria-label={t("Close dialog")}
               >
                 <X size={17} aria-hidden="true" />

@@ -177,6 +177,12 @@ const printComplaint = read("app/print/complaint/page.tsx");
 const printReport = read("app/print/report/page.tsx");
 
 check(
+  "the final submit button stays disabled until confirmation",
+  form.includes("checked={confirmed}") &&
+    form.includes("disabled={submitting || !confirmed}")
+);
+
+check(
   "the form no longer guesses a default barangay",
   !/barangayId: "brgy-poblacion"/.test(form),
   "every walk-in used to be filed against Poblacion"
@@ -195,7 +201,7 @@ check(
 
 check(
   "a complaint detail page is scoped to the session's barangay",
-  /session\?\.role === "barangay_admin"/.test(detail) &&
+  /session\.role === "barangay_admin"/.test(detail) &&
     /session\.barangayId !== complaint\.barangayId/.test(detail) &&
     /notFound\(\)/.test(detail)
 );

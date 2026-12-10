@@ -1075,7 +1075,7 @@ function ComplaintFormState({
             <Button
               type="button"
               onClick={submitComplaint}
-              disabled={submitting}
+              disabled={submitting || !confirmed}
               size="lg"
               className="min-h-11 min-w-[200px]"
             >

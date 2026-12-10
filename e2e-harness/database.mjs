@@ -146,21 +146,66 @@ check("a filed complaint persists", readBack.rows[0]?.tracking_number === "BA-20
 const scoped = await db.query("SELECT COUNT(*)::int c FROM complaints WHERE complainant_name=$1", ["Maria Santos"]);
 check("complaints are attributable to a resident", scoped.rows[0].c === 1);
 const legacyTracking = await db.query("SELECT public_tracking_enabled FROM complaints WHERE id='cmp-t1'");
-check("legacy complaint tracking is disabled by default", legacyTracking.rows[0]?.public_tracking_enabled === false);
+check("new complaints default to limited public tracking enabled", legacyTracking.rows[0]?.public_tracking_enabled === true);
 // Exercise the real additive migration on a pre-existing record, including a
-// legacy number that happens to look like the new random format.
+// legacy number that happens to look like the new random format. Adding the
+// column defaults old rows to private; changing its default affects only future
+// inserts.
 const oldDb = new PGlite();
 await oldDb.exec("CREATE TABLE complaints (id TEXT PRIMARY KEY, tracking_number TEXT NOT NULL)");
 const oldNumber = `BA-2026-${"A".repeat(32)}`;
 await oldDb.query("INSERT INTO complaints (id, tracking_number) VALUES ($1, $2)", ["old", oldNumber]);
-const trackingMigration = stmts.find((s) => s.startsWith("ALTER TABLE complaints ADD COLUMN IF NOT EXISTS public_tracking_enabled"));
-if (!trackingMigration) throw new Error("public tracking migration missing");
-await oldDb.exec(trackingMigration);
+const addTrackingMigration = stmts.find((s) => s.startsWith("ALTER TABLE complaints ADD COLUMN IF NOT EXISTS public_tracking_enabled"));
+const enableNewTrackingDefault = stmts.find((s) => s.startsWith("ALTER TABLE complaints ALTER COLUMN public_tracking_enabled SET DEFAULT TRUE"));
+if (!addTrackingMigration || !enableNewTrackingDefault) throw new Error("public tracking migrations missing");
+await oldDb.exec(addTrackingMigration);
+await oldDb.exec(enableNewTrackingDefault);
 const oldRecord = await oldDb.query("SELECT tracking_number, public_tracking_enabled FROM complaints WHERE id = 'old'");
-check("migration preserves old numbers and keeps them private", oldRecord.rows[0]?.tracking_number === oldNumber && oldRecord.rows[0]?.public_tracking_enabled === false);
+check("migration preserves old numbers and keeps old rows private", oldRecord.rows[0]?.tracking_number === oldNumber && oldRecord.rows[0]?.public_tracking_enabled === false);
+await oldDb.query("INSERT INTO complaints (id, tracking_number) VALUES ($1, $2)", ["new", "BA-NEW-0001"]);
+const newRecord = await oldDb.query("SELECT public_tracking_enabled FROM complaints WHERE id='new'");
+check("additive migration enables public tracking only for future rows", newRecord.rows[0]?.public_tracking_enabled === true);
 await oldDb.close();
 
-
+// When the column already exists, changing its default must not rewrite any
+// stored privacy choices (including an intentionally private record).
+const existingPrivacyDb = new PGlite();
+await existingPrivacyDb.exec(`CREATE TABLE complaints (
+  id TEXT PRIMARY KEY, tracking_number TEXT NOT NULL,
+  public_tracking_enabled BOOLEAN NOT NULL DEFAULT FALSE
+)`);
+await existingPrivacyDb.query(
+  "INSERT INTO complaints (id, tracking_number, public_tracking_enabled) VALUES ($1, $2, $3)",
+  ["private", "BA-OLD-PRIVATE", false]
+);
+await existingPrivacyDb.query(
+  "INSERT INTO complaints (id, tracking_number, public_tracking_enabled) VALUES ($1, $2, $3)",
+  ["public", "BA-OLD-PUBLIC", true]
+);
+await existingPrivacyDb.exec(addTrackingMigration);
+await existingPrivacyDb.exec(enableNewTrackingDefault);
+const retainedChoices = await existingPrivacyDb.query(
+  "SELECT id, public_tracking_enabled FROM complaints ORDER BY id"
+);
+check(
+  "migration preserves stored public and private tracking choices",
+  retainedChoices.rows[0]?.id === "private" &&
+    retainedChoices.rows[0]?.public_tracking_enabled === false &&
+    retainedChoices.rows[1]?.id === "public" &&
+    retainedChoices.rows[1]?.public_tracking_enabled === true
+);
+await existingPrivacyDb.query(
+  "INSERT INTO complaints (id, tracking_number) VALUES ($1, $2)",
+  ["future", "BA-NEW-0002"]
+);
+const futureChoice = await existingPrivacyDb.query(
+  "SELECT public_tracking_enabled FROM complaints WHERE id='future'"
+);
+check(
+  "existing-column upgrade enables public tracking only for future rows",
+  futureChoice.rows[0]?.public_tracking_enabled === true
+);
+await existingPrivacyDb.close();
 
 // --- session resolution and workspace roles
 async function resolve(token) {

@@ -31,7 +31,7 @@ const services: ServiceItem[] = [
   {
     title: "Track an existing complaint",
     description:
-      "Enter the tracking number for a limited public summary, when tracking is enabled for the record.",
+      "Enter a tracking number for a limited public summary. New complaints have public tracking enabled by default; older records retain their existing setting.",
     href: "/track",
     action: "Open the tracker",
     keywords: "track status reference number follow up progress BA",

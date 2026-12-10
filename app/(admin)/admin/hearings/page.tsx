@@ -36,8 +36,7 @@ const MONTHS = [
  * the next one.
  *
  * Read-only by design: scheduling happens on the case page, where the complaint,
- * the parties and the tracking-number verification are all in front of the
- * person doing it.
+ * the parties and the hearing details are in front of authorized staff.
  */
 export default async function HearingCalendarPage({
   searchParams,
@@ -257,9 +256,7 @@ export default async function HearingCalendarPage({
                   <div className="flex items-center gap-2">
                     {complaint && <StatusBadge status={complaint.status} />}
                     <Link
-                      href={`/admin/complaints/verify?next=${encodeURIComponent(
-                        `/admin/complaints/${hearing.complaintId}`
-                      )}`}
+                      href={`/admin/complaints/${hearing.complaintId}`}
                       className="touch-target-compact inline-flex items-center text-[12.5px] font-medium text-accent-700 hover:underline"
                     >
                       <LocalizedText>Open case
@@ -313,9 +310,7 @@ export default async function HearingCalendarPage({
                     return (
                       <li key={hearing.id}>
                         <Link
-                          href={`/admin/complaints/verify?next=${encodeURIComponent(
-                            `/admin/complaints/${hearing.complaintId}`
-                          )}`}
+                          href={`/admin/complaints/${hearing.complaintId}`}
                           title={`${complaint?.trackingNumber ?? ""} · ${hearing.purpose} · ${hearing.status}`}
                           className={`block truncate border-l-2 px-1.5 py-1 text-[11.5px] leading-tight ${
                             cancelled

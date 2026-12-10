@@ -87,7 +87,7 @@ export function AuthShell({
                 <LocalizedText>Residents</LocalizedText>
               </dt>
               <dd className="text-[13px] leading-relaxed text-text-secondary">
-                <LocalizedText>Open complaints linked to your account after verifying the tracking number.</LocalizedText>
+                <LocalizedText>Open complaints linked to your account.</LocalizedText>
               </dd>
             </div>
             <div className="grid gap-1 py-3 sm:grid-cols-[92px_1fr] sm:gap-3">
@@ -95,7 +95,7 @@ export function AuthShell({
                 <LocalizedText>Staff</LocalizedText>
               </dt>
               <dd className="text-[13px] leading-relaxed text-text-secondary">
-                <LocalizedText>Access is limited by your role and barangay scope; individual case details also require verification.</LocalizedText>
+                <LocalizedText>Access follows your staff role and barangay scope.</LocalizedText>
               </dd>
             </div>
           </dl>

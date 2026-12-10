@@ -41,8 +41,8 @@ function AccountStatus({ active }: { active: boolean }) {
  * A read-only register of the resident accounts in the municipality, with how
  * many complaints each has filed. This is a *record view*, not an account
  * editor: changing a password or deactivating an account happens in User
- * Management, and opening an individual complaint still requires its tracking
- * number (spec §5), so the list deliberately offers no per-complaint links.
+ * Management, and complaint access are controlled by account ownership or the
+ * staff role and barangay scope, so the list deliberately offers no per-complaint links.
  *
  * What it is for: a clerk asked "who has been filing against Barangay Labut",
  * or "is this person actually registered", or "does this resident's count match
@@ -316,10 +316,10 @@ export default async function ResidentRecordsPage({
       )}
 
       <p className="text-[14px] leading-relaxed text-text-muted">
-        <LocalizedText>This is a record of accounts, not a way into their complaints. Opening an
-        individual complaint still requires its tracking number, and doing so is
-        recorded. Account details are personal information under RA 10173: view
-        them when a case requires it, not routinely.
+        <LocalizedText>This is a record of accounts, not a shortcut to case files. Complaint access
+        is checked against account ownership or staff role and barangay scope.
+        Account details are personal information under RA 10173: view them when a
+        case requires it, not routinely.
       </LocalizedText></p>
     </div>
   );

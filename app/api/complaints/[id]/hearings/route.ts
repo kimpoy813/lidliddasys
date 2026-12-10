@@ -20,11 +20,8 @@ function deny(status: number, error: string) {
 /**
  * The complaint this request may touch, or a response to return.
  *
- * Same three independent conditions as the rest of the case pages: an
- * authenticated staff account, the office that owns the record, and a verified
- * tracking number on this session. A hearing notice carries the names of the
- * people summoned, so scheduling one is exactly the kind of action spec §5
- * requires verification for.
+ * The signed-in staff role and barangay assignment determine access. The
+ * tracking number is a search identifier, not an extra access grant.
  */
 async function guard(complaintId: string) {
   const session = await getSession();
@@ -48,10 +45,6 @@ async function guard(complaintId: string) {
     return { response: deny(404, "This complaint is unavailable.") } as const;
   }
 
-  const { requireComplaintAccess } = await import("@/lib/api-guard");
-  const access = await requireComplaintAccess(complaintId);
-  if ("response" in access) return { response: access.response } as const;
-
   return { sql, session, complaint, timestamp: nowTimestamp() } as const;
 }
 
@@ -62,20 +55,11 @@ function nowTimestamp() {
 /** GET: the hearing list for one complaint (the case page's history). */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await getSession();
-  if (!session) return deny(401, "Sign in required.");
-  if (session.role === "resident") {
-    // A resident sees hearings through the tracking timeline, which is already
-    // gated; this endpoint is the staff working view.
-    return deny(403, "Staff account required.");
-  }
-  const { requireComplaintAccess } = await import("@/lib/api-guard");
-  const access = await requireComplaintAccess(id);
-  if ("response" in access) return access.response;
+  const context = await guard(id);
+  if ("response" in context) return context.response;
 
   const hearings = await getHearingsForComplaint(id);
-  // The resident-facing tracking view shows the next hearing without the
-  // internal remarks, so the venue and purpose are separated from them here.
+  // This staff working view is available only inside the assigned role scope.
   return NextResponse.json({ ok: true, hearings }, { headers: NO_STORE });
 }
 

@@ -838,13 +838,30 @@ const auditPage = readFileSync(join(ROOT, "app/(admin)/admin/audit/page.tsx"), "
 const auditClient = readFileSync(join(ROOT, "components/admin/audit-client.tsx"), "utf8");
 const verificationPage = readFileSync(join(ROOT, "app/(admin)/admin/complaints/verify/page.tsx"), "utf8");
 check(
-  "audit copy limits completeness and separates verification attempts",
+  "audit copy limits completeness and the old verification URL no longer gates access",
   /Selected administrative actions/.test(auditPage) &&
     /not a complete history/.test(auditPage) &&
     /Selected actions, including status changes, hearings/.test(auditClient) &&
     /Not every system action is logged/.test(auditClient) &&
-    /Successful access verification/.test(verificationPage) &&
-    /attempts are stored separately/.test(verificationPage)
+    /Compatibility route for old staff links/.test(verificationPage) &&
+    /redirect\(destination\)/.test(verificationPage) &&
+    !/VerifyForm/.test(verificationPage)
+);
+const legacyAccessRoute = readFileSync(join(ROOT, "app/api/complaints/[id]/legacy-access/route.ts"), "utf8");
+const legacyAccessClient = readFileSync(join(ROOT, "components/admin/legacy-access.tsx"), "utf8");
+check(
+  "tracking-number reissue leaves existing public-tracking privacy unchanged",
+  /UPDATE complaints SET previous_tracking_number/.test(legacyAccessRoute) &&
+    /tracking_number = \$\{number\}/.test(legacyAccessRoute) &&
+    !/public_tracking_enabled\s*=/.test(legacyAccessRoute) &&
+    /public-tracking setting unchanged/.test(legacyAccessClient)
+);
+const notificationList = readFileSync(join(ROOT, "components/admin/notifications-list.tsx"), "utf8");
+check(
+  "complaint notifications link directly to role-appropriate case pages",
+  notificationList.includes("`/resident/complaints/${notification.complaintId}`") &&
+    notificationList.includes("`/admin/complaints/${notification.complaintId}`") &&
+    !/verify\?next=/.test(notificationList)
 );
 const notificationPage = readFileSync(join(ROOT, "app/(admin)/admin/notifications/page.tsx"), "utf8");
 const residentNotifications = readFileSync(join(ROOT, "app/(resident)/resident/notifications/page.tsx"), "utf8");

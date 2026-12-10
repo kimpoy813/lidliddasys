@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -18,8 +18,7 @@ import { PersonsList } from "@/components/complaint/persons-list";
 import { getBarangays, getComplaintById, getResidentComplaintIds } from "@/lib/repository";
 import { getHearingsForComplaint } from "@/lib/hearings";
 import { formatHearingDate } from "@/lib/hearing-format";
-import { currentSessionHash, getSession } from "@/lib/session-server";
-import { hasGrant } from "@/lib/complaint-access";
+import { getSession } from "@/lib/session-server";
 import { Evidence } from "@/components/complaint/evidence";
 import { ResolutionActions } from "@/components/resident/resolution-actions";
 import { LocalizedText } from "@/components/i18n/language-provider";
@@ -37,25 +36,19 @@ export default async function ResidentComplaintDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const session = await getSession();
+  if (!session || session.role !== "resident") notFound();
+
+  // The account link is the authorization boundary. Check it on the server
+  // before loading or rendering any private complaint fields.
+  const ownedIds = await getResidentComplaintIds(session.userId);
+  if (!ownedIds.has(id)) notFound();
+
   const [complaint, barangays] = await Promise.all([
     getComplaintById(id),
     getBarangays(),
   ]);
-  const session = await getSession();
-  if (!session || session.role !== "resident") notFound();
-  const ownedIds = await getResidentComplaintIds(session.userId);
-  if (!complaint || !ownedIds.has(id)) notFound();
-
-  // Spec §5: even the owner must present the tracking number. Owning a record
-  // is what decides whether verification can succeed; it is not a substitute
-  // for verifying, because a shared or left-open device would otherwise expose
-  // every complaint the account holds.
-  const sessionHash = await currentSessionHash();
-  const verified =
-    sessionHash ? await hasGrant(sessionHash, complaint.id) : false;
-  if (!verified) {
-    redirect(`/resident/verify?next=${encodeURIComponent(`/resident/complaints/${id}`)}`);
-  }
+  if (!complaint) notFound();
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   // The resident sees the date of the next sitting, and nothing else about it:

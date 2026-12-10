@@ -8,8 +8,7 @@ import {
 import { MunicipalSeal } from "@/components/brand/seal";
 import { BrandArtwork } from "@/components/brand/artwork";
 import { PrintControls } from "./print-controls";
-import { currentSessionHash, getSession } from "@/lib/session-server";
-import { hasGrant } from "@/lib/complaint-access";
+import { getSession } from "@/lib/session-server";
 import { notFound, redirect } from "next/navigation";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -59,16 +58,8 @@ export default async function PrintComplaintPage({
   // not joined into the register query.
   const complaint = (await getComplaintById(listed.id)) ?? listed;
 
-  // Spec §5 covers the printed acknowledgment too: it carries the tracking
-  // number, complainant name, address and contact. A grant is required, so a
-  // guessed id in the query string cannot print somebody else's form.
-  const sessionHash = await currentSessionHash();
-  const verified = sessionHash ? await hasGrant(sessionHash, complaint.id) : false;
-  if (!verified) {
-    const back =
-      session.role === "resident" ? "/resident/verify" : "/admin/complaints/verify";
-    redirect(`${back}?next=${encodeURIComponent(`/print/complaint?id=${complaint.id}`)}`);
-  }
+  // Printing is authorized by the same server-side account ownership or
+  // staff role-and-barangay scope check used to select `listed` above.
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   // One line per person: name, involvement, and any detail the complainant

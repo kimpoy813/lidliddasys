@@ -38,7 +38,7 @@ export const schemaStatements: string[] = [
     id TEXT PRIMARY KEY,
     tracking_number TEXT NOT NULL UNIQUE,
     previous_tracking_number TEXT,
-    public_tracking_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    public_tracking_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     title TEXT NOT NULL,
     category TEXT NOT NULL,
     status TEXT NOT NULL,
@@ -214,12 +214,11 @@ export const schemaStatements: string[] = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_persons_complaint ON complaint_persons(complaint_id)`,
 
-  // --- Complaint access verification (spec §5) -------------------------
+  // --- Legacy optional tracking-number verification --------------------
   //
-  // A grant is the only thing that unlocks an individual complaint. It is
-  // session-bound (the session cookie's digest), complaint-specific, and
-  // expires, so possession of a tracking number alone never becomes standing
-  // access and a copied cookie cannot be paired with a stolen grant.
+  // Retained for compatibility with older verification clients and attempt
+  // auditing. Complaint authorization is checked separately by resident
+  // ownership or staff role/barangay scope; these grants do not unlock records.
   `CREATE TABLE IF NOT EXISTS complaint_access_grants (
     id TEXT PRIMARY KEY,
     session_hash TEXT NOT NULL,
@@ -316,8 +315,10 @@ const migrations = [
   // Preserve the historical reference when an operator reissues access.
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS previous_tracking_number TEXT`,
 
-  // Existing numbers may be predictable; they cannot be used as public secrets.
+  // Existing rows added by this migration stay private. The column default is
+  // then enabled for future complaints without changing those older values.
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS public_tracking_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+  `ALTER TABLE complaints ALTER COLUMN public_tracking_enabled SET DEFAULT TRUE`,
 
   // Old records remain unlinked: names cannot establish account ownership.
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS resident_user_id TEXT REFERENCES users(id) ON DELETE SET NULL`,

@@ -10,16 +10,17 @@ import { LocalizedText } from "@/components/i18n/language-provider";
 
 
 /**
- * Tracking-number verification form.
+ * Optional legacy tracking-number verification form.
  *
- * Shared by the staff and resident shells: the requirement is the same for both
- * (spec §5), and only the wording of the surrounding page differs.
+ * Current resident and staff complaint routes authorize with server-side
+ * ownership or role/barangay scope checks and do not require this form. It is
+ * retained for compatibility with older links and the optional audit endpoint.
  *
  * Notes on the implementation:
  *
  * - The field is a `text` input with `autoCapitalize`, not a password input.
  *   Masking would make a tracking number hard to compare with the printed
- *   acknowledgment. A POST keeps it out of URL histories; successful
+ *   acknowledgment. A POST keeps it out of URL histories; optional
  *   verifications and attempted numbers are stored in server-side records.
  * - `autocomplete="off"` avoids offering the number as a saved form value.
  * - Errors are announced politely and focus returns to the field, so a keyboard
@@ -82,8 +83,8 @@ export function VerifyForm({
         complaintId?: string;
       };
       if (response.ok && data.ok) {
-        // The grant is set server-side; a full navigation is what makes the
-        // destination page read it.
+        // Preserve the legacy destination flow. The destination independently
+        // enforces account ownership or staff role/barangay scope.
         router.replace(next);
         router.refresh();
         return;
@@ -163,9 +164,9 @@ export function VerifyForm({
         <div className="border-t border-border bg-tint-25 px-5 py-3.5">
           <IconRow icon={<ShieldCheck size={14} aria-hidden="true" className="text-accent-600" />}>
             <p className="text-[14px] leading-relaxed text-text-muted">
-              <LocalizedText>Full complaint details require a tracking-number verification for
-              residents and staff. Keep it private; public tracking can show a
-              limited summary when enabled for the record.
+              <LocalizedText>Linked residents can open their own complaints, and staff can open records
+              within role and barangay scope. Keep the tracking number private;
+              public tracking shows only a limited status summary.
             </LocalizedText></p>
           </IconRow>
         </div>

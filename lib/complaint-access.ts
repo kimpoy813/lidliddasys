@@ -3,33 +3,17 @@ import { getSql } from "./db";
 import type { SessionUser } from "./session-server";
 
 /**
- * Complaint access verification.
+ * Optional tracking-number verification retained for legacy clients and audit.
  *
- * The thesis requirement is blunt: **no individual complaint may be viewed
- * without its tracking number**, and that applies to all three roles. A
- * barangay administrator browsing the register, a super administrator
- * monitoring a barangay, and a resident opening their own complaint all have to
- * present the number first.
+ * Complaint access does not depend on a grant. Residents are authorized by a
+ * server-side account-ownership check; staff are authorized by their role and
+ * barangay scope. Public tracking returns a separately limited summary. No
+ * detail page or mutation should treat one of these optional grants as an
+ * additional access check.
  *
- * Authentication alone is therefore not enough. This module issues a *grant*:
- * a short-lived, complaint-specific, session-bound record created only after
- * the tracking number, the role, the ownership rule, and the barangay rule have
- * all been satisfied. Everything that renders or mutates one complaint checks
- * for a grant rather than inferring permission from the session.
- *
- * Design notes:
- *
- * - **Possession of the number is one factor, not the whole test.** A resident
- *   who types somebody else's number still fails the ownership check; a
- *   barangay administrator who types another barangay's number still fails the
- *   barangay check. Possession alone is explicitly insufficient, per spec §5.
- * - **Grants are stored server-side**, keyed to the session's token digest, so
- *   a copied cookie cannot be paired with somebody else's grant.
- * - **Grants expire.** Fifteen minutes of inactivity, refreshed on use, so a
- *   clerk who walks away from an unlocked terminal does not leave a complaint
- *   open to the next person at the desk.
- * - **Grants are per complaint**, never per query. A directory can list
- *   reference rows; it cannot carry grants for everything it listed.
+ * The verification endpoint still records short-lived, complaint-specific,
+ * session-bound grants and failed attempts for compatibility. Possession of a
+ * tracking number never replaces resident ownership or staff-scope checks.
  */
 
 /** How long a grant survives without being used. */
@@ -60,12 +44,12 @@ export type VerifyOutcome =
   | { ok: false; reason: "not_found" | "wrong_scope" | "locked_out" | "invalid" };
 
 /**
- * Checks the tracking number against the role's own access rules and, on
- * success, issues a grant.
+ * Optionally confirms a tracking number against the role's scope and, on
+ * success, records a legacy verification grant. The grant is not an
+ * authorization check for any complaint detail, export, or mutation route.
  *
- * The ownership and barangay checks are SQL predicates rather than application
- * `if`s, so a mistake in one route cannot skip them: there is no path from a
- * tracking number to a complaint row that does not pass through this query.
+ * Ownership and barangay checks remain SQL predicates so this optional endpoint
+ * cannot turn possession of a number into access to an out-of-scope complaint.
  */
 export async function verifyAndGrant(
   session: SessionUser,
@@ -133,11 +117,10 @@ export async function verifyAndGrant(
 }
 
 /**
- * Whether this session currently holds a live grant for this complaint.
+ * Whether this session currently holds a live legacy verification grant.
  *
- * Called by every page and route that renders confidential detail. Returns
- * false for an expired grant, which is what makes the fifteen-minute window
- * meaningful rather than decorative.
+ * Retained for backward compatibility; complaint pages and APIs use account
+ * ownership or staff role scope directly and do not consult this value.
  */
 export async function hasGrant(sessionTokenHash: string, complaintId: string): Promise<boolean> {
   const sql = getSql();

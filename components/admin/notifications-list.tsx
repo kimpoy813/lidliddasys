@@ -123,7 +123,11 @@ export function NotificationsList({
                     <div className="mt-1.5 flex items-center gap-3">
                       {notification.complaintId && (
                         <Link
-                          href={`/${workspace === "resident" ? "resident" : "admin/complaints"}/verify?next=${encodeURIComponent(`/${workspace}/complaints/${notification.complaintId}`)}`}
+                          href={
+                            workspace === "resident"
+                              ? `/resident/complaints/${notification.complaintId}`
+                              : `/admin/complaints/${notification.complaintId}`
+                          }
                           className="touch-target-compact inline-flex items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
                         >
                           <LocalizedText>View complaint

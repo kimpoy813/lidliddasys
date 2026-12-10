@@ -16,10 +16,8 @@ try {
  const filing=await post(admin,'/api/complaints',{complainantName:'Private Person',contact:'09170000000',address:'Private Address',category:'Other',title:'Private Complaint Title',description:'Private incident details for testing.',incidentDate:'2026-01-01',barangayId:'brgy-poblacion',location:'Private location',channel:'Walk-in'});
  check('complaint filed',filing.json.ok);
  const id=filing.json.id, number=filing.json.trackingNumber;
- const grant=await post(admin,'/api/complaints/verify',{trackingNumber:number,purpose:'manage'});
- check('staff verifies the tracking number before managing the case',grant.status===200&&grant.json?.ok);
  const review=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Under Review',remarks:'Private staff remarks'});
- check('staff records a review status',review.status===200&&review.json?.status==='Under Review');
+ check('staff can update a complaint within role scope without a verification grant',review.status===200&&review.json?.status==='Under Review');
  const hearing=await post(admin,`/api/complaints/${id}`,{action:'hearing',hearingAt:'2027-01-01T13:00',hearingWhere:'Private hearing room'});
  check('staff records the hearing date and venue',hearing.status===200&&hearing.json?.status==='Hearing Scheduled');
  const result=await post(visitor,'/api/track',{number});

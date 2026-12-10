@@ -28,7 +28,7 @@ const onlineSteps = [
   "Sign in, or create an account.",
   "Fill in the three-step form.",
   "Check the summary, then submit.",
-  "Keep the tracking number private; it can show a limited summary when public tracking is enabled for the record.",
+  "Keep the tracking number private; new complaints have limited public tracking enabled by default, while older records retain their existing setting.",
   "Open the complaint details to upload supporting evidence, if needed.",
 ];
 

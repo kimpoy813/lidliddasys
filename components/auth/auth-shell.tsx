@@ -8,6 +8,7 @@ import { BrandLockup } from "@/components/brand/lockup";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { Heading } from "@/components/ui/heading";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { Building2, Users } from "lucide-react";
 import { useTranslation, LocalizedText } from "@/components/i18n/language-provider";
 
 /** Account access shell with one visible page heading and the form as the task. */
@@ -57,53 +58,90 @@ export function AuthShell({
         </div>
       </main>
 
-      <aside className="hidden flex-col justify-between gap-8 bg-tint-50 px-10 py-10 lg:order-1 lg:flex xl:px-14 xl:py-12">
+      <AuthOverview />
+    </div>
+  );
+}
+
+/** Brand-led context panel shared by the account-access pages. */
+function AuthOverview() {
+  const t = useTranslation();
+
+  return (
+    <aside className="relative isolate hidden min-h-screen overflow-hidden bg-navy-900 px-8 py-8 lg:order-1 lg:flex lg:flex-col lg:justify-between xl:px-14 xl:py-12">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -right-32 -top-32 h-[440px] w-[440px] rounded-full border border-white/[0.06]" />
+        <div className="absolute -right-16 -top-16 h-[310px] w-[310px] rounded-full border border-white/[0.07]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_12%,rgba(61,99,180,0.34),transparent_54%)]" />
+      </div>
+
+      <header className="relative z-10 flex items-center">
         <Link href="/" className="inline-flex w-fit" aria-label={t("BaraAction home")}>
           <BrandArtwork
-            variant="horizontal"
+            variant="inverse"
             alt="BaraAction — Community Complaint Management"
-            className="w-[236px] max-w-full"
+            className="w-[224px] max-w-full"
             priority
           />
         </Link>
+      </header>
 
-        <Image
-          src="/images/brand/login-illustration.png"
-          alt=""
-          aria-hidden="true"
-          width={960}
-          height={640}
-          className="mx-auto max-h-[230px] w-full max-w-[440px] object-contain"
-          priority
-        />
+      <section
+        className="relative z-10 mx-auto my-10 w-full max-w-[560px]"
+        aria-labelledby="account-access-heading"
+      >
+        <span className="gold-rule mb-4" aria-hidden="true" />
+        <h2
+          id="account-access-heading"
+          className="font-heading text-[28px] font-semibold leading-tight tracking-[-0.025em] text-white sm:text-[32px]"
+        >
+          <LocalizedText>Account access</LocalizedText>
+        </h2>
 
-        <section className="max-w-[520px]" aria-labelledby="account-access-heading">
-          <h2 id="account-access-heading" className="text-[15px] font-semibold text-text-primary">
-            <LocalizedText>Account access</LocalizedText>
-          </h2>
-          <dl className="mt-2 divide-y divide-border-tint border-y border-border-tint">
-            <div className="grid gap-1 py-3 sm:grid-cols-[92px_1fr] sm:gap-3">
-              <dt className="text-[13px] font-medium text-text-primary">
-                <LocalizedText>Residents</LocalizedText>
-              </dt>
-              <dd className="text-[13px] leading-relaxed text-text-secondary">
-                <LocalizedText>Open complaints linked to your account.</LocalizedText>
-              </dd>
-            </div>
-            <div className="grid gap-1 py-3 sm:grid-cols-[92px_1fr] sm:gap-3">
-              <dt className="text-[13px] font-medium text-text-primary">
-                <LocalizedText>Staff</LocalizedText>
-              </dt>
-              <dd className="text-[13px] leading-relaxed text-text-secondary">
-                <LocalizedText>Access follows your staff role and barangay scope.</LocalizedText>
-              </dd>
-            </div>
-          </dl>
-          <p className="mt-5 text-[12px] text-text-muted">
-            <LocalizedText>Municipality of Lidlidda, Ilocos Sur</LocalizedText>
-          </p>
-        </section>
-      </aside>
-    </div>
+        <div className="mt-6 overflow-hidden rounded-2xl border border-white/15 bg-white p-3 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.65)]">
+          <Image
+            src="/images/brand/login-illustration.png"
+            alt=""
+            aria-hidden="true"
+            width={960}
+            height={640}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="h-[176px] w-full object-contain sm:h-[216px]"
+            priority
+          />
+        </div>
+
+        <dl className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3.5 sm:p-4">
+            <dt className="flex items-center gap-2.5 text-[13px] font-semibold text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/85">
+                <Users size={16} aria-hidden="true" />
+              </span>
+              <LocalizedText>Residents</LocalizedText>
+            </dt>
+            <dd className="mt-2 text-[12px] leading-[1.55] text-white/70">
+              <LocalizedText>Open complaints linked to your account.</LocalizedText>
+            </dd>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3.5 sm:p-4">
+            <dt className="flex items-center gap-2.5 text-[13px] font-semibold text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/85">
+                <Building2 size={16} aria-hidden="true" />
+              </span>
+              <LocalizedText>Staff</LocalizedText>
+            </dt>
+            <dd className="mt-2 text-[12px] leading-[1.55] text-white/70">
+              <LocalizedText>Access follows your staff role and barangay scope.</LocalizedText>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <footer className="relative z-10 border-t border-white/15 pt-4">
+        <p className="text-[12px] font-medium tracking-[0.01em] text-white/70">
+          <LocalizedText>Municipality of Lidlidda, Ilocos Sur</LocalizedText>
+        </p>
+      </footer>
+    </aside>
   );
 }

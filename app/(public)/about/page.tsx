@@ -31,7 +31,7 @@ const roles = [
   {
     title: "Resident",
     tag: "Linked complaints",
-    body: "Can file online and open complaints linked to the account after verifying the tracking number. A linked resident can respond to a recorded resolution.",
+    body: "Can file online and open complaints linked to the account without re-entering the tracking number. A linked resident can respond to a recorded resolution.",
   },
 ];
 
@@ -93,7 +93,7 @@ export default function AboutPage() {
                 },
                 {
                   title: "Role-based access",
-                  body: "Staff access follows municipal or assigned-barangay scope. Individual case details require a tracking-number verification.",
+                  body: "Residents can open complaints linked to their account; staff access follows municipal or assigned-barangay scope.",
                 },
               ]}
             />
@@ -106,10 +106,7 @@ export default function AboutPage() {
                 <LocalizedText>Personal information and tracking
               </LocalizedText></h2>
               <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
-                <LocalizedText>A linked resident and authorized staff can access complaint
-                details within their permissions. For records with public
-                tracking enabled, anyone with a valid number can see a limited
-                status summary; it does not show contact details or case descriptions.
+                <LocalizedText>A linked resident and authorized staff can access complaint details within their permissions. New complaints have limited public tracking enabled by default; anyone with the tracking number can see status, dates, and barangay, but not contact details, complaint descriptions, evidence, or internal notes.
               </LocalizedText></p>
               <ArrowLink href="/privacy" className="mt-3">
                 <LocalizedText>Privacy notice

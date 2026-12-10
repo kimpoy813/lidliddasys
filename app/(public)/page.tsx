@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: "Who can see a complaint?",
-    a: "A linked resident and authorized staff can access case details. For records with public tracking enabled, anyone with a valid number can see a limited status summary.",
+    a: "A linked resident can open account-linked complaints; staff access follows municipal or assigned-barangay scope. Anyone can use a tracking number for a limited public status/date and barangay summary. Public lookup is enabled by default for new complaints.",
   },
 ];
 
@@ -99,15 +99,15 @@ export default function HomePage() {
               points={[
                 {
                   title: "Status and dates",
-                  body: "For a record with public tracking enabled, a lookup returns its current status, barangay, filing and update dates, and available status/date entries.",
+                  body: "New complaints have limited public tracking enabled by default. A lookup returns only the current status, barangay, filing and update dates, and available status/date entries.",
                 },
                 {
                   title: "No case notes",
-                  body: "Public tracking does not return complainant contact details, complaint descriptions, or staff names.",
+                  body: "Public tracking does not return contact details, complaint descriptions, evidence, internal notes, or staff names.",
                 },
                 {
                   title: "More detail requires access",
-                  body: "A linked resident or authorized staff member must sign in and verify the tracking number to open the full case record.",
+                  body: "A linked resident can sign in and open account-linked complaints. Staff can sign in and open records within municipal or assigned-barangay scope.",
                 },
               ]}
             />

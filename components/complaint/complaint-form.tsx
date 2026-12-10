@@ -444,7 +444,7 @@ function ComplaintFormState({
                 !savedId
                   ? "/track"
                   : mode === "walk-in"
-                    ? `/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${savedId}`)}`
+                    ? `/admin/complaints/${savedId}`
                     : `/resident/complaints/${savedId}`
               }
               variant="primary"
@@ -453,13 +453,7 @@ function ComplaintFormState({
               <LocalizedText>View complaint status</LocalizedText>
             </ButtonLink>
             <ButtonLink
-              href={
-                savedId
-                  ? mode === "walk-in"
-                    ? `/print/complaint?id=${savedId}`
-                    : `/resident/verify?next=${encodeURIComponent(`/print/complaint?id=${savedId}`)}`
-                  : "/track"
-              }
+              href={savedId ? `/print/complaint?id=${savedId}` : "/track"}
               variant="secondary"
               size="regular"
             >

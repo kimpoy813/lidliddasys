@@ -22,7 +22,7 @@ const sections = [
   },
   {
     title: "3. Access and public tracking",
-    body: "Full case details are available to the resident account linked to a complaint and to authorized staff within their role and barangay scope. A signed-in user must also verify the tracking number before opening an individual case. For records with public tracking enabled, anyone with a valid tracking number can use public tracking, which returns the number, barangay, current status, filing and update dates, and available status/date entries. It does not return contact details, complaint descriptions, staff names, or free-text case notes. The lookup accepts supported older sequential number formats, but returns a result only when public tracking is enabled for the record. These older numbers may be easier to guess than current randomly generated numbers; keep yours private and contact the office if you have a concern.",
+    body: "Full case details are available to the resident account linked to a complaint and to authorized staff within their role and barangay scope. Residents do not need to re-enter the tracking number to open account-linked complaints. Staff access requires an account and follows municipal or assigned-barangay scope. Public tracking is available without signing in: it returns the tracking number entered, barangay, current status, filing and update dates, and available status/date entries. It does not return contact details, complaint descriptions, evidence, staff names, or free-text case notes. Public tracking is enabled by default for new complaints; older records retain their existing setting. Supported older sequential numbers may be easier to guess than current randomly generated numbers, so keep yours private and contact the office if you have a concern.",
   },
   {
     title: "4. Retention and deletion",
@@ -34,7 +34,7 @@ const sections = [
   },
   {
     title: "6. Security measures",
-    body: "BaraAction uses authenticated sessions and role-scoped access checks. Selected administrative actions and successful complaint-access verifications are recorded in the audit log; verification attempts are also stored separately. The audit log is not a complete record of every action, and uploaded files are not automatically virus-scanned. Keep account credentials and tracking numbers private.",
+    body: "BaraAction uses authenticated sessions and role-scoped access checks. Selected administrative actions are recorded in the audit log; optional tracking-number verification attempts are stored separately. The audit log is not a complete record of every action, and uploaded files are not automatically virus-scanned. Keep account credentials and tracking numbers private.",
   },
   {
     title: "7. Contact",

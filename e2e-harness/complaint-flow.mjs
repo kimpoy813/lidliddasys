@@ -83,14 +83,6 @@ async function page(path, cookies) {
   return { status: response.status, text };
 }
 
-async function verifyComplaint(cookies, trackingNumber) {
-  return api("/api/complaints/verify", {
-    method: "POST",
-    cookies,
-    body: { trackingNumber, purpose: "manage" },
-  });
-}
-
 const has = (text, needle) => text.includes(needle);
 
 /**
@@ -170,15 +162,6 @@ check(
 
 const id = filing.json?.id;
 const tracking = filing.json?.trackingNumber;
-const initialVerification = tracking
-  ? await verifyComplaint(admin, tracking)
-  : { status: 0, json: null };
-check(
-  "the municipal administrator verifies the tracking number before opening the case",
-  initialVerification.status === 200 && initialVerification.json?.ok === true,
-  `status ${initialVerification.status}`
-);
-
 const filed = {
   complainantName: "Maria Santos",
   incidentLocation: "Main Street corner",
@@ -187,7 +170,7 @@ const filed = {
 if (id) {
   const detail = await page(`/admin/complaints/${id}`, admin);
   check(
-    "the detail page the confirmation links to shows the record",
+    "municipal staff open the case directly within role scope, without tracking-number verification",
     showsRecord(detail.text, filed),
     `status ${detail.status}`
   );
@@ -199,7 +182,7 @@ if (id) {
     `status ${print.status}`
   );
 } else {
-  check("the detail page the confirmation links to shows the record", false, "no id returned");
+  check("municipal staff open the case directly within role scope, without tracking-number verification", false, "no id returned");
   check("the acknowledgment prints that same record", false, "no id returned");
 }
 
@@ -207,6 +190,11 @@ const list = await page("/admin/complaints", admin);
 check(
   "the register lists it",
   has(list.text, tracking ?? "\u0000") && !has(list.text, "No complaint records found")
+);
+const trackingSearch = await page(`/admin/complaints?q=${encodeURIComponent(tracking ?? "")}`, admin);
+check(
+  "tracking number works as a register search filter",
+  has(trackingSearch.text, tracking ?? "\u0000") && showsRecord(trackingSearch.text, filed)
 );
 
 // --- 4. Staff-only, barangay-scoped ---------------------------------------
@@ -365,12 +353,6 @@ if (inviteToken) {
     `status ${bare.status} ${bare.json?.error ?? ""}`
   );
   if (bare.json?.id) {
-    const ownVerification = await verifyComplaint(barangayAdmin, bare.json.trackingNumber);
-    check(
-      "the barangay administrator verifies the walk-in before opening its record",
-      ownVerification.status === 200 && ownVerification.json?.ok === true,
-      `status ${ownVerification.status}`
-    );
     const ownPage = await page(`/admin/complaints/${bare.json.id}`, barangayAdmin);
     check(
       "the stored location names the barangay, then the place",
@@ -397,12 +379,6 @@ if (inviteToken) {
     },
   });
   if (restated.json?.id) {
-    const restatedVerification = await verifyComplaint(barangayAdmin, restated.json.trackingNumber);
-    check(
-      "the barangay administrator verifies the restated location record",
-      restatedVerification.status === 200 && restatedVerification.json?.ok === true,
-      `status ${restatedVerification.status}`
-    );
     const restatedPage = await page(
       `/admin/complaints/${restated.json.id}`,
       barangayAdmin
@@ -477,12 +453,6 @@ if (id) {
   );
 
   if (namedId) {
-    const namedVerification = await verifyComplaint(admin, named.json?.trackingNumber);
-    check(
-      "the municipal administrator verifies the named complaint before opening it",
-      namedVerification.status === 200 && namedVerification.json?.ok === true,
-      `status ${namedVerification.status}`
-    );
     const casePage = await page(`/admin/complaints/${namedId}`, admin);
     check(
       "the case page lists the persons named for the investigation",
@@ -575,7 +545,7 @@ if (id) {
       `status ${bogus.status}`
     );
 
-    // The scheduled event remains on the same verified case record; it does
+    // The scheduled event remains on the same scoped case record; it does
     // not create a new complaint status or a second case.
     const own = await page(`/admin/complaints/${namedId}`, admin);
     check(

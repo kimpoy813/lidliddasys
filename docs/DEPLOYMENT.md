@@ -96,10 +96,9 @@ Run these in order against the live URL. Each should behave as stated.
 | Sign in as that admin | lands on `/admin/municipal` |
 | `/admin/complaints/new` | walk-in form, category list populated |
 | File a walk-in complaint | returns `BA-XXXX-XXXX` |
-| Open the record from the directory | redirected to `/admin/complaints/verify` |
-| Enter the tracking number there | record opens; audit trail gains a line |
-| Sign in as a resident, file online | tracking number returned |
-| Public `/track` with that number | limited status summary (status, barangay, dates, and available status/date entries); no names or case narrative |
+| Open the record from the directory | it opens directly for municipal staff; barangay staff see only their assigned barangay; no code prompt |
+| Sign in as a resident, file online | tracking number returned; the linked complaint opens from My Complaints without re-entering it |
+| Public `/track` with that number, no sign-in | limited status/date and barangay summary; enabled by default for new complaints; no contact, description, evidence, or internal notes |
 | `/admin/hearings` | calendar renders; schedule one from a case |
 
 ## 5. Things this deployment does not do
@@ -115,27 +114,28 @@ Stated plainly because a government deployment should know its edges:
   direct telephone link for office assistance.
 - **No automated backups.** Configure and test them at the Neon or provider
   level, and verify a restore before go-live.
-- **No scheduled jobs.** Nothing expires or archives records on its own.
-  Verification grants expire by timestamp on read; nothing else rotates.
+- **No scheduled jobs.** Nothing expires or archives complaint records on its own.
+  Optional legacy tracking-number verification grants do not control case access.
 
 ## 6. Data protection notes (RA 10173)
 
 - Passwords are scrypt-hashed; sessions store only a SHA-256 digest of the token.
 - Full complaint details are available to the resident account linked to the
-  complaint and to authorized staff within their role and barangay scope. A
-  signed-in user must verify the tracking number before opening an individual
-  case. Public tracking is unauthenticated and returns a limited summary for
-  public-tracking-enabled records: tracking number, barangay, status, dates, and
-  available status/date entries. It does not return names, contact details,
-  case descriptions, or staff names.
+  complaint and to authorized staff within their role and barangay scope.
+  Residents do not re-enter the tracking number to open an account-linked case.
+  Public tracking is unauthenticated and returns only the entered number,
+  barangay, status, dates, and available status/date entries; it does not return
+  names, contact details, case descriptions, evidence, or internal notes. New
+  complaints have limited public tracking enabled by default; older records keep
+  their existing setting.
 - Current tracking numbers are random. Supported legacy sequential numbers are
   still accepted for older acknowledgments and are easier to guess; see
   `docs/PRIVACY-REVIEW.md` for the municipal decision required.
 - Evidence downloads are authorized per request and are not cacheable.
-- The audit log records selected administrative actions, including successful
-  complaint-access verification. Failed and successful verification attempts
-  are stored separately in `complaint_verification_attempts`. Neither is a
-  complete history of every action, and no retention period is configured here.
+- The audit log records selected administrative actions. Optional legacy
+  tracking-number verification attempts are stored separately in
+  `complaint_verification_attempts`. Neither is a complete history of every
+  action, and no retention period is configured here.
 - Deleting an eligible complaint removes its case data and timeline from active
   records, writes a deletion audit entry, and leaves related notification rows
   without a complaint link. Deployment backup retention is separate.

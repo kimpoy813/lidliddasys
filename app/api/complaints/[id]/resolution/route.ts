@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
 import { getSession } from "@/lib/session-server";
-import { requireComplaintAccess } from "@/lib/api-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -33,11 +32,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const description = confirmed
     ? "Complainant confirmed the resolution."
     : "Complainant reported that the issue persists after resolution.";
-  // Spec §5: responding to a resolution is an action on an individual
-  // complaint, so the tracking number must have been verified on this session.
-  const access = await requireComplaintAccess(id);
-  if ("response" in access) return access.response;
-
+  // The update below is the authorization check: the complaint must still be
+  // resolved and linked to this signed-in resident account.
   // One statement makes the conditional transition and its timeline entry atomic.
   try {
     const rows = await sql`

@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS complaints (
     id TEXT PRIMARY KEY,
     tracking_number TEXT NOT NULL UNIQUE,
     previous_tracking_number TEXT,
-    public_tracking_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    public_tracking_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     title TEXT NOT NULL,
     category TEXT NOT NULL,
     status TEXT NOT NULL,
@@ -164,6 +164,13 @@ CREATE TABLE IF NOT EXISTS access_permissions (
     updated_by TEXT,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (role, capability)
+  );
+
+CREATE TABLE IF NOT EXISTS system_settings (
+    key TEXT PRIMARY KEY,
+    value BOOLEAN NOT NULL,
+    updated_by TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 
 CREATE TABLE IF NOT EXISTS hearings (
@@ -287,6 +294,8 @@ ALTER TABLE complaints ALTER COLUMN created_at SET DEFAULT now();
 ALTER TABLE complaints ADD COLUMN IF NOT EXISTS previous_tracking_number TEXT;
 
 ALTER TABLE complaints ADD COLUMN IF NOT EXISTS public_tracking_enabled BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE complaints ALTER COLUMN public_tracking_enabled SET DEFAULT TRUE;
 
 ALTER TABLE complaints ADD COLUMN IF NOT EXISTS resident_user_id TEXT REFERENCES users(id) ON DELETE SET NULL;
 

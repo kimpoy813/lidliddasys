@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Printer,
@@ -24,8 +24,7 @@ import { Evidence } from "@/components/complaint/evidence";
 import { LegacyAccess } from "@/components/admin/legacy-access";
 import { ComplaintActions } from "@/components/complaint/complaint-actions";
 import { DeleteComplaint } from "@/components/admin/delete-complaint";
-import { currentSessionHash, getSession } from "@/lib/session-server";
-import { hasGrant } from "@/lib/complaint-access";
+import { getSession } from "@/lib/session-server";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -90,17 +89,13 @@ export default async function ComplaintDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [complaint, barangays, session, hearings] = await Promise.all([
-    getComplaintById(id),
-    getBarangays(),
-    getSession(),
-    getHearingsForComplaint(id),
-  ]);
+  const session = await getSession();
+  if (!session || session.role === "resident") notFound();
+
+  const complaint = await getComplaintById(id);
 
   // "Not found" must mean the record does not exist. When the read itself
-  // failed, showing 404 told the person their complaint had disappeared — the
-  // record was there, the query was not answering. Fail loudly instead, so the
-  // error boundary reports a storage fault rather than a missing page.
+  // failed, show a storage fault rather than a missing page.
   if (!complaint && complaintsReadFaulty()) {
     throw new Error(
       "The complaint records could not be read. Check /api/health and the database connection."
@@ -108,32 +103,19 @@ export default async function ComplaintDetailsPage({
   }
   if (!complaint) notFound();
 
-  // Spec §5: no individual complaint may be viewed without its tracking
-  // number, for any role. The role and barangay checks below are still made —
-  // they decide *which* complaints a person is allowed to verify — but they are
-  // not sufficient, so a live grant is required before a single field renders.
-  //
-  // A session without a grant is sent to the verification page rather than told
-  // "not found": the complaint may well exist, and the person may well be
-  // entitled to it. Sending them to verify is both honest and the only way
-  // through.
-  const sessionHash = await currentSessionHash();
-  const verified =
-    session && sessionHash ? await hasGrant(sessionHash, complaint.id) : false;
-  if (!verified) {
-    redirect(`/admin/complaints/verify?next=${encodeURIComponent(`/admin/complaints/${id}`)}`);
-  }
-
-  // A barangay administrator's workspace is one barangay. The register and the
-  // API already enforced that; this page did not, so guessing a complaint id in
-  // the URL showed another barangay's complainant, address, and contact number.
+  // The account's role is the access boundary for staff. Check the barangay
+  // before loading hearing notes or rendering any complaint details.
   if (
-    session?.role === "barangay_admin" &&
+    session.role === "barangay_admin" &&
     session.barangayId !== complaint.barangayId
   ) {
     notFound();
   }
 
+  const [barangays, hearings] = await Promise.all([
+    getBarangays(),
+    getHearingsForComplaint(id),
+  ]);
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   /**

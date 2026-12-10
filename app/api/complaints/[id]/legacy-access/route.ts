@@ -56,10 +56,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ ok: true, message: "Complaint linked to the resident account." }, { headers: { "Cache-Control": "no-store" } });
     }
     const number = generateTrackingNumber();
+    // Rotating the bearer number changes only the identifier. Preserve the
+    // existing record's public-tracking choice, especially for older records
+    // that were intentionally kept private.
     const rows = await sql`
       WITH changed AS (
         UPDATE complaints SET previous_tracking_number = COALESCE(previous_tracking_number, tracking_number),
-          tracking_number = ${number}, public_tracking_enabled = TRUE
+          tracking_number = ${number}
         WHERE id = ${id} AND (${guarded.session.role} = 'super_admin' OR barangay_id = ${guarded.session.barangayId ?? null})
         RETURNING id, tracking_number, previous_tracking_number
       ), audit AS (

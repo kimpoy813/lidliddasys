@@ -69,9 +69,9 @@ export async function createSession(user: SessionUser): Promise<void> {
 /**
  * The digest of the current session cookie, or null.
  *
- * Access grants are keyed to this rather than to the user id, so two sessions
- * of the same account (a clerk's desktop and their phone) do not share a grant:
- * verifying a complaint on one device must not unlock it on the other.
+ * Legacy verification grants are keyed to this rather than to the user id, so
+ * two sessions of the same account do not share a verification record. These
+ * grants are retained for compatibility and do not determine complaint access.
  */
 export async function currentSessionHash(): Promise<string | null> {
   const store = await cookies();

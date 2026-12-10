@@ -14,10 +14,11 @@ the notice is treated as the municipality's complete privacy policy:
   eligible complaint removes its case data and timeline from active records,
   writes a deletion audit entry, and leaves related notification rows without a
   complaint link. Deployment backups are a separate concern.
-- **Public tracking:** decide whether the current limited status summary is
-  appropriate for public lookup and whether the older sequential tracking
-  numbers that remain supported should be reissued or disabled. Those older
-  numbers are more guessable than the current randomly generated format.
+- **Public tracking:** limited public status tracking is enabled by default for
+  new complaints; confirm this disclosure is appropriate for municipal use.
+  Older records retain their existing setting. Decide whether the older
+  sequential tracking numbers that remain supported should be reissued or
+  disabled, since they are more guessable than the current random format.
 - **Rights requests:** confirm the applicable process, contact point, and
   response expectations. The public notice currently directs people to the
   Municipal Office without promising a specific outcome or timeline.

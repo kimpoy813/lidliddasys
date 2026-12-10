@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import {
   maySeeBarangay,
-  requireComplaintAccess,
   requireStaff,
   requireSuperAdmin,
 } from "@/lib/api-guard";
@@ -91,12 +90,8 @@ export async function POST(
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
     const today = new Date().toISOString().slice(0, 10);
 
-    // Spec §5: an individual complaint is never available without its tracking
-    // number, for any role. The session proves who is asking; the grant proves
-    // the number was verified for this complaint on this session.
-    const access = await requireComplaintAccess(id);
-    if ("response" in access) return access.response;
-
+    // Staff access is authorized by the signed-in role and barangay scope;
+    // tracking-number verification is not an additional access gate.
     const existing = (await sql`
       SELECT tracking_number, barangay_id FROM complaints WHERE id = ${id}
     `) as Array<{ tracking_number: string; barangay_id: string }>;

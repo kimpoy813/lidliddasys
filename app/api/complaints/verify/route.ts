@@ -12,15 +12,15 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer" };
 
 /**
- * Verifies a tracking number and issues a complaint access grant.
+ * Optional tracking-number verification retained for legacy clients.
  *
- * POST rather than GET, so the number never lands in a URL, a browser history
- * entry, a referrer header, or a server access log.
+ * A successful response records a short-lived verification grant, but no
+ * complaint detail or action route requires it: account ownership and staff
+ * role/barangay scope remain the authorization boundaries. POST keeps the
+ * submitted number out of URLs, browser history, and referrer headers.
  *
- * The response is intentionally uninformative on failure: one message for a
- * wrong number, a number belonging to another barangay, and a number that does
- * not exist. Anything more specific would let a caller enumerate which numbers
- * are real, and *that* would undo the point of an eight-character secret.
+ * Failures stay intentionally uninformative so this optional endpoint cannot
+ * be used to enumerate complaints or barangay scope.
  */
 export async function POST(request: Request) {
   const session = await getSession();

@@ -55,7 +55,7 @@ const nextStepMeaning: Record<string, string> = {
   Assigned: "This is a legacy label. Contact the barangay office to confirm the current handling of the case.",
   "Hearing Scheduled": "Contact the barangay office for the hearing date and venue.",
   "In Progress": "No completion date is available in public tracking.",
-  Resolved: "A linked resident can sign in, verify the number, and confirm or reopen the resolution.",
+  Resolved: "A linked resident can sign in, open the complaint, and confirm or reopen the resolution.",
   Closed: "Contact the barangay office if you need details about the closure.",
   Rejected: "Contact the barangay office for the recorded reason.",
   Reopened: "Check again for a status change or contact the barangay office for an update.",
@@ -262,7 +262,7 @@ export function TrackClientView() {
                   )}
                   <div className="mt-5 border-t border-border-tint pt-4">
                     <IconRow icon={<ShieldCheck size={15} aria-hidden="true" />}>
-                      <p className="text-[14px] leading-relaxed text-text-muted"><LocalizedText>Public tracking does not show case descriptions or staff names. Full case details require an authorized account and tracking-number verification.</LocalizedText></p>
+                      <p className="text-[14px] leading-relaxed text-text-muted"><LocalizedText>Public tracking does not show contact details, complaint descriptions, evidence, internal notes, or staff names. Full details are available to the linked resident account or staff within their role and barangay scope.</LocalizedText></p>
                     </IconRow>
                   </div>
                 </div>

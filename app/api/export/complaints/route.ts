@@ -1,7 +1,5 @@
-import { NextResponse } from "next/server";
 import { getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
-import { currentSessionHash } from "@/lib/session-server";
 import { csvResponse, csvRow } from "@/lib/csv";
 
 export const dynamic = "force-dynamic";
@@ -37,26 +35,9 @@ export async function GET(request: Request) {
   if (ids) {
     const wanted = new Set(ids.split(",").map((v) => v.trim()).filter(Boolean));
     complaints = complaints.filter((c) => wanted.has(c.id));
-    // Exporting named records is exporting individual complaints, so each one
-    // needs a live grant (spec §5). A bulk export of the register is aggregate
-    // and does not, because it is the office's own working list rather than a
-    // disclosure of one case file.
-    const { hasGrant } = await import("@/lib/complaint-access");
-    const sessionHash = await currentSessionHash();
-    const permitted: typeof complaints = [];
-    for (const complaint of complaints) {
-      if (sessionHash && (await hasGrant(sessionHash, complaint.id))) permitted.push(complaint);
-    }
-    if (permitted.length !== complaints.length) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Verify each complaint's tracking number before exporting it. Bulk register export is available from Reports.",
-        },
-        { status: 403 }
-      );
-    }
+    // The register was filtered to the signed-in staff member's role scope
+    // above. A tracking-number grant is not an additional opening or export
+    // requirement for records already in that scope.
   }
 
   const rows = [

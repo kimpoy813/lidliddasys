@@ -90,7 +90,7 @@ function SignInForm() {
       title="Sign in"
       subtitle="Enter your registered email address and password."
     >
-      <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+      <form method="post" onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
         {error && (
           <div
             className="flex items-start gap-2 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5"

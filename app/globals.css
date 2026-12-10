@@ -497,6 +497,22 @@ h1 {
   }
 }
 
+/* Auth surfaces keep touch-friendly controls even on desktop fine pointers. */
+.auth-form-surface .form-control-size {
+  height: 44px;
+  min-height: 44px;
+}
+.auth-form-surface .button-size-lg {
+  min-height: 48px;
+}
+.auth-form-surface .touch-target-compact {
+  min-height: 44px;
+}
+.auth-form-surface .touch-target-square-compact {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 /* One selected-state treatment across shells; orientation-specific rules stay
    on each navigation link as a left, top, or no indicator. */
 .nav-current {

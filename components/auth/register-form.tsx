@@ -63,6 +63,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
       <AuthShell
         title="Resident registration"
         subtitle="Create an account to file complaints and monitor their progress."
+        contentWidth="wide"
       >
         <div className="text-center">
           <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--success-50)] ring-1 ring-[var(--success-200)]">
@@ -94,6 +95,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
     <AuthShell
       title="Resident registration"
       subtitle="Create an account to file complaints online, upload supporting evidence, and receive status updates from your barangay."
+      contentWidth="wide"
     >
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
         <LocalizedText>Create an account
@@ -103,6 +105,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
       </LocalizedText></p>
 
       <form
+        method="post"
         className="mt-6 space-y-4"
         onSubmit={handleSubmit}
       >

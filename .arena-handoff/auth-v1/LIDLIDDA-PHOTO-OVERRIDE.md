@@ -4,9 +4,9 @@ This overrides the Municipal Hall photo requirement in the earlier Civic Authent
 
 ## Asset
 
-Upload the supplied `lidlidda-aerial-blue.webp` (941 × 1672, portrait, approximately 399 KiB) to `public/images/auth/lidlidda-aerial-blue.webp` before enabling the photo. This is a blue-graded, AI-retouched derivative of a user-supplied aerial photograph of Lidlidda, not an untouched documentary photograph. Original image credit appears to be PASUY TV; verify the creator, obtain reuse/editing permission and include appropriate attribution before publishing. Do not imply official LGU provenance. Record provenance and permission in `public/images/auth/ATTRIBUTION.md`.
+Use the supplied `lidlidda-aerial-blue.webp` at `public/images/auth/lidlidda-aerial-blue.webp` (941 × 1672, portrait). This is a blue-graded, AI-retouched derivative of a user-supplied aerial photograph of Lidlidda, not an untouched documentary photograph. Original image credit appears to be PASUY TV; verify the creator, obtain reuse/editing permission and include appropriate attribution before publishing. Do not imply official LGU provenance. Record provenance and permission in `public/images/auth/ATTRIBUTION.md`.
 
-The binary is provided separately; this handoff is not the image itself. Check that the file exists and is nonempty before changing the UI. Do not fetch the previously proposed Municipal Hall image, regenerate this image, use a stock image, or silently substitute another image. If missing, report the missing asset and keep the existing approved illustration until it is supplied.
+The image is provided alongside this handoff. Check that the file exists and is nonempty before changing the UI. Do not fetch the previously proposed Municipal Hall image, regenerate this image, use a stock image, or silently substitute another image. If missing, report the missing asset and keep the existing approved illustration until it is supplied. Local preview is permitted for design evaluation; public deployment requires confirmed reuse permission.
 
 ## Implementation
 

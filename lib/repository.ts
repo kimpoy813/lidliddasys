@@ -380,25 +380,85 @@ export async function getComplaintByTracking(trackingNumber: string): Promise<Co
   );
 }
 
-export async function getNotifications(userId?: string): Promise<NotificationItem[]> {
+export interface NotificationQuery {
+  unreadOnly?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+const NOTIFICATION_PAGE_MAX = 50;
+
+const mapNotification = (r: Record<string, unknown>): NotificationItem => ({
+  id: r.id as string,
+  title: r.title as string,
+  message: r.message as string,
+  date: r.date as string,
+  read: Boolean(r.read),
+  type: r.type as NotificationItem["type"],
+  complaintId: (r.complaint_id as string) ?? undefined,
+});
+
+/**
+ * One page of a person's notices, newest first.
+ *
+ * The feed used to be read whole, which was fine while a case produced a
+ * handful of notices and wrong the moment it did not: the bell only needs the
+ * newest few and the page only needs one screen. Both now ask for the slice
+ * they show.
+ */
+export async function getNotifications(
+  userId?: string,
+  query: NotificationQuery = {}
+): Promise<NotificationItem[]> {
   if (!userId) return [];
   if ((await readState()) !== "live") throw new Error("Notifications could not be read.");
   const sql = getSql()!;
+  const limit = Math.min(Math.max(query.limit ?? NOTIFICATION_PAGE_MAX, 1), NOTIFICATION_PAGE_MAX);
+  const offset = Math.max(query.offset ?? 0, 0);
   try {
-    const rows = (await sql`SELECT * FROM notifications WHERE recipient_user_id = ${userId} ORDER BY date DESC`) as Record<string, unknown>[];
-    return rows.map((r) => ({
-      id: r.id as string,
-      title: r.title as string,
-      message: r.message as string,
-      date: r.date as string,
-      read: Boolean(r.read),
-      type: r.type as NotificationItem["type"],
-      complaintId: (r.complaint_id as string) ?? undefined,
-    }));
+    const rows = (query.unreadOnly
+      ? await sql`SELECT * FROM notifications
+          WHERE recipient_user_id = ${userId} AND read = FALSE
+          ORDER BY date DESC LIMIT ${limit} OFFSET ${offset}`
+      : await sql`SELECT * FROM notifications
+          WHERE recipient_user_id = ${userId}
+          ORDER BY date DESC LIMIT ${limit} OFFSET ${offset}`) as Record<string, unknown>[];
+    return rows.map(mapNotification);
   } catch (error) {
     console.error("Reading notifications failed:", error);
     throw new Error("Notifications could not be read.");
   }
+}
+
+/** How many notices the feed holds, and how many of them are unread. */
+export async function getNotificationMeta(
+  userId?: string,
+  options: { unreadOnly?: boolean } = {}
+): Promise<{ total: number; unread: number }> {
+  if (!userId) return { total: 0, unread: 0 };
+  if ((await readState()) !== "live") return { total: 0, unread: 0 };
+  const sql = getSql()!;
+  try {
+    const rows = (await sql`
+      SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE read = FALSE)::int AS unread
+      FROM notifications WHERE recipient_user_id = ${userId}
+    `) as Array<{ total: number; unread: number }>;
+    const unread = rows[0]?.unread ?? 0;
+    const total = rows[0]?.total ?? 0;
+    return { total: options.unreadOnly ? unread : total, unread };
+  } catch {
+    return { total: 0, unread: 0 };
+  }
+}
+
+/** Removes one of this person's notices. Someone else's id matches nothing. */
+export async function deleteNotification(userId: string, id: string): Promise<boolean> {
+  if ((await readState()) !== "live") throw new Error("Notifications could not be updated.");
+  const sql = getSql()!;
+  const rows = (await sql`
+    DELETE FROM notifications WHERE id = ${id} AND recipient_user_id = ${userId} RETURNING id
+  `) as Array<{ id: string }>;
+  return rows.length > 0;
 }
 
 /**

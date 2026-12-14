@@ -5,8 +5,9 @@ import { SignOutButton } from "@/components/ui/sign-out-button";
 import { useSession } from "@/lib/session";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState, useRef, useCallback, useEffect, type ReactNode } from "react";
-import { Bell, ChevronDown, LogOut, UserCircle2, FileText, Phone, Menu, X } from "lucide-react";
+import { ChevronDown, LogOut, UserCircle2, FileText, Phone, Menu, X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { IconRow } from "@/components/ui/page";
 import { ResidentBottomNav } from "@/components/resident/resident-bottom-nav";
@@ -111,12 +112,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
 
             <div className="flex items-center gap-2">
               <LanguageSwitcher responsive />
-              <Tooltip label={unreadNotifications ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}` : t("Notifications")} side="bottom-end">
-                <Link href="/resident/notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[var(--gray-50)]" aria-label={unreadNotifications ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}` : t("Notifications")}>
-                  <Bell size={16} aria-hidden="true" />
-                  {unreadNotifications > 0 && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand-red" aria-hidden="true" />}
-                </Link>
-              </Tooltip>
+              <NotificationBell workspace="resident" unread={unreadNotifications} />
               <Tooltip label={t("Account")} side="bottom-end">
                 <button
                   ref={mobileTriggerRef}

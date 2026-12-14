@@ -34,6 +34,7 @@ import { isRouteActive } from "@/lib/navigation";
 import { RouteFocus } from "@/components/ui/route-focus";
 import { IconRow } from "@/components/ui/page";
 import { Tooltip } from "@/components/ui/tooltip";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useTranslation , LocalizedText} from "@/components/i18n/language-provider";
 
@@ -500,34 +501,7 @@ export function AdminShell({
                   className="form-control-size form-control-text w-[230px] rounded-md border border-border-strong bg-surface pl-8 pr-3 placeholder:text-text-faint focus:border-accent-500 focus:outline-none focus:ring-[3px] focus:ring-accent-500/15 xl:w-[270px]"
                 />
               </form>
-              <Tooltip
-                label={
-                  unreadNotifications > 0
-                    ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}`
-                    : t("Notifications")
-                }
-                side="bottom-end"
-              >
-              <Link
-                href="/admin/notifications"
-                className="touch-target-square-compact relative inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-[var(--gray-50)]"
-                aria-label={
-                  unreadNotifications > 0
-                    ? `${t("Notifications")}, ${unreadNotifications} ${t("unread")}`
-                    : t("Notifications")
-                }
-              >
-                <Bell size={16} aria-hidden="true" />
-                {unreadNotifications > 0 && (
-                  <span
-                    className="absolute right-1 top-1 h-3.5 min-w-3.5 rounded-full bg-brand-red px-0.5 text-center text-[9.5px] font-semibold leading-3.5 text-white ring-2 ring-white"
-                    aria-hidden="true"
-                  >
-                    {unreadNotifications > 9 ? "9+" : unreadNotifications}
-                  </span>
-                )}
-              </Link>
-              </Tooltip>
+              <NotificationBell workspace="admin" unread={unreadNotifications} />
               <div className="ml-1 hidden items-center gap-2 border-l border-border pl-3 sm:flex">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-100 text-[11px] font-semibold text-accent-700">
                   {userName.slice(0, 2).toUpperCase()}

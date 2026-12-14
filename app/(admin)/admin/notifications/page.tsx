@@ -3,8 +3,9 @@ import { RefreshRecords } from "@/components/ui/refresh-records";
 import { getSession } from "@/lib/session-server";
 import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
-import { getNotifications } from "@/lib/repository";
-import { NotificationsList } from "@/components/admin/notifications-list";
+import { getNotificationMeta, getNotifications } from "@/lib/repository";
+import { NOTIFICATION_PAGE_SIZE } from "@/lib/types";
+import { NotificationFeed } from "@/components/notifications/notification-feed";
 
 export const metadata: Metadata = {
   title: "Notifications | BaraAction",
@@ -14,7 +15,10 @@ export const dynamic = "force-dynamic";
 
 export default async function NotificationsPage() {
   const session = await getSession();
-  const notifications = await getNotifications(session?.userId);
+  const [notifications, meta] = await Promise.all([
+    getNotifications(session?.userId, { limit: NOTIFICATION_PAGE_SIZE }),
+    getNotificationMeta(session?.userId),
+  ]);
 
   return (
     <div className="space-y-5 max-w-4xl">
@@ -25,8 +29,11 @@ export default async function NotificationsPage() {
       >
         <RefreshRecords />
       </PageHeader>
-      <NotificationsList initial={notifications} />
-
+      <NotificationFeed
+        initial={notifications}
+        initialTotal={meta.total}
+        initialUnread={meta.unread}
+      />
     </div>
   );
 }

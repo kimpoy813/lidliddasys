@@ -1,19 +1,50 @@
 /** Tooltip behavior against the real React component in jsdom. Run from the repo root. */
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { rmSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dir = 'e2e-harness/.tooltip-test';
-execFileSync('npx', ['tsc', 'components/ui/tooltip.tsx', '--outDir', dir, '--module', 'commonjs', '--target', 'es2022', '--jsx', 'react-jsx', '--moduleResolution', 'node', '--skipLibCheck'], { stdio: 'inherit' });
+// The component imports through the repo's `@/` alias, so compile it with a
+// throwaway config that inherits the project's paths instead of bare tsc flags.
+const config = 'e2e-harness/.tooltip-tsconfig.json';
+writeFileSync(config, JSON.stringify({
+  extends: '../tsconfig.json',
+  compilerOptions: {
+    noEmit: false,
+    incremental: false,
+    declaration: false,
+    outDir: '.tooltip-test',
+    rootDir: '..',
+    module: 'commonjs',
+    moduleResolution: 'node',
+    target: 'es2022',
+    jsx: 'react-jsx',
+    skipLibCheck: true,
+  },
+  include: ['../components/ui/tooltip.tsx'],
+}));
+execFileSync('npx', ['tsc', '-p', config], { stdio: 'inherit' });
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { pretendToBeVisual: true, url: 'http://localhost' });
 for (const key of ['window', 'document', 'HTMLElement', 'Node', 'Event', 'CustomEvent', 'MouseEvent']) globalThis[key] = dom.window[key];
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const require = createRequire(import.meta.url);
+// tsc does not rewrite `@/` path aliases, so map them onto the compiled copy.
+const NodeModule = require('node:module');
+const resolveFilename = NodeModule._resolveFilename;
+NodeModule._resolveFilename = function (request, ...rest) {
+  if (request.startsWith('@/')) {
+    return resolveFilename.call(this, new URL(`./.tooltip-test/${request.slice(2)}.js`, import.meta.url).pathname, ...rest);
+  }
+  return resolveFilename.call(this, request, ...rest);
+};
 const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
-const { Tooltip } = require('./.tooltip-test/tooltip.js');
+const { Tooltip } = require('./.tooltip-test/components/ui/tooltip.js');
+// Tooltip reads its label through the language context, so the test renders
+// the same provider the app mounts (translations off keeps labels verbatim).
+const { LanguageProvider } = require('./.tooltip-test/components/i18n/language-provider.js');
 let failures = 0;
 function check(name, ok) { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failures++; }
 const root = createRoot(document.querySelector('#root'));
@@ -24,9 +55,10 @@ dom.window.HTMLElement.prototype.getBoundingClientRect = function() {
 };
 Object.defineProperty(window, 'innerWidth', {value: 320, writable: true});
 Object.defineProperty(window, 'innerHeight', {value: 640, writable: true});
-await act(async () => root.render(React.createElement('div', {style:{overflow:'hidden'}},
-  React.createElement(Tooltip, { label:'A long readable complaint action label', side:'top' }, React.createElement('button', {'aria-label':'Action'}, 'A')),
-  React.createElement(Tooltip, { label:'Second action', side:'bottom-end' }, React.createElement('button', {'aria-label':'Second'}, 'B')))));
+await act(async () => root.render(React.createElement(LanguageProvider, { initialLocale:'en', hasServerChoice:true, translationsEnabled:false },
+  React.createElement('div', {style:{overflow:'hidden'}},
+    React.createElement(Tooltip, { label:'A long readable complaint action label', side:'top' }, React.createElement('button', {'aria-label':'Action'}, 'A')),
+    React.createElement(Tooltip, { label:'Second action', side:'bottom-end' }, React.createElement('button', {'aria-label':'Second'}, 'B'))))));
 const tips = document.querySelectorAll('.tip');
 const pointer = (el, type, pointerType = 'mouse') => { const e = new MouseEvent(type, {bubbles:true}); Object.defineProperty(e, 'pointerType', {value:pointerType}); el.dispatchEvent(e); };
 await act(async () => pointer(tips[0], 'pointerover'));

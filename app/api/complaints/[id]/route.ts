@@ -26,6 +26,16 @@ interface UpdatePayload {
   /** When a hearing is called: the notice's date and time, and its venue. */
   hearingAt?: string;
   hearingWhere?: string;
+  /**
+   * What was actually done, required when a case is marked Resolved.
+   *
+   * Nothing used to write the `resolution` column, so a record could be "marked
+   * resolved" with no account of the work: the resident's page showed the
+   * heading "This complaint has been resolved" above an empty paragraph, and
+   * the staff page said the case had not been resolved yet. Both pages read
+   * that column, and no screen ever filled it.
+   */
+  resolution?: string;
 }
 
 /**
@@ -109,22 +119,46 @@ export async function POST(
 
     const isHearing = body.action === "hearing";
     const status = isHearing ? "Hearing Scheduled" : body.status!;
+    const resolving = status === "Resolved";
+    const resolutionText = (body.resolution ?? "").trim();
+    // Resolving is the one transition that has to leave an account of itself.
+    // Checked after the scope test so another office's record still answers
+    // "not yours" rather than "a note is missing".
+    if (resolving && !resolutionText) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Describe what was done before marking this complaint resolved. The complainant sees this note.",
+        },
+        { status: 400 }
+      );
+    }
     const when = isHearing ? body.hearingAt!.trim() : null;
     const where = isHearing ? body.hearingWhere?.trim() || "Barangay Hall" : null;
     const details = isHearing
       ? `Both parties are asked to appear on ${when} at ${where}.`
-      : body.remarks ?? `Complaint status changed to ${status}.`;
+      : resolving
+        ? resolutionText
+        : (body.remarks ?? `Complaint status changed to ${status}.`);
+    const timelineTitle = isHearing
+      ? "Hearing scheduled"
+      : resolving
+        ? "Complaint resolved"
+        : `Status updated to ${status}`;
     const rows = await sql`
       WITH changed AS (
         UPDATE complaints SET status = ${status}, updated_at = ${today},
           hearing_at = CASE WHEN ${isHearing} THEN ${when} ELSE hearing_at END,
-          hearing_where = CASE WHEN ${isHearing} THEN ${where} ELSE hearing_where END
+          hearing_where = CASE WHEN ${isHearing} THEN ${where} ELSE hearing_where END,
+          resolution = CASE WHEN ${resolving} THEN ${resolutionText} ELSE resolution END,
+          resolution_date = CASE WHEN ${resolving} THEN ${today}::date ELSE resolution_date END
         WHERE id = ${id} AND (${guarded.session.role} = 'super_admin' OR barangay_id = ${guarded.session.barangayId ?? null})
         RETURNING id, tracking_number, resident_user_id
       ), timeline AS (
         INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
         SELECT ${`${id}-tl-${randomUUID()}`}, id, ${timestamp}, ${status},
-          ${isHearing ? "Hearing scheduled" : `Status updated to ${status}`}, ${details},
+          ${timelineTitle}, ${details},
           ${guarded.session.name}, ${guarded.session.role} FROM changed RETURNING id
       ), audit AS (
         INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
@@ -133,12 +167,22 @@ export async function POST(
         FROM changed RETURNING id
       ), notices AS (
         INSERT INTO notifications (id, recipient_user_id, title, message, date, read, type, complaint_id)
-        SELECT ${`ntf-${randomUUID()}`}, resident_user_id, 'Complaint updated',
-          ${`Your complaint status is now ${status}.`}, ${timestamp}, FALSE, 'status', id
+        SELECT ${`ntf-${randomUUID()}`}, resident_user_id,
+          ${resolving ? "Complaint resolved" : "Complaint updated"},
+          ${resolving
+            ? `Your complaint is marked resolved: ${resolutionText}`
+            : `Your complaint status is now ${status}.`},
+          ${timestamp}, FALSE, 'status', id
         FROM changed WHERE resident_user_id IS NOT NULL RETURNING id
       ) SELECT id FROM changed`;
     if (!rows.length) return NextResponse.json({ error: "Complaint not found" }, { status: 404 });
-    return NextResponse.json({ ok: true, persisted: true, status, ...(isHearing ? { hearingAt: when, hearingWhere: where } : {}) });
+    return NextResponse.json({
+      ok: true,
+      persisted: true,
+      status,
+      ...(resolving ? { resolution: resolutionText } : {}),
+      ...(isHearing ? { hearingAt: when, hearingWhere: where } : {}),
+    });
 
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (error) {
@@ -276,7 +320,7 @@ export async function DELETE(
         {
           ok: false,
           error:
-            "Parties have been summoned to a hearing on this complaint, so it is part of the office's record. Reject or close it instead of deleting it.",
+            "Parties have been summoned to a hearing on this complaint, so it is part of the office's record. Mark it Resolved with a note instead of deleting it.",
         },
         { status: 409 }
       );
@@ -287,7 +331,7 @@ export async function DELETE(
         {
           ok: false,
           error:
-            "This complaint has hearings, recorded actions or evidence against it, so it is part of the office's record. Reject or close it instead of deleting it.",
+            "This complaint has hearings, recorded actions or evidence against it, so it is part of the office's record. Mark it Resolved with a note instead of deleting it.",
         },
         { status: 409 }
       );

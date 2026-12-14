@@ -6,8 +6,10 @@ import { Lock, ShieldCheck } from "lucide-react";
 import { IconRow } from "@/components/ui/page";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Button } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
+import { FieldHint, Input, Label } from "@/components/ui/field";
+import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
-
 
 /**
  * Optional legacy tracking-number verification form.
@@ -27,6 +29,9 @@ import { LocalizedText } from "@/components/i18n/language-provider";
  *   or screen-reader user is not stranded after a failure.
  * - The number is never echoed back on error: repeating a mistyped secret on
  *   screen is how it ends up in a screenshot.
+ * - It was the last complaint surface drawing its own input, border radius and
+ *   focus ring. It now uses the shared field and panel, so the box a person
+ *   types a tracking number into looks like every other box in the product.
  */
 type VerifyError = {
   message: string;
@@ -101,62 +106,69 @@ export function VerifyForm({
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto w-full max-w-[420px]">
-      <div className="border border-border bg-surface">
-        <div className="flex items-center gap-2.5 border-b border-border bg-tint-50 px-5 py-3.5">
+    <form onSubmit={submit} className="mx-auto w-full max-w-[440px]">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="flex items-center gap-2.5 border-b border-border bg-[var(--gray-50)] px-5 py-3.5">
           <BrandGraphicIcon name="verification" size={24} />
-          <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>{title}</LocalizedText></h2>
+          <Heading as="h2" variant="panel">
+            <LocalizedText>{title}</LocalizedText>
+          </Heading>
         </div>
 
         <div className="px-5 py-5">
           <p className="text-[14px] leading-relaxed text-text-secondary">
-            <LocalizedText>{description ?? "Enter the tracking number printed on the acknowledgment. Current numbers look like BA-XXXX-XXXX; supported older formats are accepted as printed."}</LocalizedText>
+            <LocalizedText>
+              {description ??
+                "Enter the tracking number printed on the acknowledgment. Current numbers look like BA-XXXX-XXXX; supported older formats are accepted as printed."}
+            </LocalizedText>
           </p>
 
-          <label
-            htmlFor="tracking-number"
-            className="mt-4 block text-[12.5px] font-semibold text-text-primary"
-          >
-            <LocalizedText>Tracking number
-          </LocalizedText></label>
-          <input
-            ref={inputRef}
-            id="tracking-number"
-            name="trackingNumber"
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            maxLength={16}
-            value={value}
-            onChange={(e) => setValue(e.target.value.toUpperCase())}
-            aria-describedby="tracking-help"
-            aria-invalid={error ? true : undefined}
-            aria-errormessage={error ? "tracking-error" : undefined}
-            placeholder="BA-XXXX-XXXX"
-            className="mt-1.5 h-11 w-full rounded-sm border border-border-strong bg-surface px-3 font-mono text-[16px] tracking-[0.08em] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25"
-          />
-          <p id="tracking-help" className="mt-2 text-[14px] leading-relaxed text-text-muted">
-            <LocalizedText>Current-format dashes are optional. Enter supported older numbers as printed.
-          </LocalizedText></p>
+          <div className="mt-4">
+            <Label htmlFor="tracking-number" required>
+              <LocalizedText>Tracking number</LocalizedText>
+            </Label>
+            <Input
+              ref={inputRef}
+              id="tracking-number"
+              name="trackingNumber"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={16}
+              value={value}
+              onChange={(e) => setValue(e.target.value.toUpperCase())}
+              aria-describedby="tracking-help"
+              aria-invalid={error ? true : undefined}
+              aria-errormessage={error ? "tracking-error" : undefined}
+              placeholder="BA-XXXX-XXXX"
+              className="font-mono tracking-[0.06em]"
+            />
+            <FieldHint>
+              <span id="tracking-help">
+                <LocalizedText>Current-format dashes are optional. Enter supported older numbers as
+                printed.</LocalizedText>
+              </span>
+            </FieldHint>
+          </div>
 
           {error && (
-            <div
-              id="tracking-error"
-              role="alert"
-              className="mt-3 flex items-start gap-2 border-l-2 border-l-danger-600 bg-danger-50 px-3 py-2 text-[13px] text-danger-700"
-            >
-              <IconRow icon={<Lock size={14} aria-hidden="true" />}>
-                <span>
-                  <LocalizedText message={error.message} values={error.values} />
-                  {attempts >= 3 && <LocalizedText> Check the acknowledgment, or contact the barangay office.</LocalizedText>}
-                </span>
-              </IconRow>
+            <div id="tracking-error" role="alert">
+              <InsetNotice tone="danger" className="mt-3 px-3.5 py-2.5">
+                <IconRow icon={<Lock size={14} aria-hidden="true" />}>
+                  <span className="text-[13px] leading-relaxed text-[var(--danger-700)]">
+                    <LocalizedText message={error.message} values={error.values} />
+                    {attempts >= 3 && (
+                      <LocalizedText> Check the acknowledgment, or contact the barangay office.</LocalizedText>
+                    )}
+                  </span>
+                </IconRow>
+              </InsetNotice>
             </div>
           )}
 
-          <Button type="submit" disabled={busy || !value.trim()} className="mt-4 w-full">
+          <Button type="submit" size="lg" disabled={busy || !value.trim()} className="mt-4 w-full">
             <LocalizedText>{busy ? "Verifying…" : "Verify and open"}</LocalizedText>
           </Button>
         </div>
@@ -164,10 +176,10 @@ export function VerifyForm({
         <div className="border-t border-border bg-tint-25 px-5 py-3.5">
           <IconRow icon={<ShieldCheck size={14} aria-hidden="true" className="text-accent-600" />}>
             <p className="text-[14px] leading-relaxed text-text-muted">
-              <LocalizedText>Linked residents can open their own complaints, and staff can open records
-              within role and barangay scope. Keep the tracking number private;
-              public tracking shows only a limited status summary.
-            </LocalizedText></p>
+              <LocalizedText>Linked residents can open their own complaints, and staff can open
+              records within role and barangay scope. Keep the tracking number private; public
+              tracking shows only a limited status summary.</LocalizedText>
+            </p>
           </IconRow>
         </div>
       </div>

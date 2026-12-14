@@ -1,4 +1,4 @@
-import { normalizeStatus, type ComplaintStatus } from "@/lib/types";
+import { isLegacyStatus, normalizeStatus, type ComplaintStatus } from "@/lib/types";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 /**
@@ -76,12 +76,16 @@ const legacyStyles: Record<string, { text: string; bg: string; border: string; d
 /**
  * A status chip.
  *
- * `status` is either one of the four current stages or a value a historical
- * timeline entry recorded (`LegacyStatusChip` renders those). A legacy value
- * passed here is normalised first, so a stale string can never render as a
- * chip with no style.
+ * `status` is either one of the four current stages or a label an earlier
+ * release stored. The words are always the record's own words — a history that
+ * says "Rejected" must keep saying so — but the colour follows the rest of this
+ * component's ladder rather than the normalised stage. Normalising the colour
+ * too made a record filed as `Rejected` render in the success green of
+ * `Resolved`, which told a resident their complaint had been fixed when it had
+ * been declined. Legacy values therefore keep their own tone and wording.
  */
 export function StatusBadge({ status }: { status: string }) {
+  if (isLegacyStatus(status)) return <LegacyStatusChip status={status} />;
   const style = statusStyles[normalizeStatus(status)] ?? statusStyles.Submitted;
   return (
     <span
@@ -108,8 +112,16 @@ export function StatusBadge({ status }: { status: string }) {
  * view that can be rewritten.
  */
 export function LegacyStatusChip({ status }: { status: string }) {
-  const style = legacyStyles[status];
-  if (!style) return <StatusBadge status={status} />;
+  // An unrecognised string is a record nobody can place, not a current stage:
+  // a neutral chip says "this exists and is not one of ours" without guessing.
+  // (Delegating back to StatusBadge would also recurse forever, because the
+  // badge sends every historical label here in the first place.)
+  const style = legacyStyles[status] ?? {
+    text: "var(--text-secondary)",
+    bg: "var(--gray-100)",
+    border: "var(--gray-200)",
+    dot: "var(--gray-400)",
+  };
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-sm border px-2 py-[3px] text-[12.5px] font-medium leading-4 whitespace-nowrap"

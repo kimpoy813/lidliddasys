@@ -74,7 +74,7 @@ if (id && tracking) {
   check("linked resident can print without re-entering the tracking number", ownerPrint.status === 200 && ownerPrint.text.includes(filing.title));
   check("other resident cannot print", (await request(`/print/complaint?id=${id}`, { cookies: b })).status === 404);
   check("cannot respond before resolution", (await request(`/api/complaints/${id}/resolution`, { body: { status: "Resolved" }, cookies: a })).status === 404);
-  const staffResolution = await request(`/api/complaints/${id}`, { body: { action: "status", status: "Resolved" }, cookies: admin });
+  const staffResolution = await request(`/api/complaints/${id}`, { body: { action: "status", status: "Resolved", resolution: "Drain cleared by the barangay maintenance team." }, cookies: admin });
   check("staff can resolve", staffResolution.status === 200 && staffResolution.json?.ok);
   const residentNotices = await request("/api/notifications", { cookies: a });
   const otherNotices = await request("/api/notifications", { cookies: b });

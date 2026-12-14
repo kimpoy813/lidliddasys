@@ -2,65 +2,72 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RefreshCw, CalendarClock } from "lucide-react";
+import { CalendarClock, MessageSquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Input, Label, Select, Textarea } from "@/components/ui/field";
+import { FieldHint, Input, Label, Select, Textarea } from "@/components/ui/field";
+import { InsetNotice } from "@/components/ui/surface";
+import { COMPLAINT_STATUSES, type ComplaintStatus } from "@/lib/types";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
-
-const statuses = [
-  "Submitted",
-  "Under Review",
-  "Hearing Scheduled",
-  "In Progress",
-  "Resolved",
-  "Closed",
-  "Rejected",
-  "Reopened",
-];
+/**
+ * The stage a hearing is recorded under.
+ *
+ * "Hearing Scheduled" survives as a stored label because older records carry
+ * it, and the hearing action still writes it so a summoned hearing is visible
+ * in the register and in public tracking. It is not offered as a status here:
+ * calling a hearing is its own action, with a date and a venue.
+ */
+const HEARING_STAGE = "Hearing Scheduled";
 
 /**
- * The actions available on a case: move its stage, or call a hearing.
+ * What each stage means, in the order the office works them.
  *
- * Legacy Assigned records remain readable, but cannot be selected for new
- * status changes. Staff may move an existing record to a current stage.
+ * The list is the shared `COMPLAINT_STATUSES` array, not a private copy. This
+ * dialog used to offer eight statuses — Closed, Rejected and Reopened among
+ * them — while the API accepted exactly the four current stages, so three of
+ * the options failed with "is not a status this system records" after the
+ * clerk had already chosen them.
  */
+const STAGE_HINT: Record<ComplaintStatus, string> = {
+  Submitted: "Recorded as received, with no review recorded yet.",
+  "Under Review": "The office is checking the details of the complaint.",
+  "In Progress": "Work is underway and the case is not yet resolved.",
+  Resolved: "The work is done. The resolution note is shown to the complainant.",
+};
+
 export function ComplaintActions({ complaintId }: { complaintId: string }) {
   const router = useRouter();
   const t = useTranslation();
-  const [dialog, setDialog] = useState<"status" | null>(null);
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"status" | "hearing">("status");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("Under Review");
+  const [status, setStatus] = useState<ComplaintStatus>("Under Review");
+  const [resolution, setResolution] = useState("");
   const [remarks, setRemarks] = useState("");
   const [hearingAt, setHearingAt] = useState("");
   const [hearingWhere, setHearingWhere] = useState("Barangay Hall, Session Room");
 
-  /**
-   * A hearing is never just a status. Picking "Hearing Scheduled" from the
-   * status list routes through the same action as the dedicated button, so the
-   * date and venue are captured either way — a record that says a meeting was
-   * called but not when is the one thing both parties cannot use.
-   */
-  const callingHearing = status === "Hearing Scheduled";
+  const callingHearing = mode === "hearing";
+  const resolving = !callingHearing && status === "Resolved";
+  const missingResolution = resolving && resolution.trim().length === 0;
+  const missingHearingDate = callingHearing && !hearingAt;
+  const blocked = pending || missingResolution || missingHearingDate;
 
-  function resetAndClose() {
-    setDialog(null);
-    setStatus("Under Review");
-    setRemarks("");
+  function close() {
+    setOpen(false);
     setError("");
+    setStatus("Under Review");
+    setResolution("");
+    setRemarks("");
   }
 
   async function submit() {
+    if (blocked) return;
     setPending(true);
     setError("");
-    if (callingHearing && !hearingAt) {
-      setError("Set the date and time the parties are asked to appear.");
-      setPending(false);
-      return;
-    }
     try {
       const response = await fetch(`/api/complaints/${complaintId}`, {
         method: "POST",
@@ -68,7 +75,12 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
         body: JSON.stringify(
           callingHearing
             ? { action: "hearing", hearingAt, hearingWhere }
-            : { action: "status", status, remarks }
+            : {
+                action: "status",
+                status,
+                remarks,
+                ...(status === "Resolved" ? { resolution: resolution.trim() } : {}),
+              }
         ),
       });
       const data = await response.json();
@@ -76,18 +88,18 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
         throw new Error(data.error ?? "The update could not be saved.");
       }
       setMessage(
-        data.persisted
-          ? callingHearing
+        data.persisted === false
+          ? (data.message ?? t("The change could not be stored."))
+          : callingHearing
             ? t("Hearing called for {date} at {venue}.", {
                 date: data.hearingAt,
                 venue: data.hearingWhere,
               })
-            : t("Status updated to {status}.", { status: t(status) })
-          : data.message
+            : status === "Resolved"
+              ? t("Resolved. The resolution note is now in the case record.")
+              : t("Status updated to {status}.", { status: t(status) })
       );
-      setDialog(null);
-      setStatus("Under Review");
-      setRemarks("");
+      close();
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "The update could not be saved.");
@@ -99,81 +111,57 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <div className="flex flex-wrap gap-2">
-        {/*
-          The meeting stage gets its own button as well as its place in the
-          status list, because calling a hearing is a different act from moving
-          a record along: three things are recorded at once (the stage, when the
-          parties must appear, and where). The button opens the same dialog with
-          that stage already chosen, so there is one form for both routes.
-        */}
+        {/* Calling a hearing records three things at once — when the parties
+            must appear, where, and the stage the case moves to — so it has its
+            own entry point rather than hiding in the status list. */}
         <Button
           variant="secondary"
           size="sm"
           onClick={() => {
-            setStatus("Hearing Scheduled");
-            setDialog("status");
+            setMode("hearing");
+            setError("");
+            setOpen(true);
           }}
         >
           <CalendarClock size={14} aria-hidden="true" />
-          <LocalizedText>Call a hearing
-        </LocalizedText></Button>
+          <LocalizedText>Call a hearing</LocalizedText>
+        </Button>
         <Button
           variant="secondary"
           size="sm"
           onClick={() => {
-            // Explicit: the previous action may have preset the hearing stage.
-            setStatus("Under Review");
-            setDialog("status");
+            setMode("status");
+            setError("");
+            setOpen(true);
           }}
         >
-          <RefreshCw size={14} aria-hidden="true" />
-          <LocalizedText>Update status
-        </LocalizedText></Button>
+          <MessageSquarePlus size={14} aria-hidden="true" />
+          <LocalizedText>Update status</LocalizedText>
+        </Button>
       </div>
+
       {message && (
         <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
           <LocalizedText>{message}</LocalizedText>
         </p>
       )}
-      {error && (
-        <p className="text-[13px] text-brand-red" role="alert">
-          <LocalizedText>{error}</LocalizedText>
-        </p>
-      )}
 
       <Dialog
-        open={dialog === "status"}
-        onClose={resetAndClose}
-        title="Update complaint status"
+        open={open}
+        onClose={close}
+        title={callingHearing ? "Call a hearing" : "Update complaint status"}
       >
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="update-status" required>
-              <LocalizedText>New status
-            </LocalizedText></Label>
-            <Select
-              id="update-status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              {statuses.map((s) => (
-                <option key={s} value={s} data-localize-option="true">
-                  {s}
-                </option>
-              ))}
-            </Select>
-          </div>
-          {callingHearing && (
-            <div className="space-y-4 rounded-md border border-[var(--tint-300)] bg-tint-25 px-3.5 py-3">
+          {callingHearing ? (
+            <>
               <p className="text-[14px] leading-relaxed text-text-secondary">
                 <LocalizedText>Both the complainant and the persons named in the complaint are
-                asked to appear. The date shows on the complainant&apos;s
-                tracking page.
-              </LocalizedText></p>
+                asked to appear. The date and venue are printed on the case record.</LocalizedText>
+              </p>
               <div>
                 <Label htmlFor="hearing-at" required>
-                  <LocalizedText>Date and time
-                </LocalizedText></Label>
+                  <LocalizedText>Date and time</LocalizedText>
+                </Label>
                 <Input
                   id="hearing-at"
                   type="datetime-local"
@@ -181,41 +169,115 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
                   onChange={(e) => setHearingAt(e.target.value)}
                   className="tnum"
                 />
+                <FieldHint>
+                  <LocalizedText>Philippine time, as it appears on the notice</LocalizedText>
+                </FieldHint>
               </div>
               <div>
                 <Label htmlFor="hearing-where" required>
-                  <LocalizedText>Venue
-                </LocalizedText></Label>
+                  <LocalizedText>Venue</LocalizedText>
+                </Label>
                 <Input
                   id="hearing-where"
                   value={hearingWhere}
                   onChange={(e) => setHearingWhere(e.target.value)}
                 />
+                <FieldHint>
+                  <LocalizedText
+                    message="The case is marked {stage} until the hearing is recorded."
+                    values={{ stage: HEARING_STAGE }}
+                  />
+                </FieldHint>
               </div>
-            </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <Label htmlFor="update-status" required>
+                  <LocalizedText>Stage</LocalizedText>
+                </Label>
+                <Select
+                  id="update-status"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as ComplaintStatus)}
+                >
+                  {COMPLAINT_STATUSES.map((option) => (
+                    <option key={option} value={option} data-localize-option="true">
+                      {option}
+                    </option>
+                  ))}
+                </Select>
+                <FieldHint>
+                  <LocalizedText>{STAGE_HINT[status]}</LocalizedText>
+                </FieldHint>
+              </div>
+
+              {resolving && (
+                <div>
+                  <Label htmlFor="status-resolution" required>
+                    <LocalizedText>What was done</LocalizedText>
+                  </Label>
+                  <Textarea
+                    id="status-resolution"
+                    value={resolution}
+                    onChange={(e) => setResolution(e.target.value)}
+                    aria-describedby="status-resolution-hint"
+                    placeholder={t("For example: the canal was cleared by the barangay maintenance team on 12 December.")}
+                    className="min-h-[96px]"
+                  />
+                  <FieldHint>
+                    <span id="status-resolution-hint">
+                      <LocalizedText>One or two sentences. This is the answer the complainant
+                      reads, and it is kept in the case history.</LocalizedText>
+                    </span>
+                  </FieldHint>
+                </div>
+              )}
+
+              {!resolving && (
+                <div>
+                  <Label htmlFor="status-remarks" optional>
+                    <LocalizedText>Note for the record</LocalizedText>
+                  </Label>
+                  <Textarea
+                    id="status-remarks"
+                    value={remarks}
+                    onChange={(e) => setRemarks(e.target.value)}
+                    placeholder={t("What happened at this stage")}
+                    className="min-h-[80px]"
+                  />
+                  <FieldHint>
+                    <LocalizedText>Shown on the case timeline, not in public tracking</LocalizedText>
+                  </FieldHint>
+                </div>
+              )}
+
+
+            </>
           )}
-          <div>
-            <Label htmlFor="status-remarks" optional>
-              <LocalizedText>Remarks
-            </LocalizedText></Label>
-            <Textarea
-              id="status-remarks"
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              placeholder="Add a short note about this update"
-              className="min-h-[80px]"
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={resetAndClose}>
-              <LocalizedText>Cancel
-            </LocalizedText></Button>
-            <Button
-              size="sm"
-              disabled={pending || (callingHearing && !hearingAt)}
-              onClick={submit}
-            >
-              {t(pending ? "Saving…" : callingHearing ? "Call hearing" : "Update status")}
+
+          {error && (
+            <InsetNotice tone="danger" className="px-3.5 py-3">
+              <p role="alert" className="text-[14px] leading-relaxed text-[var(--danger-700)]">
+                <LocalizedText>{error}</LocalizedText>
+              </p>
+            </InsetNotice>
+          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3.5">
+            <Button variant="secondary" size="sm" onClick={close} disabled={pending}>
+              <LocalizedText>Cancel</LocalizedText>
+            </Button>
+            <Button size="sm" disabled={blocked} onClick={submit}>
+              {t(
+                pending
+                  ? "Saving…"
+                  : callingHearing
+                    ? "Call hearing"
+                    : status === "Resolved"
+                      ? "Mark as resolved"
+                      : "Save update"
+              )}
             </Button>
           </div>
         </div>

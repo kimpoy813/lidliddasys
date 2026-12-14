@@ -3,18 +3,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  AlertTriangle,
   CheckCircle2,
   MapPin,
   Calendar,
   Printer,
   FileText,
+  Phone,
 } from "lucide-react";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { ButtonLink } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
-import { InsetNotice, RecordHeader } from "@/components/ui/surface";
+import {
+  InsetNotice,
+  RecordField,
+  RecordHeader,
+  RecordSection,
+} from "@/components/ui/surface";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PersonsList } from "@/components/complaint/persons-list";
+import { ComplaintProgress } from "@/components/complaint/progress";
+import { ComplaintTimeline, TimelineCaption } from "@/components/complaint/timeline";
 import { getBarangays, getComplaintById, getResidentComplaintIds } from "@/lib/repository";
 import { getHearingsForComplaint } from "@/lib/hearings";
 import { formatHearingDate } from "@/lib/hearing-format";
@@ -22,7 +31,6 @@ import { getSession } from "@/lib/session-server";
 import { Evidence } from "@/components/complaint/evidence";
 import { ResolutionActions } from "@/components/resident/resolution-actions";
 import { LocalizedText } from "@/components/i18n/language-provider";
-
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
@@ -52,254 +60,183 @@ export default async function ResidentComplaintDetailPage({
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
   // The resident sees the date of the next sitting, and nothing else about it:
-  // internal remarks and attendance notes are working notes, not a notice. The
-  // complaint row's hearing_at is kept in step by the hearings route; this read
-  // makes the line survive a rescheduled hearing.
+  // internal remarks and attendance notes are working notes, not a notice.
   const hearings = await getHearingsForComplaint(complaint.id);
   const nextHearing = hearings.find(
     (h) => h.status === "Scheduled" || h.status === "Rescheduled"
   );
 
+  // Stored status, read as a string on purpose: a database created by an
+  // earlier release can hold `Rejected` or `Closed`, which the type calls
+  // historical but the row still carries.
+  const storedStatus: string = complaint.status;
+  const resolved = storedStatus === "Resolved";
+  const rejected = Boolean(complaint.rejectionReason) || storedStatus === "Rejected";
+
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
+    <div className="mx-auto max-w-3xl space-y-5">
       <Link
         href="/resident"
         className="touch-target-compact inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
       >
         <ArrowLeft size={15} aria-hidden="true" />
-        <LocalizedText>Back to My Complaints
-      </LocalizedText></Link>
+        <LocalizedText>Back to My Complaints</LocalizedText>
+      </Link>
 
-      <RecordHeader className="px-5 py-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="tnum min-w-0 break-all text-[14px] font-semibold text-brand-blue">
-            {complaint.trackingNumber}
-          </span>
-          <StatusBadge status={complaint.status} />
-        </div>
-        <div className="mt-2.5 flex items-center gap-2.5">
-          <BrandGraphicIcon name="case-records" size={25} />
-          <Heading as="h1" variant="record">
-            {complaint.title}
-          </Heading>
-        </div>
-        <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-text-secondary">
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar size={14} className="text-text-muted" aria-hidden="true" />
-            <LocalizedText>Filed </LocalizedText><span className="tnum">{complaint.dateFiled}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin size={14} className="text-text-muted" aria-hidden="true" />
-            <LocalizedText>Barangay </LocalizedText>{barangay?.name}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <FileText size={14} className="text-text-muted" aria-hidden="true" />
-            {complaint.category}
-          </span>
+      <RecordHeader>
+        <div className="px-5 py-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="tnum min-w-0 break-all text-[14px] font-semibold text-brand-blue">
+              {complaint.trackingNumber}
+            </span>
+            <StatusBadge status={complaint.status} />
+          </div>
+          <div className="mt-2.5 flex items-center gap-2.5">
+            <BrandGraphicIcon name="case-records" size={25} />
+            <Heading as="h1" variant="record">
+              {complaint.title}
+            </Heading>
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-text-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar size={14} className="text-text-muted" aria-hidden="true" />
+              <LocalizedText>Filed </LocalizedText>
+              <span className="tnum">{complaint.dateFiled}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={14} className="text-text-muted" aria-hidden="true" />
+              <LocalizedText>Barangay </LocalizedText>
+              {barangay?.name}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <FileText size={14} className="text-text-muted" aria-hidden="true" />
+              {complaint.category}
+            </span>
+          </div>
         </div>
       </RecordHeader>
 
-      {/* Plain-language progress: what stage it is at and what happens next */}
-      <section className="border border-border bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
-          <Heading as="h2" variant="panel">
-            <LocalizedText>Progress</LocalizedText>
-          </Heading>
-          <span className="text-[14px] text-text-secondary">
-            <LocalizedText>Last updated </LocalizedText><span className="tnum">{complaint.updatedAt}</span>
-          </span>
-        </div>
-        <ol className="relative grid gap-4 px-5 py-5 sm:grid-cols-2 lg:grid-cols-4">
-          {["Submitted", "Under review", "In progress", "Resolved"].map((label, index) => {
-            const stageOrder = ["Submitted", "Under Review", "In Progress", "Resolved"];
-            // The four stages are the state, so "Resolved" is the fourth step
-            // rather than a step beyond the bar.
-            const stageIndex = stageOrder.indexOf(complaint.status);
-            const reached = index <= stageIndex;
-            const current = index === stageIndex;
-            return (
-              <li key={label} className="flex items-start gap-2.5 sm:block">
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
-                    current
-                      ? "bg-primary text-white ring-4 ring-tint-200"
-                      : reached
-                        ? "bg-tint-200 text-accent-700"
-                        : "border border-border bg-surface text-text-faint"
-                  }`}
-                  aria-hidden="true"
-                >
-                  {reached && !current ? <CheckCircle2 size={15} /> : index + 1}
-                </span>
-                <span
-                  className={`mt-0.5 block text-[13.5px] leading-snug sm:mt-2 ${
-                    current
-                      ? "font-semibold text-accent-700"
-                      : reached
-                        ? "text-text-secondary"
-                        : "text-text-muted"
-                  }`}
-                >
-                  {label}
-                  {current && (
-                    <span className="ml-1.5 font-normal text-text-muted"><LocalizedText>(current)</LocalizedText></span>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="border-t border-border-tint bg-tint-50 px-5 py-4">
-          <p className="text-[12px] font-medium text-accent-700">
-            <LocalizedText>
-              {complaint.status === "Resolved"
-                ? "Action needed from you"
-                : "What happens next"}
-            </LocalizedText>
-          </p>
-          <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
-            <LocalizedText>
-              {complaint.status === "Resolved"
-                ? "The concern has been addressed. The resolution and the actions taken are recorded below."
-                : complaint.status === "Submitted"
-                  ? "The barangay will review the details, usually within a few working days."
-                  : complaint.status === "Under Review"
-                    ? "The barangay is validating the details and deciding the next step."
-                    : complaint.hearingAt
-                      ? "A hearing has been called: you and the other party are asked to appear before the barangay. The date is shown in the case details below."
-                      : "Work is underway. A resolution will be recorded once the concern is addressed."}
-            </LocalizedText>
-          </p>
-        </div>
-      </section>
+      {/* Plain-language progress: what stage it is at and what happens next.
+          The panel maps historical status labels onto that stage instead of
+          leaving a declined case looking untouched. */}
+      <ComplaintProgress
+        status={complaint.status}
+        hearingAt={complaint.hearingAt}
+        nextHearingDate={nextHearing ? formatHearingDate(nextHearing.hearingAt) : undefined}
+        hasResolution={Boolean(complaint.resolution)}
+        updatedAt={complaint.updatedAt}
+      />
 
-      {complaint.status === "Resolved" && (
-        <InsetNotice tone="success" className="px-5 py-4">
+      {rejected && (
+        <InsetNotice tone="danger" className="px-5 py-4">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={18} className="text-brand-green" aria-hidden="true" />
-            <h2 className="text-[14px] font-semibold text-brand-green">
-              <LocalizedText>This complaint has been resolved
-            </LocalizedText></h2>
+            <AlertTriangle size={17} className="text-brand-red" aria-hidden="true" />
+            <h2 className="text-[14px] font-semibold text-[var(--danger-700)]">
+              <LocalizedText>This complaint was not accepted</LocalizedText>
+            </h2>
           </div>
-          <p className="mt-2 text-[14px] leading-relaxed text-[var(--success-700)]">
-            {complaint.resolution}
+          <p className="mt-2 text-[14px] leading-relaxed text-[var(--danger-700)]">
+            {complaint.rejectionReason ? (
+              complaint.rejectionReason
+            ) : (
+              <LocalizedText>No reason was recorded with this status. Call the barangay office so they
+              can look at the record with you.</LocalizedText>
+            )}
           </p>
+        </InsetNotice>
+      )}
+
+      {resolved && (
+        <InsetNotice tone="success" className="px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={18} className="text-brand-green" aria-hidden="true" />
+              <h2 className="text-[14px] font-semibold text-brand-green">
+                <LocalizedText>This complaint has been resolved</LocalizedText>
+              </h2>
+            </div>
+            {complaint.resolutionDate && (
+              <p className="text-[12.5px] text-[var(--success-700)]">
+                <LocalizedText>Recorded </LocalizedText>
+                <span className="tnum">{complaint.resolutionDate}</span>
+              </p>
+            )}
+          </div>
+          {complaint.resolution ? (
+            <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-[var(--success-700)]">
+              {complaint.resolution}
+            </p>
+          ) : (
+            <p className="mt-2 text-[14px] leading-relaxed text-[var(--success-700)]">
+              <LocalizedText>The barangay recorded the case as resolved but did not write a
+              description of the work. Call the barangay office if you need the details.</LocalizedText>
+            </p>
+          )}
           <ResolutionActions complaintId={complaint.id} />
         </InsetNotice>
       )}
 
-      <div className="rounded-lg border border-border bg-surface px-5 py-5">
-        <Heading as="h2" variant="panel">
-          <LocalizedText>Complaint details</LocalizedText>
-        </Heading>
-        <p className="mt-2.5 text-[14px] leading-relaxed text-text-secondary">
-          {complaint.description}
-        </p>
-        <dl className="mt-5 grid sm:grid-cols-2 gap-4 pt-4 border-t border-border">
-          <div>
-            <dt className="text-[12.5px] font-medium text-text-muted">
-              <LocalizedText>Date of incident
-            </LocalizedText></dt>
-            <dd className="tnum mt-1 text-[14px] text-text-primary">
-              {complaint.incidentDate}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[12.5px] font-medium text-text-muted">
-              <LocalizedText>Location
-            </LocalizedText></dt>
-            <dd className="mt-1 text-[14px] text-text-primary">
-              {complaint.incidentLocation}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[12.5px] font-medium text-text-muted">
-              <LocalizedText>Submission channel
-            </LocalizedText></dt>
-            <dd className="mt-1 text-[14px] text-text-primary">{complaint.channel}</dd>
-          </div>
-          <div>
-            <dt className="text-[12.5px] font-medium text-text-muted">
-              <LocalizedText>Last updated
-            </LocalizedText></dt>
-            <dd className="tnum mt-1 text-[14px] text-text-primary">
-              {complaint.updatedAt}
-            </dd>
-          </div>
-          {(complaint.persons?.length || complaint.involvesOthers || complaint.personsInvolved) && (
-            <div className="sm:col-span-2">
-              <PersonsList complaint={complaint} tone="quiet" />
-            </div>
-          )}
-          {complaint.hearingAt && (
-            <div className="sm:col-span-2">
-              <dt className="text-[12.5px] font-medium text-text-muted">
-                <LocalizedText>Hearing
-              </LocalizedText></dt>
-              <dd className="mt-1 text-[14px] text-text-primary">
-                <span className="tnum font-semibold">{complaint.hearingAt}</span>
-                {" · "}
-                {complaint.hearingWhere ?? <LocalizedText>Barangay Hall</LocalizedText>}
-              </dd>
-              {nextHearing && (
-                <p className="mt-1 text-[13px] text-text-secondary">
-                  <LocalizedText>Scheduled for </LocalizedText>{formatHearingDate(nextHearing.hearingAt)}<LocalizedText>. Bring
-                  the acknowledgment slip with the tracking number.
-                </LocalizedText></p>
-              )}
-            </div>
-          )}
-        </dl>
-      </div>
-
-      <div className="rounded-lg border border-border bg-surface px-5 py-5">
-        <Heading as="h2" variant="panel" id="supporting-evidence" tabIndex={-1} className="mb-3 scroll-mt-6">
-          <LocalizedText>Supporting evidence</LocalizedText>
-        </Heading>
-        <Evidence complaintId={complaint.id} files={complaint.evidence} />
-      </div>
-
-      <div className="rounded-lg border border-border bg-surface px-5 py-5">
-        <Heading as="h2" variant="panel">
-          <LocalizedText>Complaint timeline</LocalizedText>
-        </Heading>
-        <p className="mt-0.5 text-[13px] text-text-muted">
-          <LocalizedText>Status changes and actions taken on your complaint
-        </LocalizedText></p>
-        <ol className="mt-5">
-          {complaint.timeline.map((entry, i) => (
-            <li key={entry.id} className="relative flex gap-3.5 pb-6 last:pb-0">
-              {i < complaint.timeline.length - 1 && (
-                <span
-                  className="absolute left-[5px] top-3.5 bottom-0 w-px bg-border"
-                  aria-hidden="true"
-                />
-              )}
-              <span
-                className={`relative mt-1.5 h-[11px] w-[11px] rounded-full border-2 shrink-0 ${
-                  i === complaint.timeline.length - 1
-                    ? "border-brand-blue bg-brand-blue"
-                    : "border-[var(--gray-300)] bg-surface"
-                }`}
-                aria-hidden="true"
-              />
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[14px] font-semibold text-text-primary">
-                    {entry.title}
-                  </p>
-                  <StatusBadge status={entry.status} />
-                </div>
-                <p className="mt-1 text-[14px] text-text-secondary leading-relaxed">
-                  {entry.description}
-                </p>
-                <p className="mt-1 tnum text-[12.5px] text-text-muted">
-                  {entry.date}
-                </p>
+      <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <RecordSection title="Complaint details">
+          <p className="text-[14px] leading-relaxed text-text-secondary">
+            {complaint.description}
+          </p>
+          <dl className="mt-4 grid gap-x-6 gap-y-4 border-t border-border pt-4 sm:grid-cols-2">
+            <RecordField label="Date of incident" value={complaint.incidentDate} mono />
+            <RecordField label="Location" value={complaint.incidentLocation} />
+            <RecordField label="Submission channel" value={complaint.channel} />
+            <RecordField label="Last updated" value={complaint.updatedAt} mono />
+            {(complaint.persons?.length ||
+              complaint.involvesOthers ||
+              complaint.personsInvolved) && (
+              <div className="sm:col-span-2">
+                <PersonsList complaint={complaint} tone="quiet" />
               </div>
-            </li>
-          ))}
-        </ol>
+            )}
+          </dl>
+        </RecordSection>
+
+        {complaint.hearingAt && (
+          <RecordSection
+            title="Hearing"
+            description="The barangay has called a hearing on this complaint"
+          >
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              <RecordField label="Date and time" value={complaint.hearingAt} mono />
+              <RecordField
+                label="Venue"
+                value={complaint.hearingWhere ?? <LocalizedText>Barangay Hall</LocalizedText>}
+              />
+            </dl>
+            <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
+              {nextHearing ? (
+                <>
+                  <LocalizedText>Scheduled for </LocalizedText>
+                  <span className="tnum font-medium">{formatHearingDate(nextHearing.hearingAt)}</span>
+                  <LocalizedText>. Bring the acknowledgment slip with the tracking number.
+                  </LocalizedText>
+                </>
+              ) : (
+                <LocalizedText>Bring the acknowledgment slip with the tracking number.</LocalizedText>
+              )}
+            </p>
+          </RecordSection>
+        )}
+
+        <RecordSection
+          title="Supporting evidence"
+          headingId="supporting-evidence"
+          description="Photos or documents you attached to this complaint"
+        >
+          <Evidence complaintId={complaint.id} files={complaint.evidence} />
+        </RecordSection>
+
+        <RecordSection title="Complaint timeline">
+          <TimelineCaption />
+          <div className="mt-4">
+            <ComplaintTimeline entries={complaint.timeline} />
+          </div>
+        </RecordSection>
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
@@ -310,14 +247,15 @@ export default async function ResidentComplaintDetailPage({
         <ButtonLink href="/resident" variant="ghost" size="regular">
           <LocalizedText>Back to my complaints</LocalizedText>
         </ButtonLink>
-        <p className="ml-auto text-[14px] text-text-secondary">
-          <LocalizedText>Need help?</LocalizedText>{" "}
+        <p className="ml-auto flex flex-wrap items-center gap-1.5 text-[13.5px] text-text-secondary">
+          <LocalizedText>Need help?</LocalizedText>
           <a
             href="tel:+63776330100"
-            className="tnum font-semibold text-brand-blue underline underline-offset-4"
+            className="touch-target-compact tnum inline-flex items-center gap-1.5 font-semibold text-brand-blue underline underline-offset-4 hover:text-primary-hover"
           >
-            <LocalizedText>(077) 633-0100
-          </LocalizedText></a>
+            <Phone size={13} aria-hidden="true" />
+            <LocalizedText>(077) 633-0100</LocalizedText>
+          </a>
         </p>
       </div>
     </div>

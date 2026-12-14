@@ -211,6 +211,54 @@ check(
   /maySeeBarangay\(guarded\.session/.test(update)
 );
 
+// --- 6. The case can actually be closed, and says how ---------------------
+// Two reported faults, one cause: no screen wrote the resolution column, and
+// the status dialog offered labels the API refused.
+const actions = read("components/complaint/complaint-actions.tsx");
+const residentDetail = read("app/(resident)/resident/complaints/[id]/page.tsx");
+const progress = read("components/complaint/progress.tsx");
+
+check(
+  "the status dialog offers exactly the stages the API accepts",
+  /COMPLAINT_STATUSES/.test(actions) &&
+    /COMPLAINT_STATUSES/.test(update) &&
+    !/const statuses = \[/.test(actions),
+  "a private status list drifts from the API and offers options that fail"
+);
+
+check(
+  "resolving records a resolution note and its date",
+  /resolution = CASE WHEN/.test(update) &&
+    /resolution_date = CASE WHEN/.test(update) &&
+    /resolutionText/.test(update)
+);
+
+check(
+  "a resolution note is required before a case is resolved",
+  /resolving && !resolutionText/.test(update),
+  "a resolved record with no account of the work leaves the complainant with a blank notice"
+);
+
+check(
+  "the resolution note reaches the complainant",
+  /hasResolution/.test(residentDetail) &&
+    /complaint\.resolution/.test(residentDetail) &&
+    /recorded the case as resolved/.test(residentDetail),
+  "the resolved notice must never render as an empty paragraph"
+);
+
+check(
+  "historical status labels land on a real stage in the resident progress panel",
+  /normalizeStatus/.test(progress) && /Rejected/.test(progress),
+  "a declined complaint used to render as \"Work is underway\""
+);
+
+check(
+  "both case pages share one timeline component",
+  /ComplaintTimeline/.test(residentDetail) &&
+    /ComplaintTimeline/.test(read("app/(admin)/admin/complaints/[id]/page.tsx"))
+);
+
 check(
   "the print acknowledgment requires a session and is scoped",
   /getSession\(\)/.test(printComplaint) &&

@@ -55,24 +55,38 @@ function hits(pattern) {
 }
 
 // 1 --- page containers agree ------------------------------------------------
-const publicShells = [
-  ...hits(/mx-auto max-w-\[1200px\] px-5 (sm:px-8|sm:px-8 py-)/),
-  ...hits(/mx-auto max-w-\[1200px\] px-5 py-12 sm:px-8/),
-];
+// The shells are CSS classes fed by width tokens (`.layout-public`,
+// `.layout-resident`), not inline `max-w-[…px]` strings, so the check reads the
+// token, the class rule, and every place that opts into the class.
+const globalCss = readFileSync(join(root, "app/globals.css"), "utf8");
+const tokenWidth = (name) => {
+  const after = globalCss.split(`--${name}:`)[1];
+  return (after?.trim().match(/^(\d+)px/) ?? [])[1] ?? "";
+};
+const usesClassRule = (name) => {
+  const start = globalCss.indexOf(`.${name} {`);
+  if (start === -1) return false;
+  const rule = globalCss.slice(start, globalCss.indexOf("}", start));
+  return rule.includes(`max-width: var(--${name.replace("layout-", "container-")})`);
+};
+const publicShells = hits(/className="[^"]*\blayout-public\b[^"]*"/);
 check(
   "public pages share one container width and gutter",
-  publicShells.length >= 2 && publicShells.every((h) => /max-w-\[1200px\]/.test(h.text)),
-  `${publicShells.length} container definitions`
+  publicShells.length >= 5 &&
+    usesClassRule("layout-public") &&
+    tokenWidth("container-public") === "1200",
+  `${publicShells.length} container uses; --container-public ${tokenWidth("container-public") || "missing"}px`
 );
 
 // The resident workspace must use one container for header, main, and footer.
 const residentShell = readFileSync(join(root, "components/resident/resident-shell.tsx"), "utf8");
-// Only container widths count: a max-w on a truncating label is not a container.
-const residentWidths = [...residentShell.matchAll(/mx-auto max-w-\[(\d+)px\]/g)].map((m) => m[1]);
+const residentContainers = (residentShell.match(/\blayout-resident\b/g) ?? []).length;
 check(
   "resident header, main, and footer share one width",
-  new Set(residentWidths).size === 1,
-  `widths ${[...new Set(residentWidths)].join(", ")}`
+  residentContainers >= 3 &&
+    usesClassRule("layout-resident") &&
+    tokenWidth("container-resident") === "1120",
+  `${residentContainers} containers; --container-resident ${tokenWidth("container-resident") || "missing"}px`
 );
 
 // 2 --- icon rows are aligned by line height, not by a fixed nudge -----------

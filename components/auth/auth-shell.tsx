@@ -25,14 +25,17 @@ export function AuthShell({
   contentWidth = "standard",
 }: {
   children: ReactNode;
-  title: string;
+  /** Omitted only by the route loading skeleton, which draws a placeholder. */
+  title?: string;
   subtitle?: string;
   contentWidth?: AuthContentWidth;
 }) {
   const t = useTranslation();
-  const localizedTitle = title.startsWith("Welcome, ")
-    ? t("Welcome, {name}", { name: title.slice("Welcome, ".length) })
-    : t(title);
+  const localizedTitle = title
+    ? title.startsWith("Welcome, ")
+      ? t("Welcome, {name}", { name: title.slice("Welcome, ".length) })
+      : t(title)
+    : null;
 
   return (
     <div className="relative min-h-screen bg-surface lg:grid lg:grid-cols-[46%_54%]">
@@ -59,7 +62,11 @@ export function AuthShell({
 
           <header className="mb-6 border-b border-border-tint pb-5">
             <span className="gold-rule mb-3" aria-hidden="true" />
-            <Heading as="h1" variant="auth">{localizedTitle}</Heading>
+            {/* Omitted by the route loading skeleton: it draws its own bars and
+                must not add a second h1 while the real page streams in. */}
+            {localizedTitle && (
+              <Heading as="h1" variant="auth">{localizedTitle}</Heading>
+            )}
             {subtitle && (
               <p className="mt-2.5 max-w-[52ch] text-[14px] leading-[1.65] text-text-secondary sm:text-[15px]">
                 {t(subtitle)}

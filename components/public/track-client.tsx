@@ -68,7 +68,17 @@ const nextStepMeaning: Record<string, string> = {
  * register. Only the one matched record is returned, and it carries no
  * complainant name, contact number, or address.
  */
-export function TrackClientView() {
+export function TrackClientView({
+  signedInAs = null,
+}: {
+  /**
+   * The signed-in role, decided on the server. A resident looking up a number
+   * already has a faster route to the same record, and telling them to "sign
+   * in for case access" when they are signed in was the page forgetting who
+   * had asked.
+   */
+  signedInAs?: "resident" | "barangay_admin" | "super_admin" | null;
+} = {}) {
   const [tracking, setTracking] = useState("");
   const [searched, setSearched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -171,7 +181,7 @@ export function TrackClientView() {
                 ) : (
                   <p id="tracking-hint" className="mt-2 text-[12.5px] text-text-muted">
                     <LocalizedText>Find it on the confirmation screen or printed acknowledgment.
-                  </LocalizedText></p>
+                    Current numbers look like BA-XXXX-XXXX; dashes and capitals are optional.</LocalizedText></p>
                 )}
               </form>
             </Panel>
@@ -268,7 +278,23 @@ export function TrackClientView() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-tint px-5 py-3 sm:px-6">
-                  <ArrowLink href="/sign-in"><LocalizedText>Sign in for case access</LocalizedText></ArrowLink>
+                  <ArrowLink
+                    href={
+                      signedInAs === "resident"
+                        ? "/resident"
+                        : signedInAs
+                          ? "/admin/complaints"
+                          : "/sign-in"
+                    }
+                  >
+                    <LocalizedText>
+                      {signedInAs === "resident"
+                        ? "Open my complaints"
+                        : signedInAs
+                          ? "Open the complaint register"
+                          : "Sign in for case access"}
+                    </LocalizedText>
+                  </ArrowLink>
                   <button type="button" onClick={() => { setResult(null); setSearched(false); setTracking(""); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-tint-100 hover:text-text-primary">
                     <RotateCcw size={14} aria-hidden="true" /> <LocalizedText>Track another
                   </LocalizedText></button>

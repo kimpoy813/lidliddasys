@@ -1,6 +1,8 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input, Label, Select } from "@/components/ui/field";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
 
@@ -56,10 +58,6 @@ export function newPerson(): PersonInvolved {
   };
 }
 
-const FIELD =
-  "form-control-text mt-1 w-full rounded-sm border border-border-strong bg-surface px-3 text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
-const LABEL = "block text-[12.5px] font-semibold text-text-primary";
-
 export function PersonsInvolved({
   answer,
   onAnswerChange,
@@ -91,9 +89,9 @@ export function PersonsInvolved({
           {(["Yes", "No", "Unknown"] as InvolvementAnswer[]).map((option) => (
             <label
               key={option}
-              className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-[13.5px] font-medium transition-colors ${
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3.5 text-[13.5px] font-medium transition-[background-color,border-color] duration-100 ${
                 answer === option
-                  ? "border-accent-600 bg-accent-50 text-accent-800"
+                  ? "border-primary bg-accent-50 text-accent-800"
                   : "border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
               }`}
             >
@@ -138,52 +136,52 @@ export function PersonsInvolved({
 
           <ul className="mt-3 space-y-3">
             {people.map((person, index) => (
-              <li key={person.key} className="border border-border bg-surface p-3.5">
+              <li key={person.key} className="rounded-md border border-border bg-surface p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[12.5px] font-semibold text-text-muted">
-                    <LocalizedText>Person </LocalizedText>{index + 1}
+                    <LocalizedText>Person </LocalizedText>
+                    <span className="tnum">{index + 1}</span>
                   </p>
-                  <button
+                  <Button
                     type="button"
+                    size="xs"
+                    variant="ghost"
+                    className="text-brand-red hover:bg-[var(--danger-50)]"
                     onClick={() => remove(person.key)}
-                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[12.5px] font-medium text-danger-700 hover:bg-danger-50"
                   >
                     <Trash2 size={13} aria-hidden="true" />
-                    <LocalizedText>Remove
-                  </LocalizedText></button>
+                    <LocalizedText>Remove</LocalizedText>
+                  </Button>
                 </div>
 
                 <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor={`${person.key}-name`} className={LABEL}>
-                      <LocalizedText>Full name </LocalizedText><span className="font-normal text-text-muted"><LocalizedText>(if known)</LocalizedText></span>
-                    </label>
-                    <input
+                    <Label htmlFor={`${person.key}-name`} optional>
+                      <LocalizedText>Full name</LocalizedText>
+                    </Label>
+                    <Input
                       id={`${person.key}-name`}
                       value={person.name}
                       onChange={(e) => patch(person.key, { name: e.target.value })}
                       placeholder={t("Leave blank if unknown")}
-                      className={`${FIELD} form-control-size`}
                     />
                   </div>
                   <div>
-                    <label htmlFor={`${person.key}-address`} className={LABEL}>
-                      <LocalizedText>Address or location</LocalizedText>{" "}
-                      <span className="font-normal text-text-muted"><LocalizedText>(if known)</LocalizedText></span>
-                    </label>
-                    <input
+                    <Label htmlFor={`${person.key}-address`} optional>
+                      <LocalizedText>Address or location</LocalizedText>
+                    </Label>
+                    <Input
                       id={`${person.key}-address`}
                       value={person.address}
                       onChange={(e) => patch(person.key, { address: e.target.value })}
                       placeholder={t("Purok, street, or landmark")}
-                      className={`${FIELD} form-control-size`}
                     />
                   </div>
                   <div>
-                    <label htmlFor={`${person.key}-involvement`} className={LABEL}>
-                      <LocalizedText>Involvement
-                    </LocalizedText></label>
-                    <select
+                    <Label htmlFor={`${person.key}-involvement`}>
+                      <LocalizedText>Involvement</LocalizedText>
+                    </Label>
+                    <Select
                       id={`${person.key}-involvement`}
                       value={person.involvement}
                       onChange={(e) =>
@@ -191,44 +189,38 @@ export function PersonsInvolved({
                           involvement: e.target.value as PersonInvolvement,
                         })
                       }
-                      className={`${FIELD} form-control-size`}
                     >
                       {INVOLVEMENTS.map((option) => (
-                        <option key={option} value={option}>
-                          {t(option)}
+                        <option key={option} value={option} data-localize-option="true">
+                          {option}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
-                    <label htmlFor={`${person.key}-details`} className={LABEL}>
-                      <LocalizedText>Additional information
-                    </LocalizedText></label>
-                    <input
+                    <Label htmlFor={`${person.key}-details`} optional>
+                      <LocalizedText>Additional information</LocalizedText>
+                    </Label>
+                    <Input
                       id={`${person.key}-details`}
                       value={person.details}
                       onChange={(e) => patch(person.key, { details: e.target.value })}
                       placeholder={t("Anything the barangay should know")}
-                      className={`${FIELD} form-control-size`}
                     />
                   </div>
                 </div>
                 <p className="mt-2.5 text-[14px] leading-relaxed text-text-muted">
                   <LocalizedText>Allegations are treated as unverified until the barangay
-                  reviews them. Personal information is not published.
-                </LocalizedText></p>
+                  reviews them. Personal information is not published.</LocalizedText>
+                </p>
               </li>
             ))}
           </ul>
 
-          <button
-            type="button"
-            onClick={add}
-            className="mt-3 touch-target-compact inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-3.5 text-[13.5px] font-medium text-text-primary hover:bg-tint-25"
-          >
+          <Button type="button" variant="secondary" size="sm" className="mt-3" onClick={add}>
             <Plus size={14} aria-hidden="true" />
-            <LocalizedText>Add a person
-          </LocalizedText></button>
+            <LocalizedText>Add a person</LocalizedText>
+          </Button>
         </div>
       )}
     </div>

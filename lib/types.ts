@@ -28,6 +28,14 @@ export type Role = "super_admin" | "barangay_admin" | "resident";
  */
 export type ComplaintStatus = "Submitted" | "Under Review" | "In Progress" | "Resolved";
 
+/**
+ * How many notices one page of the feed shows.
+ *
+ * Shared by the server page, the API's default and the feed itself so the first
+ * render, the first request and every later page agree on the same window.
+ */
+export const NOTIFICATION_PAGE_SIZE = 25;
+
 /** The shipped statuses, in workflow order. The only values a form may offer. */
 export const COMPLAINT_STATUSES: ComplaintStatus[] = [
   "Submitted",

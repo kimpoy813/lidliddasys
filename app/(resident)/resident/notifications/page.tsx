@@ -2,8 +2,9 @@ import { getSession } from "@/lib/session-server";
 import { RefreshRecords } from "@/components/ui/refresh-records";
 import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
-import { getNotifications } from "@/lib/repository";
-import { NotificationsList } from "@/components/admin/notifications-list";
+import { getNotificationMeta, getNotifications } from "@/lib/repository";
+import { NOTIFICATION_PAGE_SIZE } from "@/lib/types";
+import { NotificationFeed } from "@/components/notifications/notification-feed";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -11,7 +12,10 @@ export const dynamic = "force-dynamic";
 
 export default async function ResidentNotificationsPage() {
   const session = await getSession();
-  const notifications = await getNotifications(session?.userId);
+  const [notifications, meta] = await Promise.all([
+    getNotifications(session?.userId, { limit: NOTIFICATION_PAGE_SIZE }),
+    getNotificationMeta(session?.userId),
+  ]);
   return (
     <div className="max-w-3xl space-y-5">
       <PageHeader
@@ -23,7 +27,12 @@ export default async function ResidentNotificationsPage() {
       >
         <RefreshRecords />
       </PageHeader>
-      <NotificationsList initial={notifications} workspace="resident" />
+      <NotificationFeed
+        initial={notifications}
+        initialTotal={meta.total}
+        initialUnread={meta.unread}
+        workspace="resident"
+      />
     </div>
   );
 }

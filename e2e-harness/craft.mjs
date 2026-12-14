@@ -856,7 +856,12 @@ check(
     !/public_tracking_enabled\s*=/.test(legacyAccessRoute) &&
     /public-tracking setting unchanged/.test(legacyAccessClient)
 );
-const notificationList = readFileSync(join(ROOT, "components/admin/notifications-list.tsx"), "utf8");
+// The row owns the link now: the feed, the bell panel and the page all render
+// the same component, so the rule is checked where it lives.
+const notificationList = [
+  readFileSync(join(ROOT, "components/notifications/notification-feed.tsx"), "utf8"),
+  readFileSync(join(ROOT, "components/notifications/notification-row.tsx"), "utf8"),
+].join("\n");
 check(
   "complaint notifications link directly to role-appropriate case pages",
   notificationList.includes("`/resident/complaints/${notification.complaintId}`") &&

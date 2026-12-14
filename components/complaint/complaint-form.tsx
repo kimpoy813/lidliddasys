@@ -19,6 +19,7 @@ import { IconRow } from "@/components/ui/page";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
+import { InsetNotice } from "@/components/ui/surface";
 import type { Barangay } from "@/lib/types";
 import {
   PersonsInvolved,
@@ -34,6 +35,18 @@ const steps = [
   { number: 1, title: "Complaint information", short: "Information" },
   { number: 2, title: "Incident details", short: "Incident" },
   { number: 3, title: "Review and submit", short: "Review" },
+];
+
+/**
+ * One line per step, so the heading says what the page is asking for.
+ *
+ * A step called "Incident details" told a resident nothing about why there were
+ * three screens; the line under it now does.
+ */
+const stepHints = [
+  "Who is complaining, and what the concern is",
+  "When and where it happened, who else is involved, and how urgent it is",
+  "Check the details, then confirm and submit",
 ];
 
 const categories = [
@@ -385,84 +398,124 @@ function ComplaintFormState({
   }
 
   if (submitted) {
+    // What a person does next depends on who filed: a resident wants the case
+    // page and their number; a clerk at the counter wants the acknowledgment in
+    // the complainant's hands. The primary action used to be the same for both,
+    // so a walk-in ended on "View complaint status" while the paper the
+    // complainant came for sat third in the row.
+    const walkIn = mode === "walk-in";
+    const caseHref = walkIn ? `/admin/complaints/${savedId}` : `/resident/complaints/${savedId}`;
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="rounded-lg border border-[var(--success-200)] bg-surface px-6 py-10">
-          <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[var(--success-50)]">
-              <FileCheck2 size={26} className="text-brand-green" aria-hidden="true" />
-            </span>
-            <div>
-              <Heading as="h1" variant="workspace">
-                {t(mode === "walk-in" ? "Walk-in complaint recorded" : "Complaint submitted")}
-              </Heading>
-              <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
-                {t(mode === "walk-in"
-                  ? "The complaint is now in the record. Issue the printed acknowledgment with the tracking number to the complainant."
-                  : "Your complaint is now in the record. Keep the tracking number below to follow its progress.")}
-              </p>
+        <div className="overflow-hidden rounded-lg border border-[var(--success-200)] bg-surface">
+          <div className="border-b border-[var(--success-200)] bg-[var(--success-50)] px-5 py-5 sm:px-6">
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface">
+                <FileCheck2 size={24} className="text-brand-green" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <Heading as="h1" variant="workspace">
+                  {t(walkIn ? "Walk-in complaint recorded" : "Complaint submitted")}
+                </Heading>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
+                  {t(
+                    walkIn
+                      ? "The complaint is now in the record. Print the acknowledgment and hand it to the complainant with the tracking number."
+                      : "Your complaint is now in the record. Keep the tracking number below so you can follow its progress."
+                  )}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="mt-7 rounded-md border border-border bg-[var(--gray-50)] px-5 py-4">
-            <p className="text-[13px] font-medium text-text-secondary">
-              <LocalizedText>Tracking number
-            </LocalizedText></p>
-            <p className="tnum mt-1 break-all font-heading text-[22px] font-bold leading-snug text-brand-navy sm:text-[26px]">
-              {trackingNumber}
-            </p>
-            <p className="mt-2 text-[14px] text-text-secondary">
-              <LocalizedText>Keep this number private and save it somewhere safe. Anyone with it can see a limited public status summary.
-            </LocalizedText></p>
-            <Button
-              type="button"
-              variant="secondary"
-              className="mt-3"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(trackingNumber);
-                  setCopyMessage("Tracking number copied.");
-                } catch {
-                  setCopyMessage("Could not copy. Please select and copy the number above.");
-                }
-              }}
-            >
-              <Copy size={15} aria-hidden="true" /> <LocalizedText>Copy tracking number
-            </LocalizedText></Button>
-            {copyMessage && <p role="status" className="mt-2 text-[13px] text-text-secondary"><LocalizedText>{copyMessage}</LocalizedText></p>}
-          </div>
+          <div className="px-5 py-5 sm:px-6">
+            <div className="rounded-md border border-border-strong bg-[var(--gray-50)] px-4 py-4">
+              <p className="text-[12px] font-medium text-text-secondary">
+                <LocalizedText>Tracking number</LocalizedText>
+              </p>
+              <p className="tnum mt-1 break-all font-heading text-[24px] font-bold leading-snug text-brand-navy sm:text-[28px]">
+                {trackingNumber || "—"}
+              </p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">
+                <LocalizedText>Keep this number private. Anyone with it can see a limited public
+                status summary, and you need it to track the complaint without signing in.</LocalizedText>
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="regular"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(trackingNumber);
+                      setCopyMessage("Tracking number copied.");
+                    } catch {
+                      setCopyMessage("Could not copy. Please select and copy the number above.");
+                    }
+                  }}
+                >
+                  <Copy size={14} aria-hidden="true" />
+                  <LocalizedText>Copy tracking number</LocalizedText>
+                </Button>
+                {copyMessage && (
+                  <p role="status" aria-live="polite" className="text-[12.5px] text-text-secondary">
+                    <LocalizedText>{copyMessage}</LocalizedText>
+                  </p>
+                )}
+              </div>
+            </div>
 
-          {savedId && <p className="mt-6 text-[14px] text-text-secondary"><LocalizedText>You can add supporting evidence now or later from the complaint details page.</LocalizedText></p>}
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            {savedId && (
-              <ButtonLink href={`${mode === "walk-in" ? "/admin" : "/resident"}/complaints/${savedId}#supporting-evidence`} variant="secondary" size="regular">
-                <LocalizedText>Add supporting evidence</LocalizedText>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              {walkIn && (
+                <ButtonLink
+                  href={savedId ? `/print/complaint?id=${savedId}` : "/track"}
+                  variant="primary"
+                  size="regular"
+                >
+                  <Printer size={16} aria-hidden="true" />
+                  <LocalizedText>Print acknowledgment</LocalizedText>
+                </ButtonLink>
+              )}
+              <ButtonLink
+                href={!savedId ? "/track" : caseHref}
+                variant={walkIn ? "secondary" : "primary"}
+                size="regular"
+              >
+                <LocalizedText>View complaint status</LocalizedText>
               </ButtonLink>
-            )}
-            <ButtonLink
-              href={
-                !savedId
-                  ? "/track"
-                  : mode === "walk-in"
-                    ? `/admin/complaints/${savedId}`
-                    : `/resident/complaints/${savedId}`
-              }
-              variant="primary"
-              size="regular"
-            >
-              <LocalizedText>View complaint status</LocalizedText>
-            </ButtonLink>
-            <ButtonLink
-              href={savedId ? `/print/complaint?id=${savedId}` : "/track"}
-              variant="secondary"
-              size="regular"
-            >
-              <Printer size={16} aria-hidden="true" />
-              <LocalizedText>Print acknowledgment</LocalizedText>
-            </ButtonLink>
-            <ButtonLink href="/track" variant="secondary" size="regular">
-              <LocalizedText>Track later</LocalizedText>
-            </ButtonLink>
+              {savedId && (
+                <ButtonLink
+                  href={`${caseHref}#supporting-evidence`}
+                  variant="secondary"
+                  size="regular"
+                >
+                  <LocalizedText>Add supporting evidence</LocalizedText>
+                </ButtonLink>
+              )}
+              {!walkIn && savedId && (
+                <ButtonLink
+                  href={`/print/complaint?id=${savedId}`}
+                  variant="secondary"
+                  size="regular"
+                >
+                  <Printer size={16} aria-hidden="true" />
+                  <LocalizedText>Print acknowledgment</LocalizedText>
+                </ButtonLink>
+              )}
+              {!savedId && (
+                <ButtonLink href="/track" variant="secondary" size="regular">
+                  <LocalizedText>Track a complaint</LocalizedText>
+                </ButtonLink>
+              )}
+            </div>
+
+            <p className="mt-4 border-t border-border pt-3.5 text-[14px] leading-relaxed text-text-secondary">
+              <LocalizedText>
+                {walkIn
+                  ? "Evidence can be attached later from the case record, and every status change is recorded on its timeline."
+                  : "You can add photos or documents now or later from the complaint page. The barangay records every status change, and you will see it on your complaint timeline."}
+              </LocalizedText>
+            </p>
           </div>
         </div>
       </div>
@@ -502,63 +555,67 @@ function ComplaintFormState({
         </p>
       </div>
 
-      {/* Task list: GOV.UK pattern. Shows position, completion and what is left. */}
-      <nav aria-label={t("Filing progress")} className="rounded-lg border border-border bg-surface">
-        <ol>
+      {/* Filing progress. A compact stepper rather than three full-width
+          rows: the list was taller than the first step's fields on a phone, so
+          the form itself started below the fold. Each step stays a real button
+          — jumping back to fix an answer is the point of a stepper — and the
+          short label is used below `sm`, where the full title would wrap to
+          three lines in a third of the width. */}
+      <nav
+        aria-label={t("Filing progress")}
+        className="rounded-lg border border-border bg-surface p-2 sm:p-3"
+      >
+        <ol className="grid grid-cols-3 gap-1 sm:gap-2">
           {steps.map((s) => {
             const isCurrent = step === s.number;
             const isDone = s.number < 3 && completed[s.number] && s.number < step;
+            const state = isDone ? "Completed" : isCurrent ? "In progress" : "Not started";
             return (
-              <li key={s.number} className="border-b border-border last:border-b-0">
+              <li key={s.number} className="min-w-0">
                 <button
                   type="button"
                   onClick={() => goTo(s.number)}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--gray-50)] ${
-                    isCurrent ? "bg-[var(--gray-50)]" : ""
+                  className={`flex w-full items-start gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-tint-50 ${
+                    isCurrent ? "bg-tint-50" : ""
                   }`}
                 >
-                  <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={`tnum flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
+                      isDone
+                        ? "bg-[var(--success-600)] text-white"
+                        : isCurrent
+                          ? "bg-primary text-white"
+                          : "border border-border-strong bg-surface text-text-faint"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {isDone ? <Check size={13} strokeWidth={3} /> : s.number}
+                  </span>
+                  <span className="min-w-0">
                     <span
-                      className={`tnum flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
-                        isDone
-                          ? "bg-[var(--success-600)] text-white"
-                          : isCurrent
-                            ? "bg-accent-600 text-white"
-                            : "border border-border bg-surface text-text-faint"
+                      className={`block text-[12.5px] font-semibold leading-snug sm:text-[13.5px] ${
+                        isCurrent ? "text-brand-navy" : "text-text-primary"
                       }`}
-                      aria-hidden="true"
                     >
-                      {isDone ? <Check size={15} /> : s.number}
-                    </span>
-                    <span className="min-w-0">
-                      <span
-                        className={`block text-[15px] font-semibold ${
-                          isCurrent ? "text-brand-navy" : "text-text-primary"
-                        }`}
-                      >
+                      <span className="sm:hidden">
+                        <LocalizedText>{s.short}</LocalizedText>
+                      </span>
+                      <span className="hidden sm:inline">
                         <LocalizedText>{s.title}</LocalizedText>
                       </span>
-                      {isCurrent && (
-                        <span className="block text-[13px] text-text-secondary">
-                          <LocalizedText>You are on this step
-                        </LocalizedText></span>
-                      )}
                     </span>
-                  </span>
-                  <span className="shrink-0 text-[12px] font-medium">
-                    {isDone ? (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[var(--success-200)] bg-success-50 px-1.5 py-0.5 text-[var(--success-700)]">
-                        <Check size={11} strokeWidth={3} aria-hidden="true" />
-                        <LocalizedText>Completed
-                      </LocalizedText></span>
-                    ) : isCurrent ? (
-                      <span className="rounded-md border border-[var(--accent-200)] bg-accent-50 px-1.5 py-0.5 text-accent-700">
-                        <LocalizedText>In progress
-                      </LocalizedText></span>
-                    ) : (
-                      <span className="text-text-secondary"><LocalizedText>Not started</LocalizedText></span>
-                    )}
+                    <span
+                      className={`mt-0.5 block text-[11px] font-medium leading-snug sm:text-[11.5px] ${
+                        isDone
+                          ? "text-[var(--success-700)]"
+                          : isCurrent
+                            ? "text-accent-700"
+                            : "text-text-muted"
+                      }`}
+                    >
+                      <LocalizedText>{state}</LocalizedText>
+                    </span>
                   </span>
                 </button>
               </li>
@@ -576,8 +633,9 @@ function ComplaintFormState({
         <h2 id="filing-step-heading" tabIndex={-1} className="text-[18px] font-semibold text-text-primary">
           <LocalizedText>{steps[step - 1].title}</LocalizedText>
         </h2>
-        <p className="mt-1 text-[14px] text-text-secondary">
-          <LocalizedText>Step </LocalizedText>{step} <LocalizedText>of </LocalizedText>{steps.length}
+        <p className="mt-1 text-[13.5px] text-text-secondary">
+          <LocalizedText>Step </LocalizedText>{step} <LocalizedText>of </LocalizedText>{steps.length}{" — "}
+          <LocalizedText>{stepHints[step - 1]}</LocalizedText>
         </p>
         <hr className="mt-4 border-border" />
 
@@ -600,7 +658,7 @@ function ComplaintFormState({
                   filled in is confusing unless it explains itself, and it also
                   has to be clear that the fields are editable. */}
               {!form.anonymous && mode === "resident" && prefilledAny && (
-                <p className="rounded-md border border-[var(--info-200)] bg-[var(--info-50)] px-3 py-2.5 text-[14px] leading-relaxed text-text-secondary">
+                <InsetNotice tone="info" className="inline-block px-3.5 py-2.5 text-[13.5px] leading-relaxed text-text-secondary">
                   <LocalizedText>Your</LocalizedText>{" "}
                   {translatedPrefilledFields.length === 1
                     ? translatedPrefilledFields[0]
@@ -614,9 +672,9 @@ function ComplaintFormState({
                     href="/resident/profile"
                     className="font-medium text-brand-blue hover:underline"
                   >
-                    <LocalizedText>Edit profile
-                  </LocalizedText></Link>
-                </p>
+                    <LocalizedText>Edit profile</LocalizedText>
+                  </Link>
+                </InsetNotice>
               )}
 
               {!form.anonymous && (
@@ -856,7 +914,7 @@ function ComplaintFormState({
                 <legend className="mb-2 block text-[15px] font-semibold text-text-primary">
                   <LocalizedText>Urgency
                 </LocalizedText></legend>
-                <div className="space-y-2.5">
+                <div className="grid gap-2.5 sm:grid-cols-2">
                   {[
                     {
                       value: "Normal",
@@ -868,70 +926,76 @@ function ComplaintFormState({
                       label: "Urgent",
                       hint: "There is a risk to safety or health.",
                     },
-                  ].map((option) => (
-                    <label
-                      key={option.value}
-                      htmlFor={`priority-${option.value}`}
-                      className={`flex cursor-pointer items-start gap-3 border-2 px-4 py-3 transition-colors ${
-                        form.priority === option.value
-                          ? "border-brand-navy bg-surface-muted"
-                          : "border-border hover:border-[var(--gray-400)]"
-                      }`}
-                    >
-                      <input
-                        id={`priority-${option.value}`}
-                        type="radio"
-                        name="priority"
-                        value={option.value}
-                        checked={form.priority === option.value}
-                        onChange={(e) => update("priority", e.target.value)}
-                        className="mt-0.5 h-5 w-5 accent-[var(--accent-600)]"
-                      />
-                      <span>
-                        <span className="block text-[15px] font-semibold text-text-primary">
-                          {t(option.label)}
+                  ].map((option) => {
+                    const chosen = form.priority === option.value;
+                    return (
+                      <label
+                        key={option.value}
+                        htmlFor={`priority-${option.value}`}
+                        className={`flex cursor-pointer items-start gap-3 rounded-md border px-3.5 py-3 transition-[background-color,border-color] duration-100 ${
+                          chosen
+                            ? "border-primary bg-accent-50"
+                            : "border-border-strong bg-surface hover:bg-tint-25"
+                        }`}
+                      >
+                        <input
+                          id={`priority-${option.value}`}
+                          type="radio"
+                          name="priority"
+                          value={option.value}
+                          checked={chosen}
+                          onChange={(e) => update("priority", e.target.value)}
+                          className="mt-[0.15em] h-5 w-5 shrink-0 accent-[var(--accent-600)]"
+                        />
+                        <span className="min-w-0">
+                          <span className="block text-[14px] font-semibold text-text-primary">
+                            {t(option.label)}
+                          </span>
+                          <span className="mt-0.5 block text-[13px] leading-relaxed text-text-secondary">
+                            {t(option.hint)}
+                          </span>
                         </span>
-                        <span className="block text-[14px] text-text-secondary">
-                          {t(option.hint)}
-                        </span>
-                      </span>
-                    </label>
-                  ))}
+                      </label>
+                    );
+                  })}
                 </div>
               </fieldset>
 
-              <div className="flex items-start gap-2.5 rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
-                <span className="flex h-[1.625em] shrink-0 items-center text-[var(--warning-700)]">
-                  <AlertCircle size={18} aria-hidden="true" />
-                </span>
-                <p className="text-[14px] leading-relaxed text-[var(--warning-700)]">
-                  <LocalizedText>For emergencies or immediate threats to life and property,
-                  contact your barangay office or emergency services directly.
-                  BaraAction is not an emergency response system.
-                </LocalizedText></p>
-              </div>
+              <InsetNotice tone="warning" className="px-3.5 py-3">
+                <IconRow icon={<AlertCircle size={17} aria-hidden="true" />}>
+                  <p className="text-[14px] leading-relaxed text-[var(--warning-700)]">
+                    <LocalizedText>For emergencies or immediate threats to life and property,
+                    contact your barangay office or emergency services directly.
+                    BaraAction is not an emergency response system.</LocalizedText>
+                  </p>
+                </IconRow>
+              </InsetNotice>
             </>
           )}
 
           {step === 3 && (
             <>
-              <div className="rounded-md border border-[var(--info-200)] bg-info-50 p-4">
-                <IconRow icon={<Info size={18} aria-hidden="true" className="text-info-700" />}>
-                  <h3 className="font-semibold text-text-primary"><LocalizedText>Share evidence with your barangay</LocalizedText></h3>
+              <InsetNotice tone="info" className="px-4 py-3.5">
+                <IconRow icon={<Info size={17} aria-hidden="true" className="text-info-700" />}>
+                  <h3 className="text-[14px] font-semibold text-text-primary">
+                    <LocalizedText>Share evidence with your barangay</LocalizedText>
+                  </h3>
                   <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-                    <LocalizedText>After submitting, open the complaint to add optional JPEG, PNG, or PDF files (up to 2 MB each). You can also bring evidence to your barangay office.
-                  </LocalizedText></p>
+                    <LocalizedText>After submitting, open the complaint to add optional JPEG, PNG, or PDF files (up to 2 MB each). You can also bring evidence to your barangay office.</LocalizedText>
+                  </p>
                 </IconRow>
-              </div>
+              </InsetNotice>
 
               {outstanding.length > 0 && (
-                <div className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5">
-                  <p className="text-[15px] font-semibold text-[var(--warning-700)]">
-                    {t("Items still need attention before you can submit: {count}.", {
-                      count: outstanding.length,
-                    })}
-                  </p>
-                </div>
+                <InsetNotice tone="warning" className="px-3.5 py-3">
+                  <IconRow icon={<AlertCircle size={16} aria-hidden="true" />}>
+                    <p className="text-[14px] font-semibold leading-relaxed text-[var(--warning-700)]">
+                      {t("Items still need attention before you can submit: {count}.", {
+                        count: outstanding.length,
+                      })}
+                    </p>
+                  </IconRow>
+                </InsetNotice>
               )}
 
               <div className="divide-y divide-border border-y border-border">
@@ -1038,19 +1102,17 @@ function ComplaintFormState({
           )}
 
           {submitError && (
-            <div className="flex items-start gap-2.5 rounded-md border border-[var(--danger-200)] bg-danger-50 px-3 py-2.5" role="alert">
-              <span className="flex h-[1.625em] shrink-0 items-center text-brand-red">
-                <AlertCircle size={18} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-[15px] font-semibold text-[var(--danger-700)]">
-                  <LocalizedText>The complaint was not submitted
-                </LocalizedText></p>
-                <p className="mt-0.5 text-[14px] text-[var(--danger-700)]">
-                  <LocalizedText>{submitError}</LocalizedText>{" "}<LocalizedText>Your answers are still here. Try again.
-                </LocalizedText></p>
-              </div>
-            </div>
+            <InsetNotice tone="danger" className="px-3.5 py-3" role="alert">
+              <IconRow icon={<AlertCircle size={17} aria-hidden="true" />}>
+                <p className="text-[14px] font-semibold text-[var(--danger-700)]">
+                  <LocalizedText>The complaint was not submitted</LocalizedText>
+                </p>
+                <p className="mt-0.5 text-[14px] leading-relaxed text-[var(--danger-700)]">
+                  <LocalizedText>{submitError}</LocalizedText>{" "}
+                  <LocalizedText>Your answers are still here. Try again.</LocalizedText>
+                </p>
+              </IconRow>
+            </InsetNotice>
           )}
         </div>
 

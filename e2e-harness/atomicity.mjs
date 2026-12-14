@@ -17,7 +17,7 @@ if (mode === "create") {
   assert("failed audit rolls back complaint creation", filing.status === 500 && list.json?.complaints?.length === 0);
 } else {
   assert("complaint created before failure", filing.json?.ok);
-  const result = await call(`/api/complaints/${filing.json?.id}`, { action: "status", status: "Resolved" });
+  const result = await call(`/api/complaints/${filing.json?.id}`, { action: "status", status: "Resolved", resolution: "Atomicity test resolution note." });
   const list = await call("/api/complaints");
   const row = list.json?.complaints?.find((c) => c.id === filing.json?.id);
   assert("failed audit rolls back status and timeline", result.status === 500 && row?.status === "Submitted" && row?.timeline?.length === 1);

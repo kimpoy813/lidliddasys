@@ -50,6 +50,39 @@ Workspace page titles sit directly on the page ground; use a light neutral
 sidebar with a pale selected state and a narrow blue rule. Reserve tinted bands
 for content that needs grouping, not for another layer of chrome.
 
+## Complaint flow
+
+The complaint path is the product, so it has one shape from filing to closing:
+
+- Filing is a three-step form (information, incident, review) with a compact
+  stepper at the top. Each step keeps a short label for phones, states whether
+  it is completed, current or not started, and stays a button so a person can go
+  back and fix an answer. The review step lists every answer with a "Change"
+  action, then the confirmation checkbox. The confirmation screen leads with the
+  tracking number and offers the next action that fits the channel: print the
+  acknowledgment for a walk-in, open the case for a resident.
+- Case pages are one record column. `RecordSection`, `RecordCard` and
+  `RecordField` in `components/ui/surface.tsx` define the gutter, heading and
+  fact layout for both the resident and the staff case page, so the two halves of
+  the same record share a left edge and a rhythm.
+- The resident progress panel (`components/complaint/progress.tsx`) always lands
+  on one of the four stages. Records that still carry an earlier label
+  (`Rejected`, `Closed`, `Hearing Scheduled`) are normalised for the stage, and
+  a declined case shows "Not accepted" with the recorded reason instead of
+  "Work is underway".
+- `StatusBadge` renders a historical label in its own tone, never as the success
+  green of `Resolved`.
+- The case history is one component (`components/complaint/timeline.tsx`): staff
+  see who recorded each entry and residents do not, but the list itself is the
+  same.
+- A status change is limited to the four stages the API accepts. Marking a case
+  Resolved requires a resolution note; that note is stored with its date, shown
+  to the complainant, added to the timeline and sent in the notification. Calling
+  a hearing remains its own action with a date and venue.
+- The register is a table at desktop width and a row-card list below it; search,
+  filter and sort apply from one toolbar, and each active filter is a chip that
+  removes only itself.
+
 ## Layout and interaction
 
 - Public content uses the 1200px container and shared page gutters. On `/`,

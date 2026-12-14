@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { CalendarPlus, Ban, CheckCircle2, AlertTriangle } from "lucide-react";
 import type { Hearing } from "@/lib/hearings";
 import { Button } from "@/components/ui/button";
+import { FieldHint, Input, Label, Select, Textarea } from "@/components/ui/field";
+import { InsetNotice } from "@/components/ui/surface";
 import { useToast } from "@/components/ui/toast";
 import { formatHearingDate, manilaInputValue } from "@/lib/hearing-format";
 import { IconRow } from "@/components/ui/page";
@@ -19,10 +21,6 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
  * the complaint's status on its own, and never decides who was at fault — those
  * are the barangay's judgements, recorded elsewhere by a person who made them.
  */
-
-const FIELD =
-  "form-control-text mt-1 w-full rounded-sm border border-border-strong bg-surface px-3 text-text-primary focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
-const LABEL = "block text-[12.5px] font-semibold text-text-primary";
 
 const ATTENDANCE_OPTIONS = [
   "Both parties present",
@@ -148,7 +146,7 @@ export function HearingPanel({
 
       {mode !== "none" && !readOnly && (
         <form
-          className="mt-4 border border-border bg-[var(--gray-50)] p-4"
+          className="mt-4 rounded-lg border border-border bg-tint-25 p-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (mode === "schedule") {
@@ -196,74 +194,70 @@ export function HearingPanel({
           {(mode === "schedule" || mode === "reschedule") && (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="hearing-when" className={LABEL}>
-                  <LocalizedText>Date and time
-                </LocalizedText></label>
-                <input
+                <Label htmlFor="hearing-when" required>
+                  <LocalizedText>Date and time</LocalizedText>
+                </Label>
+                <Input
                   id="hearing-when"
                   type="datetime-local"
                   value={when}
                   onChange={(e) => setWhen(e.target.value)}
-                  className={`${FIELD} form-control-size`}
+                  className="tnum"
                   required
                 />
-                <p className="mt-1 text-[12px] text-text-muted">
-                  <LocalizedText>Philippine time. The barangay cannot hold two hearings at once.
-                </LocalizedText></p>
+                <FieldHint>
+                  <LocalizedText>Philippine time. The barangay cannot hold two hearings at once.</LocalizedText>
+                </FieldHint>
               </div>
               <div>
-                <label htmlFor="hearing-duration" className={LABEL}>
-                  <LocalizedText>Duration
-                </LocalizedText></label>
-                <select
+                <Label htmlFor="hearing-duration">
+                  <LocalizedText>Duration</LocalizedText>
+                </Label>
+                <Select
                   id="hearing-duration"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  className={`${FIELD} form-control-size`}
                 >
                   {[30, 45, 60, 90, 120].map((minutes) => (
                     <option key={minutes} value={minutes}>
                       {t("{minutes} minutes", { minutes })}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
-                <label htmlFor="hearing-venue" className={LABEL}>
-                  <LocalizedText>Venue
-                </LocalizedText></label>
-                <input
+                <Label htmlFor="hearing-venue">
+                  <LocalizedText>Venue</LocalizedText>
+                </Label>
+                <Input
                   id="hearing-venue"
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
                   maxLength={120}
-                  className={`${FIELD} form-control-size`}
                 />
               </div>
               <div>
-                <label htmlFor="hearing-purpose" className={LABEL}>
-                  <LocalizedText>Purpose
-                </LocalizedText></label>
-                <input
+                <Label htmlFor="hearing-purpose" required>
+                  <LocalizedText>Purpose</LocalizedText>
+                </Label>
+                <Input
                   id="hearing-purpose"
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
                   maxLength={160}
-                  className={`${FIELD} form-control-size`}
                   required
                 />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="hearing-attendees" className={LABEL}>
-                  <LocalizedText>Attendees </LocalizedText><span className="font-normal text-text-muted"><LocalizedText>(optional)</LocalizedText></span>
-                </label>
-                <input
+                <Label htmlFor="hearing-attendees" optional>
+                  <LocalizedText>Attendees</LocalizedText>
+                </Label>
+                <Input
                   id="hearing-attendees"
                   value={attendees}
                   onChange={(e) => setAttendees(e.target.value)}
-                  placeholder={t("Complainant, respondent, witnesses, barangay tanod")}
+                  placeholder="Complainant, respondent, witnesses, barangay tanod"
                   maxLength={240}
-                  className={`${FIELD} form-control-size`}
                 />
               </div>
             </div>
@@ -272,63 +266,64 @@ export function HearingPanel({
           {mode === "conduct" && (
             <div className="mt-3 grid gap-3">
               <div>
-                <label htmlFor="hearing-attendance" className={LABEL}>
-                  <LocalizedText>Attendance
-                </LocalizedText></label>
-                <select
+                <Label htmlFor="hearing-attendance">
+                  <LocalizedText>Attendance</LocalizedText>
+                </Label>
+                <Select
                   id="hearing-attendance"
                   value={attendance}
                   onChange={(e) => setAttendance(e.target.value)}
-                  className={`${FIELD} form-control-size`}
                 >
                   {ATTENDANCE_OPTIONS.map((option) => (
-                    <option key={option} value={option}>{t(option)}</option>
+                    <option key={option} value={option} data-localize-option="true">
+                      {option}
+                    </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
-                <label htmlFor="hearing-outcome" className={LABEL}>
-                  <LocalizedText>What happened
-                </LocalizedText></label>
-                <textarea
+                <Label htmlFor="hearing-outcome" required>
+                  <LocalizedText>What happened</LocalizedText>
+                </Label>
+                <Textarea
                   id="hearing-outcome"
                   value={outcome}
                   onChange={(e) => setOutcome(e.target.value)}
                   rows={3}
                   maxLength={1000}
-                  className={`${FIELD} py-2`}
-                  placeholder={t("The barangay asked the parties to…")}
+                  placeholder="The barangay asked the parties to…"
                   required
                 />
-                <p className="mt-1 text-[12px] text-text-muted">
+                <FieldHint>
                   <LocalizedText>Describe what was discussed and agreed. This does not change the
-                  complaint&apos;s status.
-                </LocalizedText></p>
+                  complaint&apos;s status.</LocalizedText>
+                </FieldHint>
               </div>
             </div>
           )}
 
           {mode === "cancel" && (
             <div className="mt-3">
-              <label htmlFor="hearing-reason" className={LABEL}>
-                <LocalizedText>Reason for cancelling
-              </LocalizedText></label>
-              <textarea
+              <Label htmlFor="hearing-reason" required>
+                <LocalizedText>Reason for cancelling</LocalizedText>
+              </Label>
+              <Textarea
                 id="hearing-reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={2}
                 maxLength={400}
-                className={`${FIELD} py-2`}
                 required
               />
             </div>
           )}
 
           {error && (
-            <p role="alert" className="mt-3 border-l-2 border-l-danger-600 bg-danger-50 px-3 py-2 text-[13px] text-danger-700">
-              <LocalizedText>{error}</LocalizedText>
-            </p>
+            <InsetNotice tone="danger" className="mt-3 px-3.5 py-2.5" role="alert">
+              <p className="text-[14px] leading-relaxed text-[var(--danger-700)]">
+                <LocalizedText>{error}</LocalizedText>
+              </p>
+            </InsetNotice>
           )}
 
           <div className="mt-3 flex flex-wrap gap-2">
@@ -345,19 +340,19 @@ export function HearingPanel({
       )}
 
       {hearings.length === 0 ? (
-        <p className="mt-4 border border-dashed border-border-strong px-4 py-6 text-center text-[13px] text-text-muted">
-          <LocalizedText>No hearings have been called for this complaint.
-        </LocalizedText></p>
+        <p className="mt-4 rounded-md border border-dashed border-border-strong px-4 py-6 text-center text-[13px] text-text-muted">
+          <LocalizedText>No hearings have been called for this complaint.</LocalizedText>
+        </p>
       ) : (
         <ol className="mt-4 space-y-3">
           {hearings.map((hearing) => (
-            <li key={hearing.id} className="border border-border bg-surface p-3.5">
+            <li key={hearing.id} className="rounded-lg border border-border bg-surface p-3.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="tnum text-[14px] font-semibold text-text-primary">
                   {formatHearingDate(hearing.hearingAt)}
                 </p>
                 <span
-                  className={`inline-flex items-center border px-2 py-0.5 text-[12px] font-medium ${
+                  className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[12px] font-medium ${
                     STATUS_TONE[hearing.status] ?? "border-border bg-tint-25 text-text-secondary"
                   }`}
                 >
@@ -398,21 +393,24 @@ export function HearingPanel({
 
               {!readOnly && hearing.status !== "Conducted" && hearing.status !== "Cancelled" && (
                 <div className="mt-2.5 flex flex-wrap gap-2">
-                  <button
+                  <Button
                     type="button"
+                    size="xs"
+                    variant="secondary"
                     onClick={() => {
                       setMode("conduct");
                       setTarget(hearing);
                       setOutcome("");
                       setError("");
                     }}
-                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
                   >
                     <CheckCircle2 size={13} aria-hidden="true" />
-                    <LocalizedText>Record outcome
-                  </LocalizedText></button>
-                  <button
+                    <LocalizedText>Record outcome</LocalizedText>
+                  </Button>
+                  <Button
                     type="button"
+                    size="xs"
+                    variant="secondary"
                     onClick={() => {
                       setMode("reschedule");
                       setTarget(hearing);
@@ -422,23 +420,24 @@ export function HearingPanel({
                       setPurpose(hearing.purpose);
                       setError("");
                     }}
-                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-text-primary hover:bg-tint-25"
                   >
                     <CalendarPlus size={13} aria-hidden="true" />
-                    <LocalizedText>Reschedule
-                  </LocalizedText></button>
-                  <button
+                    <LocalizedText>Reschedule</LocalizedText>
+                  </Button>
+                  <Button
                     type="button"
+                    size="xs"
+                    variant="ghost"
+                    className="text-brand-red hover:bg-[var(--danger-50)]"
                     onClick={() => {
                       setMode("cancel");
                       setTarget(hearing);
                       setError("");
                     }}
-                    className="touch-target-compact inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[12.5px] font-medium text-danger-700 hover:bg-danger-50"
                   >
                     <Ban size={13} aria-hidden="true" />
-                    <LocalizedText>Cancel
-                  </LocalizedText></button>
+                    <LocalizedText>Cancel</LocalizedText>
+                  </Button>
                 </div>
               )}
             </li>

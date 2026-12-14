@@ -196,3 +196,129 @@ node e2e-harness/palette.mjs http://localhost:3000
 - Tagalog and Iloko copy still needs fluent local and municipal review before
   rollout. The lint warnings above are non-blocking; no production database,
   live authorization audit, or third-party accessibility certification was run.
+
+
+---
+
+# Complaint-flow and component pass — 2026-12-14
+
+Scope: the complaint journey (file → submit → track → staff review → status or
+hearing → resolution → resident confirmation) and the surfaces it uses. No
+schema columns were added, no permission was widened, and public tracking still
+returns status, date and barangay only.
+
+## Process corrections
+
+- **Marking a case resolved now records what was done.** Nothing in the product
+  ever wrote `complaints.resolution` or `resolution_date`; a record could be
+  "Resolved" while the resident's page printed the heading over an empty
+  paragraph and the staff page said the case had not been resolved yet. The
+  status update now requires a resolution note, stores it with its date, writes
+  it to the timeline and includes it in the resident's notification.
+- **The status dialog no longer offers options the API refuses.** It listed eight
+  statuses, including `Closed`, `Rejected` and `Reopened`, while the API accepts
+  the four current stages; three of the eight failed after the clerk had chosen
+  them. The dialog now reads `COMPLAINT_STATUSES`, so the two cannot drift.
+- **Historical statuses land on a real stage.** The resident progress panel
+  compared the stored string against the four stages, found no match for a
+  legacy label, and drew "Work is underway" for a complaint the barangay had
+  declined. It now normalises the stored value, labels the final step "Not
+  accepted" for a rejected record, and shows the recorded rejection reason.
+- **A historical label keeps its own colour.** `StatusBadge` normalised the tone
+  as well as the text, so a `Rejected` record rendered in the success green of
+  `Resolved`.
+- **The resident's resolution prompt says what it does**, both controls lock
+  while a response is in flight, and the empty-resolution case has honest copy
+  instead of a blank notice.
+- **The tracking page remembers who is signed in**: a resident sees "Open my
+  complaints" instead of "Sign in for case access".
+
+## Design corrections
+
+- Added `RecordSection`, `RecordCard`, `RecordField` and `RecordFactRow` to the
+  surface primitives and rebuilt both case pages on them; removed each page's
+  private copies, which had drifted in padding and heading size.
+- Added one `ComplaintTimeline` for staff and residents, and one
+  `ComplaintProgress` panel.
+- The filing form's three-row task list became a compact stepper (it was taller
+  than the first step's fields on a phone), the urgency choice became a proper
+  two-column radio card in the shared radius scale, the notice boxes use
+  `InsetNotice`, and the confirmation screen leads with the channel's next
+  action.
+- Evidence, the tracking-number form, the persons-involved fields, the hearing
+  panel and the delete dialog now use the shared `Input`, `Select`, `Textarea`,
+  `Label`, `FieldHint`, `Button` and `InsetNotice` instead of private field
+  classes with their own radius and focus ring.
+- The staff register is a table at `lg` and above and a row-card list below,
+  with one toolbar: selects apply on change, text search applies on Enter or the
+  button, active filters appear as removable chips, and both empty states are
+  kept.
+
+## Harness repairs made along the way
+
+Three checks were failing for reasons of their own rather than of the product,
+and each one hid a real regression risk, so the checks were fixed rather than
+skipped:
+
+- `alignment.mjs` searched for `mx-auto max-w-[1200px] …` containers and for a
+  single `max-w-[…px]` in the resident shell. Both had moved to the
+  `.layout-public` / `.layout-resident` classes driven by `--container-public`
+  and `--container-resident`, so the check could only ever return "0 container
+  definitions" — a green-looking suite that no longer measured anything. It now
+  asserts the token, the class rule and every use of the class. It also caught
+  two fresh violations in this pass: icon checkboxes nudged with `mt-1` and a
+  form that rendered both a small and a large button.
+- `tooltip-fit.mjs` compiled `tooltip.tsx` with bare `tsc` flags. Once the
+  tooltip read its label through the language context, the `@/` import no longer
+  resolved and the suite died before its assertions. It now compiles through a
+  temporary config that inherits the project's paths, maps the alias at require
+  time, and renders inside the same `LanguageProvider` the app mounts.
+- `register-pagination.mjs` reads the narrow-screen record cards out of the
+  rendered HTML. Rewriting the register left them as `<li>` elements inside a
+  `<ul>`, so twelve checks that were reading `article` silently measured an
+  empty list; restoring `article` per record brought the suite back to 14/14.
+
+`ux.mjs` also caught thirteen prose paragraphs at 13–13.5px — body copy below
+the 14px floor in the design contract — in the case pages, the filing form, the
+hearing panel, the timeline and the shared record section. They are now 14px.
+
+## Verified in this environment
+
+- `npx tsc --noEmit`, `npx eslint .` (no errors; two pre-existing warnings in
+  `lib/session-server.ts` and `.arena-handoff/verify-brand.mjs`),
+  `node e2e-harness/craft.mjs` (42/42),
+  `node e2e-harness/complaint-intake.mjs` (31/31, with six new source-level
+  checks covering the corrections above), `node e2e-harness/contrast.mjs`
+  (28/28), `node e2e-harness/palette.mjs` (7/7, including the 60-30-10 mix),
+  `node e2e-harness/structure.mjs` (all pages clean),
+  `node e2e-harness/alignment.mjs` (8/8), `node e2e-harness/ux.mjs` (11/11),
+  `node e2e-harness/tooltip-fit.mjs` (7/7) and `node e2e-harness/toast.mjs`
+  (6/6) against a local PGlite-backed server.
+- `node e2e-harness/run.mjs` (49/49), `node e2e-harness/complaint-flow.mjs`
+  (46/46), `node e2e-harness/register-pagination.mjs` (14/14) and
+  `node e2e-harness/resident-ownership.mjs` (57/57) against a production build
+  started with `next start`, because the dev server on this machine ran out of
+  memory while serving the full jsdom suite.
+- Live HTTP checks with a disposable local database: filing, staff status update
+  without a note (refused with an explanatory message), status update with a
+  note (accepted, rendered on the resident page with its date), resident reopen,
+  register filtering and both empty states, and public tracking still free of
+  resolution text.
+
+## Still open
+
+- **No browser was available in this environment.** The visual result of the new
+  table, stepper and card layouts was not inspected at 320/390/768/1024/1440 px,
+  and the suites that drive Chromium (`mobile-admin.mjs`, `mobile-pwa.mjs`,
+  `tracking-timeline.mjs`, `legacy-assigned.mjs`) were not run. They need a
+  `CHROMIUM_PATH`.
+- `atomicity.mjs` needs a server started with `BARA_PGLITE_FAIL_AUDIT=create` and
+  a second one with `update`; neither mode was exercised in this pass, so the
+  rollback guarantee is unchanged but unverified here.
+- With no browser available, the interactive states that depend on client
+  behaviour (focus order through the stepper, the register's row cards, the
+  mobile filter sheet) were exercised through the jsdom harnesses only.
+- The acknowledgment's second-page footer issue recorded above is untouched.
+- New copy is English-only; Tagalog and Iloko drafts — including the new
+  resolution, tracking and access strings added in this pass — still need fluent
+  local and municipal review.

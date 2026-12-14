@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/field";
+import { InsetNotice } from "@/components/ui/surface";
 import { trackingKey } from "@/lib/tracking-format";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -105,10 +106,13 @@ export function DeleteComplaint({
             undone in BaraAction; deployment backups, if configured, are handled
             separately.
           </LocalizedText></p>
-          <p className="rounded-md border border-[var(--warning-200)] bg-warning-50 px-3 py-2.5 text-[14px] leading-relaxed text-[var(--warning-700)]">
-            <LocalizedText>If the complaint is finished with, close or reject it instead — a
-            record that is kept is evidence that the office acted.
-          </LocalizedText></p>
+          <InsetNotice tone="warning" className="px-3.5 py-3">
+            <p className="text-[14px] leading-relaxed text-[var(--warning-700)]">
+              <LocalizedText>If the complaint is finished with, update it to Resolved with a note
+              describing what was done instead — a record that is kept is evidence that the
+              office acted. Deleting is for a filing made in error.</LocalizedText>
+            </p>
+          </InsetNotice>
           <div>
             <Label htmlFor="confirm-tracking" required>
               <LocalizedText>Type the tracking number to confirm

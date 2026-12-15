@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
   createSchema,
@@ -188,7 +189,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const id = `usr-${Date.now().toString(36)}`;
+    const id = `usr-${randomUUID()}`;
     const hash = await hashPassword(password);
     await sql`
       INSERT INTO users (id, name, email, role, password_hash, active)

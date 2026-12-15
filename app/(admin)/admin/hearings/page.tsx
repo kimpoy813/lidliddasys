@@ -54,19 +54,27 @@ export default async function HearingCalendarPage({
   // how "today" ends up in two different months.
   const now = new Date();
   const nowMs = now.getTime();
-  const current = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  // "Today" in Philippine time, not UTC: at 00:30 on 1 January in Lidlidda the
+  // UTC clock still reads 31 December, and the calendar opened on last month.
+  const current = manilaDayKey(now.toISOString()).slice(0, 7);
   const selected = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(params.month ?? "")
     ? (params.month as string)
     : current;
   const [year, monthIndex] = selected.split("-").map(Number);
   const month = monthIndex - 1;
 
-  const monthStart = Date.UTC(year, month, 1);
-  const monthEnd = Date.UTC(year, month + 1, 1);
-  const previous = new Date(Date.UTC(year, month - 1, 1));
-  const next = new Date(Date.UTC(year, month + 1, 1));
-  const monthKey = (date: Date) =>
-    `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  const pad2 = (value: number) => String(value).padStart(2, "0");
+  const monthKeyFor = (y: number, m: number) => `${y}-${pad2(m + 1)}`;
+  const previousKey = month === 0 ? monthKeyFor(year - 1, 11) : monthKeyFor(year, month - 1);
+  const nextKey = month === 11 ? monthKeyFor(year + 1, 0) : monthKeyFor(year, month + 1);
+
+  // Month bounds in Philippine time, end exclusive. A sitting belongs to the
+  // month a clerk in Lidlidda would file it under, so the window opens at
+  // midnight Manila time on the 1st. UTC midnight is 08:00 here: a hearing at
+  // 07:00 on the 1st used to drop into the previous month, and the first
+  // eight hours of the following month leaked into this one.
+  const monthStart = new Date(`${selected}-01T00:00:00+08:00`).toISOString();
+  const monthEnd = new Date(`${nextKey}-01T00:00:00+08:00`).toISOString();
 
   // A barangay administrator's calendar is their own barangay, always. A
   // municipal account may narrow to one barangay with the filter.
@@ -75,8 +83,8 @@ export default async function HearingCalendarPage({
 
   const [hearings, complaints, barangays] = await Promise.all([
     getHearingsInRange(
-      new Date(monthStart).toISOString(),
-      new Date(monthEnd).toISOString(),
+      monthStart,
+      monthEnd,
       requestedBarangay || undefined
     ),
     getComplaints(scope.kind === "barangay" ? { barangayId: scope.barangayId ?? "", strict: true } : { strict: true }),
@@ -91,7 +99,10 @@ export default async function HearingCalendarPage({
 
   // The grid starts on the Monday of the week holding the 1st, so the columns
   // are always Monday–Sunday and the weeks line up.
-  const firstWeekday = (new Date(monthStart).getUTCDay() + 6) % 7;
+  // The 1st's weekday is the calendar day's, read from the date-only string
+  // (which parses as UTC midnight). Reading it off the +08 midnight instant
+  // above would land on the previous day in UTC and shift the whole grid.
+  const firstWeekday = (new Date(`${selected}-01`).getUTCDay() + 6) % 7;
   // Day 0 of the next month is the last day of this one. `getUTCDate()` on
   // monthEnd would return 1 — the first of the following month — and print a
   // one-day calendar.
@@ -144,7 +155,7 @@ export default async function HearingCalendarPage({
         <div className="flex items-center gap-1">
           <Tooltip label="Previous month">
             <LocalizedLink
-              href={monthParam(monthKey(previous))}
+              href={monthParam(previousKey)}
               label="Previous month"
               className="touch-target-square-compact inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
             >
@@ -160,7 +171,7 @@ export default async function HearingCalendarPage({
           </span>
           <Tooltip label="Next month">
             <LocalizedLink
-              href={monthParam(monthKey(next))}
+              href={monthParam(nextKey)}
               label="Next month"
               className="touch-target-square-compact inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border-strong bg-surface text-text-secondary hover:bg-tint-25"
             >

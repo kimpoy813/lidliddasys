@@ -30,6 +30,7 @@ function SignInForm() {
   // Registration hands the new account's address over so people do not retype it.
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -54,7 +55,7 @@ function SignInForm() {
       const res = await fetch("/api/auth/sign-in", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, remember }),
       });
       const account = (await res.json()) as {
         ok?: boolean;
@@ -152,7 +153,12 @@ function SignInForm() {
           </div>
         </div>
 
-        <Checkbox id="remember" label="Keep me signed in on this device" />
+        <Checkbox
+          id="remember"
+          label="Keep me signed in on this device"
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+        />
 
         <Button type="submit" fullWidth size="lg" disabled={loading}>
           <LocalizedText>{loading ? "Signing in…" : "Sign in"}</LocalizedText>

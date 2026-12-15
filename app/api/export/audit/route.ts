@@ -1,5 +1,7 @@
+import { NextResponse } from "next/server";
 import { getAuditTrail } from "@/lib/repository";
 import { requireSuperAdmin } from "@/lib/api-guard";
+import { isAllowed } from "@/lib/config";
 import { csvResponse, csvRow } from "@/lib/csv";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +10,13 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const guarded = await requireSuperAdmin();
   if ("response" in guarded) return guarded.response;
+
+  if (!(await isAllowed(guarded.session.role, "export_reports"))) {
+    return NextResponse.json(
+      { ok: false, error: "Downloading reports is switched off for your role in Admin → Permissions." },
+      { status: 403 }
+    );
+  }
 
   const entries = await getAuditTrail();
   const rows = [

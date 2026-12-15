@@ -90,10 +90,3 @@ export interface PermissionRow {
   allowed: boolean;
 }
 
-
-export interface PermissionRow {
-  role: Role;
-  capability: CapabilityKey;
-  allowed: boolean;
-}
-

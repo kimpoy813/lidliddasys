@@ -1,7 +1,6 @@
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {fileURLToPath} from 'node:url';
 const repo=resolve(process.argv[2]||'.');
 const hashes=JSON.parse(readFileSync(new URL('./brand-sha256.json',import.meta.url),'utf8'));
 let fails=0;

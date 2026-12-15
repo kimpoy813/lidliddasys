@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
 import { getSession } from "@/lib/session-server";
+import { isAllowed } from "@/lib/config";
 import {
   findHearingConflict,
   getHearingById,
@@ -89,6 +90,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const context = await guard(id);
   if ("response" in context) return context.response;
   const { sql, session, complaint, timestamp } = context;
+
+  if (!(await isAllowed(session.role, "schedule_hearing"))) {
+    return deny(403, "Scheduling hearings is switched off for your role in Admin → Permissions.");
+  }
 
   const action = body.action ?? "schedule";
   const today = new Date().toISOString().slice(0, 10);

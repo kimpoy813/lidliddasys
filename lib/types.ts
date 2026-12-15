@@ -72,6 +72,7 @@ export function normalizeStatus(status: string): ComplaintStatus {
     case "Assigned":
       return "Under Review";
     case "In Progress":
+    case "Hearing Scheduled":
     case "Reopened":
       return "In Progress";
     case "Resolved":

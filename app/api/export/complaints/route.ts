@@ -1,5 +1,7 @@
+import { NextResponse } from "next/server";
 import { getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
+import { isAllowed } from "@/lib/config";
 import { csvResponse, csvRow } from "@/lib/csv";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +14,16 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const guarded = await requireStaff();
   if ("response" in guarded) return guarded.response;
+
+  // Downloading records is a switch the municipal office owns (spec §8). With
+  // no stored row this is the role default, which is allowed for both staff
+  // roles, so an upgraded deployment behaves exactly as before.
+  if (!(await isAllowed(guarded.session.role, "export_reports"))) {
+    return NextResponse.json(
+      { ok: false, error: "Downloading records is switched off for your role in Admin → Permissions." },
+      { status: 403 }
+    );
+  }
 
   const url = new URL(request.url);
   const barangayId = url.searchParams.get("barangayId");

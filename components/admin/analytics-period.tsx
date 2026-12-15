@@ -27,8 +27,13 @@ export function AnalyticsPeriodSelect({ complaints }: { complaints: Complaint[] 
 
   const href = useMemo(() => {
     if (period === "all") return "/api/export/complaints";
-    const [year, month] = period.split("-");
-    return `/api/export/complaints?from=${year}-${month}-01`;
+    const [year, month] = period.split("-").map(Number);
+    // Both ends of the chosen month. A `from` alone exported that month and
+    // every month after it, so "February" quietly included March onward.
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const from = `${year}-${String(month).padStart(2, "0")}-01`;
+    const to = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+    return `/api/export/complaints?from=${from}&to=${to}`;
   }, [period]);
 
   return (

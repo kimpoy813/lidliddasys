@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { getBarangays, getUsers } from "@/lib/repository";
 import { requireSuperAdmin } from "@/lib/api-guard";
 import { hashPassword, passwordProblem } from "@/lib/password";
 import { issueInvite } from "@/lib/accounts";
+import { isAllowed } from "@/lib/config";
 import { getSession } from "@/lib/session-server";
 
 export const dynamic = "force-dynamic";
@@ -66,10 +68,26 @@ export async function POST(request: Request) {
       { status: 403 }
     );
   }
+  if (canAssignRoles && !(await isAllowed("super_admin", "manage_users"))) {
+    return NextResponse.json(
+      { ok: false, error: "Creating staff accounts is switched off in Admin → Permissions." },
+      { status: 403 }
+    );
+  }
+
+  // A crafted request could otherwise write an arbitrary string into the
+  // role column, producing an account that no workspace accepts.
+  const ROLES = ["super_admin", "barangay_admin", "resident"] as const;
+  if (!ROLES.includes(requestedRole as (typeof ROLES)[number])) {
+    return NextResponse.json(
+      { ok: false, error: "Unknown role" },
+      { status: 400 }
+    );
+  }
 
   const password = body.password ?? "";
 
-  if (!firstName || !email) {
+  if (!firstName || !lastName || !email) {
     return NextResponse.json(
       { ok: false, error: "First and last name, and email are required" },
       { status: 400 }
@@ -151,7 +169,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const id = `usr-${Date.now().toString(36)}`;
+    const id = `usr-${randomUUID()}`;
     const hash = role === "resident" ? await hashPassword(password) : null;
 
     await sql`
@@ -187,11 +205,24 @@ export async function POST(request: Request) {
       invite,
     });
   } catch (error) {
+    // The unique constraint on email can still fire when two requests race
+    // past the lookup above. That is a conflict, not a server fault — and the
+    // raw driver message ("duplicate key value violates unique constraint
+    // \"users_email_key\"") is not something to show a resident.
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? String((error as { code?: unknown }).code)
+        : "";
+    const message = error instanceof Error ? error.message : "";
+    if (code === "23505" || /duplicate key|unique/i.test(message)) {
+      return NextResponse.json(
+        { ok: false, error: "An account with that email already exists" },
+        { status: 409 }
+      );
+    }
+    console.error("Account creation failed:", error);
     return NextResponse.json(
-      {
-        ok: false,
-        error: error instanceof Error ? error.message : "Registration failed",
-      },
+      { ok: false, error: "Could not create the account. Please try again." },
       { status: 500 }
     );
   }

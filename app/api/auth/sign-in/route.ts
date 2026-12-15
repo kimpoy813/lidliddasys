@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  * it was would confirm whether an address is registered.
  */
 export async function POST(request: Request) {
-  let body: { email?: string; password?: string };
+  let body: { email?: string; password?: string; remember?: boolean };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -73,13 +73,18 @@ export async function POST(request: Request) {
     const valid = await verifyPassword(password, account.password_hash);
     if (!valid) return failure();
 
-    await createSession({
-      userId: account.id,
-      name: account.name,
-      email: account.email,
-      role: account.role,
-      barangayId: account.barangay_id ?? undefined,
-    });
+    await createSession(
+      {
+        userId: account.id,
+        name: account.name,
+        email: account.email,
+        role: account.role,
+        barangayId: account.barangay_id ?? undefined,
+      },
+      // Absent means "not asked" (scripts, API clients) and keeps the long
+      // default; the checkbox sends true or false explicitly.
+      { remember: body.remember !== false }
+    );
     await touchSignIn(account.id);
 
     return NextResponse.json({
@@ -88,7 +93,7 @@ export async function POST(request: Request) {
       name: account.name,
       email: account.email,
       barangayId: account.barangay_id,
-      redirectTo: workspaceFor(account.role, account.barangay_id ?? undefined),
+      redirectTo: workspaceFor(account.role),
     });
   } catch (error) {
     console.error("Sign-in failed:", error);

@@ -79,10 +79,6 @@ export function AdminProfileForm({
           <input type="hidden" name="id" value={id} />
         </div>
         <div>
-          <Label htmlFor="settings-contact"><LocalizedText>Contact number</LocalizedText></Label>
-          <Input id="settings-contact" defaultValue="(077) 633-0100" className="tnum" readOnly />
-        </div>
-        <div>
           <Label htmlFor="settings-role"><LocalizedText>Role</LocalizedText></Label>
           <Input id="settings-role" defaultValue={t(roleLabel)} disabled />
         </div>

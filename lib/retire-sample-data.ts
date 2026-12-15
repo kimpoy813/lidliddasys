@@ -1,6 +1,7 @@
 import { getSql } from "./db";
 import { usableAdministrators } from "./accounts";
 import {
+  auditTrail as sampleAuditTrail,
   complaints as sampleComplaints,
   notifications as sampleNotifications,
   personnel as samplePersonnel,
@@ -78,8 +79,9 @@ export async function retireSampleData(): Promise<RetireOutcome> {
   // Invented personnel and audit rows have no password concept; clear them only
   // when they match the bundled ids.
   const personnelIds = samplePersonnel.map((p) => p.id);
+  const auditIds = sampleAuditTrail.map((a) => a.id);
   await sql`DELETE FROM personnel WHERE id = ANY(${personnelIds})`;
-  await sql`DELETE FROM audit_trail WHERE id LIKE 'aud-%'`;
+  await sql`DELETE FROM audit_trail WHERE id = ANY(${auditIds})`;
 
 
   return { ok: true, removed };

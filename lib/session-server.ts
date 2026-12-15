@@ -14,7 +14,14 @@ import { getSql, isDatabaseConfigured } from "./db";
  */
 export const SESSION_COOKIE = "baraaction_session";
 export const RESIDENT_COOKIE = "baraaction_resident";
-const SESSION_DAYS = 30;
+/** How long "Keep me signed in on this device" keeps a session. */
+export const SESSION_DAYS = 30;
+/**
+ * How long a session lasts when the box is left unticked: it ends when the
+ * browser closes (the cookie has no expiry) and the row lapses the same day, so
+ * a shared or public computer does not stay signed in for a month.
+ */
+export const SHORT_SESSION_HOURS = 12;
 
 export type SessionRole = "super_admin" | "barangay_admin" | "resident";
 
@@ -43,14 +50,27 @@ function cookieOptions(maxAgeSeconds: number) {
 /**
  * Creates a session row and sets the cookie. Also refreshes the lightweight
  * resident cookie so existing server components keep working unchanged.
+ *
+ * `remember` is what the sign-in page's "Keep me signed in on this device"
+ * checkbox controls. It used to be decoration: whatever the person ticked, the
+ * session was a month long. Unticked, the cookie now lasts only for the
+ * browser session and the row lapses after SHORT_SESSION_HOURS; omitted (as an
+ * API client that never asked the question), it keeps the long-lived default.
  */
-export async function createSession(user: SessionUser): Promise<void> {
+export async function createSession(
+  user: SessionUser,
+  options: { remember?: boolean } = {}
+): Promise<void> {
+  const remember = options.remember !== false;
   const token = randomBytes(32).toString("base64url");
   const store = await cookies();
+  const maxAgeSeconds = remember ? SESSION_DAYS * 86_400 : SHORT_SESSION_HOURS * 3_600;
+  const persistent = cookieOptions(maxAgeSeconds);
+  const cookie = remember ? persistent : { ...persistent, maxAge: undefined };
 
   if (isDatabaseConfigured()) {
     const sql = getSql()!;
-    const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
+    const expires = new Date(Date.now() + maxAgeSeconds * 1000);
     await sql`
       INSERT INTO user_sessions (token_hash, user_id, role, expires_at)
       VALUES (${sessionDigest(token)}, ${user.userId}, ${user.role}, ${expires.toISOString()})
@@ -58,11 +78,11 @@ export async function createSession(user: SessionUser): Promise<void> {
     await sql`DELETE FROM user_sessions WHERE expires_at < NOW()`;
   }
 
-  store.set(SESSION_COOKIE, token, cookieOptions(SESSION_DAYS * 86_400));
+  store.set(SESSION_COOKIE, token, cookie);
   store.set(
     RESIDENT_COOKIE,
     encodeURIComponent(JSON.stringify({ name: user.name, email: user.email })),
-    { ...cookieOptions(SESSION_DAYS * 86_400), httpOnly: false }
+    { ...cookie, httpOnly: false }
   );
 }
 
@@ -145,7 +165,7 @@ export async function destroySession(): Promise<void> {
  * The overview they do own is one page, and it is the one that opens already
  * filtered to their barangay.
  */
-export function workspaceFor(role: SessionRole, barangayId?: string): string {
+export function workspaceFor(role: SessionRole): string {
   if (role === "resident") return "/resident";
   if (role === "barangay_admin") return "/admin/barangay";
   return "/admin/municipal";

@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/api-guard";
+import { isAllowed } from "@/lib/config";
 import { getOrdinances } from "@/lib/repository";
 import { validateOrdinanceInput } from "@/lib/ordinance-validation";
 import type { OrdinancePayload } from "@/lib/ordinance-validation";
@@ -36,6 +38,12 @@ export async function GET() {
 export async function POST(request: Request) {
   const guarded = await requireSuperAdmin();
   if ("response" in guarded) return guarded.response;
+  if (!(await isAllowed(guarded.session.role, "manage_ordinances"))) {
+    return NextResponse.json(
+      { ok: false, error: "Managing ordinances is switched off for your role in Admin → Permissions." },
+      { status: 403 }
+    );
+  }
 
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
@@ -74,7 +82,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const id = `ord-${slugify(value.number) || Date.now().toString(36)}`;
+    const id = `ord-${slugify(value.number) || randomUUID().slice(0, 8)}`;
     const today = new Date().toISOString().slice(0, 10);
     await sql`
       INSERT INTO ordinances (
@@ -93,11 +101,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, persisted: true, id, number: value.number });
   } catch (error) {
+    console.error("Recording an ordinance failed:", error);
     return NextResponse.json(
-      {
-        ok: false,
-        error: error instanceof Error ? error.message : "Could not save the ordinance.",
-      },
+      { ok: false, error: "Could not save the ordinance. Please try again." },
       { status: 500 }
     );
   }
@@ -107,6 +113,12 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const guarded = await requireSuperAdmin();
   if ("response" in guarded) return guarded.response;
+  if (!(await isAllowed(guarded.session.role, "manage_ordinances"))) {
+    return NextResponse.json(
+      { ok: false, error: "Managing ordinances is switched off for your role in Admin → Permissions." },
+      { status: 403 }
+    );
+  }
 
   const id = new URL(request.url).searchParams.get("id") ?? "";
   if (!id) {
@@ -168,11 +180,9 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({ ok: true, persisted: true, id });
   } catch (error) {
+    console.error("Updating an ordinance failed:", error);
     return NextResponse.json(
-      {
-        ok: false,
-        error: error instanceof Error ? error.message : "Could not update the ordinance.",
-      },
+      { ok: false, error: "Could not update the ordinance. Please try again." },
       { status: 500 }
     );
   }
@@ -196,7 +206,7 @@ async function audit(
   await sql`
     INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
     VALUES (
-      ${`aud-${Date.now().toString(36)}`}, ${timestamp}, ${actor}, 'Super Administrator',
+      ${`aud-${randomUUID()}`}, ${timestamp}, ${actor}, 'Super Administrator',
       ${action}, ${target}, 'server', ${`Ordinance status set to ${detail}`}
     )`;
 }

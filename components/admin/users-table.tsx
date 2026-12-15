@@ -283,7 +283,7 @@ export function UsersTable({
               readOnly
               value={inviteLink}
               onFocus={(e) => e.currentTarget.select()}
-              aria-label={t("Invitation link")}
+              aria-label="Invitation link"
               className="font-mono text-[12.5px]"
             />
             <Button type="button" variant="secondary" onClick={copyInvite} className="shrink-0">

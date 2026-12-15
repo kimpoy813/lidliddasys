@@ -62,6 +62,8 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
     setStatus("Under Review");
     setResolution("");
     setRemarks("");
+    setHearingAt("");
+    setHearingWhere("Barangay Hall, Session Room");
   }
 
   async function submit() {

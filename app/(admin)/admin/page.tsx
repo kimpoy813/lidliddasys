@@ -9,5 +9,5 @@ import { getSession, workspaceFor } from "@/lib/session-server";
  */
 export default async function AdminIndexPage() {
   const session = await getSession();
-  redirect(workspaceFor(session?.role ?? "barangay_admin", session?.barangayId));
+  redirect(workspaceFor(session?.role ?? "barangay_admin"));
 }

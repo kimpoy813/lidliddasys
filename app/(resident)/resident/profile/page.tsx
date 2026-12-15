@@ -25,11 +25,16 @@ export default async function ResidentProfilePage() {
   // the account making the request.
   const account =
     (session ? await getUserById(session.userId) : null) ?? {
-      id: `usr-${resident.email}`,
-      name: resident.name,
-      email: resident.email,
+      // Fallback only if the session row vanished mid-request: show what the
+      // session carried and leave the optional fields empty. It used to
+      // invent an id from the email and guess the first barangay as the
+      // resident's home, which would have rendered a wrong assignment as if
+      // it were saved.
+      id: session?.userId ?? "",
+      name: session?.name ?? resident.name,
+      email: session?.email ?? resident.email,
       role: "resident" as const,
-      barangayId: barangays[0]?.id ?? "",
+      barangayId: undefined,
       createdAt: "",
       active: true,
     };

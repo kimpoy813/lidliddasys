@@ -6,6 +6,7 @@ import {
   requireStaff,
   requireSuperAdmin,
 } from "@/lib/api-guard";
+import { isAllowed } from "@/lib/config";
 import { COMPLAINT_STATUSES, type ComplaintStatus } from "@/lib/types";
 import { trackingKey } from "@/lib/tracking-format";
 
@@ -81,6 +82,20 @@ export async function POST(
     return NextResponse.json(
       { error: "Set the date and time the parties are asked to appear." },
       { status: 400 }
+    );
+  }
+
+  // Moving a case along and calling a hearing are the two capabilities the
+  // permission matrix can withdraw from staff (spec §8). No stored row means
+  // the role default, so nothing changes on a fresh deployment.
+  const capability = body.action === "hearing" ? "schedule_hearing" : "change_status";
+  if (!(await isAllowed(guarded.session.role, capability))) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "That action is switched off for your role in Admin → Permissions.",
+      },
+      { status: 403 }
     );
   }
 
@@ -183,8 +198,6 @@ export async function POST(
       ...(resolving ? { resolution: resolutionText } : {}),
       ...(isHearing ? { hearingAt: when, hearingWhere: where } : {}),
     });
-
-    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (error) {
     console.error("Complaint update failed:", error);
     return NextResponse.json(

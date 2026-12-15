@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { getSql } from "./db";
 import { createSchema, dropSchema } from "./schema";
 import { seedDatabase } from "./seed";
@@ -70,7 +71,7 @@ export async function resetDatabase(input: ResetInput): Promise<ResetOutcome> {
     await createSchema();
     await seedDatabase();
 
-    const id = `usr-${Date.now().toString(36)}`;
+    const id = `usr-${randomUUID()}`;
     await sql`
       INSERT INTO users (id, name, email, role, password_hash, active)
       VALUES (${id}, ${name}, ${email}, 'super_admin', ${hash}, TRUE)

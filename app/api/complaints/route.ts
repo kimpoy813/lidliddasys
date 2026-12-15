@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { allocateTrackingNumber } from "@/lib/tracking";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { getCategoryNames } from "@/lib/config";
+import { getCategoryNames, isAllowed } from "@/lib/config";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
 import { getSession } from "@/lib/session-server";
@@ -179,6 +179,33 @@ export async function POST(request: Request) {
         { status: 403 }
       );
     }
+    // Recording a walk-in is a switch the municipal office owns (spec §8).
+    // With no stored permission row this falls back to the role default,
+    // which is allowed for both staff roles — an upgrade changes nothing.
+    if (!(await isAllowed(session.role, "record_walk_in"))) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Recording walk-in complaints is switched off for your role in Admin → Permissions.",
+        },
+        { status: 403 }
+      );
+    }
+  } else if (!session) {
+    // Everything else (an online filing) is read for the resident capability
+    // check below; the same session call was already made inside the write.
+    session = await getSession();
+    if (session?.role === "resident" && !(await isAllowed("resident", "file_complaint"))) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Online filing is switched off for residents in Admin → Permissions. File at the barangay hall instead.",
+        },
+        { status: 403 }
+      );
+    }
   }
 
   // The form keeps the barangay selector separate from the street/place field,
@@ -239,6 +266,19 @@ export async function POST(request: Request) {
       : "Person complained against",
     details: (person.details ?? "").trim().slice(0, 400),
   }));
+  // Rows with nothing in them at all are skipped, exactly as the old per-row
+  // insert did. `ord` keeps the typed order stable when the list is read back:
+  // all rows share one statement, so their default timestamp is identical.
+  const personRows = persons
+    .filter((person) => person.name || person.address || person.details)
+    .map((person, ord) => ({
+      id: `per-${randomUUID()}`,
+      name: person.name || null,
+      address: person.address || null,
+      involvement: person.involvement,
+      details: person.details || null,
+      ord,
+    }));
 
   try {
     const sql = getSql()!;
@@ -257,7 +297,6 @@ export async function POST(request: Request) {
 
     // A signed-in resident files under their own name, so a complaint cannot be
     // logged against somebody else by editing the request.
-    if (!session) session = await getSession();
     const signedInName =
       session && session.role === "resident" ? session.name : null;
     const complainantName = anonymous
@@ -305,6 +344,19 @@ export async function POST(request: Request) {
         FROM created c JOIN users u ON u.active = TRUE AND
           (u.role = 'super_admin' OR (u.role = 'barangay_admin' AND u.barangay_id = c.barangay_id))
         RETURNING id
+      ), persons AS (
+        -- Each named person in its own row, as part of the same statement so
+        -- the filing is one transaction: a failed audit or notification rolls
+        -- the complaint, the people it names, and the history back together.
+        -- An empty list inserts nothing.
+        INSERT INTO complaint_persons (id, complaint_id, name, address, involvement, details, created_at)
+        SELECT p.id, c.id, p.name, p.address, p.involvement, p.details,
+          NOW() + (p.ord * INTERVAL '1 millisecond')
+        FROM created c
+        CROSS JOIN jsonb_to_recordset(${JSON.stringify(personRows)}::jsonb)
+          AS p(id text, name text, address text, involvement text, details text, ord integer)
+        ORDER BY p.ord
+        RETURNING id
       )
       SELECT id, tracking_number FROM created
     `) as Array<{ id: string; tracking_number: string }>;
@@ -337,21 +389,6 @@ export async function POST(request: Request) {
           barangay_id = COALESCE(${body.barangayId || null}, barangay_id)
         WHERE id = ${session.userId}
       `;
-    }
-
-    // Each person in its own row, so the barangay can read, filter and print the
-    // list as data rather than parsing one free-text blob. Failure here rolls
-    // back the filing, because a complaint that silently lost the people it
-    // named is worse than one that was not filed at all.
-    for (const person of persons) {
-      if (!person.name && !person.address && !person.details) continue;
-      await sql`
-        INSERT INTO complaint_persons (id, complaint_id, name, address, involvement, details)
-        VALUES (
-          ${`per-${randomUUID()}`}, ${stored[0].id},
-          ${person.name || null}, ${person.address || null},
-          ${person.involvement}, ${person.details || null}
-        )`;
     }
 
     return NextResponse.json({

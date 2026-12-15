@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { AuditClientView } from "@/components/admin/audit-client";
 import { getAuditTrail } from "@/lib/repository";
+import { isAllowed } from "@/lib/config";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -19,6 +20,7 @@ export default async function AuditTrailPage() {
   const session = await getSession();
   if (!session) redirect("/sign-in");
   if (session.role !== "super_admin") redirect("/admin/barangay");
+  if (!(await isAllowed(session.role, "view_audit_trail"))) redirect("/admin/municipal");
   const auditTrail = await getAuditTrail();
 
   return (

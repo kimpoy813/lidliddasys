@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   }
 
-  let body: { name?: string; email?: string; contact?: string; address?: string; barangayId?: string };
+  let body: { name?: string; email?: string; contact?: string; address?: string; barangayId?: string | null };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -123,13 +123,19 @@ export async function POST(request: Request) {
     // Each optional field is written only when the request carried it. The
     // statement is built from a fixed set of templates, never from user text,
     // so nothing here can be injected.
+    //
+    // `barangay_id` is written through a branch rather than COALESCE: the
+    // three values mean three different things. `undefined` (not in the
+    // request) keeps the stored assignment; `null` (an emptied selector)
+    // clears it; a barangay id sets it. COALESCE collapsed "clear" into
+    // "keep", so a resident could never remove a wrong home barangay.
     await sql`
       UPDATE users SET
         name = ${name},
         email = ${email},
         contact = COALESCE(${contact ?? null}, contact),
         address = COALESCE(${address ?? null}, address),
-        barangay_id = COALESCE(${barangayId ?? null}, barangay_id)
+        barangay_id = CASE WHEN ${barangayId === undefined} THEN barangay_id ELSE ${barangayId ?? null} END
       WHERE id = ${session.userId}
     `;
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { getBarangays, getUsers } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
+import { isAllowed } from "@/lib/config";
 import type { User } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,12 @@ export async function PATCH(
   }
 
   const isAdmin = session.role === "super_admin";
+  if (isAdmin && !(await isAllowed("super_admin", "manage_users"))) {
+    return NextResponse.json(
+      { ok: false, error: "Managing accounts is switched off in Admin → Permissions." },
+      { status: 403 }
+    );
+  }
   if (!isAdmin && session.userId !== id) {
     return NextResponse.json(
       { ok: false, error: "You can only change your own account." },
@@ -209,6 +216,12 @@ export async function DELETE(
   if (session.role !== "super_admin") {
     return NextResponse.json(
       { ok: false, error: "Only the municipal office can remove an account." },
+      { status: 403 }
+    );
+  }
+  if (!(await isAllowed("super_admin", "manage_users"))) {
+    return NextResponse.json(
+      { ok: false, error: "Managing accounts is switched off in Admin → Permissions." },
       { status: 403 }
     );
   }

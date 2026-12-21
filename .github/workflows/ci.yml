@@ -69,7 +69,6 @@ jobs:
           node e2e-harness/craft.mjs
           node e2e-harness/contrast.mjs
           node e2e-harness/ux.mjs
-          node e2e-harness/structure.mjs
           node e2e-harness/alignment.mjs
           node e2e-harness/boundary.mjs
           node e2e-harness/tooltip-fit.mjs
@@ -78,7 +77,6 @@ jobs:
           node e2e-harness/ordinances.mjs
           node e2e-harness/hearing-format.mjs
           node e2e-harness/kp-domain.mjs
-          node e2e-harness/kp-privacy.mjs
           node e2e-harness/database.mjs
           node e2e-harness/reset.mjs
           node e2e-harness/user-accounts.mjs
@@ -107,6 +105,10 @@ jobs:
           start_server; node e2e-harness/register-pagination.mjs; stop_server
           start_server; node e2e-harness/kp-flow.mjs; stop_server
           start_server; node e2e-harness/route-smoke.mjs; node e2e-harness/run.mjs; stop_server
+          # structure.mjs and kp-privacy.mjs fetch pages from a running server
+          # (they were mis-filed as static in the first CI draft and failed
+          # with ECONNREFUSED before any server existed).
+          start_server; node e2e-harness/structure.mjs; node e2e-harness/kp-privacy.mjs; stop_server
 
           start_server BARA_PGLITE_FAIL_AUDIT=create; node e2e-harness/atomicity.mjs create; stop_server
           start_server BARA_PGLITE_FAIL_AUDIT=update; node e2e-harness/atomicity.mjs update; stop_server

@@ -47,7 +47,7 @@ export function ComplaintTimeline({
             <span
               className={`relative mt-[3px] h-[12px] w-[12px] shrink-0 rounded-full border-2 ${
                 latest
-                  ? "border-brand-blue bg-brand-blue"
+                  ? "border-brand-blue bg-brand-blue ring-[3px] ring-accent-100"
                   : "border-[var(--gray-300)] bg-surface"
               }`}
               aria-hidden="true"
@@ -58,18 +58,13 @@ export function ComplaintTimeline({
                   {entry.title}
                 </p>
                 <StatusBadge status={entry.status} />
-                {latest && (
-                  <span className="rounded-sm bg-tint-100 px-1.5 py-0.5 text-[11px] font-medium text-accent-700">
-                    <LocalizedText>Latest</LocalizedText>
-                  </span>
-                )}
               </div>
               {entry.description && (
                 <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
                   {entry.description}
                 </p>
               )}
-              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-text-muted">
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-text-muted">
                 <span className="tnum">{formatTimelineDate(entry.date)}</span>
                 {showActor && entry.actor && (
                   <>

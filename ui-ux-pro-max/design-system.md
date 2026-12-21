@@ -1,67 +1,28 @@
-## Design System: BaraAction
+# BaraAction — design-system reference
 
-### Pattern
-- **Name:** Minimal Single Column
-- **Conversion Focus:** Single CTA focus. Large typography. Lots of whitespace. No nav clutter. Mobile-first.
-- **CTA Placement:** Center, large CTA button
-- **Color Strategy:** Minimalist: Brand + white #FFFFFF + accent. Verify CTA label text against its button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.
-- **Sections:** Hero headline > Short description > Benefit bullets (3 max) > CTA > Footer
+> **Authority:** `../DESIGN.md` and the tokens/components shipped in `../app/globals.css` are the single source of truth. This file previously contained generic recommendations (Atkinson Hyperlegible, a different slate/cyan palette, and a single-CTA landing-page pattern) that conflict with the actual product. Those recommendations are retired; do not use them to restyle BaraAction.
 
-### Style
-- **Name:** Accessible & Ethical
-- **Mode Support:** Light supported | Dark supported
-- **Keywords:** Accessible, inclusive interface, high contrast, large text (16px+), keyboard navigation, screen reader friendly, accessibility standards aware, focus state, semantic
-- **Best For:** Government, healthcare, education, inclusive products, large audience, legal compliance, public
-- **Performance:** cost:low|drivers:none | **Accessibility:** risk:low|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion
+## Product-specific direction
 
-### Colors
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#0F172A` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#334155` | `--color-secondary` |
-| On Secondary | `#FFFFFF` | `--color-on-secondary` |
-| Accent/CTA | `#0369A1` | `--color-accent` |
-| On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
-| Background | `#F8FAFC` | `--color-background` |
-| Foreground | `#020617` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#020617` | `--color-card-foreground` |
-| Muted | `#E8ECF1` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#E2E8F0` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#0F172A` | `--color-ring` |
+BaraAction is the municipal complaint-record and case-management service of Lidlidda, Ilocos Sur. Keep the established BaraAction identity, information architecture, original ledger artwork, Public Sans font, and official municipal seal artwork unchanged. The product mark and seal are separate assets with separate roles.
 
-*Notes: High contrast navy + blue*
+Use a calm civic-records visual language: neutral page ground, readable paper surfaces, restrained institutional blue, sparing heritage gold, and semantic colors only for real status meaning. Public pages are task-first service information; authentication keeps the form primary; resident pages answer complaint status and next action; staff pages prioritize records, filters, tables, hearings and auditable case history. Do not force every route into one marketing or dashboard template.
 
-### Typography
-- **Heading:** Atkinson Hyperlegible
-- **Body:** Atkinson Hyperlegible
-- **Mood:** accessible, readable, inclusive, WCAG, dyslexia-friendly, clear
-- **Best For:** Accessibility-critical sites, government, healthcare, inclusive design
-- **Google Fonts:** https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap
-- **CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
-```
+## Surface and elevation policy
 
-### Key Effects
-Clear focus rings (3-4px), ARIA labels, skip links, responsive design, reduced motion, 44x44px touch targets
+Follow the explicit Level 0–3 system documented in `DESIGN.md` and tokenized in `app/globals.css`:
 
-### Avoid (Anti-patterns)
-- Ornate design
-- Low contrast
-- Motion effects
-- AI purple/pink gradients
+- **Level 0:** neutral application ground; no decorative wash.
+- **Level 1:** white or lightly tinted reading surfaces; use contrast and rules before borders.
+- **Level 2:** only the primary work area on a route (for example, a case record, its identity header, or a compact metric strip) receives the named low elevation tokens. Never shadow every card.
+- **Level 3:** menus, dialogs, drawers and toasts use the existing overlay depth and stacking rules.
 
-### Pre-Delivery Checklist
-- [ ] No emojis as icons (use SVG: Heroicons/Lucide)
-- [ ] cursor-pointer on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard nav
-- [ ] prefers-reduced-motion respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
+Use 4/6/8px radius tokens, Public Sans, the current color ramps, and existing semantic aliases. Prefer the shared primitives where they already fit. Do not add raw hex colors, private shadow values, gradients, large rounded containers, or decorative animation.
 
+## Interaction and accessibility
+
+Keep visible focus, keyboard semantics, touch targets, reduced-motion support, responsive behavior, localization and print behavior. Hover should communicate a useful state rather than move a surface. Empty states must explain the actual condition and offer a relevant action. Preserve data authorization and all workflow behavior; design work must not turn real pages into static mockups.
+
+## Change control
+
+When a recommendation conflicts with the runtime or `DESIGN.md`, the shipped BaraAction system wins. Update `DESIGN.md` when a deliberate system-level visual decision changes, and keep this file as a short index rather than a second palette or competing design specification.

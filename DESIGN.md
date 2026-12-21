@@ -149,9 +149,13 @@ class for tracking numbers, dates, and aligned figures.
 
 Shared corner tokens are 4px, 6px, and 8px (`--radius-sm`, `--radius-md`, and
 `--radius-lg`). Main controls and panels use those modest radii; full rounding
-is reserved for circular marks such as dots and avatars. Content panels rely on
-1px borders, not shadows. Restrained shadow is reserved for overlays such as
-menus, dialogs, and notifications.
+is reserved for circular marks such as dots and avatars. The elevation tokens
+in `app/globals.css` define the only shadow language: page ground has no
+shadow, ordinary content groups use tonal contrast or a rule, and the municipal
+metric strip, case identity header, and primary case record use a low
+`--shadow-xs` or `--shadow-work` edge to mark the active work area. Menus,
+dialogs and toasts use `--shadow-lg` / `--shadow-xl`. Do not apply elevation
+to every panel.
 
 ## Checks
 

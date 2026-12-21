@@ -86,6 +86,11 @@ jobs:
         run: |
           start_server() {
             # Extra fault-injection env arrives as "$@" (KEY=VALUE words).
+            # Clear any survivor from an earlier step first: background
+            # servers persist across steps on one runner.
+            pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+            [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+            sleep 2
             env "$@" DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run dev:pg -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-server.log 2>&1 &
             for i in $(seq 1 90); do
               if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then return 0; fi
@@ -104,7 +109,6 @@ jobs:
           start_server; node e2e-harness/resident-ownership.mjs; stop_server
           start_server; node e2e-harness/register-pagination.mjs; stop_server
           start_server; node e2e-harness/kp-flow.mjs; stop_server
-          start_server; node e2e-harness/route-smoke.mjs; node e2e-harness/run.mjs; stop_server
           # structure.mjs and kp-privacy.mjs fetch pages from a running server
           # (they were mis-filed as static in the first CI draft and failed
           # with ECONNREFUSED before any server existed).
@@ -113,6 +117,39 @@ jobs:
           start_server BARA_PGLITE_FAIL_AUDIT=create; node e2e-harness/atomicity.mjs create; stop_server
           start_server BARA_PGLITE_FAIL_AUDIT=update; node e2e-harness/atomicity.mjs update; stop_server
           start_server BARA_PGLITE_LEGACY=1 BARA_PGLITE_FAIL_MIGRATION=1; node e2e-harness/schema-upgrade.mjs; stop_server
+
+          # run.mjs with a database (lifecycle branch). On a cold dev server
+          # its ~30 page compiles can trip the dev memory watchdog and close
+          # sockets mid-run; a restart leaves .next warm and the retry is
+          # stable. The production step below covers the no-database branch.
+          start_server
+          if ! timeout 600 node e2e-harness/run.mjs http://localhost:3000; then
+            echo "run.mjs attempt 1 failed; retrying once on a warm server"
+            stop_server; start_server
+            timeout 600 node e2e-harness/run.mjs http://localhost:3000
+          fi
+          stop_server
+
+      - name: Route smoke + no-database posture (production server)
+        shell: bash
+        run: |
+          # route-smoke and run.mjs's refusal branch fetch many pages; against
+          # `next dev` the cold compiles restart the server mid-run (fetch
+          # failed / socket closed). The production build has no on-demand
+          # compiles. DATABASE_URL is unset so health reports not_ready and
+          # run.mjs exercises its storage-refusal branch (53 checks).
+          pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+          [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+          sleep 2
+          env -u DATABASE_URL -u BARAACTION_PG_STUB SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-prod.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then break; fi
+            sleep 2
+          done
+          node e2e-harness/route-smoke.mjs http://localhost:3000
+          node e2e-harness/run.mjs http://localhost:3000
+          pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+          [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
 
   browser:
     name: Browser harnesses (Chromium)

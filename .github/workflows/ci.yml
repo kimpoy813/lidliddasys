@@ -219,7 +219,16 @@ jobs:
         run: node e2e-harness/mobile-admin.mjs http://localhost:3000
 
       - name: Mobile PWA harness
-        run: node e2e-harness/mobile-pwa.mjs http://localhost:3000
+        shell: bash
+        # Temporary diagnosis: mirror FAIL/exception lines into workflow
+        # annotations (readable via the API even where raw logs are not).
+        run: |
+          set +e
+          node e2e-harness/mobile-pwa.mjs http://localhost:3000 > /tmp/pwa.log 2>&1
+          code=$?
+          cat /tmp/pwa.log
+          grep -E "^FAIL|TimeoutError|Error:" /tmp/pwa.log | head -30 | while IFS= read -r line; do echo "::error::MOBILE-PWA $line"; done
+          exit $code
 
       - name: Legacy-assigned harness (historical-status fixture server)
         shell: bash

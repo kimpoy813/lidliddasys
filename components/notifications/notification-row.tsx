@@ -149,7 +149,7 @@ export function NotificationRow({
             disabled={pending}
             onClick={() => onDelete(notification)}
             aria-label={t("Delete notification")}
-            className="inline-flex h-11 w-11 self-start items-center justify-center rounded-md text-text-muted transition-colors hover:bg-[var(--gray-100)] hover:text-brand-red disabled:opacity-60 sm:h-8 sm:w-8"
+            className="inline-flex h-11 w-11 self-start items-center justify-center rounded-md text-text-muted transition-colors hover:bg-[var(--gray-100)] hover:text-brand-red disabled:opacity-60"
           >
             <Trash2 size={compact ? 13 : 14} aria-hidden="true" />
           </button>

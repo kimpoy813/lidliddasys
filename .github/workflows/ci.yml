@@ -287,8 +287,9 @@ jobs:
         run: bash scripts/capture-visual-refinement-v5.sh
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: visual-refinement-v5-evidence
           path: .arena-handoff/visual-refinement-v5/evidence/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30

@@ -5,8 +5,13 @@ BASELINE_COMMIT="c79e35d8cb2d4aa5715e98347dbf5890dc345570"
 BASELINE_DIR="${RUNNER_TEMP:-/tmp}/baraaction-visual-baseline"
 EVIDENCE_DIR=".arena-handoff/visual-refinement-v5/evidence"
 SERVER_PID=""
+SERVER_LOG=""
+SERVER_STAGE=""
 
 cleanup() {
+  if [[ -n "$SERVER_LOG" && -f "$SERVER_LOG" && -n "$SERVER_STAGE" ]]; then
+    cp "$SERVER_LOG" "$EVIDENCE_DIR/server-${SERVER_STAGE}.log" 2>/dev/null || true
+  fi
   if [[ -n "$SERVER_PID" ]]; then
     kill -- "-$SERVER_PID" 2>/dev/null || true
     wait "$SERVER_PID" 2>/dev/null || true
@@ -32,6 +37,9 @@ install_and_build() {
 start_server() {
   local app_dir="$1"
   local log_path="$2"
+  local stage="$3"
+  SERVER_LOG="$log_path"
+  SERVER_STAGE="$stage"
   (
     cd "$app_dir"
     exec setsid env \
@@ -65,18 +73,19 @@ capture_stage() {
   EVIDENCE_RESIDENT_PASSWORD='V5-Evidence-Resident-2026!' \
   EVIDENCE_BARANGAY_PASSWORD='V5-Evidence-Barangay-2026!' \
   CHROMIUM_PATH="${CHROMIUM_PATH:?Chromium path must be provided by CI}" \
-  node .arena-handoff/capture-route-evidence.mjs
+  node .arena-handoff/capture-route-evidence.mjs 2>&1 \
+    | tee "$EVIDENCE_DIR/capture-${stage}.log"
 }
 
 # Capture the actual base commit against a fresh, isolated PGlite process.
 install_and_build "$BASELINE_DIR"
-start_server "$BASELINE_DIR" "${RUNNER_TEMP:-/tmp}/baraaction-visual-before.log"
+start_server "$BASELINE_DIR" "${RUNNER_TEMP:-/tmp}/baraaction-visual-before.log" before
 capture_stage before "$BASELINE_COMMIT"
 cleanup
 
 # Capture the current PR worktree against another fresh database and build.
 install_and_build "$PWD"
-start_server "$PWD" "${RUNNER_TEMP:-/tmp}/baraaction-visual-after.log"
+start_server "$PWD" "${RUNNER_TEMP:-/tmp}/baraaction-visual-after.log" after
 capture_stage after "${GITHUB_SHA:-$(git rev-parse HEAD)}"
 cleanup
 

@@ -74,9 +74,11 @@ unchanged. No browser `alert()` exists anywhere in `components/` or `app/`.
 
 - Browser job is **mandatory** (`continue-on-error` removed).
 - Chromium is installed with the harness-local, version-matched
-  `playwright-core` (`./node_modules/.bin/playwright-core install --with-deps
-  chromium`) instead of unpinned `playwright@latest`; the binary is located,
-  asserted non-empty and version-printed.
+  `playwright-core` instead of unpinned `playwright@latest`; the binary is
+  located, asserted non-empty and version-printed. The **full** Chromium
+  build is used (`--no-shell`): under the headless shell every harness
+  passed except `mobile-pwa`, whose service-worker/CDP installability
+  checks fail there (found via per-harness CI steps on 2026-12-21).
 - The job builds the **production** bundle with `BARAACTION_PG_STUB=1`
   (PGlite driver aliased at build time — a clean build is required; a stale
   `.next` from a plain build silently keeps the real Neon driver) and runs

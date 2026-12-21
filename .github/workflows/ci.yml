@@ -175,10 +175,14 @@ jobs:
           npm ci --prefix e2e-harness
 
       - name: Install Chromium for the browser harnesses
+        # Full Chromium (--no-shell), not the headless shell: mobile-pwa's
+        # service-worker and CDP installability checks fail under the shell
+        # while every other harness passes there, which masked the cause.
         run: |
-          cd e2e-harness && ./node_modules/.bin/playwright-core install --with-deps chromium
+          cd e2e-harness && ./node_modules/.bin/playwright-core install --with-deps --no-shell chromium
           ls ~/.cache/ms-playwright
-          CHROME=$(find ~/.cache/ms-playwright -type f \( -name chrome -o -name headless_shell \) | head -1)
+          CHROME=$(find ~/.cache/ms-playwright -type f -name chrome | head -1)
+          [ -n "$CHROME" ] || CHROME=$(find ~/.cache/ms-playwright -type f -name headless_shell | head -1)
           echo "Chromium binary: $CHROME"
           test -n "$CHROME"
           "$CHROME" --version

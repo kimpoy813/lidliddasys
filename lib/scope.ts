@@ -5,7 +5,7 @@ import type { Barangay, Complaint } from "./types";
  *
  * The register and the APIs were scoped to the signed-in barangay
  * administrator's barangay, but the overview, analytics and reports pages were
- * not: the overview filtered against a hard-coded `brgy-poblacion`, so a
+ * not: the overview filtered against one hard-coded barangay, so a
  * barangay administrator at Labut saw Poblacion's numbers, and the analytics
  * page counted every barangay in the municipality. Rather than repeat the
  * condition on every page, callers resolve one `ComplaintScope` and pass it to

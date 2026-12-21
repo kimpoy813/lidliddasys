@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FileComplaintForm } from "./form";
-import { getBarangays, getUserById } from "@/lib/repository";
+import { getActiveBarangays, getUserById } from "@/lib/repository";
 import { getCategoryNames } from "@/lib/config";
 import { getSession } from "@/lib/session-server";
 
@@ -14,7 +14,7 @@ export default async function ResidentFilePage() {
   // The category list is configuration (spec §9), so the form offers what the
   // municipal office has active today rather than a list compiled into a bundle.
   const [barangays, categories, session] = await Promise.all([
-    getBarangays(),
+    getActiveBarangays(),
     getCategoryNames(),
     getSession(),
   ]);

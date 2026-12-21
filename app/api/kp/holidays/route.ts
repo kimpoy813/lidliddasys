@@ -35,8 +35,9 @@ export async function POST(request: Request) {
   if (!validDate(date) || !name) return kpDeny(400, "Enter a valid holiday date and name.");
   if (barangayId) {
     const sql = getSql()!;
-    const rows = (await sql.query(`SELECT id FROM barangays WHERE id = $1`, [barangayId])) as Array<{ id: string }>;
+    const rows = (await sql.query(`SELECT id, active FROM barangays WHERE id = $1`, [barangayId])) as Array<{ id: string; active: boolean }>;
     if (!rows[0]) return kpDeny(400, "The selected barangay is not registered.");
+    if (!rows[0].active) return kpDeny(400, "Choose an active barangay for a new holiday.");
   }
   const sql = getSql()!;
   try {

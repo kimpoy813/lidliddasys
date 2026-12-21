@@ -19,7 +19,8 @@ import {
  *     are touched, so a genuine filing can never be deleted;
  *   - it refuses to run once any administrator can sign in, so it cannot be
  *     used against a live system later;
- *   - the 12 barangays are kept — they are real reference data.
+ *   - the canonical barangay reference rows are kept; reconciliation may
+ *     deactivate omitted legacy rows, but never deletes record foreign keys.
  *
  * Child rows (timeline, actions, attachments) go with their complaint through
  * ON DELETE CASCADE, and a notification's complaint_id is set to NULL, so both

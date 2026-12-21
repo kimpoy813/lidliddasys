@@ -131,15 +131,15 @@ export function setSessionForRole(
     barangay_admin: {
       role: "barangay_admin",
       name: "Nena S. Agustin",
-      email: "poblacion@lidlidda.gov.ph",
-      barangayId: "brgy-poblacion",
-      workspace: "Barangay Poblacion",
+      email: "bugui@lidlidda.gov.ph",
+      barangayId: "brgy-bugui",
+      workspace: "Barangay Bugui",
     },
     resident: {
       role: "resident",
       name: "Juan Dela Cruz",
       email: "juan.delacruz@example.com",
-      barangayId: "brgy-poblacion",
+      barangayId: "brgy-bugui",
       workspace: "Resident Portal",
     },
   };

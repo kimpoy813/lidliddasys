@@ -31,7 +31,7 @@ const base = {
   title: "A test ordinance",
   category: "Waste Management",
   enactingBody: "Sangguniang Barangay",
-  barangayId: "brgy-poblacion",
+  barangayId: "brgy-bugui",
   dateEnacted: "2026-01-10",
   effectivityDate: "2026-02-20",
   status: "In force",
@@ -99,7 +99,7 @@ check(
 );
 check(
   "a municipal ordinance cannot be attached to one barangay",
-  !attempt({ enactingBody: "Sangguniang Bayan", barangayId: "brgy-poblacion" }).ok
+  !attempt({ enactingBody: "Sangguniang Bayan", barangayId: "brgy-bugui" }).ok
 );
 
 // --- dates and required fields -------------------------------------------

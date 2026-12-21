@@ -42,7 +42,7 @@ for (const [email, cookies] of [["same-a@example.com", a], ["same-b@example.com"
   r = await request("/api/auth/sign-in", { body: { email, password }, cookies });
   check(`sign in ${email}`, r.json?.ok, String(r.status));
 }
-const filing = { complainantName: "Same Name", contact: "09171112222", address: "Lidlidda", category: "Street Lighting", title: "Broken street light", description: "The street light has been broken for several days.", incidentDate: "2026-01-01", barangayId: "brgy-poblacion", location: "Main Street", channel: "Online" };
+const filing = { complainantName: "Same Name", contact: "09171112222", address: "Lidlidda", category: "Street Lighting", title: "Broken street light", description: "The street light has been broken for several days.", incidentDate: "2026-01-01", barangayId: "brgy-bugui", location: "Main Street", channel: "Online" };
 const falseUpload = await request("/api/complaints", { body: { ...filing, attachments: ["photo.jpg"] }, cookies: a });
 check("filename-only uploads are refused", falseUpload.status === 400);
 const filed = await request("/api/complaints", { body: filing, cookies: a });

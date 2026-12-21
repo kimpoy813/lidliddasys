@@ -12,18 +12,17 @@ import type {
 /* Barangays of Lidlidda, Ilocos Sur (participating)                    */
 /* ------------------------------------------------------------------ */
 export const barangays: Barangay[] = [
-  { id: "brgy-poblacion", name: "Poblacion", district: "Poblacion", captain: "Hon. Ricardo B. Molina", contact: "(077) 633-0101", address: "Barangay Hall, Poblacion, Lidlidda", active: true, population: 1842 },
-  { id: "brgy-san-vicente", name: "San Vicente", district: "Poblacion", captain: "Hon. Marites G. Agcaoili", contact: "(077) 633-0102", address: "Barangay Hall, San Vicente, Lidlidda", active: true, population: 1204 },
-  { id: "brgy-santo-tomas", name: "Santo Tomas", district: "Poblacion", captain: "Hon. Ernesto P. Bueno", contact: "(077) 633-0103", address: "Barangay Hall, Santo Tomas, Lidlidda", active: true, population: 978 },
-  { id: "brgy-calungbuyan", name: "Calungbuyan", district: "Northern", captain: "Hon. Delia R. Ramos", contact: "(077) 633-0104", address: "Barangay Hall, Calungbuyan, Lidlidda", active: true, population: 1106 },
-  { id: "brgy-carasi", name: "Carasi", district: "Northern", captain: "Hon. Fernando T. Coloma", contact: "(077) 633-0105", address: "Barangay Hall, Carasi, Lidlidda", active: true, population: 864 },
-  { id: "brgy-bugui", name: "Bugui", district: "Northern", captain: "Hon. Norma S. Domingo", contact: "(077) 633-0106", address: "Barangay Hall, Bugui, Lidlidda", active: true, population: 743 },
-  { id: "brgy-labut", name: "Labut", district: "Southern", captain: "Hon. Alfredo C. Yadao", contact: "(077) 633-0107", address: "Barangay Hall, Labut, Lidlidda", active: true, population: 692 },
-  { id: "brgy-luquip", name: "Luquip", district: "Southern", captain: "Hon. Rosalinda M. Tagorda", contact: "(077) 633-0108", address: "Barangay Hall, Luquip, Lidlidda", active: true, population: 1015 },
-  { id: "brgy-mameltac", name: "Mameltac", district: "Southern", captain: "Hon. Jose B. Ranchez", contact: "(077) 633-0109", address: "Barangay Hall, Mameltac, Lidlidda", active: true, population: 588 },
-  { id: "brgy-namatting", name: "Namatting", district: "Eastern", captain: "Hon. Corazon L. Balbin", contact: "(077) 633-0110", address: "Barangay Hall, Namatting, Lidlidda", active: true, population: 921 },
-  { id: "brgy-suysuyan", name: "Suysuyan", district: "Eastern", captain: "Hon. Manuel D. Baterina", contact: "(077) 633-0111", address: "Barangay Hall, Suysuyan, Lidlidda", active: true, population: 1337 },
-  { id: "brgy-angad", name: "Angad", district: "Western", captain: "Hon. Teresita V. Rifareal", contact: "(077) 633-0112", address: "Barangay Hall, Angad, Lidlidda", active: true, population: 705 },
+  { id: "brgy-banucal", name: "Banucal", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 705 },
+  { id: "brgy-bequi-walin", name: "Bequi-Walin", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 591 },
+  { id: "brgy-bugui", name: "Bugui", district: "Northern", captain: "Hon. Norma S. Domingo", contact: "(077) 633-0106", address: "Barangay Hall, Bugui, Lidlidda", active: true, population: 235 },
+  { id: "brgy-calungbuyan", name: "Calungbuyan", district: "Northern", captain: "Hon. Delia R. Ramos", contact: "(077) 633-0104", address: "Barangay Hall, Calungbuyan, Lidlidda", active: true, population: 253 },
+  { id: "brgy-carcarabasa", name: "Carcarabasa", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 413 },
+  { id: "brgy-labut", name: "Labut", district: "Southern", captain: "Hon. Alfredo C. Yadao", contact: "(077) 633-0107", address: "Barangay Hall, Labut, Lidlidda", active: true, population: 303 },
+  { id: "brgy-poblacion-norte", name: "Poblacion Norte", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 1004 },
+  { id: "brgy-poblacion-sur", name: "Poblacion Sur", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 385 },
+  { id: "brgy-san-vicente", name: "San Vicente", district: "Poblacion", captain: "Hon. Marites G. Agcaoili", contact: "(077) 633-0102", address: "Barangay Hall, San Vicente, Lidlidda", active: true, population: 458 },
+  { id: "brgy-suysuyan", name: "Suysuyan", district: "Eastern", captain: "Hon. Manuel D. Baterina", contact: "(077) 633-0111", address: "Barangay Hall, Suysuyan, Lidlidda", active: true, population: 335 },
+  { id: "brgy-tay-ac", name: "Tay-ac", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 156 },
 ];
 
 export function getBarangay(id: string): Barangay | undefined {
@@ -35,8 +34,13 @@ export function barangayName(id: string): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Personnel                                                           */
+/* Legacy fictional demonstration records                              */
 /* ------------------------------------------------------------------ */
+/* These arrays are retained only for targeted cleanup of the old sample
+ * dataset and for bundled analytics. They are not seeded and are not genuine
+ * records. Their old barangay IDs are intentionally preserved as historical
+ * fixture identifiers; they are not current reference data and are never
+ * used to reassign a live complaint or ordinance. */
 export const personnel: Personnel[] = [
   { id: "per-001", name: "Engr. Danilo P. Ranchez", role: "Municipal Engineer (Detailed)", barangayId: "brgy-poblacion", contact: "0917-555-0101", active: true },
   { id: "per-002", name: "Gloria A. Bumanglag", role: "Barangay Health Worker", barangayId: "brgy-poblacion", contact: "0918-555-0102", active: true },

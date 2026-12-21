@@ -1,4 +1,5 @@
 import type { Ordinance, OrdinancePenalty } from "./types";
+import { barangays as referenceBarangays } from "./data";
 
 /**
  * Reference ordinances.
@@ -259,6 +260,23 @@ export const ordinances: Ordinance[] = [
     updatedAt: "2025-02-17",
   },
 ];
+
+/**
+ * Ordinances that can be inserted into a fresh reference database.
+ *
+ * `ordinances` remains the complete historical reference archive, including
+ * entries for barangays removed by the directory correction. Those entries are
+ * not reassigned to another barangay: a legal record must keep the barangay
+ * that actually enacted it. The fresh seed uses only entries whose barangay is
+ * still in the canonical reference list. The offline directory and live archive
+ * retain the complete reference set; stored rows are never deleted by this
+ * filtering.
+ */
+export const currentOrdinances = ordinances.filter(
+  (ordinance) =>
+    !ordinance.barangayId ||
+    referenceBarangays.some((barangay) => barangay.id === ordinance.barangayId)
+);
 
 /** Repealed records are still listed, but marked so nobody cites them. */
 export function ordinanceAppliesToBarangay(

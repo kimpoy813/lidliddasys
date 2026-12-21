@@ -16,7 +16,7 @@ try {
   const stamp=Date.now(), email=`mobile-${stamp}@example.com`, password='Lidlidda-2026!';
   check('resident registered',(await post('/api/users',{firstName:'Mobile',lastName:'Test',email,password})).data.ok);
   check('resident signed in',(await post('/api/auth/sign-in',{email,password})).data.ok);
-  const filing=await post('/api/complaints',{complainantName:'Mobile Test',contact:'09170000000',address:'Lidlidda',category:'Other',title:'A mobile complaint that should fit on small screens',description:'Testing the mobile layout for complaint records and updates.',incidentDate:'2026-01-01',barangayId:'brgy-poblacion',location:'Main street',channel:'Online'});
+  const filing=await post('/api/complaints',{complainantName:'Mobile Test',contact:'09170000000',address:'Lidlidda',category:'Other',title:'A mobile complaint that should fit on small screens',description:'Testing the mobile layout for complaint records and updates.',incidentDate:'2026-01-01',barangayId:'brgy-bugui',location:'Main street',channel:'Online'});
   check('resident test complaint created',Boolean(filing.data.id));
   const urls=['/','/how-to-file','/track','/sign-in','/resident','/resident/file','/resident/notifications',`/resident/complaints/${filing.data.id}`];
   for(const width of [320,375,390,768,1024,1280]) {

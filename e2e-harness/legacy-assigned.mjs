@@ -11,7 +11,7 @@ async function post(path,data) { const r=await context.request.post(base+path,{d
 try {
  await post('/api/setup',{token:'harness-token',name:'Admin',email:'admin@lidlidda.gov.ph',password:'Lidlidda-2026!'});
  await post('/api/auth/sign-in',{email:'admin@lidlidda.gov.ph',password:'Lidlidda-2026!'});
- const filing=await post('/api/complaints',{complainantName:'Legacy Tester',contact:'0917',address:'Lidlidda',category:'Other',title:'Legacy status test',description:'Testing a historical complaint status and timeline.',incidentDate:'2026-01-01',barangayId:'brgy-poblacion',location:'Main street',channel:'Walk-in'});
+ const filing=await post('/api/complaints',{complainantName:'Legacy Tester',contact:'0917',address:'Lidlidda',category:'Other',title:'Legacy status test',description:'Testing a historical complaint status and timeline.',incidentDate:'2026-01-01',barangayId:'brgy-bugui',location:'Main street',channel:'Walk-in'});
  check('legacy fixture created',!!filing.json.id);
  const id=filing.json.id;
  const attempt=await post(`/api/complaints/${id}`,{action:'status',status:'Assigned'});

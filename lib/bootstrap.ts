@@ -11,9 +11,9 @@ import { seedDatabase } from "./seed";
  * Lazy database bootstrap.
  *
  * On the first successful connection to Neon, verifies that the schema is
- * current and seeds reference records if the tables are empty. Safe to call
- * repeatedly: schema statements are idempotent and seeding only inserts into
- * empty tables.
+ * current and reconciles reference records. Safe to call repeatedly: schema
+ * statements are idempotent and reference reconciliation preserves existing
+ * record rows and administrator office details.
  *
  * Two things here were wrong, and together they turned a routine release into a
  * silent data loss:
@@ -74,10 +74,10 @@ async function runBootstrap(): Promise<boolean> {
       await createSchema();
     }
 
-    const [{ count: complaints }] = (await sql`
-      SELECT COUNT(*)::int AS count FROM complaints
-    `) as [{ count: number }];
-    if (complaints === 0) await seedDatabase();
+    // Seeding is not limited to an empty complaints table. An existing deployment
+    // must receive newly supplied reference barangays and populations too; the
+    // seed itself is non-destructive and leaves record foreign keys untouched.
+    await seedDatabase();
 
     return true;
   } catch (error) {

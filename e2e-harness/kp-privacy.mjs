@@ -52,7 +52,7 @@ ok(await api("/api/auth/sign-in", { method: "POST", cookies: resident, body: { e
 const filed = ok(await api("/api/complaints", { method: "POST", cookies: resident, body: {
   complainantName: "Fictional Privacy Resident", contact: "09170000000", address: "Fictional private address",
   category: "Noise and Nuisance", title: "Fictional privacy complaint", description: "Fictional resident-owned complaint.",
-  incidentDate: "2026-12-01", barangayId: "brgy-poblacion", location: "Fictional location", channel: "Online",
+  incidentDate: "2026-12-01", barangayId: "brgy-bugui", location: "Fictional location", channel: "Online",
   involvesOthers: "Yes", persons: [{ name: "Fictional Privacy Respondent", involvement: "Person complained against" }],
 } }), "resident files a fictional complaint");
 const complaintId = filed.id;

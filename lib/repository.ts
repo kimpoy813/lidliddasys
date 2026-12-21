@@ -120,6 +120,18 @@ export async function getBarangays(): Promise<Barangay[]> {
 }
 
 /**
+ * Barangays available for a new record or account assignment.
+ *
+ * The full directory remains available to administrative pages so historical
+ * records and legacy assignments can still be reviewed. Inactive rows must not
+ * become a new complaint's destination or a new account's home barangay.
+ */
+export async function getActiveBarangays(): Promise<Barangay[]> {
+  const all = await getBarangays();
+  return all.filter((barangay) => barangay.active);
+}
+
+/**
  * The ordinance directory.
  *
  * Ordinances are municipal reference data, like the barangay list, so the

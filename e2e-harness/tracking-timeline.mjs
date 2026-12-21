@@ -13,7 +13,7 @@ async function post(context,path,data){const response=await context.request.post
 try {
  await post(admin,'/api/setup',{token:'harness-token',name:'Admin',email:'admin@lidlidda.gov.ph',password:'Lidlidda-2026!'});
  check('admin signed in',(await post(admin,'/api/auth/sign-in',{email:'admin@lidlidda.gov.ph',password:'Lidlidda-2026!'})).json.ok);
- const filing=await post(admin,'/api/complaints',{complainantName:'Private Person',contact:'09170000000',address:'Private Address',category:'Other',title:'Private Complaint Title',description:'Private incident details for testing.',incidentDate:'2026-01-01',barangayId:'brgy-poblacion',location:'Private location',channel:'Walk-in'});
+ const filing=await post(admin,'/api/complaints',{complainantName:'Private Person',contact:'09170000000',address:'Private Address',category:'Other',title:'Private Complaint Title',description:'Private incident details for testing.',incidentDate:'2026-01-01',barangayId:'brgy-bugui',location:'Private location',channel:'Walk-in'});
  check('complaint filed',filing.json.ok);
  const id=filing.json.id, number=filing.json.trackingNumber;
  const review=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Under Review',remarks:'Private staff remarks'});

@@ -55,8 +55,27 @@ check("sessions table exists", sess.rows.length > 0, sess.rows.map(r=>r.column_n
 
 // --- seed: barangays only, nothing invented
 const seedSrc = readFileSync(new URL("../lib/data.ts", import.meta.url), "utf8");
-const barangayCount = (seedSrc.match(/id: "brgy-/g) ?? []).length;
-check("reference barangays are present in data", barangayCount >= 12, `${barangayCount} barangay ids`);
+const referenceBarangays = [...seedSrc.matchAll(
+  /\{ id: "(brgy-[^"]+)", name: "([^"]+)",[^\n]*population: (\d+) \}/g
+)].map((match) => ({ id: match[1], name: match[2], population: Number(match[3]) }));
+const expectedBarangays = [
+  { id: "brgy-banucal", name: "Banucal", population: 705 },
+  { id: "brgy-bequi-walin", name: "Bequi-Walin", population: 591 },
+  { id: "brgy-bugui", name: "Bugui", population: 235 },
+  { id: "brgy-calungbuyan", name: "Calungbuyan", population: 253 },
+  { id: "brgy-carcarabasa", name: "Carcarabasa", population: 413 },
+  { id: "brgy-labut", name: "Labut", population: 303 },
+  { id: "brgy-poblacion-norte", name: "Poblacion Norte", population: 1004 },
+  { id: "brgy-poblacion-sur", name: "Poblacion Sur", population: 385 },
+  { id: "brgy-san-vicente", name: "San Vicente", population: 458 },
+  { id: "brgy-suysuyan", name: "Suysuyan", population: 335 },
+  { id: "brgy-tay-ac", name: "Tay-ac", population: 156 },
+];
+check(
+  "reference barangays are exactly the supplied eleven",
+  JSON.stringify(referenceBarangays) === JSON.stringify(expectedBarangays),
+  JSON.stringify(referenceBarangays)
+);
 
 await db.exec("DELETE FROM user_sessions; DELETE FROM users; DELETE FROM barangays;");
 for (let i = 0; i < 3; i++) {

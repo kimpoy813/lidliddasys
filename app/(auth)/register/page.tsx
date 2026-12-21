@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { RegisterForm } from "@/components/auth/register-form";
-import { getBarangays } from "@/lib/repository";
+import { getActiveBarangays } from "@/lib/repository";
 
 export const metadata: Metadata = {
   title: "Create an account | BaraAction",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage() {
-  const barangays = await getBarangays();
+  const barangays = await getActiveBarangays();
 
   return <RegisterForm barangays={barangays} />;
 }

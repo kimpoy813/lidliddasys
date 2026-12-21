@@ -122,9 +122,18 @@ export async function PATCH(
   }
   if (nextBarangay) {
     const known = await getBarangays();
-    if (!known.some((b) => b.id === nextBarangay)) {
+    const assigned = known.find((b) => b.id === nextBarangay);
+    if (!assigned) {
       return NextResponse.json(
         { ok: false, error: "That barangay does not exist." },
+        { status: 400 }
+      );
+    }
+    const assignmentChanged = nextBarangay !== (existing.barangayId ?? "");
+    const newBarangayAdmin = nextRole === "barangay_admin" && existing.role !== "barangay_admin";
+    if ((assignmentChanged || newBarangayAdmin) && !assigned.active) {
+      return NextResponse.json(
+        { ok: false, error: "Choose an active barangay for this assignment." },
         { status: 400 }
       );
     }

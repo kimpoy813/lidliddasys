@@ -133,6 +133,16 @@ check(
   `${health.json?.status}${health.json?.missing ? ` missing ${health.json.missing.join(",")}` : ""}`
 );
 
+const directory = await api("/api/barangays");
+const activeBarangays = directory.json?.barangays?.filter((b) => b.active) ?? [];
+check(
+  "the reconciled directory offers exactly the eleven current barangays",
+  activeBarangays.length === 11 &&
+    activeBarangays.some((b) => b.id === "brgy-poblacion-norte" && b.population === 1004) &&
+    activeBarangays.some((b) => b.id === "brgy-tay-ac" && b.population === 156),
+  `${activeBarangays.length} active rows`
+);
+
 // --- 3. A walk-in complaint is recorded and readable -----------------------
 const filing = await api("/api/complaints", {
   method: "POST",
@@ -140,14 +150,14 @@ const filing = await api("/api/complaints", {
   body: {
     complainantName: "Maria Santos",
     contact: "09171112222",
-    address: "Poblacion, Lidlidda",
+    address: "Bugui, Lidlidda",
     anonymous: false,
     category: "Street Lighting",
     title: "Street lamp out for a week",
     description:
       "The lamp on the corner has been out for a week and the road is dark at night.",
     incidentDate: "2026-12-01",
-    barangayId: "brgy-poblacion",
+    barangayId: "brgy-bugui",
     location: "Main Street corner",
     landmark: "Near the chapel",
     priority: "Normal",
@@ -218,12 +228,12 @@ check(
 const staffEmail = "flow.ana@lidlidda.gov.ph";
 const existing = await api("/api/users", { cookies: admin });
 // Remove the first run's account, and any barangay administrator already
-// holding Angad — a barangay has one administrator, and the POST below would
+// holding Tay-ac — a barangay has one administrator, and the POST below would
 // otherwise be refused for the right reason and read as a failure.
 for (const account of existing.json?.users ?? []) {
   const isStaff =
     account.role === "barangay_admin" &&
-    (account.email === staffEmail || account.barangayId === "brgy-angad");
+    (account.email === staffEmail || account.barangayId === "brgy-tay-ac");
   if (!isStaff) continue;
   const removed = await fetch(
     `${BASE}/api/users/${account.id}?confirm=${encodeURIComponent(account.email)}`,
@@ -239,7 +249,7 @@ const created = await api("/api/users", {
     lastName: "Reyes",
     email: staffEmail,
     role: "barangay_admin",
-    barangayId: "brgy-angad",
+    barangayId: "brgy-tay-ac",
   },
 });
 const inviteToken =
@@ -311,12 +321,12 @@ if (inviteToken) {
     body: {
       complainantName: "Pedro Cruz",
       contact: "0918",
-      address: "Angad",
+      address: "Tay-ac",
       category: "Waste Management",
       title: "Uncollected garbage near the plaza",
       description: "Garbage has not been collected for four days near the plaza.",
       incidentDate: "2026-12-02",
-      barangayId: "brgy-poblacion",
+      barangayId: "brgy-bugui",
       location: "Plaza",
       channel: "Walk-in",
     },
@@ -336,13 +346,13 @@ if (inviteToken) {
     body: {
       complainantName: "Nena Agustin",
       contact: "09193334444",
-      address: "Angad",
+      address: "Tay-ac",
       category: "Road and Drainage",
       title: "Broken culvert flooding the farm road",
       description:
         "The culvert under the farm road has collapsed and the road floods after every rain.",
       incidentDate: "2026-12-03",
-      barangayId: "brgy-angad",
+      barangayId: "brgy-tay-ac",
       location: "Purok 2, near the irrigation ditch",
       channel: "Walk-in",
     },
@@ -356,7 +366,7 @@ if (inviteToken) {
     const ownPage = await page(`/admin/complaints/${bare.json.id}`, barangayAdmin);
     check(
       "the stored location names the barangay, then the place",
-      has(ownPage.text, "Barangay Angad, Purok 2, near the irrigation ditch"),
+      has(ownPage.text, "Barangay Tay-ac, Purok 2, near the irrigation ditch"),
       "the clerk typed only the purok"
     );
   }
@@ -367,14 +377,14 @@ if (inviteToken) {
     body: {
       complainantName: "Nena Agustin",
       contact: "09193334444",
-      address: "Angad",
+      address: "Tay-ac",
       category: "Road and Drainage",
       title: "Standing water after the culvert repair",
       description:
         "Water still stands on the farm road two days after the culvert was repaired.",
       incidentDate: "2026-12-03",
-      barangayId: "brgy-angad",
-      location: "Barangay Angad, Purok 4",
+      barangayId: "brgy-tay-ac",
+      location: "Barangay Tay-ac, Purok 4",
       channel: "Walk-in",
     },
   });
@@ -385,8 +395,8 @@ if (inviteToken) {
     );
     check(
       "a location that already names the barangay is not prefixed twice",
-      has(restatedPage.text, "Barangay Angad, Purok 4") &&
-        !has(restatedPage.text, "Barangay Angad, Barangay Angad")
+      has(restatedPage.text, "Barangay Tay-ac, Purok 4") &&
+        !has(restatedPage.text, "Barangay Tay-ac, Barangay Tay-ac")
     );
   }
 }
@@ -431,8 +441,8 @@ if (id) {
       description:
         "The neighbour holds karaoke past midnight on weeknights, and the households beside them cannot sleep.",
       incidentDate: "2026-12-04",
-      barangayId: "brgy-poblacion",
-      location: "Barangay Poblacion, Purok 3",
+      barangayId: "brgy-bugui",
+      location: "Barangay Bugui, Purok 3",
       involvesOthers: "Yes",
       persons: [
         {

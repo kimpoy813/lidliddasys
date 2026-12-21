@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/card";
 import { IconRow } from "@/components/ui/page";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { AddBarangayButton } from "@/components/admin/add-barangay";
+import { EditBarangayButton } from "@/components/admin/edit-barangay";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -135,6 +136,7 @@ export default async function BarangaysPage() {
                       </td>
                       <td className="text-right">
                         <RowActions>
+                          <EditBarangayButton barangay={barangay} />
                           <RowActionLink
                             href={`/admin/complaints?barangay=${encodeURIComponent(barangay.id)}`}
                             label={`View complaint records for ${barangay.name}`}

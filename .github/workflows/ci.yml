@@ -45,7 +45,12 @@ jobs:
           ./node_modules/.bin/tsc lib/ordinance-validation.ts lib/ordinances.ts lib/types.ts --outDir /tmp/ordbuild --module commonjs --target es2022 --moduleResolution node --skipLibCheck
           ./node_modules/.bin/tsc lib/hearing-format.ts --outDir /tmp/hearing-format-build --module commonjs --target es2022 --moduleResolution node --skipLibCheck
           ./node_modules/.bin/tsc lib/kp.ts --outDir /tmp/kpbuild --module commonjs --target es2022 --moduleResolution node --skipLibCheck
-          ./node_modules/.bin/tsc lib/password.ts lib/data.ts lib/types.ts lib/dataset.ts --outDir /tmp/pwbuild --module commonjs --target es2022 --moduleResolution node --skipLibCheck
+          # NOTE: dataset.ts is deliberately absent — it transitively imports
+          # lib/config.ts, whose "@/lib/db" alias tsc cannot resolve under
+          # --moduleResolution node; the JS emits but tsc exits non-zero,
+          # which failed this step on the first CI run. database.mjs needs
+          # only password.js and reset.mjs needs password.js + data.js.
+          ./node_modules/.bin/tsc lib/password.ts lib/data.ts lib/types.ts --outDir /tmp/pwbuild --module commonjs --target es2022 --moduleResolution node --skipLibCheck
 
       - name: Lint
         run: npm run lint
@@ -133,7 +138,10 @@ jobs:
       - name: Install Chromium for the browser harnesses
         run: |
           npx -y playwright@latest install --with-deps chromium
-          echo "CHROMIUM_PATH=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux/chrome | head -1)" >> "$GITHUB_ENV"
+          ls ~/.cache/ms-playwright || true
+          CHROME=$(find ~/.cache/ms-playwright -type f \( -name chrome -o -name headless_shell \) | head -1)
+          echo "Chromium binary: $CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
 
       - name: Browser harnesses against a disposable PGlite server
         shell: bash

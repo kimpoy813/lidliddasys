@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, ShieldAlert } from "lucide-react";
@@ -18,6 +19,7 @@ export function AcceptInviteForm({
   account: { name: string; email: string; roleLabel: string } | null;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -84,6 +86,7 @@ export function AcceptInviteForm({
     const password = String(data.get("password") ?? "");
     if (password !== String(data.get("confirm") ?? "")) {
       setError("The two passwords do not match.");
+      toast.error("The two passwords do not match.");
       return;
     }
 
@@ -97,11 +100,14 @@ export function AcceptInviteForm({
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Could not set the password.");
+        toast.error(json.error ?? "Could not set the password.");
         return;
       }
       setDone(true);
+      toast.success("Password set. You can sign in now.");
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -19,6 +20,7 @@ import { LocalizedText } from "@/components/i18n/language-provider";
  */
 export function SetupForm() {
   const router = useRouter();
+  const toast = useToast();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -32,6 +34,7 @@ export function SetupForm() {
     const confirm = String(data.get("confirm") ?? "");
     if (password !== confirm) {
       setError("The two passwords do not match.");
+      toast.error("The two passwords do not match.");
       return;
     }
 
@@ -50,11 +53,14 @@ export function SetupForm() {
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Setup could not be completed.");
+        toast.error(json.error ?? "Setup could not be completed.");
         return;
       }
       setDone(true);
+      toast.success("Administrator account created. Sign in to continue.");
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
     } finally {
       setLoading(false);
     }

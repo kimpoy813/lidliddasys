@@ -57,6 +57,7 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "A network error occurred.");
+      toast.error(e instanceof Error ? e.message : "A network error occurred.");
       return false;
     } finally {
       setBusy(false);

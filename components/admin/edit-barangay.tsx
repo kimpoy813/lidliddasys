@@ -50,6 +50,7 @@ export function EditBarangayButton({ barangay }: { barangay: Barangay }) {
       const json = (await response.json()) as { ok?: boolean; error?: string };
       if (!response.ok || !json.ok) {
         setError(json.error ?? "Could not save the barangay details.");
+        toast.error(json.error ?? "Could not save the barangay details.");
         return;
       }
       toast.success(`Details saved for ${barangay.name}.`);
@@ -57,6 +58,7 @@ export function EditBarangayButton({ barangay }: { barangay: Barangay }) {
       router.refresh();
     } catch {
       setError("Could not reach the server. Try again.");
+      toast.error("Could not reach the server. Try again.");
     } finally {
       setSaving(false);
     }

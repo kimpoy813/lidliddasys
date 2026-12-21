@@ -42,6 +42,7 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
       // the buttons unlock in `finally` so the resident can retry.
       if (data.persisted === false) {
         setError(t("Your response could not be saved. Nothing was recorded — please try again."));
+        toast.error(t("Your response could not be saved. Nothing was recorded — please try again."));
         return;
       }
       toast.success(
@@ -52,6 +53,7 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "The update could not be saved.");
+      toast.error(e instanceof Error ? e.message : "The update could not be saved.");
     } finally {
       setPending(false);
     }

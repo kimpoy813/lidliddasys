@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useToast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 import { Lock, ShieldCheck } from "lucide-react";
 import { IconRow } from "@/components/ui/page";
@@ -63,6 +64,7 @@ export function VerifyForm({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
+  const toast = useToast();
   const [error, setError] = useState<VerifyError | null>(null);
   const [busy, setBusy] = useState(false);
   const [attempts, setAttempts] = useState(0);
@@ -96,10 +98,12 @@ export function VerifyForm({
       }
       setAttempts((n) => n + 1);
       setError(localizeVerifyError(data.error ?? "That tracking number could not be verified."));
+      toast.error(data.error ?? "That tracking number could not be verified.");
       setValue("");
       inputRef.current?.focus();
     } catch {
       setError({ message: "The system could not be reached. Check your connection and try again." });
+      toast.error("The system could not be reached. Check your connection and try again.");
     } finally {
       setBusy(false);
     }

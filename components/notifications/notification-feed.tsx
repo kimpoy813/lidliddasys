@@ -69,6 +69,7 @@ export function NotificationFeed({
       setUnreadOnly(nextUnread);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Notifications could not be read.");
+      toast.error(caught instanceof Error ? caught.message : "Notifications could not be read.");
     } finally {
       setLoading(false);
     }
@@ -105,6 +106,7 @@ export function NotificationFeed({
       setError(
         caught instanceof Error ? caught.message : "Could not mark notifications as read. Please try again."
       );
+      toast.error(caught instanceof Error ? caught.message : "Could not mark notifications as read. Please try again.");
     }
   }
 
@@ -132,6 +134,7 @@ export function NotificationFeed({
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not delete the notification. Please try again.");
+      toast.error(caught instanceof Error ? caught.message : "Could not delete the notification. Please try again.");
     } finally {
       setPendingId("");
     }

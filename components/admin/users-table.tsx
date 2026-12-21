@@ -126,6 +126,7 @@ export function UsersTable({
     if (!editing) return;
     if (barangayRequired(form.role) && !form.barangayId) {
       setError("Choose the barangay this administrator will manage.");
+      toast.error("Choose the barangay this administrator will manage.");
       return;
     }
     setSaving(true);
@@ -144,6 +145,7 @@ export function UsersTable({
       const json = (await res.json()) as { ok?: boolean; persisted?: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Could not save the account.");
+        toast.error(json.error ?? "Could not save the account.");
         return;
       }
       setUsers((prev) =>
@@ -163,6 +165,7 @@ export function UsersTable({
       toast.success("Account updated.");
     } catch {
       setError("Could not reach the server. Try again.");
+      toast.error("Could not reach the server. Try again.");
     } finally {
       setSaving(false);
     }
@@ -172,6 +175,7 @@ export function UsersTable({
     event.preventDefault();
     if (barangayRequired(form.role) && !form.barangayId) {
       setError("Choose the barangay this administrator will manage.");
+      toast.error("Choose the barangay this administrator will manage.");
       return;
     }
     setSaving(true);
@@ -198,6 +202,7 @@ export function UsersTable({
       };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Could not add the account.");
+        toast.error(json.error ?? "Could not add the account.");
         return;
       }
 
@@ -231,6 +236,7 @@ export function UsersTable({
         // fabrication for this session only, and saying "added" would be a
         // success that never happened. Keep the dialog inputs and say so.
         setError("The account could not be stored. Nothing was saved — please try again.");
+        toast.error("The account could not be stored. Nothing was saved — please try again.");
         setUsers((prev) => prev.filter((u) => u.id !== newUser.id));
         return;
       }
@@ -242,6 +248,7 @@ export function UsersTable({
       }
     } catch {
       setError("Could not reach the server. Try again.");
+      toast.error("Could not reach the server. Try again.");
     } finally {
       setSaving(false);
     }
@@ -256,6 +263,7 @@ export function UsersTable({
     } catch {
       // Clipboard access can be blocked; the field is selectable as a fallback.
       inviteRef.current?.select();
+      toast.error("Could not copy automatically. The invitation link is selected — copy it manually.");
     }
   }
 

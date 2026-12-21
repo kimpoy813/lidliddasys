@@ -2,6 +2,7 @@
 
 import { IconRow } from "@/components/ui/page";
 import { useEffect, useRef, useState } from "react";
+import { useToast } from "@/components/ui/toast";
 import {
   Search,
   AlertCircle,
@@ -83,6 +84,7 @@ export function TrackClientView({
   const [searched, setSearched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<TrackedComplaint | null>(null);
+  const toast = useToast();
   const [error, setError] = useState("");
   const resultRef = useRef<HTMLElement>(null);
 
@@ -95,6 +97,7 @@ export function TrackClientView({
     const value = tracking.trim();
     if (!value) {
       setError("Enter a tracking number to continue.");
+      toast.error("Enter a tracking number to continue.");
       setResult(null);
       setSearched(false);
       return;
@@ -117,6 +120,7 @@ export function TrackClientView({
       };
       if (!res.ok) {
         setError(json.error ?? "Could not check that tracking number. Try again.");
+        toast.error(json.error ?? "Could not check that tracking number. Try again.");
         setResult(null);
         setSearched(false);
         return;
@@ -125,6 +129,7 @@ export function TrackClientView({
       setSearched(true);
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
       setResult(null);
       setSearched(false);
     } finally {

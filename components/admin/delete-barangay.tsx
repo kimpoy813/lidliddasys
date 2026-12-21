@@ -48,6 +48,7 @@ export function DeleteBarangayButton({ barangay }: { barangay: Barangay }) {
       const json = (await response.json()) as { ok?: boolean; error?: string };
       if (!response.ok || !json.ok) {
         setError(json.error ?? "The barangay could not be deleted.");
+        toast.error(json.error ?? "The barangay could not be deleted.");
         return;
       }
       toast.success(`${barangay.name} removed from the participating list.`);
@@ -56,6 +57,7 @@ export function DeleteBarangayButton({ barangay }: { barangay: Barangay }) {
       router.refresh();
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
     } finally {
       setPending(false);
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/components/ui/toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, CheckCircle2, AlertCircle, Check } from "lucide-react";
@@ -19,6 +20,7 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
   const [submitted, setSubmitted] = useState(false);
   const [createdEmail, setCreatedEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const toast = useToast();
   const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -45,14 +47,17 @@ export function RegisterForm({ barangays }: { barangays: Barangay[] }) {
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Could not create your account. Try again.");
+        toast.error(json.error ?? "Could not create your account. Try again.");
         return;
       }
       // The account can now be used immediately: the password chosen here is
       // the one that signs in, so send the resident straight to the form.
       setSubmitted(true);
       setCreatedEmail(payload.email.trim().toLowerCase());
+      toast.success("Account created. You can sign in now.");
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
     } finally {
       setLoading(false);
     }

@@ -36,10 +36,13 @@ const check = (label, ok, detail = "") => {
 
 const source = readFileSync(`${ROOT}components/ui/toast.tsx`, "utf8");
 const css = readFileSync(`${ROOT}app/globals.css`, "utf8");
-const layout = readFileSync(`${ROOT}app/(admin)/layout.tsx`, "utf8");
+const layout = readFileSync(`${ROOT}app/layout.tsx`, "utf8");
+const adminLayout = readFileSync(`${ROOT}app/(admin)/layout.tsx`, "utf8");
+const residentLayout = readFileSync(`${ROOT}app/(resident)/layout.tsx`, "utf8");
 
 // --- 1. Static conventions ------------------------------------------------
-check("the provider is mounted in the admin workspace", /<ToastProvider>/.test(layout));
+check("the provider is mounted in the root layout, inside the language provider", /<ToastProvider>/.test(layout) && layout.indexOf("<LanguageProvider") < layout.indexOf("<ToastProvider>"));
+check("no duplicate provider mounts remain in route-group layouts", !/<ToastProvider>/.test(adminLayout) && !/<ToastProvider>/.test(residentLayout));
 
 check(
   "no looping animation is used for a notification",

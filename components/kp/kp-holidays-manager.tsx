@@ -8,7 +8,7 @@ import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
 import type { KpHolidayRecord } from "@/lib/kp-repository";
 
-export function KpHolidaysManager({ holidays, barangays }: { holidays: KpHolidayRecord[]; barangays: Array<{ id: string; name: string }> }) {
+export function KpHolidaysManager({ holidays, barangays }: { holidays: KpHolidayRecord[]; barangays: Array<{ id: string; name: string; active: boolean }> }) {
   const router = useRouter();
   const [date, setDate] = useState("");
   const [name, setName] = useState("");
@@ -50,7 +50,7 @@ export function KpHolidaysManager({ holidays, barangays }: { holidays: KpHoliday
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <div><Label htmlFor="holiday-date" required><LocalizedText>Date</LocalizedText></Label><Input id="holiday-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
           <div><Label htmlFor="holiday-name" required><LocalizedText>Name</LocalizedText></Label><Input id="holiday-name" value={name} onChange={(event) => setName(event.target.value)} /></div>
-          <div><Label htmlFor="holiday-barangay"><LocalizedText>Applies to</LocalizedText></Label><select id="holiday-barangay" value={barangayId} onChange={(event) => setBarangayId(event.target.value)} className="form-control-size form-control-text mt-0 w-full rounded-md border border-border-strong bg-surface px-3"><option value=""><LocalizedText>All barangays</LocalizedText></option>{barangays.map((barangay) => <option key={barangay.id} value={barangay.id}>{barangay.name}</option>)}</select></div>
+          <div><Label htmlFor="holiday-barangay"><LocalizedText>Applies to</LocalizedText></Label><select id="holiday-barangay" value={barangayId} onChange={(event) => setBarangayId(event.target.value)} className="form-control-size form-control-text mt-0 w-full rounded-md border border-border-strong bg-surface px-3"><option value=""><LocalizedText>All barangays</LocalizedText></option>{barangays.map((barangay) => <option key={barangay.id} value={barangay.id} disabled={!barangay.active && barangay.id !== barangayId}>{barangay.name}{!barangay.active ? " (inactive)" : ""}</option>)}</select></div>
         </div>
         <Button className="mt-3" size="sm" disabled={busy || !date || !name} onClick={save}><LocalizedText>Save holiday</LocalizedText></Button>
       </section>

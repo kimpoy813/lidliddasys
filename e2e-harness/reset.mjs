@@ -8,9 +8,10 @@
  *
  *   node e2e-harness/reset.mjs
  *
- * Requires @electric-sql/pglite and a compiled copy of the password module:
- *   npx tsc lib/password.ts --outDir /tmp/pwbuild --module commonjs \
- *     --target es2022 --moduleResolution node
+ * Requires @electric-sql/pglite and compiled copies of the password and
+ * reference-data modules:
+ *   npx tsc lib/password.ts lib/data.ts lib/types.ts --outDir /tmp/pwbuild \
+ *     --module commonjs --target es2022 --moduleResolution node
  */
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
@@ -34,6 +35,7 @@ const build = async () => {
 
 const { hashPassword, verifyPassword, passwordProblem } =
   require("/tmp/pwbuild/password.js");
+const { barangays: referenceBarangays } = require("/tmp/pwbuild/data.js");
 
 const db = new PGlite();
 let pass = 0;
@@ -89,10 +91,13 @@ const hash = await hashPassword(password);
 for (const s of drops) await db.exec(s);
 await build();
 
-await db.exec(`
-  INSERT INTO barangays (id, name, district, captain, contact, address, active, population)
-  VALUES ('brg-01','Poblacion','Centro','A. Cruz','0917','Poblacion', TRUE, 1200);
-`);
+for (const b of referenceBarangays) {
+  await db.query(
+    `INSERT INTO barangays (id,name,district,captain,contact,address,active,population)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [b.id, b.name, b.district, b.captain, b.contact, b.address, b.active, b.population]
+  );
+}
 const userId = `usr-${Date.now().toString(36)}`;
 await db.query(
   `INSERT INTO users (id, name, email, role, password_hash, active)
@@ -105,7 +110,7 @@ check("complaints emptied", (await count("complaints")) === 0);
 check("sessions emptied", (await count("user_sessions")) === 0);
 check("audit trail emptied", (await count("audit_trail")) === 0);
 check("old users removed", (await count("users")) === 1);
-check("barangays re-seeded", (await count("barangays")) === 1);
+check("barangays re-seeded from the shipped reference", (await count("barangays")) === referenceBarangays.length, `${referenceBarangays.length} expected`);
 
 const admin = (
   await db.query(

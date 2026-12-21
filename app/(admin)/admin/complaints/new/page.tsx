@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ComplaintForm } from "@/components/complaint/complaint-form";
 import { getCategoryNames } from "@/lib/config";
-import { getBarangays } from "@/lib/repository";
+import { getActiveBarangays } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default async function RecordWalkInPage({
   searchParams: Promise<{ barangay?: string }>;
 }) {
   const [barangays, session, params, categories] = await Promise.all([
-    getBarangays(),
+    getActiveBarangays(),
     getSession(),
     searchParams,
     getCategoryNames(),

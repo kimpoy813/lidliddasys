@@ -22,7 +22,7 @@ export default async function KpSettingsPage() {
     <div className="space-y-5">
       <Link href="/admin/kp" className="touch-target-compact inline-flex items-center gap-1.5 text-[13px] text-text-secondary"><ArrowLeft size={15} aria-hidden="true" /><LocalizedText>Back to KP cases</LocalizedText></Link>
       <PageHeader icon={<BrandGraphicIcon name="case-records" size={28} />} title="KP holidays" description={<LocalizedText>Super-admin configuration for working-day guidance.</LocalizedText>} />
-      <KpHolidaysManager holidays={holidays} barangays={barangays.map((barangay) => ({ id: barangay.id, name: barangay.name }))} />
+      <KpHolidaysManager holidays={holidays} barangays={barangays.map((barangay) => ({ id: barangay.id, name: barangay.name, active: barangay.active }))} />
     </div>
   );
 }

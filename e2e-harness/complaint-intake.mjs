@@ -184,8 +184,8 @@ check(
 
 check(
   "the form no longer guesses a default barangay",
-  !/barangayId: "brgy-poblacion"/.test(form),
-  "every walk-in used to be filed against Poblacion"
+  !/barangayId: "brgy-bugui"/.test(form),
+  "every walk-in used to be filed against Bugui"
 );
 
 check(

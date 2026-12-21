@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
 
 export default async function BarangayOverviewPage() {
   // Whose records these are is answered once, from the session. This page used
-  // to filter against a hard-coded `brgy-poblacion`: a barangay administrator
+  // to filter against one hard-coded barangay: a barangay administrator
   // at Labut opened their own overview and read Poblacion's totals, so the
   // register below it (correctly scoped) and this page disagreed.
   const session = await getSession();

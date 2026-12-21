@@ -113,10 +113,13 @@ export async function POST(request: Request) {
 
     if (barangayId) {
       const known = (await sql`
-        SELECT id FROM barangays WHERE id = ${barangayId} LIMIT 1
-      `) as Array<{ id: string }>;
+        SELECT id, active FROM barangays WHERE id = ${barangayId} LIMIT 1
+      `) as Array<{ id: string; active: boolean }>;
       if (known.length === 0) {
         return NextResponse.json({ error: "That barangay does not exist." }, { status: 400 });
+      }
+      if (!known[0].active && barangayId !== session.barangayId) {
+        return NextResponse.json({ error: "Choose an active barangay." }, { status: 400 });
       }
     }
 

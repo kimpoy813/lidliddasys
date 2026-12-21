@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
-import { getBarangays, getUsers } from "@/lib/repository";
+import { getActiveBarangays, getUsers } from "@/lib/repository";
 import { requireSuperAdmin } from "@/lib/api-guard";
 import { hashPassword, passwordProblem } from "@/lib/password";
 import { issueInvite } from "@/lib/accounts";
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
     );
   }
   if (barangayId) {
-    const known = await getBarangays();
+    const known = await getActiveBarangays();
     if (!known.some((b) => b.id === barangayId)) {
       return NextResponse.json(
         { ok: false, error: "That barangay does not exist." },

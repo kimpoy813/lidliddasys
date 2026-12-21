@@ -503,8 +503,8 @@ export function UsersTable({
               >
                 <option value="" data-localize-option="true">{barangayRequired(form.role) ? "Select a barangay" : "No barangay"}</option>
                 {barangays.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
+                  <option key={b.id} value={b.id} disabled={!b.active && b.id !== form.barangayId}>
+                    {b.name}{!b.active ? " (inactive)" : ""}
                   </option>
                 ))}
               </Select>
@@ -603,8 +603,8 @@ export function UsersTable({
               >
                 <option value="" data-localize-option="true">{barangayRequired(form.role) ? "Select a barangay" : "No barangay"}</option>
                 {barangays.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
+                  <option key={b.id} value={b.id} disabled={!b.active && b.id !== form.barangayId}>
+                    {b.name}{!b.active ? " (inactive)" : ""}
                   </option>
                 ))}
               </Select>

@@ -100,7 +100,7 @@ export function ComplaintForm(props: {
   /**
    * The barangay a walk-in is recorded for. A barangay administrator may only
    * file for their own barangay, so the page passes it and the field is locked;
-   * `barangayId` used to default to a hardcoded "brgy-poblacion", which filed
+   * `barangayId` used to default to one hard-coded barangay, which filed
    * every walk-in — whoever took it — against Poblacion.
    */
   walkInBarangayId?: string;

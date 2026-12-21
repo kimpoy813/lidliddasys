@@ -235,8 +235,8 @@ async function apiPosture() {
       category: "Street Lighting",
       title: "Refusal check",
       description: "This must not be accepted.",
-      barangayId: "brgy-poblacion",
-      location: "Poblacion",
+      barangayId: "brgy-bugui",
+      location: "Bugui",
     });
     check(
       "api: filing refuses without storage",
@@ -391,7 +391,7 @@ async function apiPosture() {
     category: "Sanitation",
     title: "Recorded at the barangay hall",
     description: "Forged walk-in",
-    barangayId: "brgy-poblacion",
+    barangayId: "brgy-bugui",
     location: "Hall",
     channel: "Walk-in",
   });

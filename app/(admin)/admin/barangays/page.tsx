@@ -53,7 +53,7 @@ export default async function BarangaysPage() {
             </LocalizedText></p>
           </div>
           <p className="tnum text-[12.5px] text-text-muted" aria-live="polite">
-            {barangays.length} <LocalizedText>{barangays.length === 1 ? "barangay" : "barangays"}</LocalizedText>
+            {barangays.filter((barangay) => barangay.active).length} <LocalizedText>active barangays</LocalizedText>
           </p>
         </div>
 
@@ -83,6 +83,7 @@ export default async function BarangaysPage() {
               <tbody>
                 {barangays.map((barangay) => {
                   const count = complaintCounts.get(barangay.id) ?? 0;
+                  const phone = barangay.contact.replace(/[^\d+]/g, "");
                   return (
                     <tr key={barangay.id}>
                       <td>
@@ -103,13 +104,20 @@ export default async function BarangaysPage() {
                         >
                           <span>{barangay.address}</span>
                         </IconRow>
-                        <a
-                          href={`tel:${barangay.contact.replace(/[^\d+]/g, "")}`}
-                          className="mt-0.5 touch-target-compact inline-flex min-h-9 items-center gap-1.5 text-[12.5px] text-brand-blue underline underline-offset-2"
-                        >
-                          <Phone size={12} aria-hidden="true" />
-                          <span className="tnum">{barangay.contact}</span>
-                        </a>
+                        {phone ? (
+                          <a
+                            href={`tel:${phone}`}
+                            className="mt-0.5 touch-target-compact inline-flex min-h-9 items-center gap-1.5 text-[12.5px] text-brand-blue underline underline-offset-2"
+                          >
+                            <Phone size={12} aria-hidden="true" />
+                            <span className="tnum">{barangay.contact}</span>
+                          </a>
+                        ) : (
+                          <span className="mt-0.5 inline-flex min-h-9 items-center gap-1.5 text-[12.5px] text-text-muted">
+                            <Phone size={12} aria-hidden="true" />
+                            <span>{barangay.contact}</span>
+                          </span>
+                        )}
                       </td>
                       <td className="tnum text-right font-medium">{count}</td>
                       <td>
@@ -133,11 +141,13 @@ export default async function BarangaysPage() {
                             icon={FolderOpen}
                             tone="primary"
                           />
-                          <RowActionLink
-                            href={`/admin/complaints/new?barangay=${encodeURIComponent(barangay.id)}`}
-                            label={`Record a walk-in complaint for ${barangay.name}`}
-                            icon={FilePlus2}
-                          />
+                          {barangay.active ? (
+                            <RowActionLink
+                              href={`/admin/complaints/new?barangay=${encodeURIComponent(barangay.id)}`}
+                              label={`Record a walk-in complaint for ${barangay.name}`}
+                              icon={FilePlus2}
+                            />
+                          ) : null}
                         </RowActions>
                       </td>
                     </tr>
@@ -151,7 +161,8 @@ export default async function BarangaysPage() {
         <div className="border-t border-border px-4 py-3">
           <p className="text-[12.5px] text-text-muted">
             <LocalizedText>Complaint totals are derived from saved records.
-          </LocalizedText></p>
+            Inactive rows are retained for historical records and are not available for new filings.</LocalizedText>
+          </p>
         </div>
       </section>
     </div>

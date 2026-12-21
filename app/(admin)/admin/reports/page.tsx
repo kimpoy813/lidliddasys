@@ -68,7 +68,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ReportsPage() {
   // A barangay administrator prints their own barangay's report. The picker
-  // used to list all twelve barangays and let them choose one, and the print
+  // used to list the full barangay directory and let them choose one, and the print
   // page then quietly ignored the choice and printed their own — the "choice"
   // was decorative and the cards below were municipal-only.
   const [session, allBarangays] = await Promise.all([

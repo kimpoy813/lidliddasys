@@ -11,7 +11,7 @@ async function call(path, body) {
 function assert(label, value) { console.log(`${value ? "PASS" : "FAIL"} ${label}`); if (!value) process.exitCode = 1; }
 await call("/api/setup", { token: "harness-token", name: "Admin", email: "admin@lidlidda.gov.ph", password: "Lidlidda-2026!" });
 await call("/api/auth/sign-in", { email: "admin@lidlidda.gov.ph", password: "Lidlidda-2026!" });
-const filing = await call("/api/complaints", { complainantName: "Test Person", contact: "0917", address: "Lidlidda", category: "Other", title: "Atomicity test record", description: "Testing rollback of this complaint record.", incidentDate: "2026-01-01", barangayId: "brgy-poblacion", location: "Main street", channel: "Walk-in" });
+const filing = await call("/api/complaints", { complainantName: "Test Person", contact: "0917", address: "Lidlidda", category: "Other", title: "Atomicity test record", description: "Testing rollback of this complaint record.", incidentDate: "2026-01-01", barangayId: "brgy-bugui", location: "Main street", channel: "Walk-in" });
 if (mode === "create") {
   const list = await call("/api/complaints");
   assert("failed audit rolls back complaint creation", filing.status === 500 && list.json?.complaints?.length === 0);

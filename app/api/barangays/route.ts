@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/api-guard";
-import { getBarangays } from "@/lib/repository";
+import { getActiveBarangays } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
 
 /** GET /api/barangays — participating barangays. */
 export async function GET() {
-  const barangays = await getBarangays();
+  const barangays = await getActiveBarangays();
   return NextResponse.json({ ok: true, count: barangays.length, barangays });
 }
 

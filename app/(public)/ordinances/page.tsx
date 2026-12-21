@@ -40,7 +40,15 @@ export default async function OrdinancesPage() {
   const live = published.filter((o) => o.status !== "Repealed");
   const municipal = live.filter((o) => o.enactingBody === "Sangguniang Bayan");
   const barangayLaws = live.filter((o) => o.enactingBody === "Sangguniang Barangay");
-  const covering = new Set(barangayLaws.map((o) => o.barangayId));
+  const activeBarangays = barangays.filter((barangay) => barangay.active);
+  const activeBarangayIds = new Set(activeBarangays.map((barangay) => barangay.id));
+  // Historical laws remain in the archive, but they do not make an inactive
+  // legacy barangay count toward the current directory's coverage total.
+  const covering = new Set(
+    barangayLaws
+      .map((o) => o.barangayId)
+      .filter((id): id is string => Boolean(id && activeBarangayIds.has(id)))
+  );
   const highestMunicipal = Math.max(
     ...municipal.flatMap((o) => o.penalties.map((p) => p.fineCentavos ?? 0)),
     0
@@ -102,7 +110,7 @@ export default async function OrdinancesPage() {
             <p className="figure mt-1.5 text-[20px] text-text-primary">
               {covering.size}
               <span className="ml-1 text-[13px] font-medium text-text-muted">
-                <LocalizedText>of </LocalizedText>{barangays.filter((b) => b.active).length}
+                <LocalizedText>of </LocalizedText>{activeBarangays.length}
               </span>
             </p>
             <p className="mt-1 text-[12px] leading-snug text-text-muted">

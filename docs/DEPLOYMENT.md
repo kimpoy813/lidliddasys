@@ -14,8 +14,8 @@ DATABASE_URL=postgresql://user:password@ep-xxx-pooler.region.aws.neon.tech/neond
 
 The schema is created by the application, not by a migration tool. Either:
 
-- **open `/setup`** after the first deploy — it creates the schema, seeds the
-  twelve barangays, the ordinance reference list, and the complaint categories,
+- **open `/setup`** after the first deploy — it creates the schema, reconciles the
+  eleven current barangays, the ordinance reference list, and the complaint categories,
   then creates the first administrator; or
 - **run the DDL by hand** before the first deploy:
 
@@ -29,6 +29,14 @@ The schema is created by the application, not by a migration tool. Either:
 
 Upgrades are additive and run on first database use. `GET /api/health` reports
 whether the connection works and whether any expected column is missing.
+
+The current reference directory contains exactly eleven barangays. Setup and
+first database use also reconcile an existing directory: missing current rows
+are inserted, their supplied populations are applied, and the seven IDs from
+the former reference set are deactivated rather than deleted. Existing office
+details and active flags on current rows are preserved. No complaint, account,
+personnel, or ordinance foreign key is rewritten; historical records linked to
+an omitted barangay remain stored for review.
 
 ## 2. Environment
 

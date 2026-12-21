@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { allocateTrackingNumber } from "@/lib/tracking";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import { getCategoryNames, isAllowed } from "@/lib/config";
-import { getBarangays, getComplaints } from "@/lib/repository";
+import { getActiveBarangays, getBarangays, getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
 import { getSession } from "@/lib/session-server";
 
@@ -130,7 +130,7 @@ export async function POST(request: Request) {
   // A barangay id that does not exist makes the insert fail on the foreign key
   // after the clerk has filled four steps. It also produces a record that no
   // barangay register can display, which reads as a lost complaint.
-  const knownBarangay = (await getBarangays()).some((b) => b.id === body.barangayId);
+  const knownBarangay = (await getActiveBarangays()).some((b) => b.id === body.barangayId);
   if (!knownBarangay) {
     return NextResponse.json(
       {

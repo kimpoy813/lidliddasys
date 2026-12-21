@@ -44,8 +44,19 @@ if (!setupToken || !adminPassword || !residentPassword || !barangayPassword) {
 
 const requireFromRepo = createRequire(path.join(root, "e2e-harness", "package.json"));
 const { chromium } = requireFromRepo("playwright-core");
-const bundledChromium = requireFromRepo("@sparticuz/chromium").default;
 const template = JSON.parse(await readFile(path.join(here, "route-evidence-template.json"), "utf8"));
+const requestedRoutes = process.env.ROUTE_EVIDENCE_ROUTES
+  ?.split(",")
+  .map((route) => route.trim())
+  .filter(Boolean);
+const evidenceRoutes = requestedRoutes
+  ? template.filter((entry) => requestedRoutes.includes(entry.route))
+  : template;
+if (requestedRoutes && evidenceRoutes.length !== new Set(requestedRoutes).size) {
+  const matched = new Set(evidenceRoutes.map((entry) => entry.route));
+  const missing = requestedRoutes.filter((route) => !matched.has(route));
+  throw new Error(`Unknown route(s) requested for evidence: ${missing.join(", ")}`);
+}
 const screenshotDir = path.join(evidenceDir, stage);
 await mkdir(screenshotDir, { recursive: true });
 
@@ -57,9 +68,17 @@ const FIXTURES = {
   walkIn: { title: "Uncollected waste near the plaza", description: "Waste has remained beside the public plaza after the scheduled collection day.", location: "Beside the plaza", category: "Waste Management" },
 };
 
+const browserRuntime = process.env.CHROMIUM_PATH
+  ? { executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox", "--no-zygote"] }
+  : (() => {
+      const bundledChromium = requireFromRepo("@sparticuz/chromium").default;
+      return { executablePath: bundledChromium.executablePath, args: bundledChromium.args };
+    })();
 const browser = await chromium.launch({
-  executablePath: await bundledChromium.executablePath(),
-  args: bundledChromium.args,
+  executablePath: typeof browserRuntime.executablePath === "function"
+    ? await browserRuntime.executablePath()
+    : browserRuntime.executablePath,
+  args: browserRuntime.args,
   headless: true,
 });
 const contexts = {};
@@ -68,7 +87,7 @@ const consoleErrors = [];
 const routeResults = [];
 const localizedResults = [];
 const coarseResults = [];
-const requiredWidths = [320, 390, 768, 1024, 1440];
+const requiredWidths = [320, 360, 390, 768, 1024, 1280, 1440];
 const supportedLocales = ["en", "tl", "ilo"];
 let fixtureResult;
 
@@ -506,13 +525,12 @@ async function findComplaintId(adminContext, trackingNumber) {
   return complaint.id;
 }
 
-async function verifyThroughPage(context, route, trackingNumber, destination) {
+async function verifyThroughPage(context, route, destination) {
   const next = encodeURIComponent(destination);
   const { page } = await visit(context, `${route}?next=${next}`);
-  await page.locator("#tracking-number").fill(trackingNumber);
-  await page.getByRole("button", { name: /Verify and open/ }).click();
   await page.waitForURL((url) => url.pathname === new URL(destination, baseUrl).pathname, { timeout: 30_000 });
-  assert(new URL(page.url()).pathname === new URL(destination, baseUrl).pathname, `verification did not open ${destination}`);
+  assert(new URL(page.url()).pathname === new URL(destination, baseUrl).pathname, `legacy route did not open ${destination}`);
+  await page.getByRole("heading", { name: FIXTURES.complaint.title }).waitFor({ timeout: 20_000 });
   await page.close();
 }
 
@@ -581,18 +599,20 @@ function matchesExpected(route, body, heading, role, finalUrl) {
   let expected = headings[route] ? [headings[route]] : [];
   if (route === "/admin") expected = [role === "barangay_admin" ? "Barangay Overview" : "Municipal Overview"];
   if (route === "/print/report") expected = [role === "barangay_admin" ? "Barangay Complaint Report" : "Municipal Complaint Summary"];
-  if (route === "/resident/verify") {
-    // The pre-redesign page labels this gate "Open a complaint"; the refreshed
-    // route uses the more explicit heading "Verify and open a complaint".
-    expected = ["Open a complaint", "Verify and open a complaint"];
-  }
-  if (route === "/admin/complaints/verify") {
-    // This heading changed during the in-scope redesign; both are real page
-    // headings, unlike the persistent workspace navigation label.
-    expected = ["Verify a tracking number", "Complaint access verification"];
+  if (route === "/resident/verify" || route === "/admin/complaints/verify") {
+    // These compatibility routes now redirect authorized users directly to
+    // the requested record; they no longer render a tracking-number gate.
+    expected = [FIXTURES.complaint.title];
   }
   if (route === "/resident/complaints/[id]" || route === "/admin/complaints/[id]") expected = [FIXTURES.complaint.title];
-  const correctLanding = route !== "/admin" || new URL(finalUrl).pathname === (role === "barangay_admin" ? "/admin/barangay" : "/admin/municipal");
+  const finalPath = new URL(finalUrl).pathname;
+  const correctLanding = route === "/admin"
+    ? finalPath === (role === "barangay_admin" ? "/admin/barangay" : "/admin/municipal")
+    : route === "/resident/verify"
+      ? finalPath === `/resident/complaints/${fixtureResult?.residentComplaintId ?? ""}`
+      : route === "/admin/complaints/verify"
+        ? finalPath === `/admin/complaints/${fixtureResult?.residentComplaintId ?? ""}`
+        : true;
   const headingMatches = expected.some((text) => heading.toLocaleLowerCase().includes(text.toLocaleLowerCase()));
   return correctLanding && headingMatches && body.toLocaleLowerCase().includes(heading.toLocaleLowerCase());
 }
@@ -706,6 +726,22 @@ async function runWorkflows() {
   const adminContext = await newContext("municipal_admin");
   await signIn(adminContext, FIXTURES.admin, "/admin/municipal");
 
+  // A clean first-run database has no participating barangays. Add the fixture
+  // through the authorized API so registration and later case routes exercise
+  // the real stored record instead of relying on retired sample data.
+  const barangayCreated = await api(adminContext, "/api/barangays", "POST", {
+    name: "Poblacion",
+    district: "Poblacion",
+    captain: "Evidence Barangay Captain",
+    contact: "0776330100",
+    address: "Barangay Hall, Poblacion, Lidlidda",
+  });
+  assert(
+    barangayCreated.status === 200 && barangayCreated.json?.ok &&
+      barangayCreated.json?.id === FIXTURES.barangay.barangayId,
+    `could not create the isolated Poblacion fixture: ${barangayCreated.json?.error ?? barangayCreated.status}`
+  );
+
   // Resident self-registration and sign-in use the shipped forms.
   const residentContext = await registerResident();
   const barangayContext = await createBarangayAdmin(adminContext);
@@ -719,9 +755,9 @@ async function runWorkflows() {
   // Each role uses its own server session and verifies the same in-scope record.
   const residentDetail = `/resident/complaints/${residentComplaintId}`;
   const adminDetail = `/admin/complaints/${residentComplaintId}`;
-  await verifyThroughPage(residentContext, "/resident/verify", residentSubmission.trackingNumber, residentDetail);
-  await verifyThroughPage(adminContext, "/admin/complaints/verify", residentSubmission.trackingNumber, adminDetail);
-  await verifyThroughPage(barangayContext, "/admin/complaints/verify", residentSubmission.trackingNumber, adminDetail);
+  await verifyThroughPage(residentContext, "/resident/verify", residentDetail);
+  await verifyThroughPage(adminContext, "/admin/complaints/verify", adminDetail);
+  await verifyThroughPage(barangayContext, "/admin/complaints/verify", adminDetail);
 
   // Schedule one future hearing through the real staff UI after the case grant exists.
   const hearingAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -843,7 +879,7 @@ try {
   // Every inventory entry is captured for each role the implementation permits.
   // The original contexts represent fine pointers; cloned contexts exercise
   // coarse-pointer styles independently without mutating the signed-in sessions.
-  for (const entry of template) {
+  for (const entry of evidenceRoutes) {
     for (const role of roleMatrix[entry.route] ?? []) {
       const context = contextForRole[role];
       await captureCase(entry, role, context, routeFixtures);
@@ -887,10 +923,13 @@ try {
   await writeFile(path.join(evidenceDir, `audit-summary-${stage}.json`), JSON.stringify(auditSummary, null, 2) + "\n");
   console.log(`\n${stage}: ${routeResults.length} role-route cases (${failed.length} failed); ${coarseResults.length} coarse-pointer cases (${failedCoarse.length} failed); ${localizedResults.length} localized cases (${failedLocalized.length} failed); ${pageErrors.length} page errors; ${consoleErrors.length} browser console errors.`);
   if (failed.length || failedCoarse.length || failedLocalized.length) {
-    for (const item of failed) console.error(`FAILED fine ${item.case.role} ${item.route}: ${item.case.heading || "no h1"} [${item.case.status}]`);
-    for (const item of failedCoarse) console.error(`FAILED coarse ${item.role} ${item.route}: ${JSON.stringify(item.responsive?.filter((width) => !width.pass))}`);
-    for (const item of failedLocalized) console.error(`FAILED locale ${item.locale} ${item.role} ${item.route}: lang=${item.html_lang}, h1=${item.h1_count}, status=${item.status}`);
-    process.exitCode = 1;
+    const outcome = stage === "after" ? "FAILED" : "BASELINE ISSUE";
+    for (const item of failed) console.error(`${outcome} fine ${item.case.role} ${item.route}: ${item.case.heading || "no h1"} [${item.case.status}]`);
+    for (const item of failedCoarse) console.error(`${outcome} coarse ${item.role} ${item.route}: ${JSON.stringify(item.responsive?.filter((width) => !width.pass))}`);
+    for (const item of failedLocalized) console.error(`${outcome} locale ${item.locale} ${item.role} ${item.route}: lang=${item.html_lang}, h1=${item.h1_count}, status=${item.status}`);
+    // The baseline is evidence, not a quality gate: pre-existing issues must be
+    // recorded and compared, but only the post-change build should fail CI.
+    if (stage === "after") process.exitCode = 1;
   }
 } finally {
   await browser.close();

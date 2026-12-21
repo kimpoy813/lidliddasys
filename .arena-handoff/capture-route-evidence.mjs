@@ -44,8 +44,19 @@ if (!setupToken || !adminPassword || !residentPassword || !barangayPassword) {
 
 const requireFromRepo = createRequire(path.join(root, "e2e-harness", "package.json"));
 const { chromium } = requireFromRepo("playwright-core");
-const bundledChromium = requireFromRepo("@sparticuz/chromium").default;
 const template = JSON.parse(await readFile(path.join(here, "route-evidence-template.json"), "utf8"));
+const requestedRoutes = process.env.ROUTE_EVIDENCE_ROUTES
+  ?.split(",")
+  .map((route) => route.trim())
+  .filter(Boolean);
+const evidenceRoutes = requestedRoutes
+  ? template.filter((entry) => requestedRoutes.includes(entry.route))
+  : template;
+if (requestedRoutes && evidenceRoutes.length !== new Set(requestedRoutes).size) {
+  const matched = new Set(evidenceRoutes.map((entry) => entry.route));
+  const missing = requestedRoutes.filter((route) => !matched.has(route));
+  throw new Error(`Unknown route(s) requested for evidence: ${missing.join(", ")}`);
+}
 const screenshotDir = path.join(evidenceDir, stage);
 await mkdir(screenshotDir, { recursive: true });
 
@@ -57,9 +68,17 @@ const FIXTURES = {
   walkIn: { title: "Uncollected waste near the plaza", description: "Waste has remained beside the public plaza after the scheduled collection day.", location: "Beside the plaza", category: "Waste Management" },
 };
 
+const browserRuntime = process.env.CHROMIUM_PATH
+  ? { executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox", "--no-zygote"] }
+  : (() => {
+      const bundledChromium = requireFromRepo("@sparticuz/chromium").default;
+      return { executablePath: bundledChromium.executablePath, args: bundledChromium.args };
+    })();
 const browser = await chromium.launch({
-  executablePath: await bundledChromium.executablePath(),
-  args: bundledChromium.args,
+  executablePath: typeof browserRuntime.executablePath === "function"
+    ? await browserRuntime.executablePath()
+    : browserRuntime.executablePath,
+  args: browserRuntime.args,
   headless: true,
 });
 const contexts = {};
@@ -68,7 +87,7 @@ const consoleErrors = [];
 const routeResults = [];
 const localizedResults = [];
 const coarseResults = [];
-const requiredWidths = [320, 390, 768, 1024, 1440];
+const requiredWidths = [320, 360, 390, 768, 1024, 1280, 1440];
 const supportedLocales = ["en", "tl", "ilo"];
 let fixtureResult;
 
@@ -843,7 +862,7 @@ try {
   // Every inventory entry is captured for each role the implementation permits.
   // The original contexts represent fine pointers; cloned contexts exercise
   // coarse-pointer styles independently without mutating the signed-in sessions.
-  for (const entry of template) {
+  for (const entry of evidenceRoutes) {
     for (const role of roleMatrix[entry.route] ?? []) {
       const context = contextForRole[role];
       await captureCase(entry, role, context, routeFixtures);

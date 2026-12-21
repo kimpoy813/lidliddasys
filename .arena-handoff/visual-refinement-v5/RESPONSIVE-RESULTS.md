@@ -7,8 +7,8 @@ Required v5 widths: **320, 360, 390, 768, 1024, 1280, 1440px**.
 | Check | Result |
 |---|---|
 | Source-level mobile treatment | Reviewed. Existing mobile resident/admin shells, forms and adaptive tables were preserved. Auth refinement is behind `min-width: 1024px`, leaving phone layout rules in place. |
-| 320 / 360 / 390 / 768 / 1024 / 1280 / 1440px browser overflow | **Not freshly measured for v5.** Browser capture was blocked by missing Chromium runtime library `libnspr4.so`. |
-| Existing archived responsive evidence | Earlier route manifests include widths 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px for the revisions recorded in those manifests. This is historical evidence, not a v5 pass. |
+| 320 / 360 / 390 / 768 / 1024 / 1280 / 1440px browser overflow | Added to the v5 CI capture on baseline and PR builds; results pending that job. The runner measures page/body width after layout settles. |
+| Existing archived responsive evidence | Earlier manifests include widths 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px, but are historical and not a v5 pass. |
 | Build-level responsive/CSS validity | `npm run build` passed (see `FUNCTIONAL-REGRESSION.md`). |
 
 ## Responsive risks considered

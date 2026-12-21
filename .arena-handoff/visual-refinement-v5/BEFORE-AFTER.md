@@ -1,27 +1,20 @@
 # Before / after evidence — v5
 
-## Before
+## Capture method
 
-The repository includes genuine application screenshots from earlier handoffs. They are useful references for the original flat surfaces, but their manifest identifies a source earlier than the v5 base; they are **not a fresh capture of commit `c79e35d`**. The public homepage and municipal overview screenshots below were inspected during this audit. They show the rendered app, not generated mockups.
+The CI workflow now captures the exact base commit (`c79e35d8cb2d4aa5715e98347dbf5890dc345570`) and the PR worktree in separate fresh production builds with isolated PGlite test data. It uses the repository's existing Chromium/Playwright route-evidence runner and uploads both sets under the `visual-refinement-v5-evidence` artifact. The runner captures the real application at 1440×900 and 390×844 and measures responsive behavior at 320, 360, 390, 768, 1024, 1280 and 1440px (plus existing wider/narrower checks); it never substitutes generated mockups.
 
-- [Public home, archived before capture](../evidence/before/01-anonymous-desktop.png)
-- [Municipal overview, archived before capture](../evidence/before/18-municipal-admin-desktop.png)
-- [Sign-in desktop and mobile archive](../auth-v1/screenshots/)
+The capture code is `scripts/capture-visual-refinement-v5.sh` and `.arena-handoff/capture-route-evidence.mjs`. The latter now supports CI's installed `CHROMIUM_PATH` and can filter route inventories when a focused capture is desired. The CI runner was selected because its Ubuntu image installs the Chromium system libraries absent from this local sandbox.
 
-## After
+## Meaningful changes to compare
 
-The intended code-level changes are enumerated in [CHANGES.md](./CHANGES.md). **No v5 after screenshot is included.** I attempted to launch bundled Chromium against the running local application, but the executable exits before opening a page because the sandbox lacks `libnspr4.so`; no authentic after image could be captured. Existing `evidence/after/` images predate this v5 work and are not represented as proof of these changes.
+| Area | Baseline | PR refinement |
+|---|---|---|
+| Ground and primary surfaces | Page ground and white work surfaces close in value; primary records rely mostly on thin rules | Slightly deeper neutral ground; low, named elevation on the complaint record and municipal monitoring work area, with ordinary panels remaining flat |
+| Admin summary figures | Tinted strip, small 11px labels/details and 24px values | One white summary strip, clearer 12px labels/details and 27px values; no per-metric card grid |
+| Case identity and history | Shared case header blends into its detail surface; timeline labels its latest entry twice | Narrow institutional-blue edge and subtle elevation; timeline emphasizes the current node without the redundant “Latest” badge and raises metadata to 13px |
+| Authentication | Photo and form side have little large-screen surface separation | Contained, restrained form surface on desktop; phone layout remains direct and form-first |
 
-The refinement is therefore verified below through source, static and production-build checks; visual before/after image comparison remains an open deliverable. A fresh browser-capable run should capture `/`, `/sign-in`, `/resident`, `/admin/municipal`, `/admin/complaints/[id]`, `/admin/analytics`, and mobile layouts after this branch is available in an environment with Chromium runtime libraries and a disposable seeded database.
+## Evidence paths
 
-## Meaningful changes (source-level)
-
-| Area | Before | After in source | Evidence/limitation |
-|---|---|---|---|
-| Ground and primary surfaces | Page ground and white work surfaces were close; core content largely used rules only | Neutral ground slightly deepened; one named low-elevation treatment added for primary record/summary areas, while ordinary panels remain flat | Token contrast suite passed; no fresh screenshot |
-| Admin metrics | Tinted strip; 11px labels/details and 24px values | Single white summary strip, 12px labels/details and 27px figures; values still actual data | Build and static checks passed; no authenticated visual browser |
-| Case identity | Shared record header visually blended into the case body | Narrow blue edge and subtle elevation; resident and staff still share the primitive | Both source routes updated; no populated case capture |
-| Timeline | Current event had both a visual node and a “Latest” badge; 12px metadata | Spatially emphasized current node, no redundant pill, 13px metadata | Component review and lint/build passed |
-| Authentication | Image/form sides had little desktop tonal separation | Desktop form surface gets neutral backing and contained paper surface; mobile avoids the box treatment | Existing photo and attribution retained; no new screenshot |
-
-These are implementation comparisons, not a visual pixel-diff. The limitation is intentional and explicit rather than filled with mockups or screenshots from an unrelated revision.
+Screenshots and machine-readable capture manifests are in `evidence/before/`, `evidence/after/`, `evidence/capture-before.json`, and `evidence/capture-after.json` once the CI evidence job completes. The archived repository images under `../evidence/` are older and are not the v5 comparison set.

@@ -13,6 +13,8 @@
 | Brand assets (`node e2e-harness/brand-assets.mjs`) | 9/9 passed |
 | Route smoke (`node e2e-harness/route-smoke.mjs http://localhost:3000`) | 40/40 passed across public routes, anonymous role guards, removed paths and print guards |
 | Main regression harness (`node e2e-harness/run.mjs http://localhost:3000`) | 53/53 passed, including public route rendering, tracking privacy, anonymous authorization, storage-refusal behavior and no JS errors |
+| Existing Chromium browser suite (GitHub Actions, production build) | Passed the toast, tracking timeline, mobile admin, mobile PWA and legacy-status browser harnesses |
+| v5 baseline/PR screenshot capture | Added to CI; awaiting its run on this follow-up commit |
 | Authenticated DB integration / role fixtures | Not exercised; no disposable database was provisioned |
 
 The attempted browser setup with bundled Chromium exited before navigation because the environment lacks `libnspr4.so`. The screenshot limitation is recorded in [BEFORE-AFTER.md](./BEFORE-AFTER.md).

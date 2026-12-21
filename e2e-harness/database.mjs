@@ -53,7 +53,7 @@ check("users has invite columns", names.includes("invite_token_hash") && names.i
 const sess = await db.query(`SELECT column_name FROM information_schema.columns WHERE table_name='user_sessions'`);
 check("sessions table exists", sess.rows.length > 0, sess.rows.map(r=>r.column_name).join(","));
 
-// --- seed: barangays only, nothing invented
+// --- seed: the reference roster, but no sample complaints or accounts
 const seedSrc = readFileSync(new URL("../lib/data.ts", import.meta.url), "utf8");
 const referenceBarangays = [...seedSrc.matchAll(
   /\{ id: "(brgy-[^"]+)", name: "([^"]+)",[^\n]*population: (\d+) \}/g

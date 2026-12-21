@@ -23,12 +23,13 @@ export const retiredBarangayIds: string[] = [
 /**
  * Reconcile the reference directory without touching any record foreign keys.
  *
- * Missing canonical rows are inserted with their bundled placeholders or the
- * retained office details. On conflict only the supplied population is updated;
- * existing office details and an administrator's active/inactive choice survive.
- * The seven omitted rows from the former reference set are deactivated, not
- * deleted, so complaints and ordinances that still point to them remain intact.
- * The operation is idempotent and can be retried after an interrupted upgrade.
+ * Missing canonical rows are inserted with their bundled reference values. On
+ * conflict the supplied population is corrected and exact `Not recorded`
+ * placeholders are backfilled from that reference; customized office details
+ * and an administrator's active/inactive choice survive. The seven omitted rows
+ * from the former reference set are deactivated, not deleted, so complaints and
+ * ordinances that still point to them remain intact. The operation is idempotent
+ * and can be retried after an interrupted upgrade.
  */
 export async function reconcileBarangays(): Promise<void> {
   const sql = getSql();
@@ -48,7 +49,24 @@ export async function reconcileBarangays(): Promise<void> {
     ), upserted AS (
       INSERT INTO barangays (id, name, district, captain, contact, address, active, population)
       SELECT id, name, district, captain, contact, address, active, population FROM supplied
-      ON CONFLICT (id) DO UPDATE SET population = EXCLUDED.population
+      ON CONFLICT (id) DO UPDATE SET
+        population = EXCLUDED.population,
+        district = CASE
+          WHEN barangays.district = 'Not recorded' THEN EXCLUDED.district
+          ELSE barangays.district
+        END,
+        captain = CASE
+          WHEN barangays.captain = 'Not recorded' THEN EXCLUDED.captain
+          ELSE barangays.captain
+        END,
+        contact = CASE
+          WHEN barangays.contact = 'Not recorded' THEN EXCLUDED.contact
+          ELSE barangays.contact
+        END,
+        address = CASE
+          WHEN barangays.address = 'Not recorded' THEN EXCLUDED.address
+          ELSE barangays.address
+        END
       RETURNING id
     ), retired AS (
       UPDATE barangays SET active = FALSE
@@ -62,9 +80,10 @@ export async function reconcileBarangays(): Promise<void> {
 /**
  * Reference-data seed.
  *
- * Only the barangay list and reference configuration are seeded. The barangay
- * list is real municipal reference data — the eleven barangays of Lidlidda,
- * Ilocos Sur — and the system cannot accept a complaint without it.
+ * Only the barangay list and reference configuration are seeded. The roster is
+ * the eleven-barangay reference for Lidlidda, Ilocos Sur, and the system cannot
+ * accept a complaint without it. Its bundled office metadata is demonstration
+ * data and can be replaced through the administrator editor.
  *
  * Everything else starts empty: no sample complaints, no sample accounts, no
  * invented personnel or audit rows. A real deployment begins at record zero and

@@ -75,6 +75,7 @@ const superAdminNav: NavGroup[] = [
     items: [
       { href: "/admin/complaints", label: "Complaints", icon: FileText },
       { href: "/admin/hearings", label: "Hearing Calendar", icon: CalendarClock },
+      { href: "/admin/kp", label: "KP Cases", icon: Scale },
       { href: "/admin/residents", label: "Resident Records", icon: UserRound },
     ],
   },
@@ -113,6 +114,7 @@ const barangayNav: NavGroup[] = [
       { href: "/admin/barangay", label: "Barangay Overview", icon: LayoutDashboard },
       { href: "/admin/complaints", label: "Complaint Records", icon: FileText },
       { href: "/admin/hearings", label: "Hearing Calendar", icon: CalendarClock },
+      { href: "/admin/kp", label: "KP Cases", icon: Scale },
     ],
   },
   {

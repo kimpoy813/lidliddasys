@@ -31,6 +31,8 @@ import { getSession } from "@/lib/session-server";
 import { Evidence } from "@/components/complaint/evidence";
 import { ResolutionActions } from "@/components/resident/resolution-actions";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { residentSafeTimeline } from "@/lib/kp-privacy";
+import { getIdrCaseForComplaint, getKpCaseForComplaint } from "@/lib/kp-repository";
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
@@ -59,12 +61,23 @@ export default async function ResidentComplaintDetailPage({
   if (!complaint) notFound();
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
 
-  // The resident sees the date of the next sitting, and nothing else about it:
-  // internal remarks and attendance notes are working notes, not a notice.
-  const hearings = await getHearingsForComplaint(complaint.id);
-  const nextHearing = hearings.find(
-    (h) => h.status === "Scheduled" || h.status === "Rescheduled"
-  );
+  const [hearings, kpCase, idrCase] = await Promise.all([
+    getHearingsForComplaint(complaint.id),
+    getKpCaseForComplaint(complaint.id),
+    getIdrCaseForComplaint(complaint.id),
+  ]);
+  // KP/IDR working details and their hearing linkage are staff-only. A resident
+  // receives only an ordinary complaint hearing notice, never a case identifier.
+  const residentHearings = hearings.filter((hearing) => !hearing.kpCaseId && !hearing.idrCaseId);
+  const nextHearing = residentHearings
+    .filter((h) => h.status === "Scheduled" || h.status === "Rescheduled")
+    .sort((a, b) => a.hearingAt.localeCompare(b.hearingAt))[0];
+  const hasLinkedHearing = hearings.some((hearing) => hearing.kpCaseId || hearing.idrCaseId);
+  const residentHeadline = nextHearing
+    ? { at: formatHearingDate(nextHearing.hearingAt), where: nextHearing.venue }
+    : !kpCase && !idrCase && !hasLinkedHearing && hearings.length === 0 && complaint.hearingAt
+      ? { at: complaint.hearingAt, where: complaint.hearingWhere ?? "Barangay Hall" }
+      : null;
 
   // Stored status, read as a string on purpose: a database created by an
   // earlier release can hold `Rejected` or `Closed`, which the type calls
@@ -121,7 +134,7 @@ export default async function ResidentComplaintDetailPage({
           leaving a declined case looking untouched. */}
       <ComplaintProgress
         status={complaint.status}
-        hearingAt={complaint.hearingAt}
+        hearingAt={residentHeadline?.at}
         nextHearingDate={nextHearing ? formatHearingDate(nextHearing.hearingAt) : undefined}
         hasResolution={Boolean(complaint.resolution)}
         updatedAt={complaint.updatedAt}
@@ -196,17 +209,14 @@ export default async function ResidentComplaintDetailPage({
           </dl>
         </RecordSection>
 
-        {complaint.hearingAt && (
+        {residentHeadline && (
           <RecordSection
             title="Hearing"
             description="The barangay has called a hearing on this complaint"
           >
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-              <RecordField label="Date and time" value={complaint.hearingAt} mono />
-              <RecordField
-                label="Venue"
-                value={complaint.hearingWhere ?? <LocalizedText>Barangay Hall</LocalizedText>}
-              />
+              <RecordField label="Date and time" value={residentHeadline.at} mono />
+              <RecordField label="Venue" value={residentHeadline.where} />
             </dl>
             <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
               {nextHearing ? (
@@ -234,7 +244,7 @@ export default async function ResidentComplaintDetailPage({
         <RecordSection title="Complaint timeline">
           <TimelineCaption />
           <div className="mt-4">
-            <ComplaintTimeline entries={complaint.timeline} />
+            <ComplaintTimeline entries={residentSafeTimeline(complaint.timeline)} />
           </div>
         </RecordSection>
       </div>

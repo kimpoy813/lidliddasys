@@ -567,7 +567,6 @@ const source = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf
 const typesSource = source("lib/types.ts");
 const badgeSource = source("components/ui/status-badge.tsx");
 const actionsSource = source("components/complaint/complaint-actions.tsx");
-const registerSource = source("components/admin/complaints-client.tsx");
 const formSource = source("components/complaint/complaint-form.tsx");
 const updateSource = source("app/api/complaints/[id]/route.ts");
 const hearingApiSource = source("app/api/complaints/[id]/hearings/route.ts");
@@ -577,21 +576,23 @@ const ackSource = source("app/print/complaint/page.tsx");
 const trackSource = source("components/public/track-client.tsx");
 
 check(
-  "the lifecycle has a hearing stage, and it is a status the badge styles",
-  /"Hearing Scheduled"/.test(typesSource) &&
-    /"Hearing Scheduled":/.test(badgeSource) &&
-    /"Hearing Scheduled":/.test(badgeSource.slice(badgeSource.indexOf("STATUS_CHART_COLORS")))
+  "the lifecycle retains four current statuses and read-only legacy labels",
+  /export const COMPLAINT_STATUSES/.test(typesSource) &&
+    /"Hearing Scheduled"/.test(typesSource) &&
+    /"Hearing Scheduled":/.test(badgeSource)
 );
 check(
-  "the hearing stage is offered in both places a status can be set",
-  /"Hearing Scheduled"/.test(actionsSource) && /"Hearing Scheduled"/.test(registerSource)
+  "the hearing action is separate from status selection",
+  /callingHearing/.test(actionsSource) &&
+    /action: "hearing"/.test(actionsSource) &&
+    /scheduleHearing/.test(updateSource)
 );
 check(
   "hearing workflows persist the scheduled date, venue, and purpose",
   /action === "hearing"/.test(updateSource) &&
-    /hearing_at/.test(updateSource) &&
-    /hearing_where/.test(updateSource) &&
+    /scheduleHearing/.test(updateSource) &&
     /hearingAt\?: string/.test(updateSource) &&
+    /hearingWhere/.test(updateSource) &&
     /action === "schedule"/.test(hearingApiSource) &&
     /INSERT INTO hearings/.test(hearingApiSource) &&
     /hearing_at/.test(hearingApiSource) &&

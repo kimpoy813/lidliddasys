@@ -4,6 +4,8 @@ import { getSql } from "@/lib/db";
 import type { AnyComplaintStatus } from "@/lib/types";
 import { isValidAnyTrackingNumber, normalizeTrackingNumber } from "@/lib/tracking";
 import { COMPLAINT_STATUSES } from "@/lib/types";
+import { isKpTimelineEntry } from "@/lib/kp-privacy";
+import { formatTimelineDate, manilaDayKey } from "@/lib/hearing-format";
 
 export const dynamic = "force-dynamic";
 
@@ -71,13 +73,22 @@ export async function POST(request: Request) {
     // Only return known statuses and strictly formatted timestamps. Never return
     // free-text timeline titles, descriptions, actors, or internal IDs.
     const events = await sql`
-      SELECT status, date FROM timeline_entries WHERE complaint_id = ${row.id}
-      ORDER BY date DESC, id DESC LIMIT 50`;
+      SELECT status, date, title, description, actor_role, staff_only FROM timeline_entries WHERE complaint_id = ${row.id}
+      ORDER BY entry_order DESC, id DESC LIMIT 50`;
     const updates = events.flatMap((event) => {
+      if (isKpTimelineEntry({
+        title: String(event.title ?? ""),
+        description: String(event.description ?? ""),
+        actorRole: String(event.actor_role ?? ""),
+        staffOnly: Boolean(event.staff_only),
+      })) return [];
       const status = String(event.status) as AnyComplaintStatus;
       const date = String(event.date ?? "");
       if (!publicStatuses.has(status) || !/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?)?$/.test(date)) return [];
-      return [{ status, date: date.slice(0, 16).replace("T", " ") }];
+      // Keep the public and resident views on the same Philippine wall-clock
+      // display, including for new zoned ISO timestamps.
+      if (!manilaDayKey(date)) return [];
+      return [{ status, date: formatTimelineDate(date).slice(0, 16) }];
     });
     const complaint: TrackedComplaint = {
       trackingNumber: String(row.tracking_number),

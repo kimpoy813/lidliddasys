@@ -284,7 +284,10 @@ export async function getComplaints(filter: { id?: string; barangayId?: string; 
     const [attachments, actions, timeline] = await Promise.all([
       sql`SELECT id, complaint_id, name, type, size, uploaded_at, content IS NOT NULL AS available FROM attachments WHERE complaint_id = ANY(${ids})` as Promise<Record<string, unknown>[]>,
       sql`SELECT * FROM actions_taken WHERE complaint_id = ANY(${ids}) ORDER BY date` as Promise<Record<string, unknown>[]>,
-      sql`SELECT * FROM timeline_entries WHERE complaint_id = ANY(${ids}) ORDER BY date` as Promise<Record<string, unknown>[]>,
+      // Recorded order is the canonical history order. Legacy rows may contain
+      // naive Manila wall-clock strings while new rows contain zoned ISO
+      // timestamps, so lexicographic date ordering is not a reliable tie-break.
+      sql`SELECT * FROM timeline_entries WHERE complaint_id = ANY(${ids}) ORDER BY entry_order, id` as Promise<Record<string, unknown>[]>,
     ]);
 
     for (const c of complaintList) {
@@ -317,6 +320,8 @@ export async function getComplaints(filter: { id?: string; barangayId?: string; 
           description: t.description as string,
           actor: t.actor as string,
           actorRole: t.actor_role as string,
+          hearingId: (t.hearing_id as string | null) ?? undefined,
+          staffOnly: Boolean(t.staff_only),
         }));
     }
 
@@ -416,13 +421,20 @@ export async function getNotifications(
   const limit = Math.min(Math.max(query.limit ?? NOTIFICATION_PAGE_MAX, 1), NOTIFICATION_PAGE_MAX);
   const offset = Math.max(query.offset ?? 0, 0);
   try {
+    // A notice that was public when an ordinary hearing was scheduled can
+    // become staff-only when that hearing is later linked to KP/IDR. Filter at
+    // the query boundary so both the feed and its pagination stay resident-safe.
     const rows = (query.unreadOnly
-      ? await sql`SELECT * FROM notifications
-          WHERE recipient_user_id = ${userId} AND read = FALSE
-          ORDER BY date DESC LIMIT ${limit} OFFSET ${offset}`
-      : await sql`SELECT * FROM notifications
-          WHERE recipient_user_id = ${userId}
-          ORDER BY date DESC LIMIT ${limit} OFFSET ${offset}`) as Record<string, unknown>[];
+      ? await sql`SELECT n.* FROM notifications n
+          JOIN users u ON u.id = n.recipient_user_id
+          WHERE n.recipient_user_id = ${userId} AND n.read = FALSE
+            AND (u.role <> 'resident' OR COALESCE(n.staff_only, FALSE) = FALSE)
+          ORDER BY n.date DESC LIMIT ${limit} OFFSET ${offset}`
+      : await sql`SELECT n.* FROM notifications n
+          JOIN users u ON u.id = n.recipient_user_id
+          WHERE n.recipient_user_id = ${userId}
+            AND (u.role <> 'resident' OR COALESCE(n.staff_only, FALSE) = FALSE)
+          ORDER BY n.date DESC LIMIT ${limit} OFFSET ${offset}`) as Record<string, unknown>[];
     return rows.map(mapNotification);
   } catch (error) {
     console.error("Reading notifications failed:", error);
@@ -440,8 +452,12 @@ export async function getNotificationMeta(
   const sql = getSql()!;
   try {
     const rows = (await sql`
-      SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE read = FALSE)::int AS unread
-      FROM notifications WHERE recipient_user_id = ${userId}
+      SELECT COUNT(*)::int AS total,
+             COUNT(*) FILTER (WHERE n.read = FALSE)::int AS unread
+      FROM notifications n
+      JOIN users u ON u.id = n.recipient_user_id
+      WHERE n.recipient_user_id = ${userId}
+        AND (u.role <> 'resident' OR COALESCE(n.staff_only, FALSE) = FALSE)
     `) as Array<{ total: number; unread: number }>;
     const unread = rows[0]?.unread ?? 0;
     const total = rows[0]?.total ?? 0;
@@ -478,7 +494,11 @@ export async function getUnreadNotificationCount(userId?: string): Promise<numbe
   const sql = getSql()!;
   try {
     const rows = (await sql`
-      SELECT COUNT(*)::int AS unread FROM notifications WHERE read = FALSE AND recipient_user_id = ${userId}
+      SELECT COUNT(*)::int AS unread
+      FROM notifications n
+      JOIN users u ON u.id = n.recipient_user_id
+      WHERE n.read = FALSE AND n.recipient_user_id = ${userId}
+        AND (u.role <> 'resident' OR COALESCE(n.staff_only, FALSE) = FALSE)
     `) as Array<{ unread: number }>;
     return rows[0]?.unread ?? 0;
   } catch {

@@ -40,6 +40,10 @@ export interface Hearing {
   attendanceNote?: string;
   rescheduledFromId?: string;
   cancellationReason?: string;
+  /** Optional KP/IDR linkage; ordinary complaint hearings leave these null. */
+  kpCaseId?: string;
+  kpStage?: "Mediation" | "Conciliation" | "Arbitration";
+  idrCaseId?: string;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -60,6 +64,9 @@ interface HearingRow {
   attendance_note: string | null;
   rescheduled_from_id: string | null;
   cancellation_reason: string | null;
+  kp_case_id: string | null;
+  kp_stage: string | null;
+  idr_case_id: string | null;
   created_by: string;
   created_at: string | Date;
   updated_at: string | Date;
@@ -87,6 +94,9 @@ export function mapHearing(row: HearingRow): Hearing {
     attendanceNote: row.attendance_note ?? undefined,
     rescheduledFromId: row.rescheduled_from_id ?? undefined,
     cancellationReason: row.cancellation_reason ?? undefined,
+    kpCaseId: row.kp_case_id ?? undefined,
+    kpStage: (row.kp_stage as Hearing["kpStage"]) ?? undefined,
+    idrCaseId: row.idr_case_id ?? undefined,
     createdBy: row.created_by,
     createdAt: iso(row.created_at),
     updatedAt: iso(row.updated_at),
@@ -95,7 +105,8 @@ export function mapHearing(row: HearingRow): Hearing {
 
 const SELECT = `SELECT id, complaint_id, barangay_id, status, hearing_at, duration_minutes,
        venue, purpose, attendees, remarks, outcome, attendance_note,
-       rescheduled_from_id, cancellation_reason, created_by, created_at, updated_at
+       rescheduled_from_id, cancellation_reason, kp_case_id, kp_stage, idr_case_id,
+       created_by, created_at, updated_at
   FROM hearings`;
 
 /** Every hearing on one complaint, newest first — the case page's list. */

@@ -35,6 +35,36 @@ export const CAPABILITIES = [
     roles: ["barangay_admin", "super_admin"] as const,
   },
   {
+    key: "manage_kp_cases",
+    label: "Manage KP cases",
+    description: "Screen, open, and update Katarungang Pambarangay case records.",
+    roles: ["barangay_admin", "super_admin"] as const,
+  },
+  {
+    key: "manage_lupon",
+    label: "Maintain Lupon roster",
+    description: "Maintain barangay Lupon roster data and Pangkat selections without creating accounts.",
+    roles: ["barangay_admin", "super_admin"] as const,
+  },
+  {
+    key: "manage_idr",
+    label: "Manage IDR records",
+    description: "Record Indigenous Dispute Resolution community hearings and elder-decided dispositions.",
+    roles: ["barangay_admin", "super_admin"] as const,
+  },
+  {
+    key: "manage_referrals",
+    label: "Manage referrals",
+    description: "Record referral destinations, responses, follow-up, and optional client satisfaction survey.",
+    roles: ["barangay_admin", "super_admin"] as const,
+  },
+  {
+    key: "manage_kp_settings",
+    label: "Configure KP holidays",
+    description: "Maintain municipality or barangay holidays used for advisory working-day dates.",
+    roles: ["super_admin"] as const,
+  },
+  {
     key: "manage_ordinances",
     label: "Manage ordinances",
     description: "Draft, approve, and repeal the ordinance reference list.",

@@ -17,7 +17,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
-type ButtonLinkProps = Omit<ComponentPropsWithoutRef<typeof Link>, "className" | "onClick"> & {
+type ButtonLinkProps = Omit<ComponentPropsWithoutRef<typeof Link>, "className"> & {
   variant?: Variant;
   size?: ButtonSize;
   fullWidth?: boolean;

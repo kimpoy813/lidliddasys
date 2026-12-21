@@ -35,6 +35,13 @@ import { ComplaintTimeline, TimelineCaption } from "@/components/complaint/timel
 import { DeleteComplaint } from "@/components/admin/delete-complaint";
 import { getSession } from "@/lib/session-server";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { KpCasePanel } from "@/components/kp/kp-case-panel";
+import { ReferralPanel } from "@/components/kp/referral-panel";
+import { IdrCasePanel } from "@/components/kp/idr-case-panel";
+import { getKpCaseForComplaint, getKpScreeningForComplaint, getKpHolidays, getReferralsForComplaint, getIdrCaseForComplaint } from "@/lib/kp-repository";
+import { referralClientTypeForChannel } from "@/lib/referrals";
+import { deadlinesForKpCase } from "@/lib/kp-case-deadlines";
+import { isAllowed } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Complaint Details | BaraAction",
@@ -76,6 +83,17 @@ export default async function ComplaintDetailsPage({
     getHearingsForComplaint(id),
   ]);
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
+  const [kpCase, kpScreening, kpHolidays, referrals, idrCase, canManageKp, canManageReferrals, canManageIdr] = await Promise.all([
+    getKpCaseForComplaint(id),
+    getKpScreeningForComplaint(id),
+    getKpHolidays(complaint.barangayId),
+    getReferralsForComplaint(id),
+    getIdrCaseForComplaint(id),
+    isAllowed(session.role, "manage_kp_cases"),
+    isAllowed(session.role, "manage_referrals"),
+    isAllowed(session.role, "manage_idr"),
+  ]);
+  const deadlines = kpCase ? deadlinesForKpCase(kpCase, hearings, kpHolidays) : [];
 
   /**
    * Whether this record may be deleted, decided here so the button only appears
@@ -228,6 +246,37 @@ export default async function ComplaintDetailsPage({
             description="Scheduled sittings of this case, and what came of them"
           >
             <HearingPanel complaintId={complaint.id} hearings={hearings} />
+          </RecordSection>
+
+          <RecordSection
+            title="KP case"
+            description="Screening, stage events, and advisory dates are separate from the complaint status"
+          >
+            <KpCasePanel
+              complaintId={complaint.id}
+              initialCase={kpCase}
+              initialScreening={kpScreening}
+              holidays={kpHolidays}
+              deadlines={deadlines}
+              hearings={hearings}
+              persons={complaint.persons ?? []}
+              canManage={canManageKp}
+            />
+          </RecordSection>
+
+          <RecordSection title="IDR case" description="Community hearing terms and elder-attested records">
+            <IdrCasePanel key={idrCase?.id ?? "new"} complaintId={complaint.id} initialCase={idrCase} hearings={hearings} canManage={canManageIdr} />
+          </RecordSection>
+
+          <RecordSection title="Referrals" description="Destination, release, response, and follow-up records">
+            <ReferralPanel
+              complaintId={complaint.id}
+              trackingNumber={complaint.trackingNumber}
+              initialReferrals={referrals}
+              holidays={kpHolidays}
+              canManage={canManageReferrals}
+              defaultClientType={referralClientTypeForChannel(complaint.channel)}
+            />
           </RecordSection>
 
           <RecordSection

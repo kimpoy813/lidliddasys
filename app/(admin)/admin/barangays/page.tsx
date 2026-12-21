@@ -7,6 +7,9 @@ import { IconRow } from "@/components/ui/page";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { AddBarangayButton } from "@/components/admin/add-barangay";
 import { EditBarangayButton } from "@/components/admin/edit-barangay";
+import { DeleteBarangayButton } from "@/components/admin/delete-barangay";
+import { ToggleBarangayStatusButton } from "@/components/admin/toggle-barangay-status";
+import { isRetiredBarangayId } from "@/lib/retired-barangays";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -137,6 +140,10 @@ export default async function BarangaysPage() {
                       <td className="text-right">
                         <RowActions>
                           <EditBarangayButton barangay={barangay} />
+                          <ToggleBarangayStatusButton barangay={barangay} />
+                          {!barangay.active && isRetiredBarangayId(barangay.id) ? (
+                            <DeleteBarangayButton barangay={barangay} />
+                          ) : null}
                           <RowActionLink
                             href={`/admin/complaints?barangay=${encodeURIComponent(barangay.id)}`}
                             label={`View complaint records for ${barangay.name}`}
@@ -163,7 +170,9 @@ export default async function BarangaysPage() {
         <div className="border-t border-border px-4 py-3">
           <p className="text-[12.5px] text-text-muted">
             <LocalizedText>Complaint totals are derived from saved records.
-            Inactive rows are retained for historical records and are not available for new filings.</LocalizedText>
+            Use the status action to make a barangay active or inactive. Inactive rows are not
+            available for new filings. A super administrator can permanently delete an inactive
+            retired row after confirmation.</LocalizedText>
           </p>
         </div>
       </section>

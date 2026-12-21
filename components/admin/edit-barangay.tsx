@@ -71,8 +71,8 @@ export function EditBarangayButton({ barangay }: { barangay: Barangay }) {
         <form className="space-y-4" onSubmit={save}>
           <p className="text-[12.5px] leading-5 text-text-muted">
             <LocalizedText>
-              Update the office and contact details. The barangay name, population, status, and
-              complaint links will not change.
+              Update the office and contact details. The barangay name, population, and complaint
+              links will not change. Use the status action in the directory to make it active or inactive.
             </LocalizedText>
           </p>
           <div>

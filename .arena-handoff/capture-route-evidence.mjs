@@ -923,10 +923,13 @@ try {
   await writeFile(path.join(evidenceDir, `audit-summary-${stage}.json`), JSON.stringify(auditSummary, null, 2) + "\n");
   console.log(`\n${stage}: ${routeResults.length} role-route cases (${failed.length} failed); ${coarseResults.length} coarse-pointer cases (${failedCoarse.length} failed); ${localizedResults.length} localized cases (${failedLocalized.length} failed); ${pageErrors.length} page errors; ${consoleErrors.length} browser console errors.`);
   if (failed.length || failedCoarse.length || failedLocalized.length) {
-    for (const item of failed) console.error(`FAILED fine ${item.case.role} ${item.route}: ${item.case.heading || "no h1"} [${item.case.status}]`);
-    for (const item of failedCoarse) console.error(`FAILED coarse ${item.role} ${item.route}: ${JSON.stringify(item.responsive?.filter((width) => !width.pass))}`);
-    for (const item of failedLocalized) console.error(`FAILED locale ${item.locale} ${item.role} ${item.route}: lang=${item.html_lang}, h1=${item.h1_count}, status=${item.status}`);
-    process.exitCode = 1;
+    const outcome = stage === "after" ? "FAILED" : "BASELINE ISSUE";
+    for (const item of failed) console.error(`${outcome} fine ${item.case.role} ${item.route}: ${item.case.heading || "no h1"} [${item.case.status}]`);
+    for (const item of failedCoarse) console.error(`${outcome} coarse ${item.role} ${item.route}: ${JSON.stringify(item.responsive?.filter((width) => !width.pass))}`);
+    for (const item of failedLocalized) console.error(`${outcome} locale ${item.locale} ${item.role} ${item.route}: lang=${item.html_lang}, h1=${item.h1_count}, status=${item.status}`);
+    // The baseline is evidence, not a quality gate: pre-existing issues must be
+    // recorded and compared, but only the post-change build should fail CI.
+    if (stage === "after") process.exitCode = 1;
   }
 } finally {
   await browser.close();

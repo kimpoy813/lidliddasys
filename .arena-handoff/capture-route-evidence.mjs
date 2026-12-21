@@ -725,6 +725,22 @@ async function runWorkflows() {
   const adminContext = await newContext("municipal_admin");
   await signIn(adminContext, FIXTURES.admin, "/admin/municipal");
 
+  // A clean first-run database has no participating barangays. Add the fixture
+  // through the authorized API so registration and later case routes exercise
+  // the real stored record instead of relying on retired sample data.
+  const barangayCreated = await api(adminContext, "/api/barangays", "POST", {
+    name: "Poblacion",
+    district: "Poblacion",
+    captain: "Evidence Barangay Captain",
+    contact: "0776330100",
+    address: "Barangay Hall, Poblacion, Lidlidda",
+  });
+  assert(
+    barangayCreated.status === 200 && barangayCreated.json?.ok &&
+      barangayCreated.json?.id === FIXTURES.barangay.barangayId,
+    `could not create the isolated Poblacion fixture: ${barangayCreated.json?.error ?? barangayCreated.status}`
+  );
+
   // Resident self-registration and sign-in use the shipped forms.
   const residentContext = await registerResident();
   const barangayContext = await createBarangayAdmin(adminContext);

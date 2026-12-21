@@ -76,9 +76,12 @@ unchanged. No browser `alert()` exists anywhere in `components/` or `app/`.
 - Chromium is installed with the harness-local, version-matched
   `playwright-core` instead of unpinned `playwright@latest`; the binary is
   located, asserted non-empty and version-printed. The **full** Chromium
-  build is used (`--no-shell`): under the headless shell every harness
-  passed except `mobile-pwa`, whose service-worker/CDP installability
-  checks fail there (found via per-harness CI steps on 2026-12-21).
+  build is used (`--no-shell`, matching local evidence runs). Per-harness
+  CI steps localized the first runner failure to `mobile-pwa`'s CDP
+  installability check, which reports an `in-incognito` artifact for
+  Playwright's ephemeral profiles under Playwright-managed Chromium; the
+  harness now filters that one code (the service worker itself is
+  asserted separately and passed).
 - The job builds the **production** bundle with `BARAACTION_PG_STUB=1`
   (PGlite driver aliased at build time — a clean build is required; a stale
   `.next` from a plain build silently keeps the real Neon driver) and runs

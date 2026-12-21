@@ -13,11 +13,12 @@
 | Brand assets (`node e2e-harness/brand-assets.mjs`) | 9/9 passed |
 | Route smoke (`node e2e-harness/route-smoke.mjs http://localhost:3000`) | 40/40 passed across public routes, anonymous role guards, removed paths and print guards |
 | Main regression harness (`node e2e-harness/run.mjs http://localhost:3000`) | 53/53 passed, including public route rendering, tracking privacy, anonymous authorization, storage-refusal behavior and no JS errors |
-| Existing Chromium browser suite (GitHub Actions, production build) | Passed the toast, tracking timeline, mobile admin, mobile PWA and legacy-status browser harnesses |
-| v5 baseline/PR screenshot capture | Added to CI; awaiting its run on this follow-up commit |
-| Authenticated DB integration / role fixtures | Not exercised; no disposable database was provisioned |
+| Existing Chromium browser suite (GitHub Actions, production build) | Passed the toast, tracking timeline, mobile admin, mobile PWA and legacy-assigned browser harnesses on PR verification run `50759864952` |
+| v5 baseline/PR screenshot capture | Passed on GitHub Actions run `50759856463`; uploaded artifact `visual-refinement-v5-evidence` (30,919,698 bytes; ID `17421287496`) |
+| Authenticated visual route fixtures | 50 role-route cases, 50 coarse-pointer checks and 150 localized role-route cases passed in the post-change capture; data came from isolated disposable PGlite fixtures |
+| Authenticated CRUD / upload / hearing / export integration | Not covered end-to-end by this visual capture; no production database or production credentials were used |
 
-The attempted browser setup with bundled Chromium exited before navigation because the environment lacks `libnspr4.so`. The screenshot limitation is recorded in [BEFORE-AFTER.md](./BEFORE-AFTER.md).
+The local bundled Chromium cannot start because the environment lacks `libnspr4.so` and related runtime libraries. GitHub Actions installed Chromium system libraries and completed real baseline/PR screenshot capture. The sandbox could not fetch the signed artifact from its external storage host, so the genuine images were uploaded but not inspected locally; see [BEFORE-AFTER.md](./BEFORE-AFTER.md).
 
 ## Workflow preservation
 

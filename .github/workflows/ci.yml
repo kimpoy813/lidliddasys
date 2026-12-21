@@ -262,7 +262,7 @@ jobs:
   visual-evidence:
     name: Visual evidence (baseline and PR, Chromium)
     runs-on: ubuntu-latest
-    needs: browser
+    needs: verify
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

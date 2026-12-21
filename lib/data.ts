@@ -9,20 +9,23 @@ import type {
 } from "./types";
 
 /* ------------------------------------------------------------------ */
-/* Barangays of Lidlidda, Ilocos Sur (participating)                    */
+/* Barangay reference fixture                                          */
 /* ------------------------------------------------------------------ */
+/* The IDs, names, and populations are the supplied reference roster. The
+ * district groupings, captain names, phone numbers, and addresses are invented
+ * demonstration details, not verified officials or official local districts. */
 export const barangays: Barangay[] = [
-  { id: "brgy-banucal", name: "Banucal", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 705 },
-  { id: "brgy-bequi-walin", name: "Bequi-Walin", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 591 },
+  { id: "brgy-banucal", name: "Banucal", district: "Northern", captain: "Hon. Lira N. Dimaculangan", contact: "(077) 633-0113", address: "Barangay Hall, Banucal, Lidlidda", active: true, population: 705 },
+  { id: "brgy-bequi-walin", name: "Bequi-Walin", district: "Northern", captain: "Hon. Tayo P. Mabunga", contact: "(077) 633-0114", address: "Barangay Hall, Bequi-Walin, Lidlidda", active: true, population: 591 },
   { id: "brgy-bugui", name: "Bugui", district: "Northern", captain: "Hon. Norma S. Domingo", contact: "(077) 633-0106", address: "Barangay Hall, Bugui, Lidlidda", active: true, population: 235 },
   { id: "brgy-calungbuyan", name: "Calungbuyan", district: "Northern", captain: "Hon. Delia R. Ramos", contact: "(077) 633-0104", address: "Barangay Hall, Calungbuyan, Lidlidda", active: true, population: 253 },
-  { id: "brgy-carcarabasa", name: "Carcarabasa", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 413 },
+  { id: "brgy-carcarabasa", name: "Carcarabasa", district: "Eastern", captain: "Hon. Celeste A. Panganiban", contact: "(077) 633-0115", address: "Barangay Hall, Carcarabasa, Lidlidda", active: true, population: 413 },
   { id: "brgy-labut", name: "Labut", district: "Southern", captain: "Hon. Alfredo C. Yadao", contact: "(077) 633-0107", address: "Barangay Hall, Labut, Lidlidda", active: true, population: 303 },
-  { id: "brgy-poblacion-norte", name: "Poblacion Norte", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 1004 },
-  { id: "brgy-poblacion-sur", name: "Poblacion Sur", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 385 },
+  { id: "brgy-poblacion-norte", name: "Poblacion Norte", district: "Poblacion", captain: "Hon. Ferdinand T. SanJuan", contact: "(077) 633-0116", address: "Barangay Hall, Poblacion Norte, Lidlidda", active: true, population: 1004 },
+  { id: "brgy-poblacion-sur", name: "Poblacion Sur", district: "Poblacion", captain: "Hon. Rosario M. Agtarap", contact: "(077) 633-0117", address: "Barangay Hall, Poblacion Sur, Lidlidda", active: true, population: 385 },
   { id: "brgy-san-vicente", name: "San Vicente", district: "Poblacion", captain: "Hon. Marites G. Agcaoili", contact: "(077) 633-0102", address: "Barangay Hall, San Vicente, Lidlidda", active: true, population: 458 },
   { id: "brgy-suysuyan", name: "Suysuyan", district: "Eastern", captain: "Hon. Manuel D. Baterina", contact: "(077) 633-0111", address: "Barangay Hall, Suysuyan, Lidlidda", active: true, population: 335 },
-  { id: "brgy-tay-ac", name: "Tay-ac", district: "Not recorded", captain: "Not recorded", contact: "Not recorded", address: "Not recorded", active: true, population: 156 },
+  { id: "brgy-tay-ac", name: "Tay-ac", district: "Southern", captain: "Hon. Gilberto R. Aggabao", contact: "(077) 633-0118", address: "Barangay Hall, Tay-ac, Lidlidda", active: true, population: 156 },
 ];
 
 export function getBarangay(id: string): Barangay | undefined {

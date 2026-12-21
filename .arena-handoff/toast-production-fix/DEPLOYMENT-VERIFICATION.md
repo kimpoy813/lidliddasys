@@ -36,7 +36,14 @@ finding. ROOT-CAUSE.md records exactly what could and could not be proven.
 4. **CI confirmation.** The `browser` job (now mandatory) must be green on
    the merge commit's run. If Chromium provisioning fails there, the job
    output now prints the Playwright cache listing and the resolved binary
-   path/version to diagnose from.
+   path/version to diagnose from. (On the pre-merge commit it already
+   passed — run 50739313293 — as did the `verify` job.)
+5. **Vercel check.** The `Vercel` commit status fails at 0s on every run,
+   including PRs whose code built and served fine (PR #81 merged and the
+   production site responds). Treat it as a Vercel project-settings issue
+   to fix in the dashboard (deployment protection / git integration), not
+   a code signal — but do confirm item 1 by reading the deployment's
+   commit directly in the dashboard rather than trusting this status.
 
 ## Remaining limitations
 

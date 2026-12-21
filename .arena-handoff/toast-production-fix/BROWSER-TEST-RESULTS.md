@@ -53,6 +53,20 @@ All four now pass; all four had been red/unrun while the job was advisory.
 - `mobile-admin.mjs` — PASS (all checks).
 - `mobile-pwa.mjs` — PASS (all checks).
 
+## CI confirmation
+
+The mandatory `browser` job passed on GitHub Actions (run 50739313293,
+job 156570619474) with all five harnesses green against the production
+build, and the `verify` job passed on the same commit (run 50739319604).
+Two runner-only issues were found and fixed en route: Playwright-managed
+Chromium reports a CDP `in-incognito` installability artifact for
+ephemeral profiles (filtered in `mobile-pwa.mjs`; the service worker
+itself passed), and the legacy fixture server start raced the previous
+server's shutdown (now waits for the port to free, with one fresh-server
+retry). The Vercel deployment check itself still fails at 0s on every
+run — a dashboard-side configuration issue, also present on PR #81;
+see DEPLOYMENT-VERIFICATION.md.
+
 ## Regression gates re-run locally for this change
 
 - `npx tsc --noEmit` clean; `npm run lint` clean (one exhaustive-deps

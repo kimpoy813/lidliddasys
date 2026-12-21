@@ -223,13 +223,24 @@ jobs:
 
       - name: Legacy-assigned harness (historical-status fixture server)
         shell: bash
+        # Wait for the port to be FREE before starting the fixture server:
+        # health-checking against the still-dying normal server breaks out
+        # of the wait loop and runs the harness against the wrong mode.
         run: |
           pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
           [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
-          sleep 2
+          for i in $(seq 1 30); do
+            ss -tln 2>/dev/null | grep -q ':3000' || break
+            sleep 1
+          done
           env BARA_PGLITE_LEGACY_ASSIGNED=1 DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser-legacy.log 2>&1 &
           for i in $(seq 1 90); do
             if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then break; fi
             sleep 2
           done
-          node e2e-harness/legacy-assigned.mjs http://localhost:3000
+          set +e
+          node e2e-harness/legacy-assigned.mjs http://localhost:3000 > /tmp/legacy.log 2>&1
+          code=$?
+          cat /tmp/legacy.log
+          grep -E "^FAIL|TimeoutError|Error:" /tmp/legacy.log | head -20 | while IFS= read -r line; do echo "::error::LEGACY $line"; done
+          exit $code

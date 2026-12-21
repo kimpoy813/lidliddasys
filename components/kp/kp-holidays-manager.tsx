@@ -26,7 +26,7 @@ export function KpHolidaysManager({ holidays, barangays }: { holidays: KpHoliday
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The holiday could not be saved.");
       toast.success("Holiday saved for advisory working-day calculations.");
       setDate(""); setName(""); setBarangayId(""); router.refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "The holiday could not be saved."); }
+    } catch (cause) { const message = cause instanceof Error ? cause.message : "The holiday could not be saved."; setError(message); toast.error(message); }
     finally { setBusy(false); }
   }
 
@@ -37,7 +37,7 @@ export function KpHolidaysManager({ holidays, barangays }: { holidays: KpHoliday
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The holiday could not be removed.");
       toast.success("Holiday removed."); router.refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "The holiday could not be removed."); }
+    } catch (cause) { const message = cause instanceof Error ? cause.message : "The holiday could not be removed."; setError(message); toast.error(message); }
     finally { setBusy(false); }
   }
 

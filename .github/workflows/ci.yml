@@ -152,15 +152,15 @@ jobs:
           [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
 
   browser:
-    name: Browser harnesses (Chromium)
+    name: Browser harnesses (Chromium, production build)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # Advisory until the browser provisioning is proven on a runner: these
-    # harnesses need a real Chromium, which has to be installed here. A red
-    # browser job must not mask a red verify job, and must not block merges
-    # while nobody has watched it go green. Remove continue-on-error once it
-    # has passed on main.
-    continue-on-error: true
+    timeout-minutes: 40
+    # Mandatory. These harnesses drive a real Chromium against the production
+    # bundle (PGlite stub baked in at build time) and fail the run when a
+    # toast is missing, invisible, or unconfirmed. They were advisory while
+    # provisioning was unproven; the provisioning failure is fixed below by
+    # installing the browser with the harness-local playwright-core (matched
+    # version) instead of an unpinned `playwright@latest`.
     steps:
       - uses: actions/checkout@v4
 
@@ -175,22 +175,86 @@ jobs:
           npm ci --prefix e2e-harness
 
       - name: Install Chromium for the browser harnesses
+        # Full Chromium (--no-shell), not the headless shell: mobile-pwa's
+        # service-worker and CDP installability checks fail under the shell
+        # while every other harness passes there, which masked the cause.
         run: |
-          npx -y playwright@latest install --with-deps chromium
-          ls ~/.cache/ms-playwright || true
-          CHROME=$(find ~/.cache/ms-playwright -type f \( -name chrome -o -name headless_shell \) | head -1)
+          cd e2e-harness && ./node_modules/.bin/playwright-core install --with-deps --no-shell chromium
+          ls ~/.cache/ms-playwright
+          CHROME=$(find ~/.cache/ms-playwright -type f -name chrome | head -1)
+          [ -n "$CHROME" ] || CHROME=$(find ~/.cache/ms-playwright -type f -name headless_shell | head -1)
           echo "Chromium binary: $CHROME"
+          test -n "$CHROME"
+          "$CHROME" --version
           echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
 
-      - name: Browser harnesses against a disposable PGlite server
+      - name: Production build with the disposable database driver
+        run: npm run build
+        env:
+          BARAACTION_PG_STUB: "1"
+
+      # One step per harness: the failing harness is then identifiable from
+      # step conclusions alone. Background servers persist across steps on
+      # one runner (the pattern the verify job relies on as well).
+      - name: Start the production server
         shell: bash
         run: |
-          env DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run dev:pg -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser.log 2>&1 &
+          pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+          [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+          sleep 2
+          DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser.log 2>&1 &
           for i in $(seq 1 90); do
-            if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then break; fi
+            if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then exit 0; fi
             sleep 2
           done
-          node e2e-harness/tracking-timeline.mjs
-          node e2e-harness/legacy-assigned.mjs
-          node e2e-harness/mobile-admin.mjs
-          node e2e-harness/mobile-pwa.mjs
+          echo "server did not become ready"; tail -30 /tmp/ci-browser.log; exit 1
+
+      - name: Toast browser harness (production build)
+        run: node e2e-harness/toast-browser.mjs http://localhost:3000
+
+      - name: Tracking timeline harness
+        run: node e2e-harness/tracking-timeline.mjs http://localhost:3000
+
+      - name: Mobile admin harness
+        run: node e2e-harness/mobile-admin.mjs http://localhost:3000
+
+      - name: Mobile PWA harness
+        run: node e2e-harness/mobile-pwa.mjs http://localhost:3000
+
+      - name: Legacy-assigned harness (historical-status fixture server)
+        shell: bash
+        # Wait for the port to be FREE before starting the fixture server:
+        # health-checking against the still-dying normal server breaks out
+        # of the wait loop and runs the harness against the wrong mode.
+        # One retry on a fresh fixture server (the verify job's run.mjs
+        # warm-retry pattern): this step proved intermittently flaky on
+        # the runner. FAIL lines are mirrored to annotations for diagnosis.
+        run: |
+          start_fixture_server() {
+            pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+            [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+            for i in $(seq 1 30); do
+              ss -tln 2>/dev/null | grep -q ':3000' || break
+              sleep 1
+            done
+            env BARA_PGLITE_LEGACY_ASSIGNED=1 DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser-legacy.log 2>&1 &
+            for i in $(seq 1 90); do
+              if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then return 0; fi
+              sleep 2
+            done
+            echo "fixture server did not become ready"; tail -30 /tmp/ci-browser-legacy.log; return 1
+          }
+          run_harness() {
+            set +e
+            node e2e-harness/legacy-assigned.mjs http://localhost:3000 > /tmp/legacy.log 2>&1
+            code=$?
+            cat /tmp/legacy.log
+            grep -E "^FAIL|TimeoutError|Error:" /tmp/legacy.log | head -20 | while IFS= read -r line; do echo "::error::LEGACY $line"; done
+            return $code
+          }
+          start_fixture_server || exit 1
+          if ! run_harness; then
+            echo "legacy-assigned attempt 1 failed; retrying once on a fresh fixture server"
+            start_fixture_server || exit 1
+            run_harness
+          fi

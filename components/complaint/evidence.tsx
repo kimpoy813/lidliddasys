@@ -33,10 +33,12 @@ export function Evidence({ complaintId, files }: { complaintId: string; files: A
     const file = input.current?.files?.[0];
     if (!file) {
       setError("Choose a file first.");
+      toast.error("Choose a file first.");
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
       setError("The maximum file size is 2 MB.");
+      toast.error("The maximum file size is 2 MB.");
       return;
     }
     const form = new FormData();
@@ -54,6 +56,7 @@ export function Evidence({ complaintId, files }: { complaintId: string; files: A
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed.");
+      toast.error(e instanceof Error ? e.message : "Upload failed.");
     } finally {
       setPending(false);
     }

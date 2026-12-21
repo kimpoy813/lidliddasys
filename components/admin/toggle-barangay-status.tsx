@@ -40,6 +40,7 @@ export function ToggleBarangayStatusButton({ barangay }: { barangay: Barangay })
       const json = (await response.json()) as { ok?: boolean; error?: string };
       if (!response.ok || !json.ok) {
         setError(json.error ?? "Could not update the barangay status.");
+        toast.error(json.error ?? "Could not update the barangay status.");
         return;
       }
       // Confirm after the server answers, before the dialog closes: closing
@@ -49,6 +50,7 @@ export function ToggleBarangayStatusButton({ barangay }: { barangay: Barangay })
       router.refresh();
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
     } finally {
       setPending(false);
     }

@@ -60,6 +60,7 @@ export function LuponRosterManager({
       return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The change could not be saved.");
+      toast.error(cause instanceof Error ? cause.message : "The change could not be saved.");
       return false;
     } finally {
       setBusy(false);

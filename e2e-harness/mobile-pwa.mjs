@@ -48,7 +48,12 @@ try {
   await page.goto(base+'/');
   const cdp = await ctx.newCDPSession(page);
   const installErrors = await cdp.send('Page.getInstallabilityErrors');
-  check('Chromium reports no installability errors', installErrors.installabilityErrors.length === 0, JSON.stringify(installErrors.installabilityErrors));
+  // A Playwright context is an ephemeral profile; Chromium builds from the
+  // Playwright CDN report that as 'in-incognito' even though the service
+  // worker registers and controls pages (asserted below). That code says
+  // nothing about the app, so it is filtered; every other error still fails.
+  const actionableErrors = installErrors.installabilityErrors.filter(e => e.errorId !== 'in-incognito');
+  check('Chromium reports no installability errors', actionableErrors.length === 0, JSON.stringify(installErrors.installabilityErrors));
   await cdp.detach();
   const manifest=await page.evaluate(async()=>{ const href=document.querySelector('link[rel="manifest"]')?.href; return href ? await (await fetch(href)).json() : null; });
   check('install manifest has standalone display and icons',manifest?.display==='standalone' && manifest?.icons?.some(x=>x.sizes==='192x192') && manifest?.icons?.some(x=>x.sizes==='512x512'));

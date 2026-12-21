@@ -19,10 +19,10 @@ try {
  const review=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Under Review',remarks:'Private staff remarks'});
  check('staff can update a complaint within role scope without a verification grant',review.status===200&&review.json?.status==='Under Review');
  const hearing=await post(admin,`/api/complaints/${id}`,{action:'hearing',hearingAt:'2027-01-01T13:00',hearingWhere:'Private hearing room'});
- check('staff records the hearing date and venue',hearing.status===200&&hearing.json?.status==='Hearing Scheduled');
+ check('staff records the hearing date and venue',hearing.status===200&&hearing.json?.ok&&hearing.json?.status==='Scheduled'&&hearing.json?.persisted===true);
  const result=await post(visitor,'/api/track',{number});
  const json=result.json.complaint;
- check('tracking returns recorded status events',json?.status==='Hearing Scheduled' && json.updates?.length===3 && new Set(json.updates.map(u=>u.status)).size===3);
+ check('tracking returns recorded status events',json?.status==='In Progress' && json.updates?.length===3 && new Set(json.updates.map(u=>u.status)).size===3 && json.updates.map(u=>u.status).join(',')==='In Progress,Under Review,Submitted');
  check('public events contain only status and date',json?.updates?.every(u=>Object.keys(u).sort().join(',')==='date,status'));
  check('tracking response excludes private details',!JSON.stringify(result.json).match(/Private Person|Private Address|Private Complaint Title|Private incident|Private staff|Private hearing|Private location/));
  for(const width of [320,375,768,1280]) {
@@ -35,7 +35,8 @@ try {
    check(`recorded timeline visible at ${width}px`,await page.getByRole('list',{name:'Recorded status entries'}).locator('li').count()===3);
  }
  check('only current status is presented as current',await page.getByText('Current status',{exact:true}).count()===1);
- check('timeline does not invent In Progress',await page.getByRole('list',{name:'Recorded status entries'}).getByText('In Progress',{exact:true}).count()===0);
+ const listTexts=await page.getByRole('list',{name:'Recorded status entries'}).locator('li').allTextContents();
+ check('timeline shows exactly the recorded statuses, nothing invented',listTexts.length===3&&listTexts[0].startsWith('In Progress')&&listTexts[1].startsWith('Under Review')&&listTexts[2].startsWith('Submitted'));
  await page.getByRole('button',{name:'Track another'}).click();
  check('track another clears result and secret',await page.getByLabel('Tracking number').inputValue()==='' && await page.getByRole('heading',{name:'Status summary'}).count()===0);
  const legacyLookup=await post(visitor,'/api/track',{number:'BA-2099-9999'});
@@ -44,7 +45,7 @@ try {
  await page.getByRole('button',{name:'Track',exact:true}).click();
  await page.getByText('No public tracking result').waitFor();
  check('unknown legacy-format number gets neutral no-result treatment',await page.getByText('No public tracking result').isVisible());
- const resolved=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Resolved',remarks:'private resolution details'});
+ const resolved=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Resolved',remarks:'private resolution details',resolution:'Resolved after inspection'});
  check('resolved status update recorded',resolved.status===200&&resolved.json?.ok);
  const again=await post(visitor,'/api/track',{number});
  check('resolved state retains recorded history without private details',again.json?.complaint?.status==='Resolved' && again.json.complaint.updates.some(u=>u.status==='Resolved') && !JSON.stringify(again.json).includes('private resolution details'));

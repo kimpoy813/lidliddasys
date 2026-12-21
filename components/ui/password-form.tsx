@@ -38,6 +38,7 @@ export function PasswordForm({
 
     if (password !== String(data.get(confirmId) ?? "")) {
       setError("The two new passwords do not match.");
+      toast.error("The two new passwords do not match.");
       return;
     }
 
@@ -55,6 +56,7 @@ export function PasswordForm({
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Could not update the password.");
+        toast.error(json.error ?? "Could not update the password.");
         setState("idle");
         return;
       }
@@ -63,6 +65,7 @@ export function PasswordForm({
       setState("idle");
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
       setState("idle");
     }
   }

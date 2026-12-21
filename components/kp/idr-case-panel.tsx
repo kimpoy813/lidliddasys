@@ -107,7 +107,7 @@ export function IdrCasePanel({
       toast.success("IDR record saved. Staff confirm the community’s decision; no remedy is prescribed.");
       router.refresh();
       return data;
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "The IDR record could not be saved."); return undefined; }
+    } catch (cause) { const message = cause instanceof Error ? cause.message : "The IDR record could not be saved."; setError(message); toast.error(message); return undefined; }
     finally { setBusy(false); }
   }
 

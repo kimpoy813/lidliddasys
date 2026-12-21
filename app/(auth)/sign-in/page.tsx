@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useToast } from "@/components/ui/toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
@@ -31,6 +32,7 @@ function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
+  const toast = useToast();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -48,6 +50,7 @@ function SignInForm() {
     setError("");
     if (!email || !password) {
       setError("Enter your email address and password to continue.");
+      toast.error("Enter your email address and password to continue.");
       return;
     }
     setLoading(true);
@@ -67,6 +70,7 @@ function SignInForm() {
       };
       if (!res.ok || !account.ok || !account.role) {
         setError(account.error ?? "Could not sign in. Try again.");
+        toast.error(account.error ?? "Could not sign in. Try again.");
         return;
       }
 
@@ -81,6 +85,7 @@ function SignInForm() {
       router.refresh();
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
     } finally {
       setLoading(false);
     }

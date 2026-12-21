@@ -69,6 +69,7 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not update access.");
+      toast.error(caught instanceof Error ? caught.message : "Could not update access.");
     } finally {
       setPending(false);
     }
@@ -78,8 +79,10 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
     try {
       await navigator.clipboard.writeText(trackingNumber);
       setCopyMessage("Tracking number copied.");
+      toast.success("Tracking number copied.");
     } catch {
       setCopyMessage("Select and copy the number above.");
+      toast.error("Select and copy the number above.");
     }
   }
 

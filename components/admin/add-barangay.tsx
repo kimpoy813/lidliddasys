@@ -51,6 +51,7 @@ export function AddBarangayButton() {
               };
               if (!res.ok || !json.ok) {
                 setError(json.error ?? "Could not add the barangay.");
+                toast.error(json.error ?? "Could not add the barangay.");
                 return;
               }
               toast.success("Barangay added to the participating list.");
@@ -59,6 +60,7 @@ export function AddBarangayButton() {
               router.refresh();
             } catch {
               setError("Could not reach the server. Try again.");
+              toast.error("Could not reach the server. Try again.");
             } finally {
               setSaving(false);
             }

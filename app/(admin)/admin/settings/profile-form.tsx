@@ -46,6 +46,7 @@ export function AdminProfileForm({
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Could not save your details.");
+        toast.error(json.error ?? "Could not save your details.");
         setState("idle");
         return;
       }
@@ -53,6 +54,7 @@ export function AdminProfileForm({
       setState("idle");
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
       setState("idle");
     }
   }

@@ -95,6 +95,7 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
       // it as a green success line and closing over unchanged data.
       if (data.persisted === false) {
         setError(data.message ?? t("The change could not be stored. Nothing was saved."));
+        toast.error(data.message ?? t("The change could not be stored. Nothing was saved."));
         return;
       }
       toast.success(
@@ -111,6 +112,7 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "The update could not be saved.");
+      toast.error(e instanceof Error ? e.message : "The update could not be saved.");
     } finally {
       setPending(false);
     }

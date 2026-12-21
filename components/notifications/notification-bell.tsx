@@ -59,10 +59,11 @@ export function NotificationBell({
       setUnread(typeof data.unread === "number" ? data.unread : 0);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Notifications could not be read.");
+      toast.error(caught instanceof Error ? caught.message : "Notifications could not be read.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   // Every open re-reads the newest notices: a popover that shows yesterday's
   // list is a popover that lies about the badge next to it. The read happens on
@@ -100,6 +101,7 @@ export function NotificationBell({
       setError(
         caught instanceof Error ? caught.message : "Could not mark notifications as read. Please try again."
       );
+      toast.error(caught instanceof Error ? caught.message : "Could not mark notifications as read. Please try again.");
     }
   }
 
@@ -118,6 +120,7 @@ export function NotificationBell({
       toast.success("Notification marked as read.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not mark the notification as read.");
+      toast.error(caught instanceof Error ? caught.message : "Could not mark the notification as read.");
     } finally {
       setPendingId("");
     }
@@ -139,6 +142,7 @@ export function NotificationBell({
       toast.success("Notification deleted.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not delete the notification.");
+      toast.error(caught instanceof Error ? caught.message : "Could not delete the notification.");
     } finally {
       setPendingId("");
     }

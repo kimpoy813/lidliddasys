@@ -101,6 +101,7 @@ export function HearingPanel({
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "A network error occurred.");
+      toast.error(e instanceof Error ? e.message : "A network error occurred.");
     } finally {
       setBusy(false);
     }
@@ -151,12 +152,12 @@ export function HearingPanel({
           onSubmit={(event) => {
             event.preventDefault();
             if (mode === "schedule") {
-              if (!when) return setError("Choose a date and a time.");
+              if (!when) { setError("Choose a date and a time."); toast.error("Choose a date and a time."); return; }
               // The input promises Philippine time; pin it here rather than
               // letting the device timezone move the hearing (see
               // parseManilaDateTime). The server applies the same rule.
               const hearingAt = parseManilaDateTime(when)?.toISOString();
-              if (!hearingAt) return setError("Choose a valid date and time.");
+              if (!hearingAt) { setError("Choose a valid date and time."); toast.error("Choose a valid date and time."); return; }
               submit("schedule", {
                 hearingAt,
                 durationMinutes: Number(duration),
@@ -165,9 +166,9 @@ export function HearingPanel({
                 attendees,
               });
             } else if (mode === "reschedule" && target) {
-              if (!when) return setError("Choose the new date and time.");
+              if (!when) { setError("Choose the new date and time."); toast.error("Choose the new date and time."); return; }
               const hearingAt = parseManilaDateTime(when)?.toISOString();
-              if (!hearingAt) return setError("Choose a valid date and time.");
+              if (!hearingAt) { setError("Choose a valid date and time."); toast.error("Choose a valid date and time."); return; }
               submit("reschedule", {
                 hearingId: target.id,
                 hearingAt,

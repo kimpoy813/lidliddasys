@@ -296,6 +296,7 @@ function ComplaintFormState({
       return;
     }
     setErrors(found);
+    toast.error("Please complete the highlighted fields, then try again.");
     // The summary autofocuses itself; scroll it into view where supported.
     requestAnimationFrame(() => {
       const heading = formRef.current?.querySelector<HTMLElement>("#error-summary-title");
@@ -327,6 +328,7 @@ function ComplaintFormState({
       if (found.length > 0) {
         setStep(target);
         setErrors(found);
+        toast.error("Please complete the highlighted fields, then try again.");
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
@@ -389,6 +391,7 @@ function ComplaintFormState({
       if (data.id) setSavedId(data.id);
 
       setSubmitted(true);
+      toast.success("Complaint submitted. Keep the tracking number shown here safe — you need it to follow up.");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
       setSubmitError(
@@ -396,6 +399,7 @@ function ComplaintFormState({
           ? error.message
           : "A network error occurred. Check your connection and try again."
       );
+      toast.error(error instanceof Error ? error.message : "A network error occurred. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -456,6 +460,7 @@ function ComplaintFormState({
                       toast.success("Tracking number copied.");
                     } catch {
                       setCopyMessage("Could not copy. Please select and copy the number above.");
+                      toast.error("Could not copy. Please select and copy the number above.");
                     }
                   }}
                 >

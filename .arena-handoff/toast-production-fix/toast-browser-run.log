@@ -1,0 +1,62 @@
+PASS public /: exactly one toast viewport
+PASS public /: viewport is fixed with z-index 60 (production CSS)
+PASS public /sign-in: exactly one toast viewport
+PASS public /sign-in: viewport is fixed with z-index 60 (production CSS)
+PASS public /register: exactly one toast viewport
+PASS public /register: viewport is fixed with z-index 60 (production CSS)
+PASS public /how-to-file: exactly one toast viewport
+PASS public /how-to-file: viewport is fixed with z-index 60 (production CSS)
+PASS public /track: exactly one toast viewport
+PASS public /track: viewport is fixed with z-index 60 (production CSS)
+PASS sign-in failure: toast "/incorrect/i" appears
+PASS sign-in failure: toast is painted on screen and topmost
+PASS sign-in failure: toast is an assertive alert
+PASS register duplicate: toast "/already|registered|try again|sign in/i" appears
+PASS register duplicate: toast is painted on screen and topmost
+PASS register success: toast "Account created. You can sign in now." appears
+PASS register success: toast is painted on screen and topmost
+PASS admin workspace: exactly one toast viewport
+PASS admin workspace: viewport is fixed with z-index 60 (production CSS)
+PASS barangay deactivate: toast "Bugui is now inactive." appears
+PASS barangay deactivate: toast is painted on screen and topmost
+PASS barangay reactivate: toast "Bugui is now active." appears
+PASS barangay reactivate: toast is painted on screen and topmost
+PASS seed complaint filed
+PASS seed hearing booked
+PASS hearing slot clash: toast "/clashes/i" appears
+PASS hearing slot clash: toast is painted on screen and topmost
+PASS resolve button disabled until the note is written
+PASS resolve with note: toast "resolution note is now in the case record" appears
+PASS resolve with note: toast is painted on screen and topmost
+PASS notifications mark-read: toast "marked as read" appears
+PASS notifications mark-read: toast is painted on screen and topmost
+PASS admin profile save: toast "Profile details updated." appears
+PASS admin profile save: toast is painted on screen and topmost
+PASS multiple toasts stack instead of replacing
+PASS dismiss button removes exactly that toast
+PASS success toast auto-dismisses after its duration
+PASS resident portal: exactly one toast viewport
+PASS resident portal: viewport is fixed with z-index 60 (production CSS)
+PASS filing validation: toast "Please complete the highlighted fields" appears
+PASS filing validation: toast is painted on screen and topmost
+PASS filing success: toast "Complaint submitted" appears
+PASS filing success: toast is painted on screen and topmost
+PASS filing success: tracking number shown on the page
+PASS copy tracking number: toast "Tracking number copied." appears
+PASS copy tracking number: toast is painted on screen and topmost
+PASS resident profile save: toast "Profile saved." appears
+PASS resident profile save: toast is painted on screen and topmost
+PASS resident-owned complaint seeded
+PASS staff resolution persisted
+PASS resident sees the resolution confirmation
+PASS resident resolution confirm: toast "confirmed as resolved" appears
+PASS resident resolution confirm: toast is painted on screen and topmost
+PASS mobile sign-in: exactly one toast viewport
+PASS mobile sign-in: viewport is fixed with z-index 60 (production CSS)
+PASS mobile sign-in failure: toast "/incorrect/i" appears
+PASS mobile sign-in failure: toast is painted on screen and topmost
+PASS mobile resident: exactly one toast viewport
+PASS mobile resident: viewport is fixed with z-index 60 (production CSS)
+PASS mobile resident profile save: toast "Profile saved." appears
+PASS mobile resident profile save: toast is painted on screen and topmost
+All toast-browser checks passed

@@ -61,7 +61,7 @@ export function ReferralPanel({
       toast.success(`Referral recorded. Follow-up guidance: ${followUpDate}.`);
       setDestination(""); setLetterGenerated(false); setCssEnabled(false);
       router.refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "The referral could not be saved."); }
+    } catch (cause) { const message = cause instanceof Error ? cause.message : "The referral could not be saved."; setError(message); toast.error(message); }
     finally { setBusy(false); }
   }
 
@@ -72,7 +72,7 @@ export function ReferralPanel({
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The referral could not be updated.");
       toast.success("Referral updated."); router.refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "The referral could not be updated."); }
+    } catch (cause) { const message = cause instanceof Error ? cause.message : "The referral could not be updated."; setError(message); toast.error(message); }
     finally { setBusy(false); }
   }
 

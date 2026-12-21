@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/public-sans";
 import "./globals.css";
 import { ServiceWorkerProvider } from "@/components/pwa/service-worker-provider";
+import { ToastProvider } from "@/components/ui/toast";
 import { LanguageProvider } from "@/components/i18n/language-provider";
 import { LANGUAGE_COOKIE, isLocale } from "@/lib/i18n";
 import { getInterfaceTranslationsEnabled } from "@/lib/system-settings";
@@ -54,7 +55,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           hasServerChoice={hasServerChoice}
           translationsEnabled={translationsEnabled}
         >
-          <ServiceWorkerProvider>{children}</ServiceWorkerProvider>
+          {/* The one toast viewport for the whole application. It lives in
+              the root layout (inside the language provider, whose strings
+              the viewport localises) so public, auth, admin and resident
+              routes share a single instance and a toast fired just before
+              client-side navigation between route groups survives the move.
+              It used to be mounted separately in the admin and resident
+              layouts, which left public/auth routes with no provider at
+              all and reset pending toasts on every group crossing. */}
+          <ToastProvider>
+            <ServiceWorkerProvider>{children}</ServiceWorkerProvider>
+          </ToastProvider>
         </LanguageProvider>
       </body>
     </html>

@@ -71,6 +71,7 @@ export function DeleteComplaint({
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "The complaint could not be deleted.");
+        toast.error(json.error ?? "The complaint could not be deleted.");
         return;
       }
       toast.success(`Complaint ${trackingNumber} deleted.`);
@@ -79,6 +80,7 @@ export function DeleteComplaint({
       router.refresh();
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
+      toast.error("Could not reach the server. Check your connection and retry.");
     } finally {
       setPending(false);
     }

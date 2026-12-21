@@ -56,6 +56,7 @@ export function PermissionMatrix({ initial }: { initial: PermissionRow[] }) {
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "A network error occurred.");
+      toast.error(e instanceof Error ? e.message : "A network error occurred.");
     } finally {
       setPending(null);
     }

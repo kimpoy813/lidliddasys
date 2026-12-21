@@ -23,6 +23,12 @@ The new CI workflow has an advisory browser job that installs Chromium on a
 GitHub runner. **First task: watch that job's first run**, fix provisioning if
 needed, run the four harnesses, and only then remove `continue-on-error`.
 
+**Done in the toast-production-fix follow-up:** the browser job is now
+mandatory, runs against the production build, and all four harnesses plus
+the new `toast-browser.mjs` pass in Chromium. See
+`.arena-handoff/toast-production-fix/`. Print-proof verification above is
+still owed.
+
 ## 2. Municipal / legal verification (needs people, not code)
 
 - **Tagalog/Iloko interface strings** are machine drafts. They are labelled

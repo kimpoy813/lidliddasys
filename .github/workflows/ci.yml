@@ -286,6 +286,19 @@ jobs:
       - name: Capture actual baseline and PR screenshots
         run: bash scripts/capture-visual-refinement-v5.sh
 
+      - name: Surface capture diagnostics if the run fails
+        if: failure()
+        shell: bash
+        run: |
+          for log in .arena-handoff/visual-refinement-v5/evidence/*.log; do
+            [ -f "$log" ] || continue
+            echo "::group::${log}"
+            tail -80 "$log"
+            echo "::endgroup::"
+            summary=$(tail -30 "$log" | tr '\n' ' ' | cut -c 1-5000)
+            echo "::error file=${log}::${summary}"
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

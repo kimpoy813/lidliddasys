@@ -189,34 +189,43 @@ jobs:
         env:
           BARAACTION_PG_STUB: "1"
 
-      - name: Browser harnesses against the production server
+      # One step per harness: the failing harness is then identifiable from
+      # step conclusions alone. Background servers persist across steps on
+      # one runner (the pattern the verify job relies on as well).
+      - name: Start the production server
         shell: bash
         run: |
-          start_server() {
-            pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
-            [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+          pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+          [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+          sleep 2
+          DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then exit 0; fi
             sleep 2
-            env "$@" DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser.log 2>&1 &
-            for i in $(seq 1 90); do
-              if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then return 0; fi
-              sleep 2
-            done
-            echo "server did not become ready"; tail -30 /tmp/ci-browser.log; exit 1
-          }
-          stop_server() {
-            pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
-            [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
-            sleep 3
-          }
+          done
+          echo "server did not become ready"; tail -30 /tmp/ci-browser.log; exit 1
 
-          start_server
-          node e2e-harness/toast-browser.mjs http://localhost:3000
-          node e2e-harness/tracking-timeline.mjs http://localhost:3000
-          node e2e-harness/mobile-admin.mjs http://localhost:3000
-          node e2e-harness/mobile-pwa.mjs http://localhost:3000
-          stop_server
+      - name: Toast browser harness (production build)
+        run: node e2e-harness/toast-browser.mjs http://localhost:3000
 
-          # legacy-assigned needs the driver's historical-status fixture.
-          start_server BARA_PGLITE_LEGACY_ASSIGNED=1
+      - name: Tracking timeline harness
+        run: node e2e-harness/tracking-timeline.mjs http://localhost:3000
+
+      - name: Mobile admin harness
+        run: node e2e-harness/mobile-admin.mjs http://localhost:3000
+
+      - name: Mobile PWA harness
+        run: node e2e-harness/mobile-pwa.mjs http://localhost:3000
+
+      - name: Legacy-assigned harness (historical-status fixture server)
+        shell: bash
+        run: |
+          pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+          [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+          sleep 2
+          env BARA_PGLITE_LEGACY_ASSIGNED=1 DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser-legacy.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then break; fi
+            sleep 2
+          done
           node e2e-harness/legacy-assigned.mjs http://localhost:3000
-          stop_server

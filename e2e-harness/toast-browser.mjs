@@ -257,8 +257,20 @@ try {
   await expectToast(rpage, 'Complaint submitted', 'filing success');
   check('filing success: tracking number shown on the page', (await rpage.locator('body').innerText()).includes('BA-'));
   await shot(rpage, '07-resident-filing-success-toast');
+  await rpage.bringToFront();
   await rpage.getByRole('button', { name: 'Copy tracking number' }).click();
-  await expectToast(rpage, 'Tracking number copied.', 'copy tracking number');
+  // A full Chromium grants clipboard focus and the success toast appears;
+  // a headless shell may refuse writeText, in which case the app must show
+  // its error toast instead. Either way a painted toast must result.
+  const copyCard = cards(rpage).filter({ hasText: /Tracking number copied\.|Could not copy/ }).first();
+  let copyOk = true;
+  try { await copyCard.waitFor({ state: 'visible', timeout: 10000 }); } catch { copyOk = false; }
+  check('copy tracking number: a toast appears', copyOk);
+  if (copyOk) {
+    const copyText = await copyCard.innerText();
+    check('copy tracking number: toast painted and topmost', await reallyVisible(rpage, copyCard));
+    console.log(`INFO copy outcome in this browser: ${copyText.includes('copied') ? 'success toast' : 'error toast (clipboard refused)'}`);
+  }
 
   await rpage.goto(base + '/resident/profile');
   await rpage.getByRole('button', { name: 'Save Changes' }).click();

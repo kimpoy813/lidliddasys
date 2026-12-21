@@ -7,7 +7,7 @@ import { scopeBarangays, scopeFor } from "@/lib/scope";
 export const metadata: Metadata = { title: "Complaint Management | BaraAction" };
 export const dynamic = "force-dynamic";
 
-type Params = { q?: string; barangay?: string; category?: string; status?: string; channel?: string; sort?: string; page?: string; deleted?: string };
+type Params = { q?: string; barangay?: string; category?: string; status?: string; channel?: string; sort?: string; page?: string };
 export default async function ComplaintManagementPage({ searchParams }: { searchParams: Promise<Params> }) {
   const scope = scopeFor(await getSession());
   const params = await searchParams;
@@ -28,20 +28,15 @@ export default async function ComplaintManagementPage({ searchParams }: { search
     barangay: filters.barangay, sort: filters.sort,
     page: Number.isSafeInteger(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, 1000000) : 1,
   });
-  // Confirm a deletion the person just made. Arriving back at a list that is
-  // one row shorter, with no word about why, reads like a filtering mistake.
-  const deletedNotice =
-    params.deleted === "1"
-      ? "Complaint deleted. The deletion is recorded in the audit trail."
-      : "";
-
+  // Deletion is confirmed by toast in the component that performed it, not
+  // by a banner keyed to a URL parameter (which would linger on reload and
+  // on shared links long after the action).
   return (
     <ComplaintsClientView
       key={JSON.stringify({ filters, page: result.page })}
       {...result}
       barangays={barangays}
       filters={filters}
-      notice={deletedNotice}
     />
   );
 }

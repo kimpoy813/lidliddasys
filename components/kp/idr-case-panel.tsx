@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 import {
   IDR_DISPOSITION_TYPES,
   IDR_HEARING_TERMS,
@@ -52,6 +53,7 @@ export function IdrCasePanel({
   canManage: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [community, setCommunity] = useState(initialCase?.community ?? "");
   const [tribe, setTribe] = useState(initialCase?.tribe ?? "");
   const [ancestralDomain, setAncestralDomain] = useState(initialCase?.ancestralDomain ?? "");
@@ -80,7 +82,6 @@ export function IdrCasePanel({
   const [elderAttested, setElderAttested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   function changeVenueFacts(nextSameTribe: boolean, nextSameDomain: boolean) {
     setSameTribe(nextSameTribe);
@@ -98,12 +99,12 @@ export function IdrCasePanel({
   }
 
   async function send(url: string, body: Record<string, unknown>, method = "POST") {
-    setBusy(true); setError(""); setMessage("");
+    setBusy(true); setError("");
     try {
       const response = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The IDR record could not be saved.");
-      setMessage("IDR record saved. Staff confirm the community’s decision; no remedy is prescribed.");
+      toast.success("IDR record saved. Staff confirm the community’s decision; no remedy is prescribed.");
       router.refresh();
       return data;
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The IDR record could not be saved."); return undefined; }
@@ -137,7 +138,6 @@ export function IdrCasePanel({
   return <div className="space-y-4">
     <div><h3 className="text-[15px] font-semibold"><LocalizedText>Indigenous Dispute Resolution</LocalizedText></h3><p className="mt-1 text-[13px] text-text-secondary"><LocalizedText>Record community, tribal leadership, elders, venue, and the exact hearing terms. Decisions remain with the elders.</LocalizedText></p></div>
     <InsetNotice tone="warning" className="px-3 py-2"><p className="text-[12.5px]"><LocalizedText>Provisional source wording: hearing terms, dispositions, and venue rules require controlled-source verification before official reliance.</LocalizedText></p></InsetNotice>
-    {message && <p role="status" className="text-[13px] text-brand-green">{message}</p>}
     {error && <InsetNotice tone="danger"><p role="alert" className="text-[13px] text-[var(--danger-700)]">{error}</p></InsetNotice>}
     <div className="grid gap-3 rounded-md border border-border bg-tint-25 p-4 sm:grid-cols-2">
       <div><Label htmlFor="idr-community" required><LocalizedText>Community</LocalizedText></Label><Input id="idr-community" value={community} onChange={(event) => setCommunity(event.target.value)} /></div>

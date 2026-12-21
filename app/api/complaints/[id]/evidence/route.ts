@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session-server";
 import { getSql } from "@/lib/db";
 import { mayAccessEvidence } from "@/lib/evidence-access";
+import { manilaNaiveTimestamp, manilaToday } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 const MAX_FILE = 2 * 1024 * 1024;
@@ -52,9 +53,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!type) return NextResponse.json({ ok: false, error: "Only JPEG, PNG, or PDF files are allowed." }, { status: 400 });
     const name = file.name.replace(/[\u0000-\u001f\u007f/\\]/g, "_").slice(0, 150) || "evidence";
     const fileId = `ev-${randomUUID()}`;
-    const now = new Date();
-    const date = now.toISOString().slice(0, 10);
-    const stamp = now.toISOString().slice(0, 16).replace("T", " ");
+    const date = manilaToday();
+    const stamp = manilaNaiveTimestamp();
     const rows = await sql`
       WITH inserted AS (
         INSERT INTO attachments (id, complaint_id, name, type, size, content, slot, uploaded_at)

@@ -8,6 +8,7 @@ import { getAuditTrail, getBarangays, getComplaints } from "@/lib/repository";
 import { scopeFor, scopeComplaints } from "@/lib/scope";
 import { ReportControls } from "./report-controls";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { manilaToday } from "@/lib/manila-date";
 
 
 export const metadata: Metadata = {
@@ -132,7 +133,7 @@ export default async function PrintReportPage({
             <div className="text-right text-[11px] text-[#64748B]">
               <p><LocalizedText>Report generated</LocalizedText></p>
               <p className="tnum font-medium text-[#182230]">
-                {new Date().toISOString().slice(0, 10)}
+                {manilaToday()}
               </p>
             </div>
           </div>

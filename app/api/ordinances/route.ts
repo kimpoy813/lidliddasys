@@ -6,6 +6,7 @@ import { isAllowed } from "@/lib/config";
 import { getOrdinances } from "@/lib/repository";
 import { validateOrdinanceInput } from "@/lib/ordinance-validation";
 import type { OrdinancePayload } from "@/lib/ordinance-validation";
+import { manilaNaiveTimestamp, manilaToday } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -82,8 +83,16 @@ export async function POST(request: Request) {
       );
     }
 
+    // sort_order is a small INTEGER sequence (the seed writes 0..n and the
+    // directory lists by it). Date.now() overflowed int4 and every create
+    // failed with a 500; MAX+1 is the pattern complaint_categories uses.
+    const sortRows = (await sql`
+      SELECT COALESCE(MAX(sort_order), 0) + 1 AS next FROM ordinances
+    `) as Array<{ next: number | string }>;
+    const nextSortOrder = Number(sortRows[0]?.next ?? 1);
+
     const id = `ord-${slugify(value.number) || randomUUID().slice(0, 8)}`;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = manilaToday();
     await sql`
       INSERT INTO ordinances (
         id, number, title, category, enacting_body, barangay_id, date_enacted,
@@ -94,7 +103,7 @@ export async function POST(request: Request) {
         ${value.enactingBody}, ${value.barangayId}, ${value.dateEnacted},
         ${value.effectivityDate}, ${value.status}, ${value.summary},
         ${JSON.stringify(value.penalties)}::jsonb, ${value.legalBasis},
-        ${value.enforcement}, ${Date.now()}, ${today}
+        ${value.enforcement}, ${nextSortOrder}, ${today}
       )`;
 
     await audit(sql, guarded.session.name, "Record ordinance", value.number, value.status);
@@ -146,7 +155,7 @@ export async function PATCH(request: Request) {
 
   try {
     const sql = getSql()!;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = manilaToday();
     const updated = (await sql`
       UPDATE ordinances SET
         number = ${value.number},
@@ -202,7 +211,7 @@ async function audit(
   target: string,
   detail: string
 ) {
-  const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+  const timestamp = manilaNaiveTimestamp();
   await sql`
     INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
     VALUES (

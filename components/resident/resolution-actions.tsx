@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ThumbsUp, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 
 /**
  * The resident's answer to a recorded resolution.
@@ -18,8 +19,8 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
 export function ResolutionActions({ complaintId }: { complaintId: string }) {
   const router = useRouter();
   const t = useTranslation();
+  const toast = useToast();
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   async function submit(status: "Resolved" | "In Progress") {
@@ -36,12 +37,17 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
       if (!response.ok || !data.ok) {
         throw new Error(data.error ?? "The update could not be saved.");
       }
-      setMessage(
-        data.persisted === false
-          ? t("Recorded for this session.")
-          : status === "Resolved"
-            ? t("Thank you. The complaint is confirmed as resolved.")
-            : t("The complaint has been reopened. The barangay will review it again.")
+      // "Recorded for this session" after a non-persisted response reads as
+      // success while the server kept nothing. Treat it as the failure it is;
+      // the buttons unlock in `finally` so the resident can retry.
+      if (data.persisted === false) {
+        setError(t("Your response could not be saved. Nothing was recorded — please try again."));
+        return;
+      }
+      toast.success(
+        status === "Resolved"
+          ? t("Thank you. The complaint is confirmed as resolved.")
+          : t("The complaint has been reopened. The barangay will review it again.")
       );
       router.refresh();
     } catch (e) {
@@ -75,11 +81,6 @@ export function ResolutionActions({ complaintId }: { complaintId: string }) {
           <LocalizedText>Reopen complaint</LocalizedText>
         </Button>
       </div>
-      {message && (
-        <p className="mt-2.5 text-[12.5px] font-medium text-brand-green" role="status" aria-live="polite">
-          <LocalizedText>{message}</LocalizedText>
-        </p>
-      )}
       {error && (
         <p className="mt-2.5 text-[12.5px] font-medium text-brand-red" role="alert">
           <LocalizedText>{error}</LocalizedText>

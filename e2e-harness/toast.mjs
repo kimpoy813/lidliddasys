@@ -70,6 +70,23 @@ check(
     /prefers-reduced-motion/.test(css)
 );
 
+const toggleSource = readFileSync(`${ROOT}components/admin/toggle-barangay-status.tsx`, "utf8");
+check(
+  "barangay activation confirms with a toast, not just a dialog close",
+  /toast\.success/.test(toggleSource)
+);
+const deleteBarangaySource = readFileSync(`${ROOT}components/admin/delete-barangay.tsx`, "utf8");
+check("retired-barangay deletion confirms with a toast", /toast\.success/.test(deleteBarangaySource));
+const actionButtonSource = readFileSync(`${ROOT}components/ui/action-button.tsx`, "utf8");
+check(
+  "ActionButton requires its operation (no optional handler to skip)",
+  !/onAction\?:/.test(actionButtonSource) && /onAction:\s*\(\) =>/.test(actionButtonSource)
+);
+check(
+  "ActionButton has no confirm-without-operation path",
+  !/only confirms locally|done/.test(actionButtonSource.replace(/"done"/g, ""))
+);
+
 // --- 2. Rendered: the live region precedes its content --------------------
 let React = null;
 let renderToStaticMarkup = null;
@@ -77,7 +94,13 @@ let JSDOM = null;
 try {
   React = require("react");
   ({ renderToStaticMarkup } = require("react-dom/server"));
-  ({ JSDOM } = require("jsdom"));
+  // The harness carries its own jsdom; the repo root may hold a different
+  // (transitive) copy whose exports differ.
+  try {
+    ({ JSDOM } = createRequire(`${ROOT}e2e-harness/package.json`)("jsdom"));
+  } catch {
+    ({ JSDOM } = require("jsdom"));
+  }
 } catch {
   /* handled below */
 }
@@ -90,15 +113,32 @@ if (!React) {
   try {
     esbuild = require("esbuild");
   } catch {
-    /* handled below */
+    try {
+      // The harness carries its own copy (devDependency) so the repo root
+      // stays free of test-only tooling.
+      esbuild = createRequire(`${ROOT}e2e-harness/package.json`)("esbuild");
+    } catch {
+      /* handled below */
+    }
   }
 
   if (!esbuild) {
     console.log("\nSKIP  rendered checks — esbuild unavailable.");
   } else {
+    const navStub = `${ROOT}.toast-nav-stub.mjs`;
+    writeFileSync(
+      navStub,
+      "export function useRouter(){return{refresh(){},push(){},replace(){},back(){},forward(){},prefetch(){}};} export function usePathname(){return '/admin';} export function useSearchParams(){return new URLSearchParams();} export function useParams(){return{};} export function redirect(u){throw new Error('redirect '+u);} export function notFound(){throw new Error('notFound');}"
+    );
+    const linkStub = `${ROOT}.toast-link-stub.mjs`;
+    writeFileSync(
+      linkStub,
+      "import { createElement } from 'react'; export default function Link(props){ const { href, children, ...rest } = props; return createElement('a', { href: typeof href === 'string' ? href : '#', ...rest }, children); }"
+    );
     const built = esbuild.buildSync({
       stdin: {
-        contents: 'export { ToastProvider, useToast } from "@/components/ui/toast";',
+        contents:
+          'export { ToastProvider, useToast } from "@/components/ui/toast"; export { LanguageProvider } from "@/components/i18n/language-provider"; export { ToggleBarangayStatusButton } from "@/components/admin/toggle-barangay-status"; export { NotificationFeed } from "@/components/notifications/notification-feed"; export { ActionButton } from "@/components/ui/action-button";',
         resolveDir: ROOT,
         loader: "tsx",
       },
@@ -109,7 +149,14 @@ if (!React) {
       jsx: "automatic",
       treeShaking: false,
       external: ["react", "react-dom", "react-dom/client", "react-dom/server", "lucide-react"],
-      alias: { "@": ROOT.replace(/\/$/, "") },
+      alias: {
+        "@": ROOT.replace(/\/$/, ""),
+        // The components under test call useRouter(); outside a Next server
+        // there is no router to call, so the harness supplies the no-op the
+        // app's own shell provides. Behaviour (fetch + toast) stays real.
+        "next/navigation": navStub,
+        "next/link": linkStub,
+      },
       logLevel: "silent",
       absWorkingDir: ROOT,
     });
@@ -120,15 +167,26 @@ if (!React) {
     writeFileSync(tmpFile, Buffer.from(built.outputFiles[0].contents).toString("utf8"));
     let ToastProvider;
     let useToast;
+    let LanguageProvider;
+    let ToggleBarangayStatusButton;
+    let NotificationFeed;
+    let ActionButton;
     try {
-      ({ ToastProvider, useToast } = require(tmpFile));
+      ({ ToastProvider, useToast, LanguageProvider, ToggleBarangayStatusButton, NotificationFeed, ActionButton } = require(tmpFile));
     } finally {
       rmSync(tmpFile, { force: true });
+      rmSync(navStub, { force: true });
+      rmSync(linkStub, { force: true });
     }
 
-    // An empty provider must still render its live region.
+    // The viewport localises its own labels, so it must sit inside the
+    // language provider exactly as the app mounts it.
     const empty = renderToStaticMarkup(
-      React.createElement(ToastProvider, null, React.createElement("p", null, "app"))
+      React.createElement(
+        LanguageProvider,
+        null,
+        React.createElement(ToastProvider, null, React.createElement("p", null, "app"))
+      )
     );
     check(
       "the live region exists before any toast does",
@@ -167,9 +225,16 @@ if (!React) {
 
     const { createRoot } = require("react-dom/client");
     const { act } = require("react");
+    // The client render below mounts the same tree the app mounts.
     const root = createRoot(dom.window.document.getElementById("root"));
     await act(async () => {
-      root.render(React.createElement(ToastProvider, null, React.createElement(Probe)));
+      root.render(
+        React.createElement(
+          LanguageProvider,
+          null,
+          React.createElement(ToastProvider, null, React.createElement(Probe))
+        )
+      );
     });
     check("the hook returns a usable api", typeof api?.success === "function");
 
@@ -202,6 +267,151 @@ if (!React) {
       "every toast has a named dismiss control",
       /aria-label="Dismiss notification"/.test(html)
     );
+
+    // --- 4. Real actions --------------------------------------------------
+    // The provider checks above prove a toast *can* appear. These drive the
+    // shipped components that were reported silent, with fetch mocked at the
+    // network edge, so the assertions are: success only after the server
+    // answers, failure keeps the dialog and its input, and a single-row
+    // notification mark confirms like the bulk one does.
+    dom.window.matchMedia ??= (query) => ({
+      matches: false, media: query,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+    });
+    global.matchMedia = dom.window.matchMedia;
+    // Components under test reach for DOM constructors as bare globals, as
+    // they would in a browser realm. jsdom only provides them on its window.
+    for (const key of ["Node", "Element", "HTMLElement", "MutationObserver", "getComputedStyle"]) {
+      if (globalThis[key] === undefined && dom.window[key] !== undefined) {
+        globalThis[key] = dom.window[key];
+      }
+    }
+    if (!global.ResizeObserver) {
+      global.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+    }
+    dom.window.ResizeObserver = global.ResizeObserver;
+
+    let fetchMode = "ok";
+    const markItem = {
+      id: "n1", type: "status", title: "Status changed",
+      message: "The complaint moved.", date: "Dec 21, 2026", read: false, complaintId: null,
+    };
+    global.fetch = async (url, opts = {}) => {
+      const u = String(url);
+      const method = (opts.method || "GET").toUpperCase();
+      if (u.includes("/api/notifications") && method === "PATCH") {
+        return fetchMode === "ok"
+          ? { ok: true, status: 200, json: async () => ({ ok: true }) }
+          : { ok: false, status: 500, json: async () => ({ ok: false, error: "Could not mark." }) };
+      }
+      if (u.includes("/api/notifications")) {
+        return { ok: true, status: 200, json: async () => ({ notifications: [{ ...markItem, read: true }], total: 1, unread: 0 }) };
+      }
+      return fetchMode === "ok"
+        ? { ok: true, status: 200, json: async () => ({ ok: true }) }
+        : { ok: false, status: 409, json: async () => ({ ok: false, error: "Server refused the change." }) };
+    };
+
+    const flush = async () => {
+      await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    };
+    const clickEl = async (el) => {
+      await act(async () => { el.click(); });
+      await flush();
+    };
+    const buttonByText = (text) =>
+      [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === text);
+    async function mountTree(element) {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const r = createRoot(host);
+      await act(async () => {
+        r.render(React.createElement(LanguageProvider, null, React.createElement(ToastProvider, null, element)));
+      });
+      return r;
+    }
+
+    // ActionButton: pending disables, success only after resolve, failure is loud.
+    {
+      let resolveOp;
+      const deferred = new Promise((r) => { resolveOp = r; });
+      const r = await mountTree(
+        React.createElement(ActionButton, { confirmation: "Entry stored.", onAction: () => deferred }, "Store entry")
+      );
+      const btn = buttonByText("Store entry");
+      await act(async () => { btn.click(); });
+      check("ActionButton disables while its operation is pending", btn.disabled === true);
+      await act(async () => { resolveOp(); });
+      await flush();
+      check("ActionButton confirms only after the operation resolves", document.body.textContent.includes("Entry stored."));
+      await act(async () => r.unmount());
+    }
+    {
+      const r = await mountTree(
+        React.createElement(
+          ActionButton,
+          { confirmation: "Entry stored.", onAction: async () => { throw new Error("Nothing was stored."); } },
+          "Store entry again"
+        )
+      );
+      await clickEl(buttonByText("Store entry again"));
+      check(
+        "ActionButton surfaces a failed operation instead of swallowing it",
+        document.body.textContent.includes("Nothing was stored.") && !document.body.textContent.includes("Entry stored.\n")
+      );
+      await act(async () => r.unmount());
+    }
+
+    // Barangay toggle: success toasts after the server answers and closes;
+    // failure keeps the dialog open with the reason and shows no success.
+    {
+      fetchMode = "ok";
+      const r = await mountTree(
+        React.createElement(ToggleBarangayStatusButton, {
+          barangay: { id: "brgy-bugui", name: "Bugui", active: true },
+        })
+      );
+      await clickEl(document.querySelector('button[aria-label="Make inactive Bugui"]'));
+      await clickEl(buttonByText("Make inactive"));
+      check(
+        "activating/deactivating a barangay confirms with a toast",
+        document.body.textContent.includes("Bugui is now inactive.")
+      );
+      check("the dialog closes after a confirmed toggle", !buttonByText("Make inactive"));
+      await act(async () => r.unmount());
+    }
+    {
+      fetchMode = "fail";
+      const r = await mountTree(
+        React.createElement(ToggleBarangayStatusButton, {
+          barangay: { id: "brgy-bugui", name: "Bugui", active: true },
+        })
+      );
+      await clickEl(document.querySelector('button[aria-label="Make inactive Bugui"]'));
+      await clickEl(buttonByText("Make inactive"));
+      check(
+        "a refused toggle keeps the dialog open with the server reason",
+        document.body.textContent.includes("Server refused the change.") && !!buttonByText("Make inactive")
+      );
+      await act(async () => r.unmount());
+      fetchMode = "ok";
+    }
+
+    // One notification marked read confirms, exactly like mark-all does.
+    {
+      fetchMode = "ok";
+      const r = await mountTree(
+        React.createElement(NotificationFeed, {
+          initial: [markItem], initialTotal: 1, initialUnread: 1, workspace: "admin",
+        })
+      );
+      await clickEl(buttonByText("Mark as read"));
+      check(
+        "marking one notification read confirms with a toast",
+        document.body.textContent.includes("Notification marked as read.")
+      );
+      await act(async () => r.unmount());
+    }
 
     await act(async () => root.unmount());
   }

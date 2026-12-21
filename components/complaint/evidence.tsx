@@ -7,7 +7,8 @@ import type { Attachment } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { FieldHint, Label } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
-import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 
 /**
  * Evidence attachments.
@@ -20,16 +21,15 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
  */
 export function Evidence({ complaintId, files }: { complaintId: string; files: Attachment[] }) {
   const router = useRouter();
-  const t = useTranslation();
+
+  const toast = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   async function upload(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    setMessage("");
     const file = input.current?.files?.[0];
     if (!file) {
       setError("Choose a file first.");
@@ -50,7 +50,7 @@ export function Evidence({ complaintId, files }: { complaintId: string; files: A
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Upload failed.");
       if (input.current) input.current.value = "";
-      setMessage("Evidence uploaded.");
+      toast.success("Evidence uploaded.");
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed.");
@@ -125,11 +125,6 @@ export function Evidence({ complaintId, files }: { complaintId: string; files: A
           <Upload size={14} aria-hidden="true" />
           <LocalizedText>{pending ? "Uploading…" : "Upload file"}</LocalizedText>
         </Button>
-        {message && (
-          <p role="status" aria-live="polite" className="text-[13px] font-medium text-brand-green">
-            <LocalizedText>{t(message)}</LocalizedText>
-          </p>
-        )}
         {error && (
           <InsetNotice tone="danger" className="px-3 py-2">
             <p role="alert" className="text-[13px] font-medium text-[var(--danger-700)]">

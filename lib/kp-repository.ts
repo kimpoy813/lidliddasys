@@ -1,3 +1,4 @@
+import { manilaDateOnlyOf, manilaNaiveTimestamp } from "./manila-date";
 import { randomUUID } from "node:crypto";
 import { getSql } from "@/lib/db";
 import { normalizeIdrVenueBasis } from "@/lib/kp";
@@ -16,9 +17,8 @@ import type {
 } from "@/lib/kp";
 
 function dateOnly(value: unknown): string {
-  if (!value) return "";
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return String(value).slice(0, 10);
+  // Date-only columns keep their calendar day (see manilaDateOnlyOf).
+  return manilaDateOnlyOf(value);
 }
 
 function timestamp(value: unknown): string {
@@ -616,7 +616,7 @@ export async function auditKpWrite(input: {
      VALUES ($1, $2, $3, $4, $5, $6, 'server', $7)`,
     [
       `aud-${randomUUID()}`,
-      new Date().toISOString().slice(0, 16).replace("T", " "),
+      manilaNaiveTimestamp(),
       input.actor.name,
       input.actor.role,
       input.action,

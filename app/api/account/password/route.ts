@@ -24,9 +24,21 @@ export async function POST(request: Request) {
 
   let body: { current?: string; password?: string; confirm?: string };
   try {
-    body = (await request.json()) as typeof body;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+    body = parsed as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (
+    (body.current !== undefined && typeof body.current !== "string") ||
+    (body.password !== undefined && typeof body.password !== "string") ||
+    (body.confirm !== undefined && typeof body.confirm !== "string")
+  ) {
+    return NextResponse.json({ error: "Passwords must be text values." }, { status: 400 });
   }
 
   if (body.password !== (body.confirm ?? "")) {

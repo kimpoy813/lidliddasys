@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { getSql } from "./db";
 import type { SessionUser } from "./session-server";
+import { manilaNaiveTimestamp } from "./manila-date";
 
 /**
  * Optional tracking-number verification retained for legacy clients and audit.
@@ -108,7 +109,7 @@ export async function verifyAndGrant(
   await sql`
     INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
     VALUES (
-      ${`aud-${randomUUID()}`}, ${new Date().toISOString().slice(0, 16).replace("T", " ")},
+      ${`aud-${randomUUID()}`}, ${manilaNaiveTimestamp()},
       ${session.name}, ${session.role}, 'Complaint access verified',
       ${trackingNumber}, 'server', ${`Tracking number verified for ${purpose} access`}
     )`;

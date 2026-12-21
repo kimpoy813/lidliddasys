@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FieldHint, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 import {
   KP_DISPUTE_CLASSES,
   KP_EXCLUSIONS,
@@ -47,11 +48,11 @@ export function KpCasePanel({
   canManage,
 }: Props) {
   const router = useRouter();
+  const toast = useToast();
   const caseRecord = initialCase;
   const [screening, setScreening] = useState(initialScreening);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [sameMunicipality, setSameMunicipality] = useState(true);
   const [selected, setSelected] = useState<string[]>([]);
   const [exceptions, setExceptions] = useState<string[]>([]);
@@ -83,7 +84,6 @@ export function KpCasePanel({
   async function send(url: string, body: Record<string, unknown>, method = "POST") {
     setBusy(true);
     setError("");
-    setMessage("");
     try {
       const response = await fetch(url, {
         method,
@@ -110,7 +110,7 @@ export function KpCasePanel({
     });
     if (!data) return;
     setScreening(data.screening);
-    setMessage(data.referralRequired ? "Screening recorded. A referral is available; KP cannot be opened." : "Covered screening recorded. Staff may review the case details.");
+    toast.success(data.referralRequired ? "Screening recorded. A referral is available; KP cannot be opened." : "Covered screening recorded. Staff may review the case details.");
     router.refresh();
   }
 
@@ -134,7 +134,7 @@ export function KpCasePanel({
       },
     });
     if (!data) return;
-    setMessage("KP case opened. The complaint remains In Progress; KP stage is tracked separately.");
+    toast.success("KP case opened. The complaint remains In Progress; KP stage is tracked separately.");
     router.refresh();
   }
 
@@ -152,7 +152,7 @@ export function KpCasePanel({
         : undefined,
     }, "PATCH");
     if (!data) return;
-    setMessage("KP stage and outcome recorded. Resolve the complaint separately when staff confirm it is complete.");
+    toast.success("KP stage and outcome recorded. Resolve the complaint separately when staff confirm it is complete.");
     setEventDate("");
     setEventTitle("");
     setEventHearingId("");
@@ -170,16 +170,15 @@ export function KpCasePanel({
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-2">
-        <Scale size={18} className="mt-0.5 shrink-0 text-accent-700" aria-hidden="true" />
-        <div>
+        <span className="flex h-[1.55em] shrink-0 items-center text-accent-700"><Scale size={18} aria-hidden="true" /></span>
+        <div className="min-w-0">
           <h3 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Katarungang Pambarangay</LocalizedText></h3>
-          <p className="mt-1 text-[13px] leading-relaxed text-text-secondary">
+          <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
             <LocalizedText>KP stages are separate from the complaint status. Dates are advisory; staff confirm and attest to each decision.</LocalizedText>
           </p>
         </div>
       </div>
 
-      {message && <p role="status" className="text-[13px] text-brand-green">{message}</p>}
       {error && <InsetNotice tone="danger" className="px-3 py-2"><p role="alert" className="text-[13px] text-[var(--danger-700)]">{error}</p></InsetNotice>}
 
       {caseRecord ? (

@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 import type { LuponMemberRecord, KpCaseRecord } from "@/lib/kp-repository";
+import { manilaToday } from "@/lib/manila-date";
 
 export function LuponRosterManager({
   members,
@@ -20,6 +22,7 @@ export function LuponRosterManager({
   barangayId: string;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [editing, setEditing] = useState<LuponMemberRecord | null>(null);
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
@@ -30,10 +33,9 @@ export function LuponRosterManager({
   const [caseId, setCaseId] = useState(cases[0]?.id ?? "");
   const [memberId, setMemberId] = useState("");
   const [role, setRole] = useState("Member");
-  const [selectionDate, setSelectionDate] = useState(new Date().toISOString().slice(0, 10));
+  const [selectionDate, setSelectionDate] = useState(manilaToday());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   function edit(member?: LuponMemberRecord) {
     setEditing(member ?? null);
@@ -49,12 +51,11 @@ export function LuponRosterManager({
   async function send(url: string, body: Record<string, unknown>) {
     setBusy(true);
     setError("");
-    setMessage("");
     try {
       const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The change could not be saved.");
-      setMessage("Roster or Pangkat selection saved.");
+      toast.success("Roster or Pangkat selection saved.");
       router.refresh();
       return true;
     } catch (cause) {
@@ -88,7 +89,6 @@ export function LuponRosterManager({
 
   return (
     <div className="space-y-5">
-      {message && <p role="status" className="text-[13px] text-brand-green">{message}</p>}
       {error && <InsetNotice tone="danger"><p role="alert" className="text-[13px] text-[var(--danger-700)]">{error}</p></InsetNotice>}
       <section className="rounded-lg border border-border bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -9,6 +9,7 @@ import {
 import { isAllowed } from "@/lib/config";
 import { COMPLAINT_STATUSES, type ComplaintStatus } from "@/lib/types";
 import { trackingKey } from "@/lib/tracking-format";
+import { manilaNaiveTimestamp, manilaToday } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -61,9 +62,28 @@ export async function POST(
   const { id } = await params;
   let body: UpdatePayload;
   try {
-    body = await request.json();
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    body = parsed as UpdatePayload;
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  if (
+    (body.status !== undefined && typeof body.status !== "string") ||
+    (body.resolution !== undefined && typeof body.resolution !== "string") ||
+    (body.remarks !== undefined && typeof body.remarks !== "string") ||
+    (body.hearingAt !== undefined && typeof body.hearingAt !== "string") ||
+    (body.hearingWhere !== undefined && typeof body.hearingWhere !== "string") ||
+    (typeof body.resolution === "string" && body.resolution.trim().length > 5000) ||
+    (typeof body.remarks === "string" && body.remarks.trim().length > 2000)
+  ) {
+    return NextResponse.json(
+      { error: "Status, resolution, and remarks must be text values within the field limits." },
+      { status: 400 }
+    );
   }
 
   if (body.action !== "status" && body.action !== "hearing") {
@@ -143,9 +163,9 @@ export async function POST(
 
   try {
     const sql = getSql()!;
-    const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const timestamp = manilaNaiveTimestamp();
     const timelineTimestamp = new Date().toISOString();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = manilaToday();
 
     // Staff access is authorized by the signed-in role and barangay scope;
     // tracking-number verification is not an additional access gate.
@@ -262,11 +282,18 @@ export async function DELETE(
 
   let body: { confirmTrackingNumber?: string };
   try {
-    body = (await request.json()) as typeof body;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    body = parsed as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
+  if (body.confirmTrackingNumber !== undefined && typeof body.confirmTrackingNumber !== "string") {
+    return NextResponse.json({ error: "Enter the tracking number to confirm the deletion." }, { status: 400 });
+  }
   const confirmed = (body.confirmTrackingNumber ?? "").trim();
   if (!confirmed) {
     return NextResponse.json(
@@ -375,7 +402,7 @@ export async function DELETE(
       INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
       VALUES (
         ${`aud-${randomUUID()}`},
-        ${new Date().toISOString().slice(0, 16).replace("T", " ")},
+        ${manilaNaiveTimestamp()},
         ${guarded.session.name},
         ${guarded.session.role},
         'Delete complaint',

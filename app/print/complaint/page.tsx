@@ -13,6 +13,7 @@ import { notFound, redirect } from "next/navigation";
 import { LocalizedText } from "@/components/i18n/language-provider";
 import { getHearingsForComplaint } from "@/lib/hearings";
 import { getIdrCaseForComplaint, getKpCaseForComplaint } from "@/lib/kp-repository";
+import { manilaToday } from "@/lib/manila-date";
 
 
 export const metadata: Metadata = {
@@ -100,7 +101,7 @@ export default async function PrintComplaintPage({
     <div className="min-h-screen bg-[#ECEEF2] py-8 print:bg-white print:py-0">
       <PrintControls />
 
-      <article className="print-document mx-auto max-w-[794px] border border-border bg-white px-12 py-10 print:border-0 print:max-w-none print:px-0 print:py-0">
+      <article className="print-document print-acknowledgment mx-auto max-w-[794px] border border-border bg-white px-12 py-10 print:border-0 print:max-w-none print:px-0 print:py-0">
         {/* Institutional letterhead */}
         <header className="text-center">
           <div className="flex items-center justify-center gap-4">
@@ -191,7 +192,7 @@ export default async function PrintComplaintPage({
           </table>
 
           <div className="mt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+            <p className="print-keep-next text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
               <LocalizedText>Complaint Description
             </LocalizedText></p>
             <p className="mt-1.5 border border-[#E4E7EC] px-3 py-2.5 text-[12.5px] leading-relaxed text-[#182230]">
@@ -199,7 +200,7 @@ export default async function PrintComplaintPage({
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-8 text-[11px]">
+          <div className="mt-6 grid grid-cols-2 gap-8 break-inside-avoid text-[11px]">
             <div>
               <p className="text-[#526071]"><LocalizedText>Received by:</LocalizedText></p>
               <div className="mt-8 border-t border-[#182230] pt-1.5">
@@ -220,7 +221,7 @@ export default async function PrintComplaintPage({
             </div>
           </div>
 
-          <div className="mt-7 border-t border-[#E4E7EC] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
+          <div className="mt-7 break-inside-avoid border-t border-[#E4E7EC] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
             <p>
               <LocalizedText
                 message="Please keep this acknowledgment for your records. Present the tracking number when following up on your complaint. For inquiries, contact Barangay {barangay} at {contact} or the Municipal Office at (077) 633-0100."
@@ -228,7 +229,7 @@ export default async function PrintComplaintPage({
               />
             </p>
             <div className="mt-2">
-              <span><LocalizedText>BaraAction v1.0 · Generated </LocalizedText>{new Date().toISOString().slice(0, 10)}</span>
+              <span><LocalizedText>BaraAction v1.0 · Generated </LocalizedText>{manilaToday()}</span>
             </div>
           </div>
         </section>

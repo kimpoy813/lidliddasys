@@ -10,6 +10,7 @@ import {
   newHearingId,
 } from "@/lib/hearings";
 import { getIdrCaseById, getKpCaseById } from "@/lib/kp-repository";
+import { manilaNaiveTimestamp, manilaToday, parseManilaDateTime } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +58,7 @@ async function guard(complaintId: string) {
 }
 
 function nowTimestamp() {
-  return new Date().toISOString().slice(0, 16).replace("T", " ");
+  return manilaNaiveTimestamp();
 }
 
 /** GET: the hearing list for one complaint (the case page's history). */
@@ -93,7 +94,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   let body: Body;
   try {
-    body = (await request.json()) as Body;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return deny(400, "Invalid request body.");
+    }
+    body = parsed as Body;
   } catch {
     return deny(400, "Invalid request body.");
   }
@@ -107,7 +112,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const action = body.action ?? "schedule";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = manilaToday();
 
   try {
     if (action === "schedule" || action === "reschedule") {
@@ -123,7 +128,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       if (when.getTime() < Date.now() - 60_000) {
         return deny(400, "A hearing cannot be scheduled in the past.");
       }
-      const duration = clampDuration(body.durationMinutes);
+      const duration = validDuration(body.durationMinutes);
+      if (duration === null) {
+        return deny(400, "Choose a hearing duration between 15 and 240 minutes.");
+      }
+      // A linked case id that is not text must be refused here, not fail as a
+      // database type error after the slot check.
+      if (
+        (body.kpCaseId !== undefined && (typeof body.kpCaseId !== "string" || !body.kpCaseId)) ||
+        (body.idrCaseId !== undefined && (typeof body.idrCaseId !== "string" || !body.idrCaseId))
+      ) {
+        return deny(400, "Choose a KP or IDR case from the list.");
+      }
       const venue = clean(body.venue) || "Barangay Hall";
       const purpose = clean(body.purpose);
       if (!purpose) return deny(400, "State the purpose of the hearing.");
@@ -286,7 +302,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     // Everything below operates on an existing hearing.
-    if (!body.hearingId) return deny(400, "Choose a hearing.");
+    if (typeof body.hearingId !== "string" || !body.hearingId) return deny(400, "Choose a hearing.");
     const hearing = await getHearingById(body.hearingId);
     if (!hearing || hearing.complaintId !== id) {
       return deny(404, "That hearing is not on this complaint.");
@@ -410,21 +426,31 @@ function asComplaintStatus(status: string) {
     : "In Progress";
 }
 
-function clean(value?: string) {
-  return (value ?? "").trim();
+function clean(value?: unknown) {
+  return typeof value === "string" ? value.trim() : "";
 }
 
-function clampDuration(value?: number) {
-  const minutes = Number(value);
-  if (!Number.isFinite(minutes) || minutes <= 0) return 60;
-  // A hearing is a slot, not a whole day: 15 minutes to four hours.
-  return Math.min(240, Math.max(15, Math.round(minutes)));
+/**
+ * A hearing is a slot, not a whole day: 15 minutes to four hours. A duration
+ * outside that — or not a number at all — is refused rather than silently
+ * clamped to the nearest bound or replaced with 60, because the conflict
+ * check and the notice both quote the duration back to the parties.
+ */
+function validDuration(value?: unknown): number | null {
+  if (value === undefined) return 60;
+  if (typeof value !== "number" || !Number.isFinite(value) || !Number.isInteger(value)) return null;
+  return value >= 15 && value <= 240 ? value : null;
 }
 
-function parseWhen(value?: string) {
-  if (!value) return undefined;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+/**
+ * The slot the office means. A zoneless datetime-local value is Philippine
+ * time (the panel promises exactly that), wherever the browser sits; a zoned
+ * value keeps its instant. Free text and impossible times are refused
+ * instead of being guessed by the Date parser.
+ */
+function parseWhen(value?: unknown) {
+  const date = parseManilaDateTime(value);
+  return date ?? undefined;
 }
 
 /** "12 December 2026, 9:00 AM" — the form a clerk reads aloud. */

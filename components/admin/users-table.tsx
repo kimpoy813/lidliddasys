@@ -22,6 +22,8 @@ import { Label } from "@/components/ui/field";
 import type { Barangay } from "@/lib/types";
 import type { User } from "@/lib/types";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
+import { manilaToday } from "@/lib/manila-date";
 
 
 const roleLabels = {
@@ -68,12 +70,12 @@ export function UsersTable({
   barangays: Barangay[];
 }) {
   const t = useTranslation();
+  const toast = useToast();
   const [users, setUsers] = useState(initial);
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("All");
   const [editing, setEditing] = useState<User | null>(null);
   const [adding, setAdding] = useState(false);
-  const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<UserForm>(emptyForm);
   const [error, setError] = useState("");
@@ -158,7 +160,7 @@ export function UsersTable({
         )
       );
       setEditing(null);
-      setNotice("Account updated.");
+      toast.success("Account updated.");
     } catch {
       setError("Could not reach the server. Try again.");
     } finally {
@@ -205,7 +207,7 @@ export function UsersTable({
         email: form.email,
         role: form.role,
         barangayId: form.barangayId || undefined,
-        createdAt: new Date().toISOString().slice(0, 10),
+        createdAt: manilaToday(),
         active: true,
       };
       setUsers((prev) => [...prev, newUser]);
@@ -224,11 +226,19 @@ export function UsersTable({
         role: t(roleLabels[newUser.role].label),
         assignment,
       };
+      if (json.persisted === false) {
+        // The server answered but stored nothing: the row added above is a
+        // fabrication for this session only, and saying "added" would be a
+        // success that never happened. Keep the dialog inputs and say so.
+        setError("The account could not be stored. Nothing was saved — please try again.");
+        setUsers((prev) => prev.filter((u) => u.id !== newUser.id));
+        return;
+      }
       if (json.invite) {
         setInviteLink(`${window.location.origin}${json.invite.path}`);
-        setNotice(t("{name} added as {role}{assignment}. Copy the invitation link below and hand it to them.", noticeValues));
+        toast.success(t("{name} added as {role}{assignment}. Copy the invitation link below and hand it to them.", noticeValues));
       } else {
-        setNotice(t("{name} added as {role}{assignment}.", noticeValues));
+        toast.success(t("{name} added as {role}{assignment}.", noticeValues));
       }
     } catch {
       setError("Could not reach the server. Try again.");
@@ -265,12 +275,6 @@ export function UsersTable({
           <LocalizedText>Add User
           </LocalizedText></Button>
       </PageHeader>
-
-      {notice && (
-        <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
-          {notice === "Account updated." ? <LocalizedText>Account updated.</LocalizedText> : notice}
-        </p>
-      )}
 
       {inviteLink && (
         <div className="rounded-lg border border-border bg-surface px-4 py-3.5">

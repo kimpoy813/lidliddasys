@@ -6,24 +6,25 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 import type { KpHolidayRecord } from "@/lib/kp-repository";
 
 export function KpHolidaysManager({ holidays, barangays }: { holidays: KpHolidayRecord[]; barangays: Array<{ id: string; name: string; active: boolean }> }) {
   const router = useRouter();
+  const toast = useToast();
   const [date, setDate] = useState("");
   const [name, setName] = useState("");
   const [barangayId, setBarangayId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   async function save() {
-    setBusy(true); setError(""); setMessage("");
+    setBusy(true); setError("");
     try {
       const response = await fetch("/api/kp/holidays", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date, name, barangayId: barangayId || null }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The holiday could not be saved.");
-      setMessage("Holiday saved for advisory working-day calculations.");
+      toast.success("Holiday saved for advisory working-day calculations.");
       setDate(""); setName(""); setBarangayId(""); router.refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The holiday could not be saved."); }
     finally { setBusy(false); }
@@ -35,14 +36,13 @@ export function KpHolidaysManager({ holidays, barangays }: { holidays: KpHoliday
       const response = await fetch(`/api/kp/holidays?id=${encodeURIComponent(id)}`, { method: "DELETE" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The holiday could not be removed.");
-      setMessage("Holiday removed."); router.refresh();
+      toast.success("Holiday removed."); router.refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The holiday could not be removed."); }
     finally { setBusy(false); }
   }
 
   return (
     <div className="space-y-4">
-      {message && <p role="status" className="text-[13px] text-brand-green">{message}</p>}
       {error && <InsetNotice tone="danger"><p role="alert" className="text-[13px] text-[var(--danger-700)]">{error}</p></InsetNotice>}
       <section className="rounded-lg border border-border bg-tint-25 p-4">
         <h2 className="text-[15px] font-semibold"><LocalizedText>Add a holiday</LocalizedText></h2>

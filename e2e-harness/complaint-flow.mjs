@@ -447,7 +447,7 @@ if (id) {
       persons: [
         {
           name: "Eduardo Salazar",
-          involvement: "Owner of the karaoke set",
+          involvement: "Person complained against",
           details: "Owner of the karaoke set",
         },
         { name: "Liza Manalo", involvement: "Witness" },

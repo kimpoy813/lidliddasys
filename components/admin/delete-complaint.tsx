@@ -9,6 +9,7 @@ import { Input, Label } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
 import { trackingKey } from "@/lib/tracking-format";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 
 
 /**
@@ -44,6 +45,7 @@ export function DeleteComplaint({
   trackingNumber: string;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [pending, setPending] = useState(false);
@@ -71,8 +73,9 @@ export function DeleteComplaint({
         setError(json.error ?? "The complaint could not be deleted.");
         return;
       }
+      toast.success(`Complaint ${trackingNumber} deleted.`);
       setOpen(false);
-      router.push("/admin/complaints?deleted=1");
+      router.push("/admin/complaints");
       router.refresh();
     } catch {
       setError("Could not reach the server. Check your connection and retry.");

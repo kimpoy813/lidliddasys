@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/toast";
 import { ordinanceCaps, ordinanceLegalBasis, offenseLabels } from "@/lib/ordinances";
 import type { Barangay, Category, Ordinance, OrdinancePenalty, OrdinanceStatus } from "@/lib/types";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { manilaToday } from "@/lib/manila-date";
 
 
 const categories: Category[] = [
@@ -74,7 +75,7 @@ const blankDraft = (): Draft => ({
   category: "Waste Management",
   enactingBody: "Sangguniang Barangay",
   barangayId: "",
-  dateEnacted: new Date().toISOString().slice(0, 10),
+  dateEnacted: manilaToday(),
   effectivityDate: "",
   status: "Draft",
   summary: "",

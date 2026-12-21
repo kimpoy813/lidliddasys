@@ -72,9 +72,31 @@ export async function PATCH(request: Request) {
 
   let body: MarkPayload;
   try {
-    body = (await request.json()) as MarkPayload;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
+    }
+    body = parsed as MarkPayload;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // "all" must be a boolean, never a truthy string: { all: "false" } marking
+  // every notice read is exactly the silent coercion this guard exists to stop.
+  if (body.all !== undefined && typeof body.all !== "boolean") {
+    return NextResponse.json({ ok: false, error: "all must be true or false." }, { status: 400 });
+  }
+  if (body.ids !== undefined) {
+    if (
+      !Array.isArray(body.ids) ||
+      body.ids.length > 200 ||
+      body.ids.some((id) => typeof id !== "string" || !id.trim() || id.length > 200)
+    ) {
+      return NextResponse.json(
+        { ok: false, error: "ids must be a list of notification ids." },
+        { status: 400 }
+      );
+    }
   }
 
   if (!isDatabaseConfigured()) {
@@ -104,11 +126,9 @@ export async function PATCH(request: Request) {
     }
     return NextResponse.json({ ok: true, persisted: true });
   } catch (error) {
+    console.error("Marking notifications read failed:", error);
     return NextResponse.json(
-      {
-        ok: false,
-        error: error instanceof Error ? error.message : "Could not update notifications",
-      },
+      { ok: false, error: "Could not update notifications. Please try again." },
       { status: 500 }
     );
   }

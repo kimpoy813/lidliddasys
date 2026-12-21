@@ -646,6 +646,26 @@ h1 {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+
+  /* The complaint acknowledgment is a one-page handout: letterhead, tracking
+     box, details table, description, signatures, footer. At screen sizes its
+     rhythm is fine, but printed at 100% the signature block and footer used
+     to orphan onto a nearly-empty second sheet. Tighten the print rhythm so
+     the common case fits one A4 page; the break-inside rules in the markup
+     keep the closing blocks together when a long description legitimately
+     needs the second page. */
+  .print-acknowledgment section {
+    margin-top: 14px !important;
+  }
+  .print-acknowledgment table th,
+  .print-acknowledgment table td {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+  .print-acknowledgment .print-keep-next {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
 }
 
 /* Print-preview screenshots on narrow phones use the same print media as A4.

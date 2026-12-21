@@ -31,9 +31,35 @@ export async function POST(request: Request) {
 
   let body: { name?: string; email?: string; contact?: string; address?: string; barangayId?: string | null };
   try {
-    body = (await request.json()) as typeof body;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+    body = parsed as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // Every field that is sent must arrive as the text it claims to be. String()
+  // coercion would turn a number into "123" and an object into "[object Object]"
+  // and store either without a word.
+  for (const key of ["name", "email", "contact", "address"] as const) {
+    if (body[key] !== undefined && typeof body[key] !== "string") {
+      return NextResponse.json({ error: "Profile details must be text values." }, { status: 400 });
+    }
+  }
+  if (
+    body.barangayId !== undefined &&
+    body.barangayId !== null &&
+    typeof body.barangayId !== "string"
+  ) {
+    return NextResponse.json({ error: "Profile details must be text values." }, { status: 400 });
+  }
+  if (body.name !== undefined && body.name.trim().length > 200) {
+    return NextResponse.json({ error: "That name is too long." }, { status: 400 });
+  }
+  if (body.email !== undefined && body.email.trim().length > 254) {
+    return NextResponse.json({ error: "That email address is too long." }, { status: 400 });
   }
 
   /**
@@ -70,8 +96,8 @@ export async function POST(request: Request) {
 
   // Optional, but if given they are the resident's own contact details, so
   // their shape is checked rather than stored blindly.
-  const contact = body.contact === undefined ? undefined : String(body.contact).trim();
-  const address = body.address === undefined ? undefined : String(body.address).trim();
+  const contact = body.contact === undefined ? undefined : body.contact.trim();
+  const address = body.address === undefined ? undefined : body.address.trim();
   if (contact !== undefined && contact.length > 40) {
     return NextResponse.json({ error: "That contact number is too long." }, { status: 400 });
   }
@@ -95,7 +121,7 @@ export async function POST(request: Request) {
         { status: 403 },
       );
     }
-    const chosen = String(body.barangayId).trim();
+    const chosen = (body.barangayId ?? "").trim();
     barangayId = chosen || null;
   }
 

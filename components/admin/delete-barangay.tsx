@@ -10,10 +10,12 @@ import { Input, Label } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
 import { RowActionButton } from "@/components/admin/row-action-button";
+import { useToast } from "@/components/ui/toast";
 
 /** Permanently delete an inactive retired barangay after explicit confirmation. */
 export function DeleteBarangayButton({ barangay }: { barangay: Barangay }) {
   const router = useRouter();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [pending, setPending] = useState(false);
@@ -48,6 +50,7 @@ export function DeleteBarangayButton({ barangay }: { barangay: Barangay }) {
         setError(json.error ?? "The barangay could not be deleted.");
         return;
       }
+      toast.success(`${barangay.name} removed from the participating list.`);
       setOpen(false);
       setTyped("");
       router.refresh();

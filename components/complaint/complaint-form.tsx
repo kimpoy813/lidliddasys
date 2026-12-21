@@ -29,6 +29,8 @@ import {
 import { useSession } from "@/lib/session";
 import { usePathname } from "next/navigation";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
+import { manilaToday } from "@/lib/manila-date";
 
 
 const steps = [
@@ -78,8 +80,9 @@ type FormState = {
 };
 
 function localToday() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  // Philippine calendar day, whatever timezone the device is set to: the
+  // incident-date check must agree with the server's date_filed.
+  return manilaToday();
 }
 
 /**
@@ -156,6 +159,7 @@ function ComplaintFormState({
   };
 }) {
   const t = useTranslation();
+  const toast = useToast();
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -448,7 +452,8 @@ function ComplaintFormState({
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(trackingNumber);
-                      setCopyMessage("Tracking number copied.");
+                      setCopyMessage("");
+                      toast.success("Tracking number copied.");
                     } catch {
                       setCopyMessage("Could not copy. Please select and copy the number above.");
                     }

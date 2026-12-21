@@ -1,3 +1,4 @@
+import { addDaysToDateOnly, isValidDateOnly, manilaToday } from "@/lib/manila-date";
 import { getSession } from "@/lib/session-server";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -34,15 +35,16 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/** Days back from today, or null for "all time". */
-function rangeStart(range: string): Date | null {
+/**
+ * The Manila calendar day the range starts on, or null for "all time".
+ * Compared as date-only strings against complaints' dateFiled values, so the
+ * boundary day is the same on a UTC server, a Manila server, or anywhere else.
+ */
+function rangeStart(range: string): string | null {
   if (range === "all") return null;
   const days = Number(range);
   const span = Number.isFinite(days) && days > 0 ? days : 90;
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  start.setDate(start.getDate() - span);
-  return start;
+  return addDaysToDateOnly(manilaToday(), -Math.trunc(span));
 }
 
 export default async function MunicipalOverviewPage({
@@ -69,8 +71,7 @@ export default async function MunicipalOverviewPage({
   const complaints = allComplaints.filter((c) => {
     if (barangayFilter !== "all" && c.barangayId !== barangayFilter) return false;
     if (!start) return true;
-    const filed = new Date(c.dateFiled);
-    return !Number.isNaN(filed.getTime()) && filed >= start;
+    return isValidDateOnly(c.dateFiled) && c.dateFiled >= start;
   });
   const total = complaints.length;
   const pending = complaints.filter((c) =>

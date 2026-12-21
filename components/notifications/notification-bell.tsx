@@ -115,6 +115,7 @@ export function NotificationBell({
       if (!response.ok) throw new Error("Could not mark the notification as read. Please try again.");
       await load();
       router.refresh();
+      toast.success("Notification marked as read.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not mark the notification as read.");
     } finally {

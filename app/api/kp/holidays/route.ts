@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/api-guard";
 import { isAllowed } from "@/lib/config";
 import { getKpHolidays } from "@/lib/kp-repository";
 import { clean, KP_NO_STORE, kpDeny, validDate } from "@/lib/kp-api";
+import { manilaNaiveTimestamp } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
        ) SELECT id FROM saved`,
       [
         `hol-${crypto.randomUUID()}`, date, name, barangayId, guarded.session.userId,
-        `aud-${crypto.randomUUID()}`, new Date().toISOString().slice(0, 16).replace("T", " "),
+        `aud-${crypto.randomUUID()}`, manilaNaiveTimestamp(),
         guarded.session.name, guarded.session.role, barangayId ?? "municipal",
         `${name} on ${date}; barangay: ${barangayId ?? "municipal"}`,
       ]
@@ -86,7 +87,7 @@ export async function DELETE(request: Request) {
          SELECT $2, $3, $4, $5, 'Remove KP holiday', $6, 'server', $7 FROM removed RETURNING id
        ) SELECT id FROM removed`,
       [
-        id, `aud-${crypto.randomUUID()}`, new Date().toISOString().slice(0, 16).replace("T", " "),
+        id, `aud-${crypto.randomUUID()}`, manilaNaiveTimestamp(),
         guarded.session.name, guarded.session.role, rows[0].barangay_id ?? "municipal",
         `${rows[0].name} on ${String(rows[0].holiday_date).slice(0, 10)}`,
       ]

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, Textarea } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 
 type AccessAction = "link" | "reissue";
 
@@ -22,12 +23,12 @@ const ACTIONS: Array<{ value: AccessAction; label: string }> = [
  */
 export function LegacyAccess({ complaintId }: { complaintId: string }) {
   const router = useRouter();
+  const toast = useToast();
   const [action, setAction] = useState<AccessAction>("link");
   const [email, setEmail] = useState("");
   const [reason, setReason] = useState("");
   const [verified, setVerified] = useState(false);
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [confirmReissue, setConfirmReissue] = useState(false);
   const [trackingNumber, setTrackingNumber] = useState("");
@@ -35,7 +36,6 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
 
   function chooseAction(next: AccessAction) {
     setAction(next);
-    setMessage("");
     setError("");
     setConfirmReissue(false);
   }
@@ -47,7 +47,6 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
       return;
     }
     setPending(true);
-    setMessage("");
     setError("");
     try {
       const response = await fetch(`/api/complaints/${complaintId}/legacy-access`, {
@@ -59,7 +58,11 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
       if (!response.ok) throw new Error(data.error ?? "Could not update access.");
       setTrackingNumber(data.trackingNumber ?? "");
       setCopyMessage("");
-      setMessage(data.trackingNumber ? "The previous tracking number no longer works." : data.message);
+      toast.success(
+        data.trackingNumber
+          ? "Tracking number reissued. The previous number no longer works."
+          : data.message ?? "The complaint is now linked to that account."
+      );
       setConfirmReissue(false);
       setVerified(false);
       setReason("");
@@ -76,7 +79,7 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
       await navigator.clipboard.writeText(trackingNumber);
       setCopyMessage("Tracking number copied.");
     } catch {
-      setCopyMessage("Could not copy. Select and copy the number above.");
+      setCopyMessage("Select and copy the number above.");
     }
   }
 
@@ -240,11 +243,6 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
             </InsetNotice>
           )}
 
-          {message && (
-            <p role="status" className="break-all text-[14px] text-brand-green">
-              <LocalizedText>{message}</LocalizedText>
-            </p>
-          )}
           {error && (
             <p role="alert" className="text-[14px] text-brand-red">
               <LocalizedText>{error}</LocalizedText>

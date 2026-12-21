@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "./button";
 import { Input, Label, FieldHint } from "./field";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "./toast";
 
 
 /**
@@ -20,7 +21,8 @@ export function PasswordForm({
   idPrefix?: string;
   title?: string;
 }) {
-  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
+  const toast = useToast();
+  const [state, setState] = useState<"idle" | "saving">("idle");
   const [error, setError] = useState("");
 
   const currentId = `${idPrefix}-current-password`;
@@ -57,8 +59,8 @@ export function PasswordForm({
         return;
       }
       form.reset();
-      setState("saved");
-      window.setTimeout(() => setState("idle"), 6000);
+      toast.success("Password updated. Other devices signed out.");
+      setState("idle");
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
       setState("idle");
@@ -102,13 +104,6 @@ export function PasswordForm({
             <LocalizedText>{error}</LocalizedText>
           </span>
         )}
-        <span
-          className={`text-[13px] text-brand-green ${state === "saved" ? "visible" : "invisible"}`}
-          role="status"
-          aria-live="polite"
-        >
-          {state === "saved" ? <LocalizedText>Password updated. Other devices signed out.</LocalizedText> : "\u00A0"}
-        </span>
         <Button type="submit" size="sm" disabled={state === "saving"}>
           <LocalizedText>{state === "saving" ? "Updating…" : "Update Password"}</LocalizedText>
         </Button>

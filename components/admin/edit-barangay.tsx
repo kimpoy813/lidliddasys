@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Textarea } from "@/components/ui/field";
 import { LocalizedText } from "@/components/i18n/language-provider";
 import { RowActionButton } from "@/components/admin/row-action-button";
+import { useToast } from "@/components/ui/toast";
 
 type EditForm = Pick<Barangay, "district" | "captain" | "contact" | "address">;
 
@@ -24,6 +25,7 @@ function formFor(barangay: Barangay): EditForm {
 /** Edit office metadata without changing the barangay's identity or history. */
 export function EditBarangayButton({ barangay }: { barangay: Barangay }) {
   const router = useRouter();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -50,6 +52,7 @@ export function EditBarangayButton({ barangay }: { barangay: Barangay }) {
         setError(json.error ?? "Could not save the barangay details.");
         return;
       }
+      toast.success(`Details saved for ${barangay.name}.`);
       setOpen(false);
       router.refresh();
     } catch {

@@ -9,10 +9,12 @@ import { Dialog } from "@/components/ui/dialog";
 import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
 import { RowActionButton } from "@/components/admin/row-action-button";
+import { useToast } from "@/components/ui/toast";
 
 /** Change only the directory status; existing complaints and accounts stay linked. */
 export function ToggleBarangayStatusButton({ barangay }: { barangay: Barangay }) {
   const router = useRouter();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -40,6 +42,9 @@ export function ToggleBarangayStatusButton({ barangay }: { barangay: Barangay })
         setError(json.error ?? "Could not update the barangay status.");
         return;
       }
+      // Confirm after the server answers, before the dialog closes: closing
+      // and refreshing alone left no visible trace that anything happened.
+      toast.success(nextActive ? `${barangay.name} is now active.` : `${barangay.name} is now inactive.`);
       setOpen(false);
       router.refresh();
     } catch {

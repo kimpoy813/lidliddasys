@@ -11,6 +11,7 @@ import {
   validDate,
 } from "@/lib/kp-api";
 import { REFERRAL_CLIENT_TYPES, REFERRAL_RESPONSE_STATUSES, referralFollowUpDate } from "@/lib/referrals";
+import { manilaNaiveTimestamp } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,12 @@ async function handler(request: Request, { params }: { params: Promise<{ id: str
   const followUpCompletedDate = optionalDate("followUpCompletedDate", existing.followUpCompletedDate);
   const cssCompletedDate = optionalDate("cssCompletedDate", existing.cssCompletedDate);
   if ([responseDate, followUpCompletedDate, cssCompletedDate].includes("invalid")) return kpDeny(400, "Enter valid dates.");
+  if (
+    (body.cssEnabled !== undefined && typeof body.cssEnabled !== "boolean") ||
+    (body.letterGenerated !== undefined && typeof body.letterGenerated !== "boolean")
+  ) {
+    return kpDeny(400, "Answer the letter and survey flags with yes or no.");
+  }
   const cssEnabled = body.cssEnabled === undefined ? existing.cssEnabled : body.cssEnabled === true;
   const letterGenerated = body.letterGenerated === undefined ? existing.letterGenerated : body.letterGenerated === true;
   const trackingReference = clean(body.trackingReference ?? existing.trackingReference, 120);
@@ -83,7 +90,7 @@ async function handler(request: Request, { params }: { params: Promise<{ id: str
         letterGenerated, clean(body.walkInName ?? existing.walkInName, 160) || null,
         clean(body.walkInAddress ?? existing.walkInAddress, 300) || null,
         clean(body.walkInContact ?? existing.walkInContact, 80) || null,
-        `ref-aud-${crypto.randomUUID()}`, new Date().toISOString().slice(0, 16).replace("T", " "),
+        `ref-aud-${crypto.randomUUID()}`, manilaNaiveTimestamp(),
         guarded.session.name, guarded.session.role, scoped.complaint.tracking_number,
         `Destination: ${destination}; response: ${responseStatus}; follow-up: ${followUpDate}`,
       ]

@@ -36,9 +36,37 @@ export async function POST(request: Request) {
 
   let body: Partial<BarangayPayload>;
   try {
-    body = (await request.json()) as Partial<BarangayPayload>;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
+    }
+    body = parsed as Partial<BarangayPayload>;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // Types and lengths are checked as sent: a numeric name must not crash on
+  // .trim(), an object address must not reach the driver, and a population
+  // must be a whole non-negative number rather than whatever JSON held.
+  for (const key of ["name", "district", "captain", "contact", "address"] as const) {
+    if (body[key] !== undefined && typeof body[key] !== "string") {
+      return NextResponse.json({ ok: false, error: "Barangay details must be text values." }, { status: 400 });
+    }
+  }
+  if (
+    (body.name ?? "").trim().length > 160 ||
+    (body.district ?? "").trim().length > 80 ||
+    (body.captain ?? "").trim().length > 160 ||
+    (body.contact ?? "").trim().length > 80 ||
+    (body.address ?? "").trim().length > 300
+  ) {
+    return NextResponse.json({ ok: false, error: "One or more barangay details are too long." }, { status: 400 });
+  }
+  if (
+    body.population !== undefined &&
+    (typeof body.population !== "number" || !Number.isInteger(body.population) || body.population < 0)
+  ) {
+    return NextResponse.json({ ok: false, error: "Population must be a whole number of people." }, { status: 400 });
   }
 
   const name = (body.name ?? "").trim();
@@ -88,11 +116,11 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, persisted: true, id, name });
   } catch (error) {
+    // The driver message names tables and constraints; the administrator only
+    // needs to know the add failed and to retry.
+    console.error("Adding a barangay failed:", error);
     return NextResponse.json(
-      {
-        ok: false,
-        error: error instanceof Error ? error.message : "Could not add the barangay",
-      },
+      { ok: false, error: "Could not add the barangay. Please try again." },
       { status: 500 }
     );
   }

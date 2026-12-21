@@ -108,7 +108,7 @@ check(
 
 check(
   "the API rejects a barangay that does not exist",
-  /const known = await getBarangays\(\)/.test(post) && /does not exist/.test(post)
+  /const known = await get(?:Active)?Barangays\(\)/.test(post) && /does not exist/.test(post)
 );
 
 check(

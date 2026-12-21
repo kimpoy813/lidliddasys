@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BrandArtwork } from "@/components/brand/artwork";
 import { FooterOrnament } from "@/components/graphics/footer-ornament";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { manilaYear } from "@/lib/manila-date";
 
 
 const columns = [
@@ -107,7 +108,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-2.5 border-t border-white/20 pt-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            <LocalizedText>© </LocalizedText>{new Date().getFullYear()} <LocalizedText>Municipality of Lidlidda, Ilocos Sur.
+            <LocalizedText>© </LocalizedText>{manilaYear()} <LocalizedText>Municipality of Lidlidda, Ilocos Sur.
             Republic of the Philippines.
           </LocalizedText></p>
           <p className="flex items-center gap-1.5 text-white/85">

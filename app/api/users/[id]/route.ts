@@ -50,12 +50,29 @@ export async function PATCH(
     barangayId?: string | null;
   };
   try {
-    body = (await request.json()) as typeof body;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json(
+        { ok: false, error: "Invalid JSON body" },
+        { status: 400 }
+      );
+    }
+    body = parsed as typeof body;
   } catch {
     return NextResponse.json(
       { ok: false, error: "Invalid JSON body" },
       { status: 400 }
     );
+  }
+
+  if (
+    (body.name !== undefined && typeof body.name !== "string") ||
+    (body.email !== undefined && typeof body.email !== "string") ||
+    (body.barangayId !== undefined && body.barangayId !== null && typeof body.barangayId !== "string") ||
+    (body.name !== undefined && body.name.trim().length > 200) ||
+    (body.email !== undefined && body.email.trim().length > 254)
+  ) {
+    return NextResponse.json({ ok: false, error: "Account details must be text values." }, { status: 400 });
   }
 
   if (!isAdmin && body.role) {

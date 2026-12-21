@@ -1,3 +1,4 @@
+import { manilaNaiveTimestamp } from "@/lib/manila-date";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
@@ -47,7 +48,11 @@ export async function POST(request: Request) {
     enabled?: boolean;
   };
   try {
-    body = await request.json();
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ ok: false, error: "Invalid request body." }, { status: 400 });
+    }
+    body = parsed as typeof body;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid request body." }, { status: 400 });
   }
@@ -59,7 +64,7 @@ export async function POST(request: Request) {
       { status: 503, headers: NO_STORE }
     );
   }
-  const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+  const timestamp = manilaNaiveTimestamp();
   const audit = async (action: string, details: string) => {
     await sql.query(
       `INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
@@ -70,7 +75,32 @@ export async function POST(request: Request) {
 
   try {
     if (body.action === "category-add" || body.action === "category-update") {
-      const name = (body.name ?? "").trim().slice(0, 80);
+      // Over-long text is refused, not silently truncated into a different
+      // category name than the one the administrator typed.
+      if (
+        (body.name !== undefined && typeof body.name !== "string") ||
+        (body.description !== undefined && typeof body.description !== "string") ||
+        (body.active !== undefined && typeof body.active !== "boolean") ||
+        (body.id !== undefined && typeof body.id !== "string")
+      ) {
+        return NextResponse.json(
+          { ok: false, error: "Category details must be text values, with active set by true or false." },
+          { status: 400, headers: NO_STORE }
+        );
+      }
+      const name = (body.name ?? "").trim();
+      if (name.length > 80) {
+        return NextResponse.json(
+          { ok: false, error: "Category names cannot exceed 80 characters." },
+          { status: 400, headers: NO_STORE }
+        );
+      }
+      if ((body.description ?? "").trim().length > 160) {
+        return NextResponse.json(
+          { ok: false, error: "Category descriptions cannot exceed 160 characters." },
+          { status: 400, headers: NO_STORE }
+        );
+      }
       if (!name) {
         return NextResponse.json(
           { ok: false, error: "Give the category a name." },
@@ -99,7 +129,7 @@ export async function POST(request: Request) {
           [
             `cat-${randomUUID().slice(0, 8)}`,
             name,
-            (body.description ?? "").trim().slice(0, 160) || null,
+            (body.description ?? "").trim() || null,
             Number(next[0]?.next) || 1,
           ]
         );
@@ -158,7 +188,7 @@ export async function POST(request: Request) {
         `UPDATE complaint_categories
             SET name = $2, description = $3, active = $4
           WHERE id = $1`,
-        [id, name, (body.description ?? "").trim().slice(0, 160) || null, active]
+        [id, name, (body.description ?? "").trim() || null, active]
       );
       await audit(
         active ? "Update complaint category" : "Deactivate complaint category",

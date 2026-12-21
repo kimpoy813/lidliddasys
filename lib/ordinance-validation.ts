@@ -1,4 +1,5 @@
 import { ordinanceCaps, ordinanceLegalBasis } from "./ordinances";
+import { isValidDateOnly } from "./manila-date";
 import type { Category, OrdinancePenalty, OrdinanceStatus } from "./types";
 
 /**
@@ -55,15 +56,44 @@ export interface ValidationResult {
  * just rejecting the number.
  */
 export function validateOrdinanceInput(body: Partial<OrdinancePayload>): ValidationResult {
-  const number = (body.number ?? "").trim();
-  const title = (body.title ?? "").trim();
-  const summary = (body.summary ?? "").trim();
-  const enforcement = (body.enforcement ?? "").trim();
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { ok: false, error: "Send the ordinance details as one entry." };
+  }
+  // Text arrives as text or not at all: a number where a title belongs must
+  // be refused, not trimmed into shape or stored as "[object Object]".
+  const field = (
+    value: unknown,
+    label: string,
+    maxLength: number
+  ): { value: string } | { error: string } => {
+    if (value === undefined) return { value: "" };
+    if (typeof value !== "string") return { error: `${label} must be text.` };
+    const trimmed = value.trim();
+    return trimmed.length > maxLength
+      ? { error: `${label} cannot exceed ${maxLength} characters.` }
+      : { value: trimmed };
+  };
+  const numberF = field(body.number, "Ordinance number", 120);
+  if ("error" in numberF) return { ok: false, error: numberF.error };
+  const titleF = field(body.title, "Title", 300);
+  if ("error" in titleF) return { ok: false, error: titleF.error };
+  const summaryF = field(body.summary, "Summary", 5000);
+  if ("error" in summaryF) return { ok: false, error: summaryF.error };
+  const enforcementF = field(body.enforcement, "Enforcement", 5000);
+  if ("error" in enforcementF) return { ok: false, error: enforcementF.error };
+  const dateEnactedF = field(body.dateEnacted, "Date enacted", 20);
+  if ("error" in dateEnactedF) return { ok: false, error: dateEnactedF.error };
+  const effectivityF = field(body.effectivityDate, "Effectivity date", 20);
+  if ("error" in effectivityF) return { ok: false, error: effectivityF.error };
+  const number = numberF.value;
+  const title = titleF.value;
+  const summary = summaryF.value;
+  const enforcement = enforcementF.value;
   const enactingBody = body.enactingBody;
   const category = body.category;
   const status = body.status;
-  const dateEnacted = (body.dateEnacted ?? "").trim();
-  const effectivityDate = (body.effectivityDate ?? "").trim();
+  const dateEnacted = dateEnactedF.value;
+  const effectivityDate = effectivityF.value;
 
   if (!number) return { ok: false, error: "An ordinance number is required." };
   if (!title) return { ok: false, error: "A title is required." };
@@ -80,10 +110,12 @@ export function validateOrdinanceInput(body: Partial<OrdinancePayload>): Validat
   if (!status || !STATUSES.includes(status)) {
     return { ok: false, error: "Choose a status." };
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateEnacted)) {
+  // Real calendar days only: 2026-02-30 matches the shape but would fail in
+  // the DATE column (or worse, roll over) after the form was filled in.
+  if (!isValidDateOnly(dateEnacted)) {
     return { ok: false, error: "Enter the date the ordinance was enacted." };
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(effectivityDate)) {
+  if (!isValidDateOnly(effectivityDate)) {
     return { ok: false, error: "Enter the effectivity date." };
   }
   if (effectivityDate < dateEnacted) {
@@ -93,7 +125,10 @@ export function validateOrdinanceInput(body: Partial<OrdinancePayload>): Validat
     };
   }
 
-  const barangayId = body.barangayId ?? null;
+  if (body.barangayId !== undefined && body.barangayId !== null && typeof body.barangayId !== "string") {
+    return { ok: false, error: "The barangay must be chosen from the list." };
+  }
+  const barangayId = typeof body.barangayId === "string" && body.barangayId.trim() ? body.barangayId.trim() : null;
   if (enactingBody === "Sangguniang Barangay" && !barangayId) {
     return {
       ok: false,
@@ -108,6 +143,9 @@ export function validateOrdinanceInput(body: Partial<OrdinancePayload>): Validat
     };
   }
 
+  if (body.penalties !== undefined && !Array.isArray(body.penalties)) {
+    return { ok: false, error: "Penalties must be listed one offense level at a time." };
+  }
   const rawPenalties = Array.isArray(body.penalties) ? body.penalties : [];
   const seen = new Set<number>();
   const penalties: OrdinancePenalty[] = [];
@@ -117,6 +155,12 @@ export function validateOrdinanceInput(body: Partial<OrdinancePayload>): Validat
       : ordinanceCaps.municipal;
 
   for (const entry of rawPenalties) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      return { ok: false, error: "Each penalty must be an offense level with its fine, imprisonment, or service." };
+    }
+    if (entry.offense !== undefined && typeof entry.offense !== "number") {
+      return { ok: false, error: "Offense levels are first, second, and third or later." };
+    }
     const offense = Number(entry.offense);
     if (![1, 2, 3].includes(offense)) {
       return { ok: false, error: "Offense levels are first, second, and third or later." };
@@ -126,6 +170,14 @@ export function validateOrdinanceInput(body: Partial<OrdinancePayload>): Validat
     }
     seen.add(offense);
 
+    // Penalty figures must be numbers as sent. Number("500") would silently
+    // accept a string the form never produces, and Number(null) tricks are
+    // exactly how a missing fine becomes a ₱0 fine on a citation.
+    for (const figure of [entry.fineCentavos, entry.imprisonmentDays, entry.communityServiceHours]) {
+      if (figure !== null && figure !== undefined && typeof figure !== "number") {
+        return { ok: false, error: "Penalty figures must be numbers." };
+      }
+    }
     const fineCentavos =
       entry.fineCentavos === null || entry.fineCentavos === undefined
         ? null
@@ -166,6 +218,13 @@ export function validateOrdinanceInput(body: Partial<OrdinancePayload>): Validat
             ? "Imprisonment under a barangay ordinance may not exceed 30 days. Enact higher penalties through the Sangguniang Bayan."
             : "Imprisonment under a municipal ordinance may not exceed six months (180 days).",
       };
+    }
+
+    if (
+      entry.additional !== undefined &&
+      (typeof entry.additional !== "string" || entry.additional.trim().length > 1000)
+    ) {
+      return { ok: false, error: "Additional penalty notes must be text within 1000 characters." };
     }
 
     penalties.push({

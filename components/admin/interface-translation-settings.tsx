@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 
 /** Municipality-wide switch for the Tagalog and Iloko interface drafts. */
 export function InterfaceTranslationSettings({
@@ -10,6 +11,7 @@ export function InterfaceTranslationSettings({
   initialEnabled: boolean;
 }) {
   const t = useTranslation();
+  const toast = useToast();
   const [enabled, setEnabled] = useState(initialEnabled);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -37,10 +39,15 @@ export function InterfaceTranslationSettings({
       // The setting is read by the root server layout. A full reload ensures
       // this tab immediately applies the new global state; other visitors pick
       // it up on their next page load.
+      // The reload below is the confirmation mechanism for this global
+      // setting; a toast fired here would die with the page before it could
+      // be read. The switch state itself (now settled) is the visible result,
+      // and the reload applies the change everywhere at once.
       window.location.reload();
     } catch (cause) {
       setEnabled(previous);
       setError(cause instanceof Error ? cause.message : "Could not reach the server. Check your connection and retry.");
+      toast.error("The translation setting could not be saved.");
       setSaving(false);
     }
   }

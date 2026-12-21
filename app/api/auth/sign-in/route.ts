@@ -18,9 +18,21 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   let body: { email?: string; password?: string; remember?: boolean };
   try {
-    body = (await request.json()) as typeof body;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
+    }
+    body = parsed as typeof body;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (
+    (body.email !== undefined && typeof body.email !== "string") ||
+    (body.password !== undefined && typeof body.password !== "string") ||
+    (body.remember !== undefined && typeof body.remember !== "boolean")
+  ) {
+    return NextResponse.json({ ok: false, error: "Enter your email address and password." }, { status: 400 });
   }
 
   const email = (body.email ?? "").trim().toLowerCase();

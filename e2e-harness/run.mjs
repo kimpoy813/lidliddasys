@@ -231,12 +231,20 @@ async function apiPosture() {
 
   if (!configured) {
     // No storage: every write must refuse rather than pretend.
+    // Fully valid on purpose: validation now (correctly) refuses malformed
+    // filings with 400 before storage is consulted, so only a filing that
+    // passes every field rule proves the 503 storage refusal.
     const filed = await post("/api/complaints", {
       category: "Street Lighting",
       title: "Refusal check",
       description: "This must not be accepted.",
+      incidentDate: "2026-12-01",
       barangayId: "brgy-bugui",
       location: "Bugui",
+      contact: "09170000000",
+      address: "Bugui, Lidlidda",
+      anonymous: false,
+      channel: "Online",
     });
     check(
       "api: filing refuses without storage",

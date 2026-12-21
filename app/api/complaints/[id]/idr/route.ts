@@ -1,3 +1,4 @@
+import { manilaNaiveTimestamp, manilaToday } from "@/lib/manila-date";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
@@ -92,7 +93,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           ${venueBasis}, ${JSON.stringify(venueDetails)}::jsonb, ${hearingType}, 'Filed', 'Pending', ${filedDate}::date, ${guarded.session.userId}
         ) RETURNING id
       ), changed AS (
-        UPDATE complaints SET status = 'In Progress', updated_at = ${timestamp.slice(0, 10)}
+        UPDATE complaints SET status = 'In Progress', updated_at = ${manilaToday()}
         FROM inserted WHERE complaints.id = ${id} RETURNING complaints.id
       ), timeline AS (
         INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role, staff_only)
@@ -101,7 +102,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
                ${guarded.session.name}, ${guarded.session.role}, TRUE FROM changed RETURNING id
       ), audited AS (
         INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
-        SELECT ${`aud-${randomUUID()}`}, ${timestamp.slice(0, 16).replace("T", " ")},
+        SELECT ${`aud-${randomUUID()}`}, ${manilaNaiveTimestamp()},
                ${guarded.session.name}, ${guarded.session.role}, 'Open IDR case', ${complaint.tracking_number},
                'server', ${`IDR case ${caseId}; hearing type ${hearingType}`} FROM inserted RETURNING id
       ) SELECT id FROM inserted

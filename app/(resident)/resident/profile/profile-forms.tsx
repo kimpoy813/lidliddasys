@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Barangay, User } from "@/lib/types";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 
 
 /**
@@ -28,7 +29,7 @@ export function ProfileForm({
   barangays: Barangay[];
 }) {
   const router = useRouter();
-  const [saved, setSaved] = useState(false);
+  const toast = useToast();
   const [error, setError] = useState("");
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -56,8 +57,7 @@ export function ProfileForm({
         setError(json.error ?? "Could not save your details.");
         return;
       }
-      setSaved(true);
-      window.setTimeout(() => setSaved(false), 5000);
+      toast.success("Profile saved.");
       router.refresh();
     } catch {
       setError("Could not reach the server. Check your connection and retry.");
@@ -155,13 +155,6 @@ export function ProfileForm({
             <LocalizedText>{error}</LocalizedText>
           </span>
         )}
-        <span
-          className={`text-[13px] text-brand-green ${saved ? "visible" : "invisible"}`}
-          role="status"
-          aria-live="polite"
-        >
-          {saved ? <LocalizedText>Profile saved.</LocalizedText> : "\u00A0"}
-        </span>
         <Button type="submit" size="sm"><LocalizedText>Save Changes</LocalizedText></Button>
       </div>
     </form>

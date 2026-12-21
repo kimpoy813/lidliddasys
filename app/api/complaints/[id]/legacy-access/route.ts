@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireStaff, maySeeBarangay } from "@/lib/api-guard";
 import { getSql } from "@/lib/db";
 import { generateTrackingNumber } from "@/lib/tracking";
+import { manilaNaiveTimestamp } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!existing.length || !maySeeBarangay(guarded.session, String(existing[0].barangay_id))) {
       return NextResponse.json({ ok: false, error: "Complaint not found." }, { status: 404 });
     }
-    const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const stamp = manilaNaiveTimestamp();
     if (payload.action === "link") {
       const rows = await sql`
         WITH changed AS (

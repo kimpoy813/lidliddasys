@@ -5,6 +5,7 @@ import { isAllowed } from "@/lib/config";
 import { getLuponMembers } from "@/lib/kp-repository";
 import { addMonths } from "@/lib/kp";
 import { clean, KP_NO_STORE, kpDeny, validDate } from "@/lib/kp-api";
+import { manilaNaiveTimestamp } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -31,9 +32,22 @@ export async function POST(request: Request) {
     return kpDeny(400, "Invalid request body.");
   }
   const sql = getSql()!;
-  const id = typeof body.id === "string" && body.id ? body.id : `lup-${crypto.randomUUID()}`;
+  // A present id must be one: an unchecked non-string id fell into the update
+  // branch, matched no row, and still answered ok:true for a member that
+  // does not exist.
+  if (body.id !== undefined && body.id !== null && body.id !== "" && (typeof body.id !== "string" || !body.id.trim())) {
+    return kpDeny(400, "Choose a roster entry from the list, or save as new.");
+  }
+  if (body.active !== undefined && typeof body.active !== "boolean") {
+    return kpDeny(400, "Say whether the member is active with true or false.");
+  }
+  if (body.action !== undefined && body.action !== "withdraw") {
+    return kpDeny(400, "Choose whether to save the entry or record a withdrawal.");
+  }
+  const requestedId = typeof body.id === "string" && body.id ? body.id : undefined;
+  const id = requestedId ?? `lup-${crypto.randomUUID()}`;
   let barangayId = typeof body.barangayId === "string" ? body.barangayId : "";
-  if (body.id) {
+  if (requestedId) {
     const existing = (await sql.query(`SELECT barangay_id FROM lupon_members WHERE id = $1`, [id])) as Array<{ barangay_id: string }>;
     if (!existing[0]) return kpDeny(404, "That Lupon member is unavailable.");
     barangayId = existing[0].barangay_id;
@@ -65,6 +79,9 @@ export async function POST(request: Request) {
     return kpDeny(400, "Record the withdrawal date.");
   }
   const active = body.action === "withdraw" || Boolean(withdrawalDate) ? false : body.active !== false;
+  if (body.termEnds !== undefined && body.termEnds !== null && body.termEnds !== "" && !validDate(body.termEnds)) {
+    return kpDeny(400, "Enter a valid term end date, or leave it blank to derive it from the appointment date.");
+  }
   const termEnds = typeof body.termEnds === "string" && validDate(body.termEnds)
     ? body.termEnds
     : appointmentDate
@@ -75,7 +92,7 @@ export async function POST(request: Request) {
     active, termEnds,
   ] as const;
   try {
-    if (body.id) {
+    if (requestedId) {
       await sql.query(
         `WITH updated AS (
            UPDATE lupon_members SET name=$1, contact=$2, appointment_date=$3::date, oath_date=$4::date,
@@ -85,7 +102,7 @@ export async function POST(request: Request) {
            INSERT INTO audit_trail (id,timestamp,actor,role,action,target,ip_address,details)
            SELECT $11,$12,$13,$14,'Update Lupon roster',$15,'server',$16 FROM updated RETURNING id
          ) SELECT id FROM updated`,
-        [...baseValues, id, barangayId, `aud-${crypto.randomUUID()}`, new Date().toISOString().slice(0, 16).replace("T", " "),
+        [...baseValues, id, barangayId, `aud-${crypto.randomUUID()}`, manilaNaiveTimestamp(),
           guarded.session.name, guarded.session.role, barangayId, `Lupon roster ${id}; active ${active}`]
       );
     } else {
@@ -98,7 +115,7 @@ export async function POST(request: Request) {
            INSERT INTO audit_trail (id,timestamp,actor,role,action,target,ip_address,details)
            SELECT $12,$13,$14,$15,'Add Lupon roster',$16,'server',$17 FROM inserted RETURNING id
          ) SELECT id FROM inserted`,
-        [...baseValues, id, guarded.session.userId, barangayId, `aud-${crypto.randomUUID()}`, new Date().toISOString().slice(0, 16).replace("T", " "),
+        [...baseValues, id, guarded.session.userId, barangayId, `aud-${crypto.randomUUID()}`, manilaNaiveTimestamp(),
           guarded.session.name, guarded.session.role, barangayId, `Lupon roster ${id}; active ${active}`]
       );
     }

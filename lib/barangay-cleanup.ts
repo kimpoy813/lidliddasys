@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getSql } from "./db";
 import { isRetiredBarangayId, retiredBarangayIds } from "./retired-barangays";
+import { manilaNaiveTimestamp } from "./manila-date";
 
 export interface CleanupActor {
   name: string;
@@ -242,7 +243,7 @@ export async function deleteRetiredBarangay(
       return { ok: false, status: 409, error: "The confirmed name does not match this barangay." };
     }
 
-    const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const timestamp = manilaNaiveTimestamp();
     const results = await sql.transaction((txn) => {
       const q = (text: string, params: unknown[] = []) => txn.query(text, params);
       return [

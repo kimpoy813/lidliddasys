@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  CheckCircle2,
   ChevronDown,
   Download,
   Eye,
@@ -69,7 +68,6 @@ export function ComplaintsClientView({
   matched,
   page,
   hasLegacyAssigned,
-  notice,
 }: {
   complaints: Complaint[];
   barangays: Barangay[];
@@ -79,8 +77,6 @@ export function ComplaintsClientView({
   matched: number;
   page: number;
   hasLegacyAssigned: boolean;
-  /** One-off confirmation shown above the list, e.g. after a deletion. */
-  notice?: string;
 }) {
   const t = useTranslation();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -128,16 +124,6 @@ export function ComplaintsClientView({
 
   return (
     <div className="space-y-5">
-      {notice && (
-        <p
-          role="status"
-          className="flex items-center gap-2 rounded-md border border-[var(--success-200)] bg-[var(--success-50)] px-3.5 py-2.5 text-[14px] text-text-primary"
-        >
-          <CheckCircle2 size={16} className="shrink-0 text-brand-green" aria-hidden="true" />
-          <LocalizedText>{notice}</LocalizedText>
-        </p>
-      )}
-
       <PageHeader
         icon={<BrandGraphicIcon name="case-records" size={28} />}
         title="Complaints"

@@ -6,6 +6,7 @@ import { isValidAnyTrackingNumber, normalizeTrackingNumber } from "@/lib/trackin
 import { COMPLAINT_STATUSES } from "@/lib/types";
 import { isKpTimelineEntry } from "@/lib/kp-privacy";
 import { formatTimelineDate, manilaDayKey } from "@/lib/hearing-format";
+import { manilaDateOnlyOf } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ function reply(body: object, status = 200) {
   return NextResponse.json(body, { status, headers });
 }
 function date(value: unknown): string {
-  return value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? "").slice(0, 10);
+  return manilaDateOnlyOf(value);
 }
 
 /**

@@ -3,6 +3,7 @@ import { getComplaints } from "@/lib/repository";
 import { requireStaff } from "@/lib/api-guard";
 import { isAllowed } from "@/lib/config";
 import { csvResponse, csvRow } from "@/lib/csv";
+import { manilaToday } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -95,5 +96,5 @@ export async function GET(request: Request) {
     ),
   ];
 
-  return csvResponse(`baraaction-complaints-${new Date().toISOString().slice(0, 10)}.csv`, rows);
+  return csvResponse(`baraaction-complaints-${manilaToday()}.csv`, rows);
 }

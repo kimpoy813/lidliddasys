@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
 import { getSession } from "@/lib/session-server";
+import { manilaNaiveTimestamp, manilaToday } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -26,9 +27,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const sql = getSql();
   if (!sql) return NextResponse.json({ ok: false, error: "The database is unavailable." }, { status: 503 });
   const { id } = await params;
-  const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+  const timestamp = manilaNaiveTimestamp();
   const timelineTimestamp = new Date().toISOString();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = manilaToday();
   const confirmed = status === "Resolved";
   const description = confirmed
     ? "Complainant confirmed the resolution."

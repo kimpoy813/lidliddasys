@@ -43,10 +43,41 @@ interface RegisterPayload {
 export async function POST(request: Request) {
   let body: Partial<RegisterPayload>;
   try {
-    body = (await request.json()) as Partial<RegisterPayload>;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json(
+        { ok: false, error: "Invalid JSON body" },
+        { status: 400 }
+      );
+    }
+    body = parsed as Partial<RegisterPayload>;
   } catch {
     return NextResponse.json(
       { ok: false, error: "Invalid JSON body" },
+      { status: 400 }
+    );
+  }
+
+  // Names, contact details, and passwords must arrive as text. A number would
+  // crash on .trim() below (a 500 with the form still open), and an object
+  // would be stored as "[object Object]".
+  for (const key of ["firstName", "lastName", "email", "contact", "barangayId", "address", "password"] as const) {
+    if (body[key] !== undefined && typeof body[key] !== "string") {
+      return NextResponse.json(
+        { ok: false, error: "Account details must be text values." },
+        { status: 400 }
+      );
+    }
+  }
+  if (
+    (body.firstName ?? "").trim().length > 100 ||
+    (body.lastName ?? "").trim().length > 100 ||
+    (body.email ?? "").trim().length > 254 ||
+    (body.contact ?? "").trim().length > 120 ||
+    (body.address ?? "").trim().length > 500
+  ) {
+    return NextResponse.json(
+      { ok: false, error: "One or more account details are too long." },
       { status: 400 }
     );
   }

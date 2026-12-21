@@ -8,6 +8,7 @@ import { KpReportExportLinks } from "@/components/kp/kp-report-export";
 import { getSession } from "@/lib/session-server";
 import { loadKpComplianceReport } from "@/lib/kp-report";
 import { InsetNotice } from "@/components/ui/surface";
+import { manilaYear } from "@/lib/manila-date";
 
 export const metadata: Metadata = { title: "KP Compliance Report | BaraAction" };
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default async function KpCompliancePage({ searchParams }: { searchParams:
   const session = await getSession();
   if (!session) redirect("/sign-in?next=/admin/reports/kp-compliance");
   if (session.role === "resident") redirect("/resident");
-  const year = Number(query.year ?? new Date().getUTCFullYear());
+  const year = Number(query.year ?? manilaYear());
   const quarter = Number(query.quarter ?? 1);
   const savingsText = query.savings?.trim() ?? "";
   const savings = savingsText ? Number(savingsText) : null;

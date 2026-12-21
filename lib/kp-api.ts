@@ -3,6 +3,7 @@ import { getSession, type SessionUser } from "@/lib/session-server";
 import { isAllowed } from "@/lib/config";
 import type { CapabilityKey } from "@/lib/capabilities";
 import { maySeeBarangay } from "@/lib/api-guard";
+import { manilaDateOnlyOf } from "./manila-date";
 
 export const KP_NO_STORE = {
   "Cache-Control": "no-store, private",
@@ -59,12 +60,12 @@ export function clean(value: unknown, maxLength = 500): string {
 }
 
 export function dateOnly(value: unknown): string {
-  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return manilaDateOnlyOf(value);
   if (typeof value === "string") {
     const prefix = value.match(/^(\d{4}-\d{2}-\d{2})/)?.[1];
     if (prefix && validDate(prefix)) return prefix;
     const parsed = new Date(value);
-    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+    if (!Number.isNaN(parsed.getTime())) return manilaDateOnlyOf(parsed);
   }
   return "";
 }

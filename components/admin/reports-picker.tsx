@@ -5,6 +5,7 @@ import { Printer, Calendar, FileBarChart } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+import { addDaysToDateOnly, manilaToday } from "@/lib/manila-date";
 
 
 type ReportOption = {
@@ -63,12 +64,9 @@ export function ReportsPicker({
     // Resolve the period to real ISO dates here, so the printed sheet can state
     // the exact window it covers instead of a hard-coded label.
     if (period !== "all") {
-      const days = Number(period);
-      const to = new Date();
-      const from = new Date();
-      from.setDate(from.getDate() - days);
-      params.set("from", from.toISOString().slice(0, 10));
-      params.set("to", to.toISOString().slice(0, 10));
+      const to = manilaToday();
+      params.set("from", addDaysToDateOnly(to, -Number(period)));
+      params.set("to", to);
     }
     return `/print/report?${params.toString()}`;
   }, [type, barangayId, period]);
@@ -82,12 +80,9 @@ export function ReportsPicker({
     const params = new URLSearchParams({ report: slug });
     if (barangayId !== "all") params.set("barangayId", barangayId);
     if (period !== "all") {
-      const days = Number(period);
-      const to = new Date();
-      const from = new Date();
-      from.setDate(from.getDate() - days);
-      params.set("from", from.toISOString().slice(0, 10));
-      params.set("to", to.toISOString().slice(0, 10));
+      const to = manilaToday();
+      params.set("from", addDaysToDateOnly(to, -Number(period)));
+      params.set("to", to);
     }
     return `/print/report?${params.toString()}`;
   };

@@ -7,14 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select } from "@/components/ui/field";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 
 
 const districts = ["Poblacion", "Northern", "Southern", "Eastern", "Western"];
 
 export function AddBarangayButton() {
   const router = useRouter();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
@@ -30,11 +31,6 @@ export function AddBarangayButton() {
         <Plus size={15} aria-hidden="true" />
         <LocalizedText>Add Barangay
       </LocalizedText></Button>
-      {saved && (
-        <p className="mt-1 text-[13px] text-brand-green" role="status">
-          <LocalizedText>{saved}</LocalizedText>
-        </p>
-      )}
       <Dialog open={open} onClose={() => setOpen(false)} title="Add participating barangay">
         <form
           className="space-y-4"
@@ -57,7 +53,7 @@ export function AddBarangayButton() {
                 setError(json.error ?? "Could not add the barangay.");
                 return;
               }
-              setSaved("Barangay added to the participating list.");
+              toast.success("Barangay added to the participating list.");
               setOpen(false);
               setForm({ name: "", district: "Poblacion", captain: "", contact: "" });
               router.refresh();

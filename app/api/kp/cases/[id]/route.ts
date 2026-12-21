@@ -1,3 +1,4 @@
+import { manilaNaiveTimestamp } from "@/lib/manila-date";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
 import {
@@ -161,7 +162,7 @@ async function handler(
         FROM updated RETURNING id
       ), audited AS (
         INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
-        SELECT ${`aud-${crypto.randomUUID()}`}, ${new Date().toISOString().slice(0, 16).replace("T", " ")},
+        SELECT ${`aud-${crypto.randomUUID()}`}, ${manilaNaiveTimestamp()},
                ${guarded.session.name}, ${guarded.session.role}, 'Update KP case', ${scoped.complaint.tracking_number},
                'server', ${`KP case ${id}; stage ${stage}; outcome ${outcome}`}
         FROM updated RETURNING id

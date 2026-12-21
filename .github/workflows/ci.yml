@@ -1,0 +1,196 @@
+name: CI
+
+# Verification for BaraAction. Everything runs against the disposable PGlite
+# dev database (npm run dev:pg) — no production data, no destructive calls:
+# ENABLE_DATABASE_RESET stays off and the reset endpoint refuses by default.
+#
+# Harnesses that compile single modules first (their headers document the
+# exact tsc invocation) get those builds below. Live harnesses that assume a
+# fresh database get a fresh server each; a heap cap keeps the dev server's
+# memory watchdog from restarting it mid-run, which closes sockets the
+# harness is waiting on.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DATABASE_URL: postgresql://test:test@localhost/test
+  SETUP_TOKEN: harness-token
+  NODE_OPTIONS: --max-old-space-size=2048
+
+jobs:
+  verify:
+    name: Lint, types, build, harnesses
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix e2e-harness
+
+      - name: Build the single-module copies some harnesses load
+        run: |
+          ./node_modules/.bin/tsc lib/ordinance-validation.ts lib/ordinances.ts lib/types.ts --outDir /tmp/ordbuild --module commonjs --target es2022 --moduleResolution node --skipLibCheck
+          ./node_modules/.bin/tsc lib/hearing-format.ts --outDir /tmp/hearing-format-build --module commonjs --target es2022 --moduleResolution node --skipLibCheck
+          ./node_modules/.bin/tsc lib/kp.ts --outDir /tmp/kpbuild --module commonjs --target es2022 --moduleResolution node --skipLibCheck
+          # NOTE: dataset.ts is deliberately absent — it transitively imports
+          # lib/config.ts, whose "@/lib/db" alias tsc cannot resolve under
+          # --moduleResolution node; the JS emits but tsc exits non-zero,
+          # which failed this step on the first CI run. database.mjs needs
+          # only password.js and reset.mjs needs password.js + data.js.
+          ./node_modules/.bin/tsc lib/password.ts lib/data.ts lib/types.ts --outDir /tmp/pwbuild --module commonjs --target es2022 --moduleResolution node --skipLibCheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Production build
+        run: npm run build
+
+      - name: Static and unit harnesses
+        run: |
+          node e2e-harness/toast.mjs
+          node e2e-harness/manila-date.mjs
+          node e2e-harness/complaint-intake.mjs
+          node e2e-harness/craft.mjs
+          node e2e-harness/contrast.mjs
+          node e2e-harness/ux.mjs
+          node e2e-harness/alignment.mjs
+          node e2e-harness/boundary.mjs
+          node e2e-harness/tooltip-fit.mjs
+          node e2e-harness/palette.mjs
+          node e2e-harness/brand-assets.mjs
+          node e2e-harness/ordinances.mjs
+          node e2e-harness/hearing-format.mjs
+          node e2e-harness/kp-domain.mjs
+          node e2e-harness/database.mjs
+          node e2e-harness/reset.mjs
+          node e2e-harness/user-accounts.mjs
+
+      - name: Live harnesses against a disposable PGlite server
+        shell: bash
+        run: |
+          start_server() {
+            # Extra fault-injection env arrives as "$@" (KEY=VALUE words).
+            # Clear any survivor from an earlier step first: background
+            # servers persist across steps on one runner.
+            pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+            [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+            sleep 2
+            env "$@" DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run dev:pg -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-server.log 2>&1 &
+            for i in $(seq 1 90); do
+              if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then return 0; fi
+              sleep 2
+            done
+            echo "server did not become ready"; tail -30 /tmp/ci-server.log; exit 1
+          }
+          stop_server() {
+            pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+            [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+            sleep 3
+          }
+
+          start_server; node e2e-harness/api-validation.mjs; stop_server
+          start_server; node e2e-harness/complaint-flow.mjs; stop_server
+          start_server; node e2e-harness/resident-ownership.mjs; stop_server
+          start_server; node e2e-harness/register-pagination.mjs; stop_server
+          start_server; node e2e-harness/kp-flow.mjs; stop_server
+          # structure.mjs and kp-privacy.mjs fetch pages from a running server
+          # (they were mis-filed as static in the first CI draft and failed
+          # with ECONNREFUSED before any server existed).
+          start_server; node e2e-harness/structure.mjs; node e2e-harness/kp-privacy.mjs; stop_server
+
+          start_server BARA_PGLITE_FAIL_AUDIT=create; node e2e-harness/atomicity.mjs create; stop_server
+          start_server BARA_PGLITE_FAIL_AUDIT=update; node e2e-harness/atomicity.mjs update; stop_server
+          start_server BARA_PGLITE_LEGACY=1 BARA_PGLITE_FAIL_MIGRATION=1; node e2e-harness/schema-upgrade.mjs; stop_server
+
+          # run.mjs with a database (lifecycle branch). On a cold dev server
+          # its ~30 page compiles can trip the dev memory watchdog and close
+          # sockets mid-run; a restart leaves .next warm and the retry is
+          # stable. The production step below covers the no-database branch.
+          start_server
+          if ! timeout 600 node e2e-harness/run.mjs http://localhost:3000; then
+            echo "run.mjs attempt 1 failed; retrying once on a warm server"
+            stop_server; start_server
+            timeout 600 node e2e-harness/run.mjs http://localhost:3000
+          fi
+          stop_server
+
+      - name: Route smoke + no-database posture (production server)
+        shell: bash
+        run: |
+          # route-smoke and run.mjs's refusal branch fetch many pages; against
+          # `next dev` the cold compiles restart the server mid-run (fetch
+          # failed / socket closed). The production build has no on-demand
+          # compiles. DATABASE_URL is unset so health reports not_ready and
+          # run.mjs exercises its storage-refusal branch (53 checks).
+          pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+          [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+          sleep 2
+          env -u DATABASE_URL -u BARAACTION_PG_STUB SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-prod.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then break; fi
+            sleep 2
+          done
+          node e2e-harness/route-smoke.mjs http://localhost:3000
+          node e2e-harness/run.mjs http://localhost:3000
+          pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+          [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+
+  browser:
+    name: Browser harnesses (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Advisory until the browser provisioning is proven on a runner: these
+    # harnesses need a real Chromium, which has to be installed here. A red
+    # browser job must not mask a red verify job, and must not block merges
+    # while nobody has watched it go green. Remove continue-on-error once it
+    # has passed on main.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix e2e-harness
+
+      - name: Install Chromium for the browser harnesses
+        run: |
+          npx -y playwright@latest install --with-deps chromium
+          ls ~/.cache/ms-playwright || true
+          CHROME=$(find ~/.cache/ms-playwright -type f \( -name chrome -o -name headless_shell \) | head -1)
+          echo "Chromium binary: $CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+
+      - name: Browser harnesses against a disposable PGlite server
+        shell: bash
+        run: |
+          env DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run dev:pg -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then break; fi
+            sleep 2
+          done
+          node e2e-harness/tracking-timeline.mjs
+          node e2e-harness/legacy-assigned.mjs
+          node e2e-harness/mobile-admin.mjs
+          node e2e-harness/mobile-pwa.mjs

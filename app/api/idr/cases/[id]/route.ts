@@ -1,3 +1,4 @@
+import { manilaNaiveTimestamp } from "@/lib/manila-date";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
@@ -116,7 +117,6 @@ async function handler(request: Request, { params }: { params: Promise<{ id: str
     }
   }
   const sequence = hasEvent ? existing.events.reduce((maximum, event) => Math.max(maximum, event.sequence), 0) + 1 : 0;
-  const timestamp = new Date().toISOString();
   try {
     const rows = (await sql`
       WITH updated AS (
@@ -163,7 +163,7 @@ async function handler(request: Request, { params }: { params: Promise<{ id: str
         FROM updated WHERE ${hasEvent} RETURNING id
       ), audited AS (
         INSERT INTO audit_trail (id,timestamp,actor,role,action,target,ip_address,details)
-        SELECT ${`aud-${randomUUID()}`}, ${timestamp.slice(0, 16).replace("T", " ")}, ${guarded.session.name},
+        SELECT ${`aud-${randomUUID()}`}, ${manilaNaiveTimestamp()}, ${guarded.session.name},
                ${guarded.session.role}, 'Update IDR case', ${scoped.complaint.tracking_number}, 'server',
                ${`IDR case ${id}; stage ${stage}; outcome ${outcome}`} FROM updated RETURNING id
       ) SELECT id FROM updated

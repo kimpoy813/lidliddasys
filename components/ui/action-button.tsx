@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Button, type ButtonSize } from "./button";
+import { useToast } from "./toast";
 
 type ActionButtonVariant = "primary" | "secondary" | "destructive" | "ghost" | "outline-danger";
 
@@ -10,18 +11,25 @@ interface ActionButtonProps {
   variant?: ActionButtonVariant;
   size?: ButtonSize;
   className?: string;
-  /** Message shown after the action is confirmed. */
+  /** Message shown only after the operation resolves. */
   confirmation: string;
   /** Optional label shown while processing. */
   pendingLabel?: string;
-  /** Optional async handler. Without one, the button only confirms locally. */
-  onAction?: () => Promise<void> | void;
+  /**
+   * The operation itself. Required: without one the button has nothing to do,
+   * and a confirmation message without an operation is a false success. The
+   * previous shape (`onAction` optional) let a caller render a green "done"
+   * line over a button that had saved nothing.
+   */
+  onAction: () => Promise<void> | void;
 }
 
 /**
- * A button that always does something observable.
- * For actions not yet backed by a server mutation, it confirms the action
- * honestly rather than pretending to save data (anti-slop R-26, R-38).
+ * A button whose confirmation can only follow a resolved operation.
+ *
+ * Failures surface as an error toast carrying the thrown message, so a
+ * rejected handler is never swallowed into silence. The button stays
+ * disabled while pending, which is also the duplicate-submission guard.
  */
 export function ActionButton({
   children,
@@ -29,41 +37,39 @@ export function ActionButton({
   size = "md",
   className = "",
   confirmation,
-  pendingLabel = "Working…",
+  pendingLabel = "Working\u2026",
   onAction,
 }: ActionButtonProps) {
-  const [state, setState] = useState<"idle" | "pending" | "done">("idle");
+  const toast = useToast();
+  const [pending, setPending] = useState(false);
 
   async function handleClick() {
-    setState("pending");
+    if (pending) return;
+    setPending(true);
     try {
-      if (onAction) await onAction();
-      setState("done");
-      window.setTimeout(() => setState("idle"), 5000);
-    } catch {
-      setState("idle");
+      await onAction();
+      toast.success(confirmation);
+    } catch (cause) {
+      toast.error(
+        cause instanceof Error && cause.message
+          ? cause.message
+          : "The action could not be completed. Please try again."
+      );
+    } finally {
+      setPending(false);
     }
   }
 
   return (
-    <span className={`inline-flex flex-col items-start gap-1 ${className}`}>
+    <span className={`inline-flex ${className}`}>
       <Button
         variant={variant}
         size={size}
         onClick={handleClick}
-        disabled={state === "pending"}
+        disabled={pending}
       >
-        {state === "pending" ? pendingLabel : children}
+        {pending ? pendingLabel : children}
       </Button>
-      <span
-        className={`text-[12.5px] text-brand-green ${
-          state === "done" ? "visible" : "invisible"
-        }`}
-        role="status"
-        aria-live="polite"
-      >
-        {state === "done" ? confirmation : "\u00A0"}
-      </span>
     </span>
   );
 }

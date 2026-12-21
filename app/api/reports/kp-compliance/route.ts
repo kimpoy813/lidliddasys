@@ -3,13 +3,14 @@ import { getSession } from "@/lib/session-server";
 import { isAllowed } from "@/lib/config";
 import { kpComplianceCsv } from "@/lib/kp";
 import { loadKpComplianceReport } from "@/lib/kp-report";
+import { manilaYear } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer" } as const;
 
 function parameters(request: Request) {
   const url = new URL(request.url);
-  const year = Number(url.searchParams.get("year") ?? new Date().getUTCFullYear());
+  const year = Number(url.searchParams.get("year") ?? manilaYear());
   const quarter = Number(url.searchParams.get("quarter") ?? 1);
   const rawSavings = url.searchParams.get("savings");
   const savings = rawSavings === null || rawSavings === "" ? null : Number(rawSavings);

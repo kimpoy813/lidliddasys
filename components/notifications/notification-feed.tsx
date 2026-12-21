@@ -93,7 +93,14 @@ export function NotificationFeed({
         throw new Error(data.error ?? "Could not mark notifications as read. Please try again.");
       }
       await refresh();
-      if (payload.all) toast.success("All notifications marked as read.");
+      // Both paths confirm: marking everything read via one button and
+      // exactly one notice via another is the same state change, and the
+      // single-row action previously landed as a silent dot disappearing.
+      toast.success(
+        payload.all
+          ? "All notifications marked as read."
+          : "Notification marked as read."
+      );
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Could not mark notifications as read. Please try again."

@@ -9,6 +9,7 @@ import { FieldHint, Input, Label, Select, Textarea } from "@/components/ui/field
 import { InsetNotice } from "@/components/ui/surface";
 import { COMPLAINT_STATUSES, type ComplaintStatus } from "@/lib/types";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 
 /**
  * The stage a hearing is recorded under.
@@ -39,10 +40,10 @@ const STAGE_HINT: Record<ComplaintStatus, string> = {
 export function ComplaintActions({ complaintId }: { complaintId: string }) {
   const router = useRouter();
   const t = useTranslation();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"status" | "hearing">("status");
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState<ComplaintStatus>("Under Review");
   const [resolution, setResolution] = useState("");
@@ -89,17 +90,22 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
       if (!response.ok || !data.ok) {
         throw new Error(data.error ?? "The update could not be saved.");
       }
-      setMessage(
-        data.persisted === false
-          ? (data.message ?? t("The change could not be stored."))
-          : callingHearing
-            ? t("Hearing called for {date} at {venue}.", {
-                date: data.hearingAt,
-                venue: data.hearingWhere,
-              })
-            : status === "Resolved"
-              ? t("Resolved. The resolution note is now in the case record.")
-              : t("Status updated to {status}.", { status: t(status) })
+      // A response that says nothing was persisted is a failure, however it
+      // is phrased: keep the dialog open with the reason instead of showing
+      // it as a green success line and closing over unchanged data.
+      if (data.persisted === false) {
+        setError(data.message ?? t("The change could not be stored. Nothing was saved."));
+        return;
+      }
+      toast.success(
+        callingHearing
+          ? t("Hearing called for {date} at {venue}.", {
+              date: data.hearingAt,
+              venue: data.hearingWhere,
+            })
+          : status === "Resolved"
+            ? t("Resolved. The resolution note is now in the case record.")
+            : t("Status updated to {status}.", { status: t(status) })
       );
       close();
       router.refresh();
@@ -141,12 +147,6 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
           <LocalizedText>Update status</LocalizedText>
         </Button>
       </div>
-
-      {message && (
-        <p className="text-[13px] text-brand-green" role="status" aria-live="polite">
-          <LocalizedText>{message}</LocalizedText>
-        </p>
-      )}
 
       <Dialog
         open={open}

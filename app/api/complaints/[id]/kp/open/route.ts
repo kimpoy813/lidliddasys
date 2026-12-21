@@ -23,6 +23,7 @@ import {
   type ScopedComplaintRow,
 } from "@/lib/kp-api";
 import type { SessionUser } from "@/lib/session-server";
+import { manilaNaiveTimestamp, manilaToday } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ async function ensurePerson(
       involvement,
       details || null,
       `per-aud-${crypto.randomUUID()}`,
-      new Date().toISOString().slice(0, 16).replace("T", " "),
+      manilaNaiveTimestamp(),
       session.name,
       session.role,
       complaint.tracking_number,
@@ -224,7 +225,7 @@ export async function POST(
         SELECT ${`evt-${crypto.randomUUID()}`}, id, 'Filed', ${filedDate}::date, 'KP case filed', ${guarded.session.userId}
         FROM inserted RETURNING id
       ), changed AS (
-        UPDATE complaints c SET status = 'In Progress', updated_at = ${new Date().toISOString().slice(0, 10)}
+        UPDATE complaints c SET status = 'In Progress', updated_at = ${manilaToday()}
         FROM inserted WHERE c.id = ${id} RETURNING c.id
       ), timeline AS (
         INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role, staff_only)
@@ -234,7 +235,7 @@ export async function POST(
         FROM changed RETURNING id
       ), audited AS (
         INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
-        SELECT ${`aud-${crypto.randomUUID()}`}, ${new Date().toISOString().slice(0, 16).replace("T", " ")},
+        SELECT ${`aud-${crypto.randomUUID()}`}, ${manilaNaiveTimestamp()},
                ${guarded.session.name}, ${guarded.session.role}, 'Open KP case', ${complaint.tracking_number},
                'server', ${`Barangay Case No. ${barangayCaseNo}; complaint ${id}`}
         FROM inserted RETURNING id

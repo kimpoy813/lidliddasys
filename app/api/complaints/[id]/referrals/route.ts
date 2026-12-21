@@ -1,3 +1,4 @@
+import { manilaNaiveTimestamp, manilaToday } from "@/lib/manila-date";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
@@ -58,14 +59,28 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!clientType) return kpDeny(400, "Choose WC, LC, PC, or OC.");
   const trackingReference = clean(body.trackingReference, 120) || complaint.tracking_number;
   const releasedDate = body.releasedDate === undefined
-    ? new Date().toISOString().slice(0, 10)
+    ? manilaToday()
     : body.releasedDate;
   if (!validDate(releasedDate)) return kpDeny(400, "Enter a valid release date.");
   const holidays = await getKpHolidays(complaint.barangay_id);
   const followUpDate = referralFollowUpDate(releasedDate, holidays);
+  // Booleans and the response status are validated, not coerced: a present
+  // value that is not a boolean (or not a known status) is refused instead of
+  // silently becoming false / "Awaiting response".
+  if (
+    (body.letterGenerated !== undefined && typeof body.letterGenerated !== "boolean") ||
+    (body.cssEnabled !== undefined && typeof body.cssEnabled !== "boolean") ||
+    (body.responseStatus !== undefined &&
+      !(typeof body.responseStatus === "string" && REFERRAL_RESPONSE_STATUSES.includes(body.responseStatus as never)))
+  ) {
+    return kpDeny(400, "Answer the letter and survey flags with yes or no, and choose a valid response status.");
+  }
   const letterGenerated = body.letterGenerated === true;
   const cssEnabled = body.cssEnabled === true;
   let kpCaseId: string | null = null;
+  if (body.kpCaseId !== undefined && body.kpCaseId !== null && body.kpCaseId !== "" && typeof body.kpCaseId !== "string") {
+    return kpDeny(400, "Choose a KP case from the list, or leave it blank.");
+  }
   if (typeof body.kpCaseId === "string" && body.kpCaseId) {
     const kpCase = await getKpCaseById(body.kpCaseId);
     if (!kpCase || kpCase.complaintId !== id) return kpDeny(400, "The KP case does not belong to this complaint.");
@@ -100,7 +115,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         trackingReference, releasedDate, letterGenerated,
         letterGenerated ? timestamp : null, responseStatus, followUpDate, cssEnabled,
         walkInName, walkInAddress, walkInContact, guarded.session.userId,
-        `ref-aud-${randomUUID()}`, timestamp.slice(0, 16).replace("T", " "),
+        `ref-aud-${randomUUID()}`, manilaNaiveTimestamp(),
         guarded.session.name, guarded.session.role, complaint.tracking_number,
         `Destination: ${destination}; client type: ${clientType}; follow-up: ${followUpDate}`,
       ]

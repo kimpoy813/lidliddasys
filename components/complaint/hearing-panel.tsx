@@ -9,6 +9,7 @@ import { FieldHint, Input, Label, Select, Textarea } from "@/components/ui/field
 import { InsetNotice } from "@/components/ui/surface";
 import { useToast } from "@/components/ui/toast";
 import { formatHearingDate, manilaInputValue } from "@/lib/hearing-format";
+import { parseManilaDateTime } from "@/lib/manila-date";
 import { IconRow } from "@/components/ui/page";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 
@@ -151,8 +152,13 @@ export function HearingPanel({
             event.preventDefault();
             if (mode === "schedule") {
               if (!when) return setError("Choose a date and a time.");
+              // The input promises Philippine time; pin it here rather than
+              // letting the device timezone move the hearing (see
+              // parseManilaDateTime). The server applies the same rule.
+              const hearingAt = parseManilaDateTime(when)?.toISOString();
+              if (!hearingAt) return setError("Choose a valid date and time.");
               submit("schedule", {
-                hearingAt: new Date(when).toISOString(),
+                hearingAt,
                 durationMinutes: Number(duration),
                 venue,
                 purpose,
@@ -160,9 +166,11 @@ export function HearingPanel({
               });
             } else if (mode === "reschedule" && target) {
               if (!when) return setError("Choose the new date and time.");
+              const hearingAt = parseManilaDateTime(when)?.toISOString();
+              if (!hearingAt) return setError("Choose a valid date and time.");
               submit("reschedule", {
                 hearingId: target.id,
-                hearingAt: new Date(when).toISOString(),
+                hearingAt,
                 durationMinutes: Number(duration),
                 venue,
                 purpose,

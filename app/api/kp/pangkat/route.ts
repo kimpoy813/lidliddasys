@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/api-guard";
 import { isAllowed } from "@/lib/config";
 import { getKpCaseById } from "@/lib/kp-repository";
 import { clean, KP_NO_STORE, kpDeny, scopedComplaint, validDate } from "@/lib/kp-api";
+import { manilaNaiveTimestamp, manilaToday } from "@/lib/manila-date";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,12 @@ export async function POST(request: Request) {
   const sql = getSql()!;
   const scoped = await scopedComplaint(sql, kpCase.complaintId, guarded.session);
   if ("response" in scoped) return scoped.response;
+  if (body.action !== undefined && body.action !== "add" && body.action !== "remove") {
+    return kpDeny(400, "Choose whether to add or remove this Pangkat member.");
+  }
+  if (body.role !== undefined && typeof body.role !== "string") {
+    return kpDeny(400, "Choose Member, Chairman, or Secretary.");
+  }
   const removing = body.action === "remove";
   const members = (await sql.query(
     `SELECT id, barangay_id, active FROM lupon_members WHERE id = $1`,
@@ -43,7 +50,10 @@ export async function POST(request: Request) {
   if (!removing && !["Member", "Chairman", "Secretary"].includes(role)) {
     return kpDeny(400, "Choose Member, Chairman, or Secretary.");
   }
-  const selectionDate = typeof body.selectionDate === "string" ? body.selectionDate : new Date().toISOString().slice(0, 10);
+  if (body.selectionDate !== undefined && typeof body.selectionDate !== "string") {
+    return kpDeny(400, "Enter a valid selection date.");
+  }
+  const selectionDate = typeof body.selectionDate === "string" ? body.selectionDate : manilaToday();
   if (!removing && !validDate(selectionDate)) return kpDeny(400, "Enter a valid selection date.");
   if (!removing) {
     const existingMembers = (await sql.query(
@@ -64,7 +74,7 @@ export async function POST(request: Request) {
            INSERT INTO audit_trail (id,timestamp,actor,role,action,target,ip_address,details)
            SELECT $3,$4,$5,$6,'Remove Pangkat member',$7,'server',$8 FROM removed RETURNING id
          ) SELECT id FROM removed`,
-        [kpCaseId, memberId, `aud-${crypto.randomUUID()}`, new Date().toISOString().slice(0, 16).replace("T", " "),
+        [kpCaseId, memberId, `aud-${crypto.randomUUID()}`, manilaNaiveTimestamp(),
           guarded.session.name, guarded.session.role, scoped.complaint.tracking_number, `KP case ${kpCaseId}; member ${memberId}`]
       )) as Array<{ id: string }>;
       if (!removedRows[0]) return kpDeny(404, "That Pangkat selection is not recorded.");
@@ -80,7 +90,7 @@ export async function POST(request: Request) {
            SELECT $7,$8,$9,$10,'Select Pangkat member',$11,'server',$12 FROM saved RETURNING id
          ) SELECT id FROM saved`,
         [`pan-${crypto.randomUUID()}`, kpCaseId, memberId, role, selectionDate, guarded.session.userId,
-          `aud-${crypto.randomUUID()}`, new Date().toISOString().slice(0, 16).replace("T", " "),
+          `aud-${crypto.randomUUID()}`, manilaNaiveTimestamp(),
           guarded.session.name, guarded.session.role, scoped.complaint.tracking_number, `KP case ${kpCaseId}; member ${memberId}; role ${role}`]
       );
     }

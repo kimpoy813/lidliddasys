@@ -1,4 +1,5 @@
 "use client";
+import { manilaToday } from "@/lib/manila-date";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { InsetNotice } from "@/components/ui/surface";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { useToast } from "@/components/ui/toast";
 import type { ReferralRecord } from "@/lib/kp-repository";
 import type { KpHolidayRecord } from "@/lib/kp-repository";
 import {
@@ -32,10 +34,11 @@ export function ReferralPanel({
   defaultClientType?: ReferralClientType;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [destination, setDestination] = useState("");
   const [clientType, setClientType] = useState<ReferralClientType>(defaultClientType);
   const [trackingReference, setTrackingReference] = useState(trackingNumber);
-  const [releasedDate, setReleasedDate] = useState(new Date().toISOString().slice(0, 10));
+  const [releasedDate, setReleasedDate] = useState(manilaToday());
   const [letterGenerated, setLetterGenerated] = useState(false);
   const [cssEnabled, setCssEnabled] = useState(false);
   const [walkInName, setWalkInName] = useState("");
@@ -43,12 +46,11 @@ export function ReferralPanel({
   const [walkInContact, setWalkInContact] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const holidayInput = holidays.map((holiday) => ({ date: holiday.date, name: holiday.name }));
   const followUpDate = referralFollowUpDate(releasedDate, holidayInput);
 
   async function save() {
-    setBusy(true); setError(""); setMessage("");
+    setBusy(true); setError("");
     try {
       const response = await fetch(`/api/complaints/${complaintId}/referrals`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -56,7 +58,7 @@ export function ReferralPanel({
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The referral could not be saved.");
-      setMessage(`Referral recorded. Follow-up guidance: ${followUpDate}.`);
+      toast.success(`Referral recorded. Follow-up guidance: ${followUpDate}.`);
       setDestination(""); setLetterGenerated(false); setCssEnabled(false);
       router.refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The referral could not be saved."); }
@@ -64,12 +66,12 @@ export function ReferralPanel({
   }
 
   async function update(id: string, patch: Record<string, unknown>) {
-    setBusy(true); setError(""); setMessage("");
+    setBusy(true); setError("");
     try {
       const response = await fetch(`/api/referrals/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error ?? "The referral could not be updated.");
-      setMessage("Referral updated."); router.refresh();
+      toast.success("Referral updated."); router.refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The referral could not be updated."); }
     finally { setBusy(false); }
   }
@@ -82,7 +84,6 @@ export function ReferralPanel({
         <h3 className="text-[15px] font-semibold"><LocalizedText>Referrals and follow-up</LocalizedText></h3>
         <p className="mt-1 text-[13px] text-text-secondary"><LocalizedText>Record the destination and response. No approval routing or sourced referral-letter wording is generated.</LocalizedText></p>
       </div>
-      {message && <p role="status" className="text-[13px] text-brand-green">{message}</p>}
       {error && <InsetNotice tone="danger"><p role="alert" className="text-[13px] text-[var(--danger-700)]">{error}</p></InsetNotice>}
       <div className="grid gap-3 rounded-md border border-border bg-tint-25 p-4 sm:grid-cols-2">
         <div className="sm:col-span-2"><Label htmlFor="referral-destination" required><LocalizedText>Destination</LocalizedText></Label><Input id="referral-destination" value={destination} onChange={(event) => setDestination(event.target.value)} /></div>

@@ -12,6 +12,7 @@ import { barangays as referenceBarangays } from "./data";
 import { ordinances as referenceOrdinances } from "./ordinances";
 import { getSql, isDatabaseAvailable } from "./db";
 import { ensureDatabaseReady } from "./bootstrap";
+import { manilaDateOnlyOf } from "./manila-date";
 
 /**
  * Repository layer.
@@ -63,9 +64,10 @@ function mapComplaint(row: Record<string, unknown>): Complaint {
 }
 
 function formatDate(value: unknown): string {
-  if (!value) return "";
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return String(value).slice(0, 10);
+  // Date-only columns: a Date object keeps its calendar day in Manila time,
+  // and a date-only string is already the day — never shift either by slicing
+  // a UTC ISO string.
+  return manilaDateOnlyOf(value);
 }
 
 /**

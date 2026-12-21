@@ -243,7 +243,7 @@ export function TrackClientView({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 id="recorded-status-heading" className="text-[16px] font-semibold text-text-primary"><LocalizedText>Recorded status entries</LocalizedText></h3>
-                      <p className="mt-1 text-[13px] text-text-secondary"><LocalizedText>Status and date only, newest first. Entries in the same minute may appear in any order.</LocalizedText></p>
+                      <p className="mt-1 text-[13px] text-text-secondary"><LocalizedText>Status and date only, newest recorded first. Same-time entries retain their recorded order.</LocalizedText></p>
                     </div>
                     <Clock3 size={18} className="shrink-0 text-text-muted" aria-hidden="true" />
                   </div>

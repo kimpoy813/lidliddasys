@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { ReportsPicker } from "@/components/admin/reports-picker";
 import { getBarangays } from "@/lib/repository";
@@ -103,6 +104,12 @@ export default async function ReportsPage() {
         barangays={barangays.map((b) => ({ id: b.id, name: b.name }))}
         lockedBarangayId={scope.barangayId}
       />
+
+      <section className="rounded-lg border border-border bg-surface p-4">
+        <h2 className="text-[15px] font-semibold"><LocalizedText>KP compliance</LocalizedText></h2>
+        <p className="mt-1 text-[13px] text-text-secondary"><LocalizedText>Quarterly Lidlidda KP figures, barangay breakdown, validation checks, CSV, and print.</LocalizedText></p>
+        <ButtonLink href="/admin/reports/kp-compliance" size="sm" className="mt-3"><LocalizedText>Open KP compliance report</LocalizedText></ButtonLink>
+      </section>
 
       <p className="text-[12px] text-text-muted">
         <LocalizedText>Every report carries the municipal seal, the reporting period, and the

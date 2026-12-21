@@ -2,6 +2,7 @@ import { Clock3 } from "lucide-react";
 import type { TimelineEntry } from "@/lib/types";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { formatTimelineDate } from "@/lib/hearing-format";
 
 /**
  * The case history, newest last.
@@ -69,7 +70,7 @@ export function ComplaintTimeline({
                 </p>
               )}
               <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-text-muted">
-                <span className="tnum">{entry.date}</span>
+                <span className="tnum">{formatTimelineDate(entry.date)}</span>
                 {showActor && entry.actor && (
                   <>
                     <span aria-hidden="true">·</span>

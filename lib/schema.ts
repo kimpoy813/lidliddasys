@@ -86,13 +86,16 @@ export const schemaStatements: string[] = [
   )`,
   `CREATE TABLE IF NOT EXISTS timeline_entries (
     id TEXT PRIMARY KEY,
+    entry_order BIGSERIAL,
     complaint_id TEXT NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
     date TEXT NOT NULL,
     status TEXT NOT NULL,
     title TEXT NOT NULL,
     description TEXT NOT NULL,
     actor TEXT NOT NULL,
-    actor_role TEXT NOT NULL
+    actor_role TEXT NOT NULL,
+    hearing_id TEXT,
+    staff_only BOOLEAN NOT NULL DEFAULT FALSE
   )`,
   `CREATE TABLE IF NOT EXISTS notifications (
     id TEXT PRIMARY KEY,
@@ -102,7 +105,9 @@ export const schemaStatements: string[] = [
     date TEXT NOT NULL,
     read BOOLEAN NOT NULL DEFAULT FALSE,
     type TEXT NOT NULL,
-    complaint_id TEXT REFERENCES complaints(id) ON DELETE SET NULL
+    complaint_id TEXT REFERENCES complaints(id) ON DELETE SET NULL,
+    hearing_id TEXT,
+    staff_only BOOLEAN NOT NULL DEFAULT FALSE
   )`,
   `CREATE TABLE IF NOT EXISTS audit_trail (
     id TEXT PRIMARY KEY,
@@ -118,6 +123,9 @@ export const schemaStatements: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_complaints_status ON complaints(status)`,
   `CREATE INDEX IF NOT EXISTS idx_complaints_tracking ON complaints(tracking_number)`,
   `CREATE INDEX IF NOT EXISTS idx_timeline_complaint ON timeline_entries(complaint_id)`,
+  // The hearing-link index is created by the additive migration below. On an
+  // older database the base CREATE TABLE is a no-op, so creating it here would
+  // reference hearing_id before that column exists.
   `CREATE INDEX IF NOT EXISTS idx_actions_complaint ON actions_taken(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_attachments_complaint ON attachments(complaint_id)`,
   `CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_trail(timestamp DESC)`,
@@ -213,6 +221,166 @@ export const schemaStatements: string[] = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
   `CREATE INDEX IF NOT EXISTS idx_persons_complaint ON complaint_persons(complaint_id)`,
+
+  // --- Katarungang Pambarangay and IDR ---------------------------------
+  // KP stages belong to kp_cases, never to complaints.status. A complaint keeps
+  // its four-stage lifecycle and a KP case is linked to it one-to-one.
+  `CREATE TABLE IF NOT EXISTS kp_screenings (
+    complaint_id TEXT PRIMARY KEY REFERENCES complaints(id) ON DELETE CASCADE,
+    barangay_id TEXT NOT NULL REFERENCES barangays(id),
+    covered BOOLEAN NOT NULL DEFAULT FALSE,
+    sensitive BOOLEAN NOT NULL DEFAULT FALSE,
+    exclusion_codes JSONB NOT NULL DEFAULT '[]'::jsonb,
+    staff_attested BOOLEAN NOT NULL DEFAULT FALSE,
+    attested_at TIMESTAMPTZ,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_kp_screenings_barangay ON kp_screenings(barangay_id)`,
+  `CREATE TABLE IF NOT EXISTS kp_cases (
+    id TEXT PRIMARY KEY,
+    complaint_id TEXT NOT NULL UNIQUE REFERENCES complaints(id) ON DELETE CASCADE,
+    barangay_id TEXT NOT NULL REFERENCES barangays(id),
+    barangay_case_no TEXT NOT NULL,
+    nature_for TEXT NOT NULL,
+    dispute_class TEXT NOT NULL CHECK (dispute_class IN ('Criminal', 'Civil', 'Others')),
+    stage TEXT NOT NULL DEFAULT 'Filed',
+    outcome TEXT NOT NULL DEFAULT 'Pending',
+    settlement_method TEXT,
+    venue_basis TEXT NOT NULL,
+    screening JSONB NOT NULL DEFAULT '{}'::jsonb,
+    venue_details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    monitoring_notes TEXT,
+    filed_date DATE NOT NULL,
+    settlement_date DATE,
+    final_outcome_date DATE,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_kp_cases_barangay ON kp_cases(barangay_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_kp_cases_filed ON kp_cases(filed_date)`,
+  `CREATE TABLE IF NOT EXISTS kp_stage_events (
+    id TEXT PRIMARY KEY,
+    kp_case_id TEXT NOT NULL REFERENCES kp_cases(id) ON DELETE CASCADE,
+    hearing_id TEXT REFERENCES hearings(id) ON DELETE SET NULL,
+    stage TEXT NOT NULL,
+    event_date DATE NOT NULL,
+    title TEXT NOT NULL,
+    notes TEXT,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_kp_stage_events_case ON kp_stage_events(kp_case_id, event_date)`,
+  `CREATE TABLE IF NOT EXISTS kp_case_persons (
+    kp_case_id TEXT NOT NULL REFERENCES kp_cases(id) ON DELETE CASCADE,
+    complaint_person_id TEXT NOT NULL REFERENCES complaint_persons(id) ON DELETE CASCADE,
+    side TEXT NOT NULL CHECK (side IN ('Complainant', 'Respondent')),
+    PRIMARY KEY (kp_case_id, complaint_person_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_kp_case_persons_case ON kp_case_persons(kp_case_id)`,
+  `CREATE TABLE IF NOT EXISTS lupon_members (
+    id TEXT PRIMARY KEY,
+    barangay_id TEXT NOT NULL REFERENCES barangays(id),
+    name TEXT NOT NULL,
+    contact TEXT,
+    appointment_date DATE,
+    oath_date DATE,
+    withdrawal_date DATE,
+    withdrawal_grounds TEXT,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    term_ends DATE,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_lupon_members_barangay ON lupon_members(barangay_id, active)`,
+  `CREATE TABLE IF NOT EXISTS pangkat_members (
+    id TEXT PRIMARY KEY,
+    kp_case_id TEXT NOT NULL REFERENCES kp_cases(id) ON DELETE CASCADE,
+    lupon_member_id TEXT NOT NULL REFERENCES lupon_members(id) ON DELETE CASCADE,
+    role TEXT NOT NULL DEFAULT 'Member',
+    selection_date DATE NOT NULL,
+    created_by TEXT NOT NULL,
+    UNIQUE (kp_case_id, lupon_member_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_pangkat_members_case ON pangkat_members(kp_case_id)`,
+  `CREATE TABLE IF NOT EXISTS kp_holidays (
+    id TEXT PRIMARY KEY,
+    holiday_date DATE NOT NULL,
+    name TEXT NOT NULL,
+    barangay_id TEXT REFERENCES barangays(id),
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_kp_holidays_date ON kp_holidays(holiday_date)`,
+  `CREATE TABLE IF NOT EXISTS referrals (
+    id TEXT PRIMARY KEY,
+    complaint_id TEXT NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    kp_case_id TEXT REFERENCES kp_cases(id) ON DELETE SET NULL,
+    barangay_id TEXT NOT NULL REFERENCES barangays(id),
+    destination TEXT NOT NULL,
+    client_type TEXT NOT NULL DEFAULT 'WC' CHECK (client_type IN ('WC', 'LC', 'PC', 'OC')),
+    tracking_reference TEXT NOT NULL,
+    released_date DATE NOT NULL,
+    letter_generated BOOLEAN NOT NULL DEFAULT FALSE,
+    letter_generated_at TIMESTAMPTZ,
+    letter_template_status TEXT NOT NULL DEFAULT 'pending-source-verification',
+    response_status TEXT NOT NULL DEFAULT 'Awaiting response',
+    response_date DATE,
+    follow_up_date DATE,
+    follow_up_completed_date DATE,
+    css_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    css_completed_date DATE,
+    walk_in_name TEXT,
+    walk_in_address TEXT,
+    walk_in_contact TEXT,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_referrals_barangay ON referrals(barangay_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_referrals_follow_up ON referrals(follow_up_date)`,
+  `CREATE TABLE IF NOT EXISTS idr_cases (
+    id TEXT PRIMARY KEY,
+    complaint_id TEXT NOT NULL UNIQUE REFERENCES complaints(id) ON DELETE CASCADE,
+    barangay_id TEXT NOT NULL REFERENCES barangays(id),
+    community TEXT NOT NULL,
+    tribe TEXT NOT NULL,
+    ancestral_domain TEXT NOT NULL,
+    tribal_leader TEXT,
+    ipo_president TEXT,
+    documenter TEXT,
+    elders JSONB NOT NULL DEFAULT '[]'::jsonb,
+    venue_basis TEXT NOT NULL,
+    venue_details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    hearing_type TEXT NOT NULL,
+    stage TEXT NOT NULL DEFAULT 'Filed',
+    outcome TEXT NOT NULL DEFAULT 'Pending',
+    monitoring_notes TEXT,
+    filed_date DATE NOT NULL,
+    settlement_date DATE,
+    final_outcome_date DATE,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_idr_cases_barangay ON idr_cases(barangay_id)`,
+  `CREATE TABLE IF NOT EXISTS idr_hearing_events (
+    id TEXT PRIMARY KEY,
+    idr_case_id TEXT NOT NULL REFERENCES idr_cases(id) ON DELETE CASCADE,
+    hearing_id TEXT REFERENCES hearings(id) ON DELETE SET NULL,
+    sequence INTEGER NOT NULL,
+    term TEXT NOT NULL,
+    event_date DATE NOT NULL,
+    notes TEXT,
+    disposition_type TEXT,
+    disposition_notes TEXT,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_idr_events_case ON idr_hearing_events(idr_case_id, sequence)`,
 
   // --- Legacy optional tracking-number verification --------------------
   //
@@ -352,13 +520,35 @@ const migrations = [
 
   // Older shared notifications have no trustworthy recipient and stay hidden.
   `ALTER TABLE notifications ADD COLUMN IF NOT EXISTS recipient_user_id TEXT REFERENCES users(id) ON DELETE CASCADE`,
+  // Hearing notices can become private when an ordinary hearing is later
+  // linked to a KP/IDR case. Keep the event linkage on the notice itself so
+  // retroactive privacy does not depend on matching free-text messages.
+  `ALTER TABLE notifications ADD COLUMN IF NOT EXISTS hearing_id TEXT`,
+  `ALTER TABLE notifications ADD COLUMN IF NOT EXISTS staff_only BOOLEAN NOT NULL DEFAULT FALSE`,
 
   // The timeline a complaint is followed through.
   `ALTER TABLE timeline_entries ADD COLUMN IF NOT EXISTS actor_role TEXT NOT NULL DEFAULT 'Resident'`,
+  // BIGSERIAL also numbers pre-existing rows in their current physical order;
+  // new events then have a deterministic insertion sequence even within one
+  // minute or millisecond.
+  `ALTER TABLE timeline_entries ADD COLUMN IF NOT EXISTS entry_order BIGSERIAL`,
+  `ALTER TABLE timeline_entries ADD COLUMN IF NOT EXISTS hearing_id TEXT`,
+  `ALTER TABLE timeline_entries ADD COLUMN IF NOT EXISTS staff_only BOOLEAN NOT NULL DEFAULT FALSE`,
+  `CREATE INDEX IF NOT EXISTS idx_timeline_hearing ON timeline_entries(hearing_id)`,
 
   // The barangay register, which the filing form depends on.
   `ALTER TABLE barangays ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE`,
   `ALTER TABLE barangays ADD COLUMN IF NOT EXISTS population INTEGER NOT NULL DEFAULT 0`,
+
+  // KP/IDR hearings reuse the existing hearings table. These nullable links are
+  // additive so ordinary complaint hearings and old databases keep working.
+  `ALTER TABLE hearings ADD COLUMN IF NOT EXISTS kp_case_id TEXT REFERENCES kp_cases(id) ON DELETE SET NULL`,
+  `ALTER TABLE hearings ADD COLUMN IF NOT EXISTS kp_stage TEXT`,
+  `ALTER TABLE hearings ADD COLUMN IF NOT EXISTS idr_case_id TEXT REFERENCES idr_cases(id) ON DELETE SET NULL`,
+
+  // IDR venue facts are separate from the selected deck rule so staff can
+  // record the actual Council/boundary/neutral site without inventing a rule.
+  `ALTER TABLE idr_cases ADD COLUMN IF NOT EXISTS venue_details JSONB NOT NULL DEFAULT '{}'::jsonb`,
 ];
 
 /**
@@ -386,13 +576,22 @@ const requiredColumns: Array<{ table: string; column: string }> = [
   { table: "attachments", column: "content" },
   { table: "attachments", column: "slot" },
   { table: "notifications", column: "recipient_user_id" },
+  { table: "notifications", column: "hearing_id" },
+  { table: "notifications", column: "staff_only" },
   { table: "timeline_entries", column: "actor_role" },
+  { table: "timeline_entries", column: "entry_order" },
+  { table: "timeline_entries", column: "hearing_id" },
+  { table: "timeline_entries", column: "staff_only" },
   { table: "users", column: "password_hash" },
   { table: "users", column: "invite_token_hash" },
   { table: "system_settings", column: "key" },
   { table: "system_settings", column: "value" },
   { table: "system_settings", column: "updated_by" },
   { table: "system_settings", column: "updated_at" },
+  { table: "hearings", column: "kp_case_id" },
+  { table: "hearings", column: "kp_stage" },
+  { table: "hearings", column: "idr_case_id" },
+  { table: "idr_cases", column: "venue_details" },
 ];
 
 /** Columns that should exist but do not. Empty when the schema is current. */
@@ -490,6 +689,7 @@ export async function dropSchema(): Promise<void> {
   if (!sql) throw new Error("DATABASE_URL is not configured");
   await sql.query(`DROP TABLE IF EXISTS
     user_sessions, system_settings, ordinances, audit_trail, notifications, timeline_entries,
-    access_permissions, complaint_categories, hearings, complaint_persons, complaint_access_grants, complaint_verification_attempts,
-    actions_taken, attachments, complaints, users, personnel, barangays CASCADE`);
+    access_permissions, complaint_categories, idr_hearing_events, idr_cases, referrals, kp_holidays, pangkat_members,
+    lupon_members, kp_case_persons, kp_stage_events, kp_cases, kp_screenings, hearings, complaint_persons,
+    complaint_access_grants, complaint_verification_attempts, actions_taken, attachments, complaints, users, personnel, barangays CASCADE`);
 }

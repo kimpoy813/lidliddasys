@@ -167,6 +167,22 @@ const newRecord = await oldDb.query("SELECT public_tracking_enabled FROM complai
 check("additive migration enables public tracking only for future rows", newRecord.rows[0]?.public_tracking_enabled === true);
 await oldDb.close();
 
+// Timeline ordering must also upgrade an existing table without losing its
+// rows. BIGSERIAL assigns stable insertion-order keys to the legacy rows and
+// continues the sequence for subsequent events.
+const legacyTimelineDb = new PGlite();
+await legacyTimelineDb.exec("CREATE TABLE timeline_entries (id TEXT PRIMARY KEY, complaint_id TEXT, date TEXT)");
+await legacyTimelineDb.query("INSERT INTO timeline_entries (id, complaint_id, date) VALUES ('old-1', 'cmp-old', '2026-12-01 09:00'), ('old-2', 'cmp-old', '2026-12-01 09:00')");
+const addTimelineOrder = stmts.find((s) => s.startsWith("ALTER TABLE timeline_entries ADD COLUMN IF NOT EXISTS entry_order"));
+if (!addTimelineOrder) throw new Error("timeline ordering migration missing");
+await legacyTimelineDb.exec(addTimelineOrder);
+const legacyTimelineRows = await legacyTimelineDb.query("SELECT id, entry_order FROM timeline_entries ORDER BY entry_order");
+check("timeline sequence migration preserves and orders legacy rows", legacyTimelineRows.rows.length === 2 && legacyTimelineRows.rows[0].id === "old-1" && legacyTimelineRows.rows[1].id === "old-2" && legacyTimelineRows.rows[0].entry_order !== legacyTimelineRows.rows[1].entry_order);
+await legacyTimelineDb.query("INSERT INTO timeline_entries (id, complaint_id, date) VALUES ('old-3', 'cmp-old', '2026-12-01T09:00:00.000Z')");
+const continuedTimelineRows = await legacyTimelineDb.query("SELECT id FROM timeline_entries ORDER BY entry_order, id");
+check("timeline sequence continues for new precise timestamps", continuedTimelineRows.rows.map((row) => row.id).join(",") === "old-1,old-2,old-3");
+await legacyTimelineDb.close();
+
 // When the column already exists, changing its default must not rewrite any
 // stored privacy choices (including an intentionally private record).
 const existingPrivacyDb = new PGlite();

@@ -18,7 +18,7 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
  * in the register and in public tracking. It is not offered as a status here:
  * calling a hearing is its own action, with a date and a venue.
  */
-const HEARING_STAGE = "Hearing Scheduled";
+const HEARING_STAGE = "In Progress";
 
 /**
  * What each stage means, in the order the office works them.
@@ -186,7 +186,7 @@ export function ComplaintActions({ complaintId }: { complaintId: string }) {
                 />
                 <FieldHint>
                   <LocalizedText
-                    message="The case is marked {stage} until the hearing is recorded."
+                    message="The case remains {stage}; the hearing is recorded separately as an event."
                     values={{ stage: HEARING_STAGE }}
                   />
                 </FieldHint>

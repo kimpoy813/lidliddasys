@@ -69,27 +69,58 @@ export async function POST(
   if (body.action !== "status" && body.action !== "hearing") {
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   }
-  if (body.action === "status" && !body.status) {
+
+  // Keep the older complaint-update client compatible without maintaining a
+  // second hearing implementation. The hearing endpoint owns event creation,
+  // conflict checks, scope validation, audit history and resident notices.
+  if (body.action === "hearing") {
+    const { POST: scheduleHearing } = await import("./hearings/route");
+    const response = await scheduleHearing(
+      new Request(request.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "schedule",
+          hearingAt: body.hearingAt,
+          venue: body.hearingWhere || "Barangay Hall",
+          purpose: "Complaint hearing",
+        }),
+      }),
+      { params: Promise.resolve({ id }) }
+    );
+    if (!response) {
+      return NextResponse.json(
+        { ok: false, error: "The hearing could not be saved." },
+        { status: 500, headers: { "Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer" } }
+      );
+    }
+    if (!response.ok) return response;
+    const data = await response.json();
+    return NextResponse.json(
+      {
+        ...data,
+        persisted: true,
+        hearingAt: body.hearingAt,
+        hearingWhere: body.hearingWhere || "Barangay Hall",
+      },
+      {
+        status: response.status,
+        headers: { "Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer" },
+      }
+    );
+  }
+
+  if (!body.status) {
     return NextResponse.json({ error: "Status is required" }, { status: 400 });
   }
-  if (body.action === "status" && !STATUSES.includes(body.status as ComplaintStatus)) {
+  if (!STATUSES.includes(body.status as ComplaintStatus)) {
     return NextResponse.json(
       { error: `"${body.status}" is not a status this system records.` },
       { status: 400 }
     );
   }
-  if (body.action === "hearing" && !body.hearingAt?.trim()) {
-    return NextResponse.json(
-      { error: "Set the date and time the parties are asked to appear." },
-      { status: 400 }
-    );
-  }
-
-  // Moving a case along and calling a hearing are the two capabilities the
-  // permission matrix can withdraw from staff (spec §8). No stored row means
-  // the role default, so nothing changes on a fresh deployment.
-  const capability = body.action === "hearing" ? "schedule_hearing" : "change_status";
-  if (!(await isAllowed(guarded.session.role, capability))) {
+  // The permission matrix can withdraw status changes from staff.
+  if (!(await isAllowed(guarded.session.role, "change_status"))) {
     return NextResponse.json(
       {
         ok: false,
@@ -113,6 +144,7 @@ export async function POST(
   try {
     const sql = getSql()!;
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const timelineTimestamp = new Date().toISOString();
     const today = new Date().toISOString().slice(0, 10);
 
     // Staff access is authorized by the signed-in role and barangay scope;
@@ -132,8 +164,7 @@ export async function POST(
       return NextResponse.json({ error: "Complaint not found" }, { status: 404 });
     }
 
-    const isHearing = body.action === "hearing";
-    const status = isHearing ? "Hearing Scheduled" : body.status!;
+    const status = body.status!;
     const resolving = status === "Resolved";
     const resolutionText = (body.resolution ?? "").trim();
     // Resolving is the one transition that has to leave an account of itself.
@@ -149,36 +180,26 @@ export async function POST(
         { status: 400 }
       );
     }
-    const when = isHearing ? body.hearingAt!.trim() : null;
-    const where = isHearing ? body.hearingWhere?.trim() || "Barangay Hall" : null;
-    const details = isHearing
-      ? `Both parties are asked to appear on ${when} at ${where}.`
-      : resolving
-        ? resolutionText
-        : (body.remarks ?? `Complaint status changed to ${status}.`);
-    const timelineTitle = isHearing
-      ? "Hearing scheduled"
-      : resolving
-        ? "Complaint resolved"
-        : `Status updated to ${status}`;
+    const details = resolving
+      ? resolutionText
+      : (body.remarks ?? `Complaint status changed to ${status}.`);
+    const timelineTitle = resolving ? "Complaint resolved" : `Status updated to ${status}`;
     const rows = await sql`
       WITH changed AS (
         UPDATE complaints SET status = ${status}, updated_at = ${today},
-          hearing_at = CASE WHEN ${isHearing} THEN ${when} ELSE hearing_at END,
-          hearing_where = CASE WHEN ${isHearing} THEN ${where} ELSE hearing_where END,
           resolution = CASE WHEN ${resolving} THEN ${resolutionText} ELSE resolution END,
           resolution_date = CASE WHEN ${resolving} THEN ${today}::date ELSE resolution_date END
         WHERE id = ${id} AND (${guarded.session.role} = 'super_admin' OR barangay_id = ${guarded.session.barangayId ?? null})
         RETURNING id, tracking_number, resident_user_id
       ), timeline AS (
         INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-        SELECT ${`${id}-tl-${randomUUID()}`}, id, ${timestamp}, ${status},
+        SELECT ${`${id}-tl-${randomUUID()}`}, id, ${timelineTimestamp}, ${status},
           ${timelineTitle}, ${details},
           ${guarded.session.name}, ${guarded.session.role} FROM changed RETURNING id
       ), audit AS (
         INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
         SELECT ${`aud-${randomUUID()}`}, ${timestamp}, ${guarded.session.name}, ${guarded.session.role},
-          ${isHearing ? "Schedule hearing" : "Update status"}, tracking_number, 'server', ${details}
+          'Update status', tracking_number, 'server', ${details}
         FROM changed RETURNING id
       ), notices AS (
         INSERT INTO notifications (id, recipient_user_id, title, message, date, read, type, complaint_id)
@@ -196,7 +217,6 @@ export async function POST(
       persisted: true,
       status,
       ...(resolving ? { resolution: resolutionText } : {}),
-      ...(isHearing ? { hearingAt: when, hearingWhere: where } : {}),
     });
   } catch (error) {
     console.error("Complaint update failed:", error);

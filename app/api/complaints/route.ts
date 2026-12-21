@@ -292,6 +292,9 @@ export async function POST(request: Request) {
     const id = `cmp-${randomUUID()}`;
     const today = new Date().toISOString().slice(0, 10);
     const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+    // Timeline history needs more than minute precision when several actions
+    // are recorded together. Keep the legacy audit/notice stamp unchanged.
+    const timelineTimestamp = new Date().toISOString();
     const channel = body.channel ?? "Online";
     const anonymous = Boolean(body.anonymous) && channel !== "Walk-in";
 
@@ -323,7 +326,7 @@ export async function POST(request: Request) {
         ) RETURNING id, tracking_number, barangay_id
       ), timeline AS (
         INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-        SELECT ${`${id}-tl-1`}, id, ${timestamp}, 'Submitted',
+        SELECT ${`${id}-tl-1`}, id, ${timelineTimestamp}, 'Submitted',
           ${channel === "Walk-in" ? "Walk-in complaint recorded" : "Complaint submitted online"},
           ${channel === "Walk-in" ? "Complaint recorded at the barangay hall." : "Complaint received through the resident portal."},
           ${channel === "Walk-in" ? (session?.name ?? "Staff") : complainantName},

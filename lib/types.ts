@@ -148,6 +148,10 @@ export interface TimelineEntry {
   description: string;
   actor: string;
   actorRole: string;
+  /** Optional linkage used to keep private hearing events out of public views. */
+  hearingId?: string;
+  /** Explicit staff-only marker; do not rely on free-text wording alone. */
+  staffOnly?: boolean;
 }
 
 export interface ActionTaken {

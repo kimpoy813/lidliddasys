@@ -9,6 +9,7 @@ import {
   getHearingsForComplaint,
   newHearingId,
 } from "@/lib/hearings";
+import { getIdrCaseById, getKpCaseById } from "@/lib/kp-repository";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,13 @@ async function guard(complaintId: string) {
     return { response: deny(404, "This complaint is unavailable.") } as const;
   }
 
-  return { sql, session, complaint, timestamp: nowTimestamp() } as const;
+  return {
+    sql,
+    session,
+    complaint,
+    timestamp: nowTimestamp(),
+    timelineTimestamp: new Date().toISOString(),
+  } as const;
 }
 
 function nowTimestamp() {
@@ -76,6 +83,10 @@ interface Body {
   outcome?: string;
   attendanceNote?: string;
   cancellationReason?: string;
+  /** KP hearings remain rows in this table, linked to one KP stage. */
+  kpCaseId?: string;
+  kpStage?: "Mediation" | "Conciliation" | "Arbitration";
+  idrCaseId?: string;
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -89,7 +100,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const context = await guard(id);
   if ("response" in context) return context.response;
-  const { sql, session, complaint, timestamp } = context;
+  const { sql, session, complaint, timestamp, timelineTimestamp } = context;
 
   if (!(await isAllowed(session.role, "schedule_hearing"))) {
     return deny(403, "Scheduling hearings is switched off for your role in Admin → Permissions.");
@@ -100,6 +111,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   try {
     if (action === "schedule" || action === "reschedule") {
+      if (["Resolved", "Closed", "Rejected"].includes(complaint.status)) {
+        return deny(409, "A resolved or closed complaint cannot be reopened by scheduling a hearing.");
+      }
       const when = parseWhen(body.hearingAt);
       if (!when) {
         return deny(400, "Choose a date and a time for the hearing.");
@@ -130,6 +144,54 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         }
       }
 
+      // Rescheduling must not silently turn a KP/IDR event into an ordinary
+      // hearing. Inherit the link and stage when the older client omits them;
+      // an explicit attempt to move the event to another case is rejected.
+      // Linking an existing ordinary hearing is a separate, audited KP/IDR case
+      // update: doing it through reschedule would leave the old public timeline
+      // and resident notice behind. Require that explicit linkage flow instead.
+      if (
+        action === "reschedule" &&
+        !previous?.kpCaseId &&
+        !previous?.idrCaseId &&
+        (body.kpCaseId || body.idrCaseId)
+      ) {
+        return deny(409, "Link the existing hearing through its KP/IDR case update before rescheduling it.");
+      }
+      if (previous?.kpCaseId && body.kpCaseId && body.kpCaseId !== previous.kpCaseId) {
+        return deny(409, "A linked hearing cannot be moved to another KP case.");
+      }
+      if (previous?.idrCaseId && body.idrCaseId && body.idrCaseId !== previous.idrCaseId) {
+        return deny(409, "A linked hearing cannot be moved to another IDR case.");
+      }
+      if ((previous?.kpCaseId && body.idrCaseId) || (previous?.idrCaseId && body.kpCaseId)) {
+        return deny(409, "A hearing cannot be linked to both a KP case and an IDR case.");
+      }
+      const kpCaseId = body.kpCaseId || previous?.kpCaseId;
+      const idrCaseId = body.idrCaseId || previous?.idrCaseId;
+      const kpStage = body.kpStage || previous?.kpStage;
+
+      let kpCase = null;
+      if (kpCaseId) {
+        if (!(await isAllowed(session.role, "manage_kp_cases"))) {
+          return deny(403, "Managing KP hearings is switched off for your role.");
+        }
+        kpCase = await getKpCaseById(kpCaseId);
+        if (!kpCase || kpCase.complaintId !== id) return deny(404, "That KP case is unavailable.");
+        if (!kpStage || !["Mediation", "Conciliation", "Arbitration"].includes(kpStage)) {
+          return deny(400, "Choose Mediation, Conciliation, or Arbitration for a KP hearing.");
+        }
+      }
+      let idrCase = null;
+      if (idrCaseId) {
+        if (!(await isAllowed(session.role, "manage_idr"))) {
+          return deny(403, "Managing IDR hearings is switched off for your role.");
+        }
+        idrCase = await getIdrCaseById(idrCaseId);
+        if (!idrCase || idrCase.complaintId !== id) return deny(404, "That IDR case is unavailable.");
+        if (kpCase) return deny(409, "A hearing cannot be linked to both a KP case and an IDR case.");
+      }
+
       // Conflict check on the new slot, ignoring the hearing being moved.
       const conflict = await findHearingConflict({
         barangayId: complaint.barangay_id,
@@ -146,10 +208,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
       const hearingId = newHearingId();
       const whenHuman = formatForPeople(when.toISOString());
-      const nextStatus =
-        complaint.status === "Submitted" || complaint.status === "Under Review"
-          ? "In Progress"
-          : complaint.status;
+      // Calling a hearing is work in progress, never a fifth complaint status.
+      const nextStatus = "In Progress";
+      const hearingKind = kpCase ? "KP" : idrCase ? "IDR" : "";
+      const timelineTitle = hearingKind
+        ? `${hearingKind} hearing ${action === "reschedule" ? "rescheduled" : "scheduled"}`
+        : `Hearing ${action === "reschedule" ? "rescheduled" : "scheduled"}`;
+      const timelineActorRole = hearingKind ? `${hearingKind} Staff` : "Staff";
 
       // One statement, because the Neon HTTP driver has no session to hold a
       // BEGIN across round trips. The CTE chain is the transaction: if the
@@ -158,14 +223,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         WITH created AS (
           INSERT INTO hearings (
             id, complaint_id, barangay_id, status, hearing_at, duration_minutes,
-            venue, purpose, attendees, remarks, rescheduled_from_id, created_by
+            venue, purpose, attendees, remarks, rescheduled_from_id, kp_case_id, kp_stage, idr_case_id, created_by
           ) VALUES (
             ${hearingId}, ${id}, ${complaint.barangay_id}, 'Scheduled', ${when.toISOString()},
             ${duration}, ${venue}, ${purpose}, ${clean(body.attendees) || null},
             ${clean(body.remarks) || null},
             ${action === "reschedule" ? (body.hearingId ?? null) : null},
-            ${session.userId}
-          ) RETURNING id, complaint_id
+            ${kpCase?.id ?? null}, ${kpCase ? kpStage ?? null : null}, ${idrCase?.id ?? null}, ${session.userId}
+          ) RETURNING id, complaint_id, kp_case_id, idr_case_id
         ), moved AS (
           UPDATE hearings
              SET status = 'Rescheduled',
@@ -174,11 +239,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
            WHERE ${action === "reschedule" ? (body.hearingId ?? "") : ""} <> '' AND id = ${body.hearingId ?? null}
           RETURNING id
         ), timeline AS (
-          INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-          SELECT ${randomUUID()}, complaint_id, ${timestamp}, ${nextStatus},
-                 ${action === "reschedule" ? "Hearing rescheduled" : "Hearing scheduled"},
+          INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role, hearing_id, staff_only)
+          SELECT ${randomUUID()}, complaint_id, ${timelineTimestamp}, ${nextStatus},
+                 ${timelineTitle},
                  ${`${whenHuman} at ${venue}. ${purpose}`},
-                 ${session.name}, 'Staff'
+                 ${session.name}, ${timelineActorRole}, ${hearingId}, ${Boolean(kpCase || idrCase)}
           FROM created RETURNING id
         ), audit AS (
           INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
@@ -187,13 +252,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
                  ${complaint.tracking_number}, 'server', ${`${whenHuman} at ${venue}`}
           FROM created RETURNING id
         ), notices AS (
-          INSERT INTO notifications (id, recipient_user_id, title, message, date, read, type, complaint_id)
+          INSERT INTO notifications (id, recipient_user_id, title, message, date, read, type, complaint_id, hearing_id, staff_only)
           SELECT ${`ntf-${randomUUID()}-`} || u.id, u.id,
                  ${action === "reschedule" ? "Hearing rescheduled" : "Hearing scheduled"},
                  ${`${complaint.tracking_number}: ${whenHuman} at ${venue}.`},
-                 ${timestamp}, FALSE, 'hearing', c.complaint_id
+                 ${timestamp}, FALSE, 'hearing', c.complaint_id, c.id, ${Boolean(kpCase || idrCase)}
           FROM created c
           JOIN users u ON u.active = TRUE
+            AND (
+              -- Linked KP/IDR hearings are staff working events. Staff may
+              -- follow them, but the resident owner must not receive their
+              -- private venue or purpose. Ordinary hearings retain the owner
+              -- notice as well as the staff notice.
+              (c.kp_case_id IS NULL AND c.idr_case_id IS NULL)
+              OR u.role IN ('super_admin', 'barangay_admin')
+            )
             AND (u.role = 'super_admin'
               OR (u.role = 'barangay_admin' AND u.barangay_id = ${complaint.barangay_id})
               OR (u.role = 'resident' AND u.id IN (
@@ -228,6 +301,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       }
       const outcome = clean(body.outcome);
       if (!outcome) return deny(400, "Record what happened at the hearing.");
+      const hearingKind = hearing.kpCaseId ? "KP" : hearing.idrCaseId ? "IDR" : "";
+      const timelineTitle = hearingKind ? `${hearingKind} hearing conducted` : "Hearing conducted";
+      const timelineActorRole = hearingKind ? `${hearingKind} Staff` : "Staff";
 
       await sql`
         WITH conducted AS (
@@ -238,10 +314,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
            WHERE id = ${body.hearingId}
           RETURNING id, complaint_id
         ), timeline AS (
-          INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-          SELECT ${randomUUID()}, complaint_id, ${timestamp}, ${asComplaintStatus(complaint.status)},
-                 'Hearing conducted', ${outcome}, ${session.name}, 'Staff'
-          FROM conducted RETURNING id
+        INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role, hearing_id, staff_only)
+        SELECT ${randomUUID()}, complaint_id, ${timelineTimestamp}, ${asComplaintStatus(complaint.status)},
+               ${timelineTitle}, ${outcome}, ${session.name}, ${timelineActorRole}, ${body.hearingId}, ${Boolean(hearing.kpCaseId || hearing.idrCaseId)}
+        FROM conducted RETURNING id
         ), audit AS (
           INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
           SELECT ${randomUUID()}, ${timestamp}, ${session.name}, ${session.role},
@@ -262,6 +338,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       }
       const reason = clean(body.cancellationReason);
       if (!reason) return deny(400, "Give a reason for cancelling the hearing.");
+      const hearingKind = hearing.kpCaseId ? "KP" : hearing.idrCaseId ? "IDR" : "";
+      const timelineTitle = hearingKind ? `${hearingKind} hearing cancelled` : "Hearing cancelled";
+      const timelineActorRole = hearingKind ? `${hearingKind} Staff` : "Staff";
 
       await sql`
         WITH cancelled AS (
@@ -270,10 +349,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
            WHERE id = ${body.hearingId}
           RETURNING id, complaint_id
         ), timeline AS (
-          INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-          SELECT ${randomUUID()}, complaint_id, ${timestamp}, ${asComplaintStatus(complaint.status)},
-                 'Hearing cancelled', ${reason}, ${session.name}, 'Staff'
-          FROM cancelled RETURNING id
+        INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role, hearing_id, staff_only)
+        SELECT ${randomUUID()}, complaint_id, ${timelineTimestamp}, ${asComplaintStatus(complaint.status)},
+               ${timelineTitle}, ${reason}, ${session.name}, ${timelineActorRole}, ${body.hearingId}, ${Boolean(hearing.kpCaseId || hearing.idrCaseId)}
+        FROM cancelled RETURNING id
         ), audit AS (
           INSERT INTO audit_trail (id, timestamp, actor, role, action, target, ip_address, details)
           SELECT ${randomUUID()}, ${timestamp}, ${session.name}, ${session.role},

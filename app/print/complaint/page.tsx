@@ -11,6 +11,8 @@ import { PrintControls } from "./print-controls";
 import { getSession } from "@/lib/session-server";
 import { notFound, redirect } from "next/navigation";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { getHearingsForComplaint } from "@/lib/hearings";
+import { getIdrCaseForComplaint, getKpCaseForComplaint } from "@/lib/kp-repository";
 
 
 export const metadata: Metadata = {
@@ -61,6 +63,25 @@ export default async function PrintComplaintPage({
   // Printing is authorized by the same server-side account ownership or
   // staff role-and-barangay scope check used to select `listed` above.
   const barangay = barangays.find((b) => b.id === complaint.barangayId);
+
+  // A complaint acknowledgment must not turn a staff-only KP/IDR hearing into
+  // a resident-facing venue or appointment. Ordinary hearing events remain
+  // printable; the legacy scalar fields are used only for a non-KP/IDR case.
+  const [hearings, kpCase, idrCase] = await Promise.all([
+    getHearingsForComplaint(complaint.id),
+    getKpCaseForComplaint(complaint.id),
+    getIdrCaseForComplaint(complaint.id),
+  ]);
+  const ordinaryHearings = hearings.filter((hearing) => !hearing.kpCaseId && !hearing.idrCaseId);
+  const ordinaryHearing = ordinaryHearings
+    .filter((hearing) => hearing.status === "Scheduled" || hearing.status === "Rescheduled")
+    .sort((a, b) => a.hearingAt.localeCompare(b.hearingAt))[0] ?? ordinaryHearings[0];
+  const hasLinkedHearing = hearings.some((hearing) => hearing.kpCaseId || hearing.idrCaseId);
+  const canUseLegacyHearing = !kpCase && !idrCase && !hasLinkedHearing && hearings.length === 0;
+  const ordinaryHearingAt = ordinaryHearing?.hearingAt ??
+    (canUseLegacyHearing ? complaint.hearingAt : undefined);
+  const ordinaryHearingWhere = ordinaryHearing?.venue ??
+    (canUseLegacyHearing ? complaint.hearingWhere : undefined);
 
   // One line per person: name, involvement, and any detail the complainant
   // added. Falls back to the legacy free-text field for older records.
@@ -150,10 +171,10 @@ export default async function PrintComplaintPage({
                   ? [["Persons Involved", printablePersons]]
                   : []),
                 ["Current Status", complaint.status],
-                ...(Boolean(complaint.hearingAt) && complaint.hearingAt
+                ...(ordinaryHearingAt
                   ? [
-                      ["Hearing", complaint.hearingAt],
-                      ["Venue", complaint.hearingWhere ?? "Barangay Hall"],
+                      ["Hearing", ordinaryHearingAt],
+                      ["Venue", ordinaryHearingWhere ?? "Barangay Hall"],
                     ]
                   : []),
               ].map(([label, value], i) => (

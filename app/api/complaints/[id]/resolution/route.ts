@@ -27,6 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!sql) return NextResponse.json({ ok: false, error: "The database is unavailable." }, { status: 503 });
   const { id } = await params;
   const timestamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+  const timelineTimestamp = new Date().toISOString();
   const today = new Date().toISOString().slice(0, 10);
   const confirmed = status === "Resolved";
   const description = confirmed
@@ -43,7 +44,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         RETURNING id, tracking_number, barangay_id
       ), timeline AS (
         INSERT INTO timeline_entries (id, complaint_id, date, status, title, description, actor, actor_role)
-        SELECT ${randomUUID()}, id, ${timestamp}, ${status}, ${confirmed ? "Resolution confirmed" : "Complaint reopened"},
+        SELECT ${randomUUID()}, id, ${timelineTimestamp}, ${status}, ${confirmed ? "Resolution confirmed" : "Complaint reopened"},
                ${description}, 'Resident', 'Resident' FROM changed
         RETURNING complaint_id
       ), audit AS (

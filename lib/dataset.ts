@@ -1,4 +1,5 @@
 import { COMPLAINT_STATUSES } from "./types";
+import { residentSafeTimeline } from "./kp-privacy";
 import type {
   AuditEntry,
   Barangay,
@@ -137,5 +138,9 @@ export function barangayLabel(barangays: Barangay[], id: string): string {
 export function residentComplaints(list: Complaint[], ownedIds: ReadonlySet<string>) {
   return list
     .filter((c) => ownedIds.has(c.id))
+    // The register's "latest update" is resident-facing too. Filter the
+    // timeline here, not only on the detail page, so a staff-only KP/IDR event
+    // cannot become the latest visible title on the dashboard.
+    .map((c) => ({ ...c, timeline: residentSafeTimeline(c.timeline) }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }

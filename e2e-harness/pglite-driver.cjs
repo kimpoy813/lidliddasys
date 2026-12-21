@@ -153,14 +153,41 @@ function tagged(strings, ...values) {
 
 tagged.query = (text, values) => query(text, values || []);
 tagged.unsafe = (text, values) => query(text, values || []);
+
+// Neon transaction callbacks receive a lazy query builder. Keep that detail in
+// the harness too: eagerly starting a normal tagged query would run it outside
+// the batch transaction (and can deadlock behind this adapter's queue).
+function transactionQuery(text, values = []) {
+  return { __pgTransactionQuery: { text, values } };
+}
+function transactionTag(strings, ...values) {
+  if (typeof strings === "string") return transactionQuery(strings, values[0] || []);
+  let text = "";
+  for (let i = 0; i < strings.length; i++) {
+    text += strings[i];
+    if (i < values.length) text += `$${i + 1}`;
+  }
+  return transactionQuery(text, values);
+}
+transactionTag.query = (text, values) => transactionQuery(text, values || []);
+transactionTag.unsafe = (text) => transactionQuery(text);
+
 tagged.transaction = (batch) =>
   serialise(async () => {
     await db.exec("BEGIN");
     try {
+      const items = typeof batch === "function" ? batch(transactionTag) : batch;
+      if (!Array.isArray(items)) throw new Error("transaction expects an array of queries");
       const results = [];
-      for (const item of batch) {
+      for (const item of items) {
+        if (item?.__pgTransactionQuery) {
+          const { text, values } = item.__pgTransactionQuery;
+          results.push((await db.query(text, values)).rows);
+          continue;
+        }
+        // Preserve the old array-of-queries fallback for existing harnesses.
         const q = typeof item === "function" ? item(tagged) : item;
-        results.push(typeof q === "string" ? await db.query(q) : await q);
+        results.push(typeof q === "string" ? (await db.query(q)).rows : await q);
       }
       await db.exec("COMMIT");
       return results;

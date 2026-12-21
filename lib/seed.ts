@@ -4,32 +4,24 @@ import { barangays } from "./data";
 import { currentOrdinances } from "./ordinances";
 import { seedCategories } from "./config";
 
-/**
- * The old reference IDs are retained here solely so an existing database can
- * be reconciled without deleting rows referenced by historical records.
- * Poblacion is not mapped to Poblacion Norte or Poblacion Sur: they are
- * separate new barangays, not renames.
- */
-export const retiredBarangayIds: string[] = [
-  "brgy-poblacion",
-  "brgy-santo-tomas",
-  "brgy-carasi",
-  "brgy-luquip",
-  "brgy-mameltac",
-  "brgy-namatting",
-  "brgy-angad",
-];
+export { retiredBarangayIds } from "./retired-barangays";
 
 /**
+ * Poblacion is not mapped to Poblacion Norte or Poblacion Sur: they are
+ * separate new barangays, not renames. The former reference IDs remain
+ * available for explicit cleanup; reconciliation preserves existing status
+ * choices, including an administrator's decision to reactivate a retired row.
+ *
  * Reconcile the reference directory without touching any record foreign keys.
  *
  * Missing canonical rows are inserted with their bundled reference values. On
  * conflict the supplied population is corrected and exact `Not recorded`
  * placeholders are backfilled from that reference; customized office details
  * and an administrator's active/inactive choice survive. The seven omitted rows
- * from the former reference set are deactivated, not deleted, so complaints and
- * ordinances that still point to them remain intact. The operation is idempotent
- * and can be retried after an interrupted upgrade.
+ * from the former reference set are retained, not deleted, so complaints and
+ * ordinances that still point to them remain intact. Their existing status is
+ * preserved too: a super administrator may reactivate one from the directory.
+ * The operation is idempotent and can be retried after an interrupted upgrade.
  */
 export async function reconcileBarangays(): Promise<void> {
   const sql = getSql();
@@ -37,7 +29,7 @@ export async function reconcileBarangays(): Promise<void> {
 
   // Neon's HTTP driver cannot keep a transaction open across round trips.
   // One data-modifying statement is atomic in both Neon and PostgreSQL: either
-  // every canonical row and retirement is applied, or none is. The JSON values
+  // every canonical row is applied, or none is. The JSON values
   // remain parameters; no reference text is interpolated into the SQL.
   const referenceRows = JSON.stringify(barangays);
   await sql`
@@ -68,13 +60,8 @@ export async function reconcileBarangays(): Promise<void> {
           ELSE barangays.address
         END
       RETURNING id
-    ), retired AS (
-      UPDATE barangays SET active = FALSE
-      WHERE id = ANY(${retiredBarangayIds}::text[])
-      RETURNING id
     )
-           SELECT (SELECT COUNT(*) FROM upserted)::int AS updated,
-           (SELECT COUNT(*) FROM retired)::int AS retired`;
+    SELECT (SELECT COUNT(*) FROM upserted)::int AS updated`;
 }
 
 /**

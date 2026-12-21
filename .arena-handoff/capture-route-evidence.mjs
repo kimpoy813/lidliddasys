@@ -525,13 +525,12 @@ async function findComplaintId(adminContext, trackingNumber) {
   return complaint.id;
 }
 
-async function verifyThroughPage(context, route, trackingNumber, destination) {
+async function verifyThroughPage(context, route, destination) {
   const next = encodeURIComponent(destination);
   const { page } = await visit(context, `${route}?next=${next}`);
-  await page.locator("#tracking-number").fill(trackingNumber);
-  await page.getByRole("button", { name: /Verify and open/ }).click();
   await page.waitForURL((url) => url.pathname === new URL(destination, baseUrl).pathname, { timeout: 30_000 });
-  assert(new URL(page.url()).pathname === new URL(destination, baseUrl).pathname, `verification did not open ${destination}`);
+  assert(new URL(page.url()).pathname === new URL(destination, baseUrl).pathname, `legacy route did not open ${destination}`);
+  await page.getByRole("heading", { name: FIXTURES.complaint.title }).waitFor({ timeout: 20_000 });
   await page.close();
 }
 
@@ -600,18 +599,20 @@ function matchesExpected(route, body, heading, role, finalUrl) {
   let expected = headings[route] ? [headings[route]] : [];
   if (route === "/admin") expected = [role === "barangay_admin" ? "Barangay Overview" : "Municipal Overview"];
   if (route === "/print/report") expected = [role === "barangay_admin" ? "Barangay Complaint Report" : "Municipal Complaint Summary"];
-  if (route === "/resident/verify") {
-    // The pre-redesign page labels this gate "Open a complaint"; the refreshed
-    // route uses the more explicit heading "Verify and open a complaint".
-    expected = ["Open a complaint", "Verify and open a complaint"];
-  }
-  if (route === "/admin/complaints/verify") {
-    // This heading changed during the in-scope redesign; both are real page
-    // headings, unlike the persistent workspace navigation label.
-    expected = ["Verify a tracking number", "Complaint access verification"];
+  if (route === "/resident/verify" || route === "/admin/complaints/verify") {
+    // These compatibility routes now redirect authorized users directly to
+    // the requested record; they no longer render a tracking-number gate.
+    expected = [FIXTURES.complaint.title];
   }
   if (route === "/resident/complaints/[id]" || route === "/admin/complaints/[id]") expected = [FIXTURES.complaint.title];
-  const correctLanding = route !== "/admin" || new URL(finalUrl).pathname === (role === "barangay_admin" ? "/admin/barangay" : "/admin/municipal");
+  const finalPath = new URL(finalUrl).pathname;
+  const correctLanding = route === "/admin"
+    ? finalPath === (role === "barangay_admin" ? "/admin/barangay" : "/admin/municipal")
+    : route === "/resident/verify"
+      ? finalPath === `/resident/complaints/${fixtureResult?.residentComplaintId ?? ""}`
+      : route === "/admin/complaints/verify"
+        ? finalPath === `/admin/complaints/${fixtureResult?.residentComplaintId ?? ""}`
+        : true;
   const headingMatches = expected.some((text) => heading.toLocaleLowerCase().includes(text.toLocaleLowerCase()));
   return correctLanding && headingMatches && body.toLocaleLowerCase().includes(heading.toLocaleLowerCase());
 }
@@ -754,9 +755,9 @@ async function runWorkflows() {
   // Each role uses its own server session and verifies the same in-scope record.
   const residentDetail = `/resident/complaints/${residentComplaintId}`;
   const adminDetail = `/admin/complaints/${residentComplaintId}`;
-  await verifyThroughPage(residentContext, "/resident/verify", residentSubmission.trackingNumber, residentDetail);
-  await verifyThroughPage(adminContext, "/admin/complaints/verify", residentSubmission.trackingNumber, adminDetail);
-  await verifyThroughPage(barangayContext, "/admin/complaints/verify", residentSubmission.trackingNumber, adminDetail);
+  await verifyThroughPage(residentContext, "/resident/verify", residentDetail);
+  await verifyThroughPage(adminContext, "/admin/complaints/verify", adminDetail);
+  await verifyThroughPage(barangayContext, "/admin/complaints/verify", adminDetail);
 
   // Schedule one future hearing through the real staff UI after the case grant exists.
   const hearingAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);

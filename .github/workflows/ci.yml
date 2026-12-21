@@ -238,9 +238,4 @@ jobs:
             if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then break; fi
             sleep 2
           done
-          set +e
-          node e2e-harness/legacy-assigned.mjs http://localhost:3000 > /tmp/legacy.log 2>&1
-          code=$?
-          cat /tmp/legacy.log
-          grep -E "^FAIL|TimeoutError|Error:" /tmp/legacy.log | head -20 | while IFS= read -r line; do echo "::error::LEGACY $line"; done
-          exit $code
+          node e2e-harness/legacy-assigned.mjs http://localhost:3000

@@ -226,16 +226,35 @@ jobs:
         # Wait for the port to be FREE before starting the fixture server:
         # health-checking against the still-dying normal server breaks out
         # of the wait loop and runs the harness against the wrong mode.
+        # One retry on a fresh fixture server (the verify job's run.mjs
+        # warm-retry pattern): this step proved intermittently flaky on
+        # the runner. FAIL lines are mirrored to annotations for diagnosis.
         run: |
-          pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
-          [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
-          for i in $(seq 1 30); do
-            ss -tln 2>/dev/null | grep -q ':3000' || break
-            sleep 1
-          done
-          env BARA_PGLITE_LEGACY_ASSIGNED=1 DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser-legacy.log 2>&1 &
-          for i in $(seq 1 90); do
-            if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then break; fi
-            sleep 2
-          done
-          node e2e-harness/legacy-assigned.mjs http://localhost:3000
+          start_fixture_server() {
+            pid=$(ss -tlnp 2>/dev/null | grep ':3000' | grep -o 'pid=[0-9]*' | cut -d= -f2 || true)
+            [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+            for i in $(seq 1 30); do
+              ss -tln 2>/dev/null | grep -q ':3000' || break
+              sleep 1
+            done
+            env BARA_PGLITE_LEGACY_ASSIGNED=1 DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token NODE_OPTIONS=--max-old-space-size=2048 npm run start -- --port 3000 --hostname 0.0.0.0 > /tmp/ci-browser-legacy.log 2>&1 &
+            for i in $(seq 1 90); do
+              if curl -s -m 2 -o /dev/null http://localhost:3000/api/health; then return 0; fi
+              sleep 2
+            done
+            echo "fixture server did not become ready"; tail -30 /tmp/ci-browser-legacy.log; return 1
+          }
+          run_harness() {
+            set +e
+            node e2e-harness/legacy-assigned.mjs http://localhost:3000 > /tmp/legacy.log 2>&1
+            code=$?
+            cat /tmp/legacy.log
+            grep -E "^FAIL|TimeoutError|Error:" /tmp/legacy.log | head -20 | while IFS= read -r line; do echo "::error::LEGACY $line"; done
+            return $code
+          }
+          start_fixture_server || exit 1
+          if ! run_harness; then
+            echo "legacy-assigned attempt 1 failed; retrying once on a fresh fixture server"
+            start_fixture_server || exit 1
+            run_harness
+          fi

@@ -833,6 +833,18 @@ h1 {
   background: var(--accent-50);
 }
 
+/* Compact register density: the same table with tighter rows, for reviewers
+   who want more records in view. Toggled from the register toolbar via the
+   segmented control; the comfortable ramp remains the default. */
+[data-density="compact"] .data-table thead th {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+[data-density="compact"] .data-table tbody td {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
 /* Type scale — twelve steps, each with a fixed job.
    10.5/11 caption · 12.5 meta · 13 body-sm · 14 body · 15 body-lg
    16 lead · 18 h4 · 20 h3 · 24 h2 · 30 display-sm · 40 display · 52 display-lg */

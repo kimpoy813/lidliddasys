@@ -15,11 +15,15 @@ import {
   Eye,
   Printer,
   ArrowRight,
+  BarChart3,
+  AlertTriangle,
+  MapPin,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { ButtonLink } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
+import { ProgressBar } from "@/components/admin/progress";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { countByBarangay } from "@/lib/dataset";
 import { getBarangays, getComplaints, getUsers } from "@/lib/repository";
@@ -146,18 +150,82 @@ export default async function MunicipalOverviewPage({
       )}
 
       {complaints.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border-tint py-2">
-          <p className="text-[14px] text-text-muted">
-            <LocalizedText>Figures cover the selected period. Charts and breakdowns are in Analytics.
-          </LocalizedText></p>
-          <Link
-            href="/admin/analytics"
-            className="touch-target-compact inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-medium text-brand-blue hover:underline"
-          >
-            <LocalizedText>Open Data Analytics
-            </LocalizedText><ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
+        /* The workload band: how much of the period's work is finished, how
+           much is open, and the shortcuts a supervisor actually takes from
+           here. Charts and breakdowns stay in Analytics — this overview is
+           figures and next steps, not a second copy of the charts page. */
+        <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-[14px] font-semibold text-text-primary">
+                  <LocalizedText>Resolution progress</LocalizedText>
+                </h2>
+                <p className="mt-0.5 text-[12.5px] text-text-muted">
+                  <LocalizedText>Figures cover the selected period and barangay filter.</LocalizedText>
+                </p>
+              </div>
+              <p className="tnum text-[13px] text-text-secondary">
+                <span className="font-semibold text-text-primary">{resolved}</span>
+                {" "}<LocalizedText>of</LocalizedText>{" "}
+                <span className="font-semibold text-text-primary">{total}</span>{" "}
+                <LocalizedText>resolved</LocalizedText>
+              </p>
+            </div>
+            <ProgressBar value={resolved} total={total} tone="green" label="Resolution rate" className="mt-3" />
+            <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border-tint pt-3">
+              <div>
+                <dt className="text-[11.5px] font-medium text-text-muted"><LocalizedText>Pending</LocalizedText></dt>
+                <dd className="tnum mt-0.5 text-[20px] font-semibold leading-none text-text-primary">{pending}</dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-medium text-text-muted"><LocalizedText>In progress</LocalizedText></dt>
+                <dd className="tnum mt-0.5 text-[20px] font-semibold leading-none text-text-primary">{inProgress}</dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-1 text-[11.5px] font-medium text-text-muted">
+                  <AlertTriangle size={11} className="text-brand-red" aria-hidden="true" />
+                  <LocalizedText>Urgent open</LocalizedText>
+                </dt>
+                <dd className="tnum mt-0.5 text-[20px] font-semibold leading-none text-brand-red">
+                  {complaints.filter((c) => c.priority === "Urgent" && c.status !== "Resolved").length}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+            <h2 className="text-[14px] font-semibold text-text-primary">
+              <LocalizedText>Quick actions</LocalizedText>
+            </h2>
+            <ul className="mt-3 grid grid-cols-2 gap-2.5">
+              {[
+                {
+                  href: "/admin/complaints/new",
+                  icon: FilePlus2,
+                  label: "Record walk-in",
+                  tone: "primary" as const,
+                },
+                { href: "/admin/analytics", icon: BarChart3, label: "Open analytics" },
+                { href: "/admin/reports", icon: Download, label: "Export report" },
+                { href: "/admin/barangays", icon: MapPin, label: "Manage barangays" },
+              ].map(({ href, icon: Icon, label, tone }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className={`flex min-h-[64px] flex-col justify-center gap-1.5 rounded-md border px-3 py-2.5 text-[13px] font-semibold transition-colors ${
+                      tone === "primary"
+                        ? "border-accent-600 bg-accent-50 text-accent-800 hover:bg-accent-100"
+                        : "border-border bg-surface text-text-secondary hover:border-accent-300 hover:text-accent-700"
+                    }`}
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    <LocalizedText>{label}</LocalizedText>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       )}
 
       {/* Barangay monitoring table: central element */}
@@ -188,6 +256,7 @@ export default async function MunicipalOverviewPage({
                 <th className="text-right"><LocalizedText>In Progress</LocalizedText></th>
                 <th className="text-right"><LocalizedText>Resolved</LocalizedText></th>
                 <th className="text-right"><LocalizedText>Closed</LocalizedText></th>
+                <th className="min-w-[120px]"><LocalizedText>Resolution</LocalizedText></th>
                 <th><LocalizedText>Latest Activity</LocalizedText></th>
                 <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
               </tr>
@@ -201,6 +270,9 @@ export default async function MunicipalOverviewPage({
                   <td className="tnum text-right text-text-secondary">{row.inProgress}</td>
                   <td className="tnum text-right text-text-secondary">{row.resolved}</td>
                   <td className="tnum text-right text-text-secondary">{row.closed}</td>
+                  <td>
+                    <ProgressBar value={row.resolved} total={row.total} tone="green" />
+                  </td>
                   <td className="tnum text-text-secondary">{row.latest}</td>
                   <td className="text-right">
                     <RowActions>
@@ -224,11 +296,18 @@ export default async function MunicipalOverviewPage({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface">
-        <div className="px-4 py-3 border-b border-border">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <h2 className="text-[15px] font-semibold text-text-primary">
             <LocalizedText>Recent complaint records
           </LocalizedText></h2>
+          <Link
+            href="/admin/complaints"
+            className="touch-target-compact inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-blue hover:underline"
+          >
+            <LocalizedText>View full register
+          </LocalizedText><ArrowRight size={14} aria-hidden="true" />
+          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="data-table">

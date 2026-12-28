@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { TrackedComplaint } from "@/app/api/track/route";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { StatusJourney } from "@/components/complaint/status-journey";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
 import { PageBody, Panel, ArrowLink } from "@/components/ui/page";
@@ -231,6 +232,11 @@ export function TrackClientView({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[13px] font-semibold text-text-primary"><LocalizedText>Current status</LocalizedText></p>
                     <StatusBadge status={result.status} />
+                  </div>
+                  {/* Where the record sits between filing and resolution: the
+                      chip names the state, the stepper shows the distance. */}
+                  <div className="mt-3">
+                    <StatusJourney status={result.status} />
                   </div>
                   <p className="mt-3 text-[16px] font-semibold leading-snug text-text-primary">
                     <LocalizedText>{statusMeaning[result.status]}</LocalizedText>

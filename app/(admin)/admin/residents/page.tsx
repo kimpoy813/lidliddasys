@@ -4,9 +4,12 @@ import { redirect } from "next/navigation";
 import { Search, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
+import { Pagination } from "@/components/ui/pagination";
 import { getBarangays, getResidentComplaintCounts, getUsers } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 import { LocalizedText } from "@/components/i18n/language-provider";
+
+const PAGE_SIZE = 25;
 
 
 export const metadata: Metadata = {
@@ -21,7 +24,7 @@ function AccountStatus({ active }: { active: boolean }) {
       className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-[3px] text-[12.5px] font-medium leading-4 whitespace-nowrap ${
         active
           ? "border-success-200 bg-success-50 text-success-700"
-          : "border-gray-200 bg-gray-50 text-gray-600"
+          : "border-border-tint bg-tint-50 text-text-secondary"
       }`}
     >
       <span
@@ -51,7 +54,7 @@ function AccountStatus({ active }: { active: boolean }) {
 export default async function ResidentRecordsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; barangay?: string; status?: string }>;
+  searchParams: Promise<{ q?: string; barangay?: string; status?: string; page?: string }>;
 }) {
   const session = await getSession();
   if (!session) redirect("/sign-in");
@@ -84,8 +87,17 @@ export default async function ResidentRecordsPage({
     return haystack.includes(query);
   });
 
+  // Server-side pagination: a municipality register can hold thousands of
+  // accounts, and a record view that renders all of them on one page is slow
+  // to paint and impossible to scan. The barangay grouping is kept — it is
+  // applied to the current page's slice.
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const parsedPage = Number(params.page);
+  const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, pages) : 1;
+  const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   const byBarangay = new Map<string, typeof filtered>();
-  for (const resident of filtered) {
+  for (const resident of pageRows) {
     const key = resident.barangayId ?? "";
     byBarangay.set(key, [...(byBarangay.get(key) ?? []), resident]);
   }
@@ -95,6 +107,16 @@ export default async function ResidentRecordsPage({
     const nameB = barangays.find((barangay) => barangay.id === b[0])?.name ?? "";
     return nameA.localeCompare(nameB);
   });
+
+  const pageUrl = (targetPage: number) => {
+    const search = new URLSearchParams();
+    if (searchTerm) search.set("q", searchTerm);
+    if (barangayFilter) search.set("barangay", barangayFilter);
+    if (statusFilter) search.set("status", statusFilter);
+    if (targetPage > 1) search.set("page", String(targetPage));
+    const qs = search.toString();
+    return qs ? `/admin/residents?${qs}` : "/admin/residents";
+  };
 
   const totalFiled = filtered.reduce(
     (sum, resident) => sum + (filedByResident.get(resident.id) ?? 0),
@@ -279,9 +301,9 @@ export default async function ResidentRecordsPage({
       {/* Mobile: the same records as cards. A six-column table at 360px is a
           horizontal scroll with the account column off-screen, and "no
           overflow" is a spec requirement, not a preference. */}
-      {filtered.length > 0 && (
+      {pageRows.length > 0 && (
         <ul className="space-y-2 lg:hidden">
-          {filtered.map((resident) => (
+          {pageRows.map((resident) => (
             <li key={resident.id} className="border border-border bg-surface p-3.5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -313,6 +335,17 @@ export default async function ResidentRecordsPage({
             </li>
           ))}
         </ul>
+      )}
+
+      {filtered.length > 0 && (
+        <Pagination
+          page={page}
+          pages={pages}
+          hrefFor={pageUrl}
+          from={(page - 1) * PAGE_SIZE + 1}
+          to={Math.min(page * PAGE_SIZE, filtered.length)}
+          total={filtered.length}
+        />
       )}
 
       <p className="text-[14px] leading-relaxed text-text-muted">

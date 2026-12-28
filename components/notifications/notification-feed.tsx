@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCheck } from "lucide-react";
+import { CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
@@ -11,6 +11,7 @@ import { InsetNotice } from "@/components/ui/surface";
 import { NotificationRow } from "@/components/notifications/notification-row";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 import { NOTIFICATION_PAGE_SIZE, type NotificationItem } from "@/lib/types";
+import { Pagination } from "@/components/ui/pagination";
 
 const PAGE_SIZE = NOTIFICATION_PAGE_SIZE;
 
@@ -246,34 +247,20 @@ export function NotificationFeed({
       )}
 
       {total > PAGE_SIZE && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-          <p className="tnum text-[13px] text-text-muted">
-            <LocalizedText
-              message="Showing {first}–{last} of {total}"
-              values={{ first: firstShown, last: lastShown, total }}
-            />
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={() => load({ page: page - 1 })}
-              disabled={page <= 1 || loading}
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              <LocalizedText>Previous</LocalizedText>
-            </Button>
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={() => load({ page: page + 1 })}
-              disabled={page >= pages || loading}
-            >
-              <LocalizedText>Next</LocalizedText>
-              <ArrowRight size={14} aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
+        /* Numbered client-side pagination — the same control the registers use,
+           so paging a feed behaves like paging a register. Disabled while a
+           load is in flight instead of firing a second request. */
+        <Pagination
+          page={page}
+          pages={pages}
+          onNavigate={(target) => {
+            if (!loading) load({ page: target });
+          }}
+          from={firstShown}
+          to={lastShown}
+          total={total}
+          className="border-t border-border pt-3"
+        />
       )}
     </div>
   );

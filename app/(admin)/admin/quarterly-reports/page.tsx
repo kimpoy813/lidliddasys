@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Button } from "@/components/ui/button";
 import { Select, Label } from "@/components/ui/field";
+import { Stat, StatRow } from "@/components/admin/stat";
+import { ProgressBar } from "@/components/admin/progress";
 import { LogbookStatusBadge } from "@/components/admin/logbook-status-badge";
 import { QuarterlyExportButtons } from "@/components/admin/quarterly-export-buttons";
 import { buildQuarterlyReport, type QuarterSelection } from "@/lib/quarterly";
@@ -76,13 +78,13 @@ export default async function QuarterlyReportsPage({
     barangayName ? `&barangay=${encodeURIComponent(barangayName)}` : ""
   }`;
 
-  const toneClass: Record<string, string> = {
-    accent: "text-accent-700",
-    warning: "text-warning-700",
-    success: "text-success-700",
-    tint: "text-tint-700",
-    danger: "text-danger-700",
-    gray: "text-gray-700",
+  const toneClass: Record<string, "blue" | "gold" | "green" | "navy" | "red"> = {
+    accent: "blue",
+    warning: "gold",
+    success: "green",
+    tint: "navy",
+    danger: "red",
+    gray: "navy",
   };
   const stats = [
     { label: "Total Complaints Received", value: report.totalReceived, tone: "accent" as const },
@@ -152,17 +154,17 @@ export default async function QuarterlyReportsPage({
         </p>
       </form>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+      {/* The quarter's figures as one divided strip — the same metric object
+          every other register in the system uses, instead of a row of
+          floating tiles with their own type scale. */}
+      <StatRow columns={6}>
         {stats.map((s) => (
-          <div key={s.label} className="rounded-lg border border-border bg-surface p-3">
-            <p className="text-[11px] font-medium uppercase text-text-muted">{s.label}</p>
-            <p className={`mt-1 text-[22px] font-semibold leading-none ${toneClass[s.tone]}`}>{s.value}</p>
-          </div>
+          <Stat key={s.label} label={s.label} value={s.value} accent={toneClass[s.tone]} />
         ))}
-      </div>
+      </StatRow>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-border bg-surface">
+        <div className="rounded-lg border border-border bg-surface shadow-xs">
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-[14px] font-semibold"><LocalizedText>Complaints by Category</LocalizedText></h2>
           </div>
@@ -171,16 +173,19 @@ export default async function QuarterlyReportsPage({
               <p className="px-4 py-4 text-[13px] text-text-muted"><LocalizedText>No complaints in this period.</LocalizedText></p>
             ) : (
               report.byCategory.map((c) => (
-                <div key={c.category} className="flex items-center justify-between px-4 py-2 text-[13px]">
-                  <span className="text-text-primary">{c.category}</span>
-                  <span className="font-semibold text-text-secondary">{c.count}</span>
+                <div key={c.category} className="space-y-1.5 px-4 py-2.5">
+                  <div className="flex items-center justify-between gap-3 text-[13px]">
+                    <span className="text-text-primary">{c.category}</span>
+                    <span className="tnum font-semibold text-text-secondary">{c.count}</span>
+                  </div>
+                  <ProgressBar value={c.count} total={report.totalReceived} tone="blue" />
                 </div>
               ))
             )}
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface">
+        <div className="rounded-lg border border-border bg-surface shadow-xs">
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-[14px] font-semibold"><LocalizedText>Complaints by Status</LocalizedText></h2>
           </div>
@@ -199,37 +204,42 @@ export default async function QuarterlyReportsPage({
         </div>
       </div>
 
-      <div className="rounded-lg border border-border bg-surface">
+      <div className="rounded-lg border border-border bg-surface shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <h2 className="text-[14px] font-semibold"><LocalizedText>Complaint Records</LocalizedText></h2>
+          <div>
+            <h2 className="text-[14px] font-semibold"><LocalizedText>Complaint Records</LocalizedText></h2>
+            <p className="mt-0.5 text-[12.5px] text-text-muted">
+              <LocalizedText message="{count} record(s) in the selected period." values={{ count: report.entries.length }} />
+            </p>
+          </div>
           <QuarterlyExportButtons entries={report.entries} printHref={printHref} isMunicipal={isMunicipal} />
         </div>
         {report.entries.length === 0 ? (
           <p className="px-4 py-6 text-center text-[13px] text-text-muted"><LocalizedText>No complaints match the selected period and filters.</LocalizedText></p>
         ) : (
-          <div className="max-h-[520px] overflow-x-auto">
-            <table className="w-full min-w-[860px] border-collapse text-[13px]">
-              <thead className="sticky top-0 bg-[var(--gray-50)]">
-                <tr className="border-b border-border text-left text-[12px] uppercase text-text-muted">
-                  <th className="px-3 py-2.5 font-semibold">Ref. No.</th>
-                  <th className="px-3 py-2.5 font-semibold">Date</th>
-                  <th className="px-3 py-2.5 font-semibold">Complainant</th>
-                  <th className="px-3 py-2.5 font-semibold">Respondent</th>
-                  <th className="px-3 py-2.5 font-semibold">Category</th>
-                  <th className="px-3 py-2.5 font-semibold">Status</th>
-                  {isMunicipal && <th className="px-3 py-2.5 font-semibold">Barangay</th>}
+          <div className="max-h-[520px] overflow-auto">
+            <table className="data-table min-w-[860px]">
+              <thead className="sticky top-0">
+                <tr>
+                  <th>Ref. No.</th>
+                  <th>Date</th>
+                  <th>Complainant</th>
+                  <th>Respondent</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  {isMunicipal && <th>Barangay</th>}
                 </tr>
               </thead>
               <tbody>
                 {report.entries.map((e) => (
-                  <tr key={e.id} className="border-b border-border-tint align-top hover:bg-[var(--gray-50)]">
-                    <td className="px-3 py-2.5 font-medium text-text-primary whitespace-nowrap">{e.referenceNumber}</td>
-                    <td className="px-3 py-2.5 text-text-secondary whitespace-nowrap">{e.dateReceived}</td>
-                    <td className="px-3 py-2.5 text-text-primary">{e.complainantName}</td>
-                    <td className="px-3 py-2.5 text-text-primary">{e.respondentName}</td>
-                    <td className="px-3 py-2.5 text-text-secondary">{e.category}</td>
-                    <td className="px-3 py-2.5"><LogbookStatusBadge status={e.finalStatus} /></td>
-                    {isMunicipal && <td className="px-3 py-2.5 text-text-secondary whitespace-nowrap">{e.barangayName ?? "—"}</td>}
+                  <tr key={e.id}>
+                    <td className="tnum whitespace-nowrap font-medium text-text-primary">{e.referenceNumber}</td>
+                    <td className="tnum whitespace-nowrap text-text-secondary">{e.dateReceived}</td>
+                    <td className="text-text-primary">{e.complainantName}</td>
+                    <td className="text-text-primary">{e.respondentName}</td>
+                    <td className="text-text-secondary">{e.category}</td>
+                    <td><LogbookStatusBadge status={e.finalStatus} /></td>
+                    {isMunicipal && <td className="whitespace-nowrap text-text-secondary">{e.barangayName ?? "—"}</td>}
                   </tr>
                 ))}
               </tbody>

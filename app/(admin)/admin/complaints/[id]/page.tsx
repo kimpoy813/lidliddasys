@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/surface";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PersonsList } from "@/components/complaint/persons-list";
+import { StatusJourney } from "@/components/complaint/status-journey";
 import { Marker } from "@/components/ui/page";
 import { complaintsReadFaulty, getBarangays, getComplaintById } from "@/lib/repository";
 import { getHearingsForComplaint } from "@/lib/hearings";
@@ -145,6 +146,10 @@ export default async function ComplaintDetailsPage({
                 <LocalizedText>Urgent</LocalizedText>
               </span>
             )}
+            {/* Stage journey inline with the identity row: a case worker
+                should see where the record sits in the four-stage life cycle
+                without reading down into the sidebar. */}
+            <StatusJourney status={complaint.status} className="ml-1 max-w-[220px] flex-1 basis-32" />
           </div>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -370,8 +375,12 @@ export default async function ComplaintDetailsPage({
           </RecordSection>
         </div>
 
-        {/* Case sidebar */}
-        <div className="space-y-5">
+        {/* Case sidebar. Sticky on wide screens: a case file can run long, and
+            the facts a reviewer checks against (status, dates, timeline) stay
+            in view instead of scrolling away. The offset clears the 64px
+            sticky header plus breathing room, so the panel never parks under
+            it. */}
+        <div className="space-y-5 xl:sticky xl:top-24">
           <RecordCard title="Case information">
             <dl>
               <RecordFactRow label="Current status" value={<StatusBadge status={complaint.status} />} />

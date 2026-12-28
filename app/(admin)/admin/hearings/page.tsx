@@ -182,7 +182,7 @@ export default async function HearingCalendarPage({
       </PageHeader>
 
       {scope.kind !== "barangay" && (
-        <form className="flex flex-wrap items-end gap-3" action="/admin/hearings">
+        <form className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-surface p-3 shadow-xs" action="/admin/hearings">
           <input type="hidden" name="month" value={selected} />
           <div>
             <label htmlFor="barangay" className="block text-[12.5px] font-semibold text-text-primary">
@@ -210,6 +210,54 @@ export default async function HearingCalendarPage({
           </LocalizedText></button>
         </form>
       )}
+
+      {/* What is on today, before what is coming: the clerk opening this page
+          mid-morning wants the sitting that starts in an hour, not the month
+          ahead. Only rendered when there is something today, so the calendar's
+          quiet days stay quiet. */}
+      {byDay.get(todayKey)?.length ? (
+        <section className="overflow-hidden rounded-lg border border-accent-200 bg-accent-50/60">
+          <div className="border-b border-[var(--accent-100)] px-4 py-3">
+            <h2 className="text-[15px] font-semibold text-accent-800">
+              <LocalizedText>Today’s sittings</LocalizedText>
+            </h2>
+            <p className="mt-0.5 text-[13px] text-accent-700">
+              <LocalizedText message="{count} sitting(s) scheduled for today." values={{ count: byDay.get(todayKey)!.length }} />
+            </p>
+          </div>
+          <ul className="divide-y divide-[var(--accent-100)]">
+            {byDay.get(todayKey)!.map((hearing) => {
+              const complaint = byId.get(hearing.complaintId);
+              return (
+                <li key={hearing.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <p className="tnum min-w-[150px] text-[13.5px] font-semibold text-text-primary">
+                    <time dateTime={hearing.hearingAt}>{formatHearingTime(hearing.hearingAt)}</time>
+                  </p>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13.5px] text-text-primary">
+                      {complaint?.title ?? "Complaint"}
+                      {complaint ? ` · ${complaint.trackingNumber}` : ""}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-text-muted">
+                      <MapPin size={12} aria-hidden="true" />
+                      {hearing.venue}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {hearing.status === "Cancelled" && <StatusBadge status={hearing.status} />}
+                    <Link
+                      href={`/admin/complaints/${hearing.complaintId}`}
+                      className="touch-target-compact inline-flex items-center text-[12.5px] font-medium text-accent-700 hover:underline"
+                    >
+                      <LocalizedText>Open case
+                    </LocalizedText></Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="overflow-hidden border border-border bg-surface">
         <div className="border-b border-border px-4 py-3">
@@ -241,7 +289,7 @@ export default async function HearingCalendarPage({
           </div>
         ) : (
           <ul className="divide-y divide-border">
-            {upcoming.slice(0, 10).map((hearing) => {
+            {upcoming.map((hearing) => {
               const complaint = byId.get(hearing.complaintId);
               return (
                 <li key={hearing.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
@@ -281,8 +329,12 @@ export default async function HearingCalendarPage({
       </section>
 
       {/* `data-format-cue` marks the weekday header row as a calendar key, not
-          a tracked-capitals section label. */}
+          a tracked-capitals section label. On narrow screens the grid scrolls
+          sideways as one object — a calendar squeezed to 360px stops being a
+          calendar, and the list above already covers "what is coming". */}
       <section data-format-cue className="overflow-hidden border border-border bg-surface">
+        <div className="overflow-x-auto">
+          <div className="min-w-[672px]">
         <div className="grid grid-cols-7 border-b border-border bg-[var(--gray-50)]">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label) => (
             <div
@@ -346,6 +398,8 @@ export default async function HearingCalendarPage({
               </div>
             );
           })}
+          </div>
+        </div>
         </div>
       </section>
 

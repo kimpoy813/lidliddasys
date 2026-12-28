@@ -605,10 +605,54 @@ export async function getComplaintRegister(options: {
           OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
           OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
         AND (${category}::text IS NULL OR c.category = ${category})
-        AND (${status}::text IS NULL OR c.status = ${status})
+        AND (${status}::text IS NULL OR (${status} <> 'Other' AND c.status = ${status})
+          OR (${status} = 'Other' AND c.status NOT IN ('Submitted', 'Under Review', 'In Progress', 'Resolved')))
         AND (${channel}::text IS NULL OR c.channel = ${channel})
         AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
-      )::int AS matched FROM complaints c
+      )::int AS matched,
+      -- Per-status counts under the same filters minus the status facet itself,
+      -- so the register's summary strip can offer each status as one-click filter.
+      count(*) FILTER (WHERE (${query} = '' OR strpos(lower(c.title), ${query}) > 0 OR strpos(lower(c.tracking_number), ${query}) > 0
+          OR strpos(lower(coalesce(c.previous_tracking_number, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
+        AND (${category}::text IS NULL OR c.category = ${category})
+        AND (${channel}::text IS NULL OR c.channel = ${channel})
+        AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
+        AND c.status = 'Submitted')::int AS status_submitted,
+      count(*) FILTER (WHERE (${query} = '' OR strpos(lower(c.title), ${query}) > 0 OR strpos(lower(c.tracking_number), ${query}) > 0
+          OR strpos(lower(coalesce(c.previous_tracking_number, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
+        AND (${category}::text IS NULL OR c.category = ${category})
+        AND (${channel}::text IS NULL OR c.channel = ${channel})
+        AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
+        AND c.status = 'Under Review')::int AS status_under_review,
+      count(*) FILTER (WHERE (${query} = '' OR strpos(lower(c.title), ${query}) > 0 OR strpos(lower(c.tracking_number), ${query}) > 0
+          OR strpos(lower(coalesce(c.previous_tracking_number, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
+        AND (${category}::text IS NULL OR c.category = ${category})
+        AND (${channel}::text IS NULL OR c.channel = ${channel})
+        AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
+        AND c.status = 'In Progress')::int AS status_in_progress,
+      count(*) FILTER (WHERE (${query} = '' OR strpos(lower(c.title), ${query}) > 0 OR strpos(lower(c.tracking_number), ${query}) > 0
+          OR strpos(lower(coalesce(c.previous_tracking_number, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
+        AND (${category}::text IS NULL OR c.category = ${category})
+        AND (${channel}::text IS NULL OR c.channel = ${channel})
+        AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
+        AND c.status = 'Resolved')::int AS status_resolved,
+      count(*) FILTER (WHERE (${query} = '' OR strpos(lower(c.title), ${query}) > 0 OR strpos(lower(c.tracking_number), ${query}) > 0
+          OR strpos(lower(coalesce(c.previous_tracking_number, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
+          OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
+        AND (${category}::text IS NULL OR c.category = ${category})
+        AND (${channel}::text IS NULL OR c.channel = ${channel})
+        AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
+        AND c.status NOT IN ('Submitted', 'Under Review', 'In Progress', 'Resolved'))::int AS status_other
+      FROM complaints c
       WHERE (${scope}::text IS NULL OR c.barangay_id = ${scope})`;
     const categoryRows = await sql`SELECT DISTINCT category FROM complaints WHERE (${scope}::text IS NULL OR barangay_id = ${scope}) ORDER BY category`;
     const categories = categoryRows.map(row => String(row.category));
@@ -623,7 +667,8 @@ export async function getComplaintRegister(options: {
           OR strpos(lower(coalesce(c.complainant_name, '')), ${query}) > 0
           OR strpos(lower(coalesce(c.persons_involved, '')), ${query}) > 0)
         AND (${category}::text IS NULL OR c.category = ${category})
-        AND (${status}::text IS NULL OR c.status = ${status})
+        AND (${status}::text IS NULL OR (${status} <> 'Other' AND c.status = ${status})
+          OR (${status} = 'Other' AND c.status NOT IN ('Submitted', 'Under Review', 'In Progress', 'Resolved')))
         AND (${channel}::text IS NULL OR c.channel = ${channel})
         AND (${barangay}::text IS NULL OR c.barangay_id = ${barangay})
       ORDER BY
@@ -636,7 +681,21 @@ export async function getComplaintRegister(options: {
           WHEN ${sort} = 'barangay:asc' THEN b.name END ASC,
         c.id ASC LIMIT 8 OFFSET ${(page - 1) * 8}`;
     complaintsReadFailed = false;
-    return { complaints: (rows as Record<string, unknown>[]).map(mapComplaint), total, matched, page, categories, hasLegacyAssigned: Number(counts[0].legacy_assigned) > 0 };
+    return {
+      complaints: (rows as Record<string, unknown>[]).map(mapComplaint),
+      total,
+      matched,
+      page,
+      categories,
+      statusCounts: {
+        Submitted: Number(counts[0].status_submitted),
+        "Under Review": Number(counts[0].status_under_review),
+        "In Progress": Number(counts[0].status_in_progress),
+        Resolved: Number(counts[0].status_resolved),
+        Other: Number(counts[0].status_other),
+      },
+      hasLegacyAssigned: Number(counts[0].legacy_assigned) > 0,
+    };
   } catch (error) {
     console.error("Reading complaint register failed:", error);
     complaintsReadFailed = true;

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ShieldCheck, Inbox, Copy, Check, Download } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { FilterBar } from "@/components/admin/filter-bar";
+import { Pagination } from "@/components/ui/pagination";
 import { RowActions } from "@/components/admin/row-actions";
 import { RowActionButton } from "@/components/admin/row-action-button";
 import type { AuditEntry } from "@/lib/types";
@@ -22,6 +23,7 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("All");
   const [action, setAction] = useState("All");
+  const [page, setPage] = useState(1);
   const [copied, setCopied] = useState<string | null>(null);
 
   // Copy one entry as plain text. The trail is evidence, and the thing an
@@ -65,6 +67,13 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
         .includes(q);
     });
   }, [entries, query, role, action]);
+
+  // The trail grows without bound; page it like every other register. A
+  // filter change re-aims the list.
+  const AUDIT_PAGE_SIZE = 20;
+  const auditPages = Math.max(1, Math.ceil(filtered.length / AUDIT_PAGE_SIZE));
+  const safeAuditPage = Math.min(page, auditPages);
+  const auditRows = filtered.slice((safeAuditPage - 1) * AUDIT_PAGE_SIZE, safeAuditPage * AUDIT_PAGE_SIZE);
 
   return (
     <>
@@ -163,7 +172,7 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
                   </td>
                 </tr>
               )}
-              {filtered.map((entry) => (
+              {auditRows.map((entry) => (
                 <tr key={entry.id}>
                   <td className="tnum whitespace-nowrap text-text-secondary">
                     {entry.timestamp}
@@ -198,22 +207,29 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
             </tbody>
           </table>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border px-5 py-3.5">
-          <ShieldCheck
-            size={13}
-            className="text-[var(--success-600)]"
-            aria-hidden="true"
-          />
-          <p className="text-[13px] text-text-muted">
-            <LocalizedText>Showing</LocalizedText>{" "}
-            <span className="tnum font-medium text-text-secondary">
-              {filtered.length}
-            </span>{" "}
-            <LocalizedText>of </LocalizedText><span className="tnum">{entries.length}</span> <LocalizedText>most recent entries.
-            Audit records are retained in accordance with records management
-            policies.
-          </LocalizedText></p>
-        </div>
+      </div>
+
+      {filtered.length > 0 && (
+        <Pagination
+          page={safeAuditPage}
+          pages={auditPages}
+          onNavigate={setPage}
+          from={(safeAuditPage - 1) * AUDIT_PAGE_SIZE + 1}
+          to={Math.min(safeAuditPage * AUDIT_PAGE_SIZE, filtered.length)}
+          total={filtered.length}
+        />
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <ShieldCheck
+          size={13}
+          className="text-[var(--success-600)]"
+          aria-hidden="true"
+        />
+        <p className="text-[13px] text-text-muted">
+          <LocalizedText>Audit records are retained in accordance with records management
+          policies.
+        </LocalizedText></p>
       </div>
     </>
   );

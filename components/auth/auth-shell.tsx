@@ -13,8 +13,8 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
 type AuthContentWidth = "standard" | "wide";
 
 const contentWidths: Record<AuthContentWidth, string> = {
-  standard: "max-w-[420px]",
-  wide: "max-w-[620px]",
+  standard: "max-w-[492px]",
+  wide: "max-w-[692px]",
 };
 
 /** Shared photo-led account access shell; authentication remains in its forms. */
@@ -47,10 +47,10 @@ export function AuthShell({
 
       <main
         id="auth-main"
-        className="auth-form-surface relative flex min-h-[calc(100dvh-132px)] min-w-0 flex-col bg-surface px-5 pb-10 pt-4 sm:px-8 lg:min-h-screen lg:px-10 lg:pb-16 lg:pt-20 xl:px-14"
+        className="auth-form-surface relative flex min-h-[calc(100dvh-132px)] min-w-0 flex-col bg-surface px-5 pb-10 pt-4 sm:px-8 lg:min-h-screen lg:bg-background lg:px-10 lg:pb-16 lg:pt-20 xl:px-14"
       >
         <RouteFocus targetId="auth-main" />
-        <div className={`my-auto mx-auto w-full ${contentWidths[contentWidth]}`}>
+        <div className={`auth-form-content my-auto mx-auto w-full ${contentWidths[contentWidth]}`}>
           <Link
             href="/"
             className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-md text-[13px] font-medium text-text-secondary transition-colors hover:text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 sm:mb-5"

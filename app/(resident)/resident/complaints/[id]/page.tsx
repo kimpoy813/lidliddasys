@@ -189,7 +189,7 @@ export default async function ResidentComplaintDetailPage({
         </InsetNotice>
       )}
 
-      <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="case-record-surface divide-y divide-border overflow-hidden">
         <RecordSection title="Complaint details">
           <p className="text-[14px] leading-relaxed text-text-secondary">
             {complaint.description}

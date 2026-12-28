@@ -191,7 +191,7 @@ export default async function ComplaintDetailsPage({
 
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_340px]">
         {/* Case file */}
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="case-record-surface divide-y divide-border overflow-hidden">
           <RecordSection title="Complaint description">
             <p className="text-[14px] leading-relaxed text-text-secondary">
               {complaint.description}

@@ -167,7 +167,7 @@ export function NotificationBell({
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-controls="notification-panel"
-          className={`relative inline-flex h-11 w-11 items-center justify-center rounded-md border text-text-secondary sm:h-9 sm:w-9 ${
+          className={`relative inline-flex h-11 w-11 items-center justify-center rounded-md border text-text-secondary ${
             open
               ? "border-border-strong bg-[var(--gray-50)] text-text-primary"
               : "border-border hover:bg-[var(--gray-50)]"

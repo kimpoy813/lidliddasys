@@ -427,22 +427,24 @@ export function ComplaintsClientView({
                     {complaints.map((c) => (
                       <tr key={c.id}>
                         <td>
-                          <input
-                            type="checkbox"
-                            className="h-4 w-4 accent-[var(--accent-600)]"
-                            aria-label={t("Select {trackingNumber}", {
-                              trackingNumber: c.trackingNumber,
-                            })}
-                            checked={selected.has(c.id)}
-                            onChange={() =>
-                              setSelected((prev) => {
-                                const next = new Set(prev);
-                                if (next.has(c.id)) next.delete(c.id);
-                                else next.add(c.id);
-                                return next;
-                              })
-                            }
-                          />
+                          <label className="touch-target-square-compact inline-flex items-center justify-center">
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4 accent-[var(--accent-600)]"
+                              aria-label={t("Select {trackingNumber}", {
+                                trackingNumber: c.trackingNumber,
+                              })}
+                              checked={selected.has(c.id)}
+                              onChange={() =>
+                                setSelected((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(c.id)) next.delete(c.id);
+                                  else next.add(c.id);
+                                  return next;
+                                })
+                              }
+                            />
+                          </label>
                         </td>
                         <td className="whitespace-nowrap">
                           <Link
@@ -548,20 +550,22 @@ export function ComplaintsClientView({
               {complaints.map((c) => (
                 <article key={c.id} className="rounded-lg border border-border bg-surface p-3.5">
                   <div className="flex items-start gap-2.5">
-                    <input
-                      type="checkbox"
-                      className="mt-[0.15em] h-4 w-4 shrink-0 accent-[var(--accent-600)]"
-                      aria-label={t("Select {trackingNumber}", { trackingNumber: c.trackingNumber })}
-                      checked={selected.has(c.id)}
-                      onChange={() =>
-                        setSelected((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(c.id)) next.delete(c.id);
-                          else next.add(c.id);
-                          return next;
-                        })
-                      }
-                    />
+                    <label className="touch-target-square-compact inline-flex shrink-0 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 accent-[var(--accent-600)]"
+                        aria-label={t("Select {trackingNumber}", { trackingNumber: c.trackingNumber })}
+                        checked={selected.has(c.id)}
+                        onChange={() =>
+                          setSelected((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(c.id)) next.delete(c.id);
+                            else next.add(c.id);
+                            return next;
+                          })
+                        }
+                      />
+                    </label>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <StatusBadge status={c.status} />

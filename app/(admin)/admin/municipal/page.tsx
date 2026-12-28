@@ -161,7 +161,7 @@ export default async function MunicipalOverviewPage({
       )}
 
       {/* Barangay monitoring table: central element */}
-      <section className="overflow-hidden rounded-lg border border-border bg-surface">
+      <section className="surface-work overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
             <h2 className="text-[15px] font-semibold text-text-primary">

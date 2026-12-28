@@ -3,8 +3,8 @@ import { LocalizedText } from "@/components/i18n/language-provider";
 import { Heading } from "@/components/ui/heading";
 
 /**
- * Surface primitives. Hairline borders define content groups; elevation is
- * reserved for overlays such as popovers and dialogs.
+ * Surface primitives. Content groups stay grounded; only deliberately chosen
+ * primary work areas receive the shared low-elevation surface treatment.
  */
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   padded?: boolean;

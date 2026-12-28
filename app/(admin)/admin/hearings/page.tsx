@@ -182,7 +182,7 @@ export default async function HearingCalendarPage({
       </PageHeader>
 
       {scope.kind !== "barangay" && (
-        <form className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-surface p-3 shadow-xs" action="/admin/hearings">
+        <form className="flex flex-wrap items-end gap-3 surface-panel p-3 shadow-xs" action="/admin/hearings">
           <input type="hidden" name="month" value={selected} />
           <div>
             <label htmlFor="barangay" className="block text-[12.5px] font-semibold text-text-primary">

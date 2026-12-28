@@ -224,7 +224,7 @@ export function ComplaintsClientView({
       <form
         action="/admin/complaints"
         method="get"
-        className="rounded-lg border border-border bg-surface shadow-xs"
+        className="surface-panel"
         onChange={(event) => {
           // A select change is a complete answer, so it applies at once. The
           // text field waits for Enter or the button: re-submitting on every
@@ -233,8 +233,8 @@ export function ComplaintsClientView({
           if (target.tagName === "SELECT") event.currentTarget.requestSubmit();
         }}
       >
-        <div className="flex flex-col gap-3 border-b border-border-tint p-3 lg:flex-row lg:items-end">
-          <label className={`${control} min-w-0 flex-1`}>
+        <div className="flex flex-col gap-3 border-b border-border p-4 xl:flex-row xl:flex-wrap xl:items-end">
+          <label className={`${control} min-w-0 xl:basis-full`}>
             <LocalizedText>Search</LocalizedText>
             <div className="relative">
               <Search
@@ -317,7 +317,7 @@ export function ComplaintsClientView({
               </Select>
             </label>
           </div>
-          <div className="flex items-center gap-3 lg:pb-0.5">
+          <div className="flex items-center gap-3 lg:pb-0.5 xl:ml-auto">
             <Button type="submit" size="sm">
               <Search size={14} aria-hidden="true" />
               <LocalizedText>Apply</LocalizedText>
@@ -475,7 +475,7 @@ export function ComplaintsClientView({
                 the actions. The record's identity (tracking number, title,
                 complainant) reads as one block, so the eye starts there. */}
             <div
-              className="hidden overflow-hidden rounded-lg border border-border bg-surface shadow-xs lg:block"
+              className="hidden overflow-hidden surface-panel lg:block"
               data-density={density}
             >
               <div className="overflow-x-auto">
@@ -619,7 +619,7 @@ export function ComplaintsClientView({
               {complaints.map((c) => (
                 <article
                   key={c.id}
-                  className={`rounded-lg border border-border bg-surface p-3.5 shadow-xs ${
+                  className={`surface-panel p-3.5 shadow-xs ${
                     c.priority === "Urgent" ? "border-l-2 border-l-[var(--danger-500)]" : ""
                   }`}
                 >

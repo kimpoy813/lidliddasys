@@ -72,7 +72,7 @@ export function PasswordForm({
 
   return (
     <form
-      className="rounded-lg border border-border bg-surface"
+      className="surface-panel"
       onSubmit={handleSubmit}
       noValidate
     >

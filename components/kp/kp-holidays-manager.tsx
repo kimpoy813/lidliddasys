@@ -54,7 +54,7 @@ export function KpHolidaysManager({ holidays, barangays }: { holidays: KpHoliday
         </div>
         <Button className="mt-3" size="sm" disabled={busy || !date || !name} onClick={save}><LocalizedText>Save holiday</LocalizedText></Button>
       </section>
-      <section className="overflow-hidden rounded-lg border border-border bg-surface">
+      <section className="overflow-hidden surface-panel">
         <h2 className="border-b border-border px-4 py-3 text-[15px] font-semibold"><LocalizedText>Configured holidays</LocalizedText></h2>
         {holidays.length === 0 ? <p className="px-4 py-5 text-[13px] text-text-muted"><LocalizedText>No holidays configured.</LocalizedText></p> : <ul className="divide-y divide-border">{holidays.map((holiday) => <li key={holiday.id} className="flex flex-wrap items-center gap-3 px-4 py-3"><div className="flex-1"><p className="text-[14px] font-medium">{holiday.name}</p><p className="mt-1 text-[12.5px] text-text-secondary"><span className="tnum">{holiday.date}</span> · {holiday.barangayId ? barangays.find((barangay) => barangay.id === holiday.barangayId)?.name ?? holiday.barangayId : <LocalizedText>All barangays</LocalizedText>}</p></div><Button size="xs" variant="ghost" disabled={busy} onClick={() => remove(holiday.id)}><LocalizedText>Remove</LocalizedText></Button></li>)}</ul>}
       </section>

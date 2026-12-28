@@ -111,17 +111,16 @@ for (const prefix of ramps) {
 check("every colour ramp gets darker step by step", rampErrors.length === 0, rampErrors.join("; "));
 
 // --- 3. Structural fields are deliberate ----------------------------------
-// The workspace sidebar is intentionally neutral; the footer is the one large
-// saturated structural field and uses the institutional action-blue token.
+// The workspace sidebar, public heroes and footer share one navy "ink" field,
+// applied through the .theme-ink token scope rather than per-component colours.
 const field = css.match(/--field:\s*var\((--[a-z0-9-]+)\)/)?.[1];
 const sidebar = readFileSync(`${ROOT}components/admin/admin-shell.tsx`, "utf8");
 const footer = readFileSync(`${ROOT}components/public/site-footer.tsx`, "utf8");
 check(
-  "workspace sidebar stays neutral and the footer owns the blue field",
-  /--field:\s*var\(--accent-600\)/.test(css) &&
-    /admin-sidebar[^\n]*bg-surface text-text-primary/.test(sidebar) &&
-    !/admin-sidebar[^\n]*bg-primary/.test(sidebar) &&
-    /bg-primary text-white/.test(footer),
+  "sidebar and footer share the navy ink field",
+  /--field:\s*var\(--navy-800\)/.test(css) &&
+    /admin-sidebar theme-ink/.test(sidebar) &&
+    /theme-ink/.test(footer),
   field ? `field is ${field}` : "no --field token"
 );
 
@@ -160,11 +159,11 @@ for (const file of sources) {
     const line = text.slice(0, m.index).split("\n").length;
     const sourceLine = code.split("\n")[line - 1] ?? "";
     // Browser/PWA theme-color metadata requires a literal CSS color; allow only
-    // the two platform metadata keys, and only when they match --accent-600.
+    // the two platform metadata keys, and only when they match --navy-800.
     const platformThemeColor =
       (rel === "app/layout.tsx" && /\bthemeColor\s*:/.test(sourceLine)) ||
       (rel === "app/manifest.ts" && /\btheme_color\s*:/.test(sourceLine));
-    if (platformThemeColor && hex === tokens["--accent-600"]?.toUpperCase()) continue;
+    if (platformThemeColor && hex === tokens["--navy-800"]?.toUpperCase()) continue;
     orphanBlues.push(`${rel}:${line} → ${hex}`);
   }
 }

@@ -83,7 +83,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
       <a href="#resident-main" className="skip-link">
         <LocalizedText>Skip to main content
       </LocalizedText></a>
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border-tint bg-surface">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-md">
         <div className="layout-resident">
           <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4">
             <Link href="/resident" aria-label={t("BaraAction resident home")} className="min-w-0">
@@ -98,10 +98,10 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`touch-target-compact max-w-[136px] break-words whitespace-normal rounded-md px-2 py-2 text-center text-[12.5px] font-medium leading-tight transition-colors ${
+                    className={`touch-target-compact max-w-[136px] break-words whitespace-normal rounded-full px-3.5 py-2 text-center text-[13px] font-semibold leading-tight transition-colors ${
                       active
-                        ? "nav-current"
-                        : "text-text-secondary hover:bg-tint-50 hover:text-text-primary"
+                        ? "bg-navy-800 text-white"
+                        : "text-text-secondary hover:bg-tint-100 hover:text-text-primary"
                     }`}
                   >
                     {t(item.label)}
@@ -253,7 +253,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
         {children}
       </main>
 
-      <footer className="mb-[calc(56px+env(safe-area-inset-bottom))] mt-8 bg-primary text-white lg:mb-0">
+      <footer className="mb-[calc(56px+env(safe-area-inset-bottom))] mt-8 theme-ink lg:mb-0">
         <div className="layout-resident flex flex-col gap-1.5 py-5 text-[12.5px] text-white/80 sm:flex-row sm:items-center sm:justify-between">
           {/* The seal above is the municipality's; this mark is the
               software's. They are different things and both belong here. */}

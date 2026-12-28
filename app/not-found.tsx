@@ -49,7 +49,7 @@ export default function NotFound() {
           <div className="mt-9 grid gap-3 sm:grid-cols-2">
             <Link
               href="/track"
-              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong"
+              className="group flex items-start gap-3 surface-panel p-4 transition-colors duration-150 hover:border-border-strong"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
                 <Search
@@ -69,7 +69,7 @@ export default function NotFound() {
             </Link>
             <a
               href="tel:+63776330100"
-              className="group flex items-start gap-3 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong"
+              className="group flex items-start gap-3 surface-panel p-4 transition-colors duration-150 hover:border-border-strong"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-50">
                 <Phone size={15} className="text-accent-700" aria-hidden="true" />

@@ -55,7 +55,7 @@ export function InterfaceTranslationSettings({
   return (
     <section
       aria-busy={saving}
-      className="rounded-lg border border-border bg-surface p-5"
+      className="surface-panel p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">

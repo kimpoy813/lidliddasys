@@ -212,7 +212,7 @@ export function TrackClientView({
             )}
 
             {result && (
-              <section ref={resultRef} tabIndex={-1} aria-labelledby="tracking-result-heading" aria-live="polite" className="mt-5 scroll-mt-20 overflow-hidden rounded-lg border border-border-tint bg-surface">
+              <section ref={resultRef} tabIndex={-1} aria-labelledby="tracking-result-heading" aria-live="polite" className="mt-5 scroll-mt-20 overflow-hidden toolbar-panel">
                 <div className="bg-brand-navy px-5 py-5 text-white sm:px-6 sm:py-6">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -242,7 +242,7 @@ export function TrackClientView({
                     <LocalizedText>{statusMeaning[result.status]}</LocalizedText>
                   </p>
                   <p className="mt-1.5 text-[13px] text-text-secondary"><LocalizedText>Last updated </LocalizedText><span className="tnum font-medium">{result.updatedAt}</span></p>
-                  <div className="mt-4 rounded-lg border border-border-tint bg-surface px-4 py-3">
+                  <div className="mt-4 toolbar-panel px-4 py-3">
                     <p className="text-[12px] font-semibold text-accent-700"><LocalizedText>What happens next</LocalizedText></p>
                     <p className="mt-1 text-[14px] leading-relaxed text-text-primary">
                       <LocalizedText>{nextStep}</LocalizedText>

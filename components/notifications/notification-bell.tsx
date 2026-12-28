@@ -190,7 +190,7 @@ export function NotificationBell({
           id="notification-panel"
           role="dialog"
           aria-label={t("Notifications")}
-          className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-lg border border-border bg-surface shadow-lg"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden surface-panel shadow-lg"
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
             <p className="text-[14px] font-semibold text-text-primary">

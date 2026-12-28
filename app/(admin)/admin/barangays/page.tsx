@@ -64,7 +64,7 @@ export default async function BarangaysPage() {
         )}
       </StatRow>
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs" aria-labelledby="barangay-directory-heading">
+      <section className="overflow-hidden surface-panel" aria-labelledby="barangay-directory-heading">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div>
             <h2 id="barangay-directory-heading" className="text-[15px] font-semibold text-text-primary">

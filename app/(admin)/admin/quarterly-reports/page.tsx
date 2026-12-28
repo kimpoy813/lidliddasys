@@ -111,7 +111,7 @@ export default async function QuarterlyReportsPage({
         }
       />
 
-      <form method="get" className="rounded-lg border border-border-tint bg-tint-50 p-4">
+      <form method="get" className="toolbar-panel p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="w-full lg:w-36">
             <Label htmlFor="q-year"><LocalizedText>Year</LocalizedText></Label>
@@ -157,14 +157,14 @@ export default async function QuarterlyReportsPage({
       {/* The quarter's figures as one divided strip — the same metric object
           every other register in the system uses, instead of a row of
           floating tiles with their own type scale. */}
-      <StatRow columns={6}>
+      <StatRow columns={4}>
         {stats.map((s) => (
           <Stat key={s.label} label={s.label} value={s.value} accent={toneClass[s.tone]} />
         ))}
       </StatRow>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-border bg-surface shadow-xs">
+        <div className="surface-panel">
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-[14px] font-semibold"><LocalizedText>Complaints by Category</LocalizedText></h2>
           </div>
@@ -185,7 +185,7 @@ export default async function QuarterlyReportsPage({
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface shadow-xs">
+        <div className="surface-panel">
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-[14px] font-semibold"><LocalizedText>Complaints by Status</LocalizedText></h2>
           </div>
@@ -204,7 +204,7 @@ export default async function QuarterlyReportsPage({
         </div>
       </div>
 
-      <div className="rounded-lg border border-border bg-surface shadow-xs">
+      <div className="surface-panel">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div>
             <h2 className="text-[14px] font-semibold"><LocalizedText>Complaint Records</LocalizedText></h2>

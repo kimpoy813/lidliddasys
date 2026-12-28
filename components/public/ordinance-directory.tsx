@@ -211,7 +211,7 @@ export function OrdinanceDirectory({
             </button>
           </div>
 
-          <div className="mt-2 overflow-hidden rounded-lg border border-border bg-surface">
+          <div className="mt-2 overflow-hidden surface-panel">
             <div className="min-w-0 overflow-x-auto [contain:layout]">
               <table className="w-full border-collapse text-left">
                 <thead>

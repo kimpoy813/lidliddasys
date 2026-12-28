@@ -140,7 +140,7 @@ export default async function MunicipalOverviewPage({
            scroll past a donut, an ageing chart, a per-barangay bar chart and a
            category chart to reach the register. The charts live on
            /admin/analytics, which is linked in the header below. */
-        <StatRow>
+        <StatRow columns={5}>
           <Stat label="Barangays" value={barangays.length} detail="Participating" icon={Building2} accent="navy" />
           <Stat label="Total Complaints" value={total} detail="Current period" icon={FileText} accent="blue" />
           <Stat label="Pending" value={pending} detail="Awaiting review" icon={Clock3} accent="gold" />
@@ -155,7 +155,7 @@ export default async function MunicipalOverviewPage({
            here. Charts and breakdowns stay in Analytics — this overview is
            figures and next steps, not a second copy of the charts page. */
         <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+          <div className="surface-panel p-4 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-[14px] font-semibold text-text-primary">
@@ -193,7 +193,7 @@ export default async function MunicipalOverviewPage({
               </div>
             </dl>
           </div>
-          <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+          <div className="surface-panel p-4 shadow-xs">
             <h2 className="text-[14px] font-semibold text-text-primary">
               <LocalizedText>Quick actions</LocalizedText>
             </h2>
@@ -296,7 +296,7 @@ export default async function MunicipalOverviewPage({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <section className="overflow-hidden surface-panel">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <h2 className="text-[15px] font-semibold text-text-primary">
             <LocalizedText>Recent complaint records

@@ -105,7 +105,7 @@ export default async function ReportsPage() {
         lockedBarangayId={scope.barangayId}
       />
 
-      <section className="rounded-lg border border-border bg-surface p-4">
+      <section className="surface-panel p-4">
         <h2 className="text-[15px] font-semibold"><LocalizedText>KP compliance</LocalizedText></h2>
         <p className="mt-1 text-[13px] text-text-secondary"><LocalizedText>Quarterly Lidlidda KP figures, barangay breakdown, validation checks, CSV, and print.</LocalizedText></p>
         <ButtonLink href="/admin/reports/kp-compliance" size="sm" className="mt-3"><LocalizedText>Open KP compliance report</LocalizedText></ButtonLink>

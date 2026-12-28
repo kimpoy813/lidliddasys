@@ -717,14 +717,14 @@ const layoutSource = readFileSync(join(ROOT, "app/layout.tsx"), "utf8");
 const cssSource = readFileSync(join(ROOT, "app/globals.css"), "utf8");
 const designSource = readFileSync(join(ROOT, "DESIGN.md"), "utf8");
 const publicSansContract =
-  /@fontsource-variable\/public-sans/.test(layoutSource) &&
-  /--font-sans:\s*[\s\S]{0,140}["']Public Sans Variable["']/.test(cssSource) &&
+  /@fontsource-variable\/plus-jakarta-sans/.test(layoutSource) &&
+  /--font-sans:\s*[\s\S]{0,140}["']Plus Jakarta Sans Variable["']/.test(cssSource) &&
   /--font-heading:\s*var\(--font-sans\)/.test(cssSource) &&
   /body\s*\{[\s\S]*?font-family:\s*var\(--font-sans\)/.test(cssSource) &&
-  /Public Sans variable/i.test(designSource) &&
+  /Plus Jakarta Sans variable/i.test(designSource) &&
   !/Inter Tight for headings|Inter body/i.test(designSource);
 check(
-  "layout, CSS tokens, and design guide use the shipped Public Sans family",
+  "layout, CSS tokens, and design guide use the shipped Plus Jakarta Sans family",
   publicSansContract
 );
 
@@ -774,7 +774,7 @@ check(
   `${serviceEntries.length} service entries; missing copy: ${missingHomeTranslations.join(", ") || "none"}`
 );
 
-// The shared design uses 4/6/8px radii for controls and panels, with full
+// The shared design uses 8/10/16px radius tokens for controls and panels, with full
 // rounding reserved for circular marks. Catch Tailwind's larger panel radius.
 const oversizedRadii = [];
 for (const file of sources) {
@@ -785,7 +785,7 @@ for (const file of sources) {
   }
 }
 check(
-  "panels and controls stay within the shared 4/6/8px radius scale",
+  "panels and controls stay within the shared radius tokens",
   oversizedRadii.length === 0,
   oversizedRadii.join(", ")
 );
@@ -914,8 +914,8 @@ check(
 
 // --- 24. About uses the supplied civic-records hero without replacing the other scenes ---
 // Keep the original brand assets and authored isometric ratio, select this
-// artwork only for About, preserve the mobile identity strip, and avoid adding
-// a UI surface around the decorative scene.
+// artwork only for About, preserve the mobile identity strip, and back the
+// scene with one plain white card (it sits on the navy hero) with no gradient.
 const aboutArtworkSource = readFileSync(
   join(ROOT, "components/public/about-hero-artwork.tsx"),
   "utf8"
@@ -947,9 +947,10 @@ const artworkSurfaceClasses = [...aboutArtworkSource.matchAll(/className="([^"]+
   .flatMap((match) => match[1].split(/\s+/));
 const noExtraArtworkSurface =
   !artworkSurfaceClasses.some((name) => /^(?:bg-|rounded-|shadow-)/.test(name)) &&
-  !/(?:^|\n)\s*(?:background(?:-color|-image)?|box-shadow)\s*:/m.test(aboutSceneCss);
+  !/gradient|background-image/.test(aboutSceneCss) &&
+  /background:\s*#FFFFFF/.test(aboutSceneCss);
 check(
-  "About artwork introduces no card, background surface, shadow, or gradient container",
+  "About artwork sits on one plain white card with no gradient",
   noExtraArtworkSurface
 );
 const mobileArtworkSwitch =

@@ -36,7 +36,7 @@ export default async function LuponPage({ searchParams }: { searchParams: Promis
       <Link href="/admin/kp" className="touch-target-compact inline-flex items-center gap-1.5 text-[13px] text-text-secondary"><ArrowLeft size={15} aria-hidden="true" /><LocalizedText>Back to KP cases</LocalizedText></Link>
       <PageHeader icon={<BrandGraphicIcon name="case-records" size={28} />} title="Lupon roster and Pangkat" description={<LocalizedText message="Roster data and case selections for {barangay}." values={{ barangay: barangay?.name ?? "the selected barangay" }} />} />
       {session.role === "super_admin" && (
-        <form action="/admin/kp/lupon" className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-surface p-4">
+        <form action="/admin/kp/lupon" className="flex flex-wrap items-end gap-3 surface-panel p-4">
           <div><label htmlFor="roster-barangay" className="mb-1.5 block text-[13px] font-medium"><LocalizedText>Barangay</LocalizedText></label><select id="roster-barangay" name="barangayId" defaultValue={barangayId} className="form-control-size form-control-text rounded-md border border-border-strong bg-surface px-3">{allBarangays.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select></div>
           <button type="submit" className="touch-target-compact rounded-md border border-border-strong px-3 py-2 text-[13px] font-medium"><LocalizedText>View roster</LocalizedText></button>
         </form>

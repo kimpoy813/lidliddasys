@@ -111,7 +111,7 @@ export function VerifyForm({
 
   return (
     <form onSubmit={submit} className="mx-auto w-full max-w-[440px]">
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden surface-panel">
         <div className="flex items-center gap-2.5 border-b border-border bg-[var(--gray-50)] px-5 py-3.5">
           <BrandGraphicIcon name="verification" size={24} />
           <Heading as="h2" variant="panel">

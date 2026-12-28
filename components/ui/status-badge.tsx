@@ -89,7 +89,7 @@ export function StatusBadge({ status }: { status: string }) {
   const style = statusStyles[normalizeStatus(status)] ?? statusStyles.Submitted;
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-sm border px-2 py-[3px] text-[12.5px] font-medium leading-4 whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-[12px] font-semibold leading-4 whitespace-nowrap"
       style={{
         color: style.text,
         backgroundColor: style.bg,
@@ -124,7 +124,7 @@ export function LegacyStatusChip({ status }: { status: string }) {
   };
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-sm border px-2 py-[3px] text-[12.5px] font-medium leading-4 whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-[12px] font-semibold leading-4 whitespace-nowrap"
       style={{ color: style.text, backgroundColor: style.bg, borderColor: style.border }}
     >
       <span

@@ -294,7 +294,7 @@ export function UsersTable({
       </PageHeader>
 
       {inviteLink && (
-        <div className="rounded-lg border border-border bg-surface px-4 py-3.5">
+        <div className="surface-panel px-4 py-3.5">
           <p className="text-[13px] font-medium text-text-primary">
             <LocalizedText>Invitation link (valid 72 hours, shown once)
           </LocalizedText></p>
@@ -353,14 +353,14 @@ export function UsersTable({
           is a sideways crawl with the action column off-screen. */}
       <ul className="space-y-2 lg:hidden">
         {filtered.length === 0 ? (
-          <li className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-[13.5px] text-text-muted">
+          <li className="surface-panel px-4 py-8 text-center text-[13.5px] text-text-muted">
             <LocalizedText>No users match your search. Clear the filters to see all accounts.
           </LocalizedText></li>
         ) : (
           userRows.map((user) => {
             const roleStyle = roleLabels[user.role];
             return (
-              <li key={user.id} className="rounded-lg border border-border bg-surface p-3.5 shadow-xs">
+              <li key={user.id} className="surface-panel p-3.5 shadow-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <UserCircle2 size={22} className="shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
@@ -428,7 +428,7 @@ export function UsersTable({
         )}
       </ul>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs hidden lg:block">
+      <div className="overflow-hidden surface-panel hidden lg:block">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>

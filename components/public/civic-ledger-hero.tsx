@@ -7,7 +7,7 @@ export function CivicLedgerHero() {
   return (
     <section
       aria-labelledby="home-heading"
-      className="civic-ledger-hero border-b border-border-tint bg-tint-50"
+      className="civic-ledger-hero theme-ink"
     >
       <div className="civic-ledger-hero__inner">
         <div className="civic-ledger-hero__copy">

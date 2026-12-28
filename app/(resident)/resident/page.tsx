@@ -123,37 +123,37 @@ export default async function ResidentDashboardPage({
           resident actually reads (how much is closed out) sit together, so
           the page's first screen answers "where do things stand" in a single
           glance. */}
-      <section className="overflow-hidden rounded-lg border border-border-tint bg-tint-50">
-        <dl className="grid grid-cols-2 sm:grid-cols-4">
-          <div className="border-b border-r border-border-tint px-4 py-3.5 sm:border-b-0">
-            <dt className="text-[11px] font-medium leading-tight text-text-secondary">
+      <section className="space-y-3">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="surface-panel p-4">
+            <dt className="text-[12.5px] font-semibold leading-tight text-text-secondary">
               <LocalizedText>Total filed
             </LocalizedText></dt>
-            <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
+            <dd className="tnum mt-1.5 font-heading text-[28px] font-extrabold leading-none tracking-[-0.02em] text-text-primary">
               {myComplaints.length}
             </dd>
           </div>
-          <div className="border-b border-border-tint px-4 py-3.5 sm:border-b-0 sm:border-r">
-            <dt className="text-[11px] font-medium leading-tight text-text-secondary">
+          <div className="surface-panel p-4">
+            <dt className="text-[12.5px] font-semibold leading-tight text-text-secondary">
               <LocalizedText>Still open
             </LocalizedText></dt>
-            <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
+            <dd className="tnum mt-1.5 font-heading text-[28px] font-extrabold leading-none tracking-[-0.02em] text-text-primary">
               {open.length}
             </dd>
           </div>
-          <div className="border-r border-border-tint px-4 py-3.5">
-            <dt className="text-[11px] font-medium leading-tight text-text-secondary">
+          <div className="surface-panel p-4">
+            <dt className="text-[12.5px] font-semibold leading-tight text-text-secondary">
               <LocalizedText>In progress
             </LocalizedText></dt>
-            <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
+            <dd className="tnum mt-1.5 font-heading text-[28px] font-extrabold leading-none tracking-[-0.02em] text-text-primary">
               {inProgress}
             </dd>
           </div>
-          <div className="px-4 py-3.5">
-            <dt className="text-[11px] font-medium leading-tight text-text-secondary">
+          <div className="surface-panel p-4">
+            <dt className="text-[12.5px] font-semibold leading-tight text-text-secondary">
               <LocalizedText>Resolved
             </LocalizedText></dt>
-            <dd className="tnum mt-1.5 font-heading text-[24px] font-semibold leading-none tracking-[-0.02em] text-text-primary">
+            <dd className="tnum mt-1.5 font-heading text-[28px] font-extrabold leading-none tracking-[-0.02em] text-text-primary">
               {resolved}
             </dd>
           </div>
@@ -162,7 +162,7 @@ export default async function ResidentDashboardPage({
             gets a bar rather than a fifth figure to read. Width is the real
             ratio; an empty register shows an honest empty track. */}
         {myComplaints.length > 0 && (
-          <div className="border-t border-border-tint bg-surface px-4 py-3">
+          <div className="surface-panel px-4 py-3">
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-[12px] font-medium text-text-muted">
                 <LocalizedText>Closed out
@@ -225,7 +225,7 @@ export default async function ResidentDashboardPage({
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface xl:block">
+            <div className="hidden overflow-x-auto surface-panel xl:block">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -300,7 +300,7 @@ export default async function ResidentDashboardPage({
             </div>
 
             {/* Mobile cards */}
-            <ul className="overflow-hidden rounded-lg border border-border bg-surface divide-y divide-border xl:hidden">
+            <ul className="overflow-hidden surface-panel divide-y divide-border xl:hidden">
               {pageRows.map((c) => {
                 const latest = c.timeline[c.timeline.length - 1];
                 return (
@@ -352,7 +352,7 @@ export default async function ResidentDashboardPage({
         )}
       </section>
 
-      <section className="rounded-lg border border-border bg-surface px-4 py-3.5">
+      <section className="surface-panel px-4 py-3.5">
         <h2 className="text-[15px] font-semibold text-text-primary">
           <LocalizedText>Need assistance?
         </LocalizedText></h2>

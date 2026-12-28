@@ -61,7 +61,7 @@ export function FilterBar({
   const filtered = active.length > 0;
 
   return (
-    <div className="rounded-lg border border-border-tint bg-tint-50 p-3.5">
+    <div className="toolbar-panel p-4">
       <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap">
         {filters.map((f) => {
           if (f.kind === "search") {

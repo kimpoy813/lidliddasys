@@ -69,7 +69,7 @@ export function ProfileForm({
   return (
     <form
       onSubmit={save}
-      className="rounded-lg border border-border bg-surface"
+      className="surface-panel"
       noValidate
     >
       <div className="border-b border-border px-5 py-4">

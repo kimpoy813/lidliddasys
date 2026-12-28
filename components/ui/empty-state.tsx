@@ -21,17 +21,17 @@ export function EmptyState({
   const titleId = useId();
   return (
     <section
-      className={`border-y border-border bg-surface px-5 py-7 sm:px-7 ${className}`}
+      className={`surface-panel px-5 py-8 sm:px-8 sm:py-9 ${className}`}
       role="status"
       aria-labelledby={titleId}
     >
-      <div className="mx-auto grid max-w-[720px] items-center gap-5 sm:grid-cols-[minmax(120px,180px)_1fr] sm:gap-7">
+      <div className="mx-auto grid max-w-[760px] items-center gap-5 sm:grid-cols-[minmax(132px,190px)_1fr] sm:gap-8">
         <BrandIllustration
           name={illustration}
           className="mx-auto w-[128px] sm:w-full"
         />
         <div className="min-w-0 text-center sm:text-left">
-          <h2 id={titleId} className="text-[16px] font-semibold leading-snug text-text-primary">
+          <h2 id={titleId} className="font-heading text-[17px] font-bold leading-snug tracking-[-0.015em] text-text-primary">
             {title}
           </h2>
           <div className="mt-1.5 text-[14px] leading-relaxed text-text-secondary">

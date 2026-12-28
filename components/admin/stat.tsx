@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
@@ -47,7 +48,7 @@ export function Stat({
   }[accent];
 
   return (
-    <div className="surface-panel min-w-0 p-4">
+    <div className="surface-panel min-w-0 p-4 sm:p-[18px]">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[12.5px] font-semibold leading-tight text-text-secondary"><LocalizedText>{label}</LocalizedText></p>
         {Icon && (
@@ -56,7 +57,7 @@ export function Stat({
           </span>
         )}
       </div>
-      <p className="tnum mt-2 font-heading text-[28px] font-extrabold leading-none tracking-[-0.03em] text-text-primary">
+      <p className="tnum mt-2.5 font-heading text-[30px] font-bold leading-none tracking-[-0.035em] text-text-primary">
         {value}
       </p>
       {detail && <p className="mt-2 truncate text-[12px] text-text-muted"><LocalizedText>{detail}</LocalizedText></p>}
@@ -123,8 +124,8 @@ export function MetricCard({
 
 function LinkHref({ href, className, children }: { href: string; className: string; children: ReactNode }) {
   return (
-    <a href={href} className={className}>
+    <Link href={href} className={className}>
       {children}
-    </a>
+    </Link>
   );
 }

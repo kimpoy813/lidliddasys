@@ -349,7 +349,7 @@ export default async function AnalyticsPage() {
               : `The same figures as above, in a table: the totals for Barangay ${barangays[0]?.name ?? "—"} by status. Use this when a screen reader or a printed copy needs the exact numbers.`
           }
         >
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Analytics data table">
             <table className="data-table">
               <thead>
                 <tr>

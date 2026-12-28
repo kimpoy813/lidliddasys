@@ -333,7 +333,7 @@ export default async function HearingCalendarPage({
           sideways as one object — a calendar squeezed to 360px stops being a
           calendar, and the list above already covers "what is coming". */}
       <section data-format-cue className="overflow-hidden border border-border bg-surface">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Hearing month calendar">
           <div className="min-w-[672px]">
         <div className="grid grid-cols-7 border-b border-border bg-[var(--gray-50)]">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label) => (

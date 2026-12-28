@@ -29,7 +29,7 @@ export function SiteHeader() {
   useDismissable(open, close, headerRef, triggerRef);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-md">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface">
       <div className="layout-public flex min-h-16 items-center gap-4 py-2 sm:gap-8">
         <Link
           href="/"

@@ -197,14 +197,14 @@ export default async function ResidentComplaintDetailPage({
             <RecordField label="Location" value={complaint.incidentLocation} />
             <RecordField label="Submission channel" value={complaint.channel} />
             <RecordField label="Last updated" value={complaint.updatedAt} mono />
-            {(complaint.persons?.length ||
-              complaint.involvesOthers ||
-              complaint.personsInvolved) && (
-              <div className="sm:col-span-2">
-                <PersonsList complaint={complaint} tone="quiet" />
-              </div>
-            )}
           </dl>
+          {(complaint.persons?.length ||
+            complaint.involvesOthers ||
+            complaint.personsInvolved) && (
+            <div className="mt-4">
+              <PersonsList complaint={complaint} tone="quiet" />
+            </div>
+          )}
         </RecordSection>
 
         {residentHeadline && (

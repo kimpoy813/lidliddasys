@@ -41,7 +41,7 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        aria-label={label}
+        aria-label={label ?? "Progress"}
       >
         <div
           className={`h-full rounded-full transition-[width] duration-150 motion-reduce:transition-none ${fills[tone] ?? fills.green}`}

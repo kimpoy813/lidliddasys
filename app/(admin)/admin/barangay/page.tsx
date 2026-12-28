@@ -322,7 +322,7 @@ export default async function BarangayOverviewPage() {
                       {entry.description}
                     </p>
                     <p className="mt-1 text-[12.5px] text-text-muted">
-                      <Link href={`/admin/complaints/${entry.complaintId}`} className="tnum text-brand-blue hover:underline">
+                      <Link href={`/admin/complaints/${entry.complaintId}`} className="tnum text-brand-blue underline underline-offset-2">
                         {entry.trackingNumber}
                       </Link>{" "}
                       <LocalizedText>· </LocalizedText>{entry.actor} <LocalizedText>(</LocalizedText>{entry.actorRole}<LocalizedText>)

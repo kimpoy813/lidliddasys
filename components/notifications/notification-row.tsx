@@ -76,6 +76,7 @@ export function NotificationRow({
           {unread && (
             <span
               className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-brand-blue align-middle"
+              role="img"
               aria-label={t("Unread")}
             />
           )}

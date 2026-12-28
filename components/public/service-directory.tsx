@@ -145,26 +145,28 @@ export function ServiceDirectory() {
           </LocalizedText></button>
         </div>
       ) : (
-        <ul className="mt-5 divide-y divide-border border-y border-border">
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {results.map((service) => (
             <li key={service.title}>
               <Link
                 href={service.href}
-                className="group grid min-h-[84px] grid-cols-[24px_minmax(0,1fr)] gap-x-3 gap-y-1 py-4 transition-colors hover:bg-tint-25 sm:grid-cols-[28px_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4 sm:gap-y-0 sm:px-3"
+                className="group surface-panel flex h-full flex-col gap-3 p-5 transition-colors hover:border-accent-400"
               >
-                <BrandGraphicIcon name={service.icon} size={24} className="row-span-2 sm:row-span-1" />
-                <span className="min-w-0">
-                  <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-[15px] font-semibold leading-snug text-text-primary group-hover:text-brand-blue">
-                      {t(service.title)}
-                    </span>
-                    <span className="text-[12.5px] text-text-muted">{t(service.group)}</span>
+                <span className="flex items-center justify-between gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-md bg-tint-100">
+                    <BrandGraphicIcon name={service.icon} size={24} />
                   </span>
-                  <span className="mt-1 block text-[14px] leading-relaxed text-text-secondary">
-                    {t(service.description)}
+                  <span className="rounded-full bg-tint-50 px-2.5 py-0.5 text-[12px] font-semibold text-text-secondary">
+                    {t(service.group)}
                   </span>
                 </span>
-                <span className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-blue sm:justify-self-end">
+                <span className="block text-[16px] font-bold leading-snug text-text-primary group-hover:text-brand-blue">
+                  {t(service.title)}
+                </span>
+                <span className="block text-[14px] leading-relaxed text-text-secondary">
+                  {t(service.description)}
+                </span>
+                <span className="mt-auto inline-flex min-h-8 items-center gap-1.5 text-[13px] font-semibold text-brand-blue">
                   {t(service.action)}
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </span>

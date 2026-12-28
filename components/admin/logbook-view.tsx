@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { Printer, Download, Search, ScrollText } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input, Select, Label } from "@/components/ui/field";
@@ -186,7 +185,7 @@ export function LogbookView({
         <div className="overflow-x-auto rounded-lg border border-border bg-surface">
           <table className="w-full min-w-[920px] border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-border bg-[var(--gray-50)] text-left text-[12px] uppercase tracking-wide text-text-muted">
+              <tr className="border-b border-border bg-[var(--gray-50)] text-left text-[12px] uppercase text-text-muted">
                 <th className="px-3 py-2.5 font-semibold">Ref. No.</th>
                 <th className="px-3 py-2.5 font-semibold">Date Received</th>
                 <th className="px-3 py-2.5 font-semibold">Complainant</th>

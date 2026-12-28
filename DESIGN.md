@@ -108,10 +108,13 @@ The complaint path is the product, so it has one shape from filing to closing:
   month grid as a secondary view. Do not imply calendar synchronization or
   reminders.
 - Printed records use A4 layout, repeating table headings and browser-managed
-  pagination; never hardcode a page count. The 2026-12-07 visual audit found an
-  existing complaint-acknowledgment pagination issue (instructions and footer
-  alone on page 2); see `docs/REDESIGN-REVIEW.md` before calling print output
-  visually clean.
+  pagination; never hardcode a page count. The complaint acknowledgment is a
+  one-page handout, so its print rhythm is compressed (inter-block gaps, table
+  and box padding, signature underline gap) so a short description stays on a
+  single A4 sheet; the `break-inside` rules still let a long description flow
+  to a second page when the record genuinely needs it. The 2026-12-07 visual
+  audit recorded the acknowledgment's orphan-footer second page; that pagination
+  defect is addressed in `app/globals.css` (see `docs/REDESIGN-REVIEW.md`).
 - Use one semantic H1 per route. Workspace titles are 28–32px; section headings
   are 22–26px; body text is 15–16px; secondary metadata is 13–14px.
 - Keep motion to state transitions of 120–180ms. No page-arrival effects, chart

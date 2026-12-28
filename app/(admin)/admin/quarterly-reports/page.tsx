@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Select, Label } from "@/components/ui/field";
 import { LogbookStatusBadge } from "@/components/admin/logbook-status-badge";
 import { QuarterlyExportButtons } from "@/components/admin/quarterly-export-buttons";
-import { buildQuarterlyReport, quarterLabel, type QuarterSelection } from "@/lib/quarterly";
+import { buildQuarterlyReport, type QuarterSelection } from "@/lib/quarterly";
 import type { LogbookDisposition } from "@/lib/logbook";
 import { getBarangays } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
@@ -155,7 +155,7 @@ export default async function QuarterlyReportsPage({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
         {stats.map((s) => (
           <div key={s.label} className="rounded-lg border border-border bg-surface p-3">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-text-muted">{s.label}</p>
+            <p className="text-[11px] font-medium uppercase text-text-muted">{s.label}</p>
             <p className={`mt-1 text-[22px] font-semibold leading-none ${toneClass[s.tone]}`}>{s.value}</p>
           </div>
         ))}
@@ -210,7 +210,7 @@ export default async function QuarterlyReportsPage({
           <div className="max-h-[520px] overflow-x-auto">
             <table className="w-full min-w-[860px] border-collapse text-[13px]">
               <thead className="sticky top-0 bg-[var(--gray-50)]">
-                <tr className="border-b border-border text-left text-[12px] uppercase tracking-wide text-text-muted">
+                <tr className="border-b border-border text-left text-[12px] uppercase text-text-muted">
                   <th className="px-3 py-2.5 font-semibold">Ref. No.</th>
                   <th className="px-3 py-2.5 font-semibold">Date</th>
                   <th className="px-3 py-2.5 font-semibold">Complainant</th>

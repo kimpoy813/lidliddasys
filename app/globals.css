@@ -668,22 +668,44 @@ h1 {
 
   /* The complaint acknowledgment is a one-page handout: letterhead, tracking
      box, details table, description, signatures, footer. At screen sizes its
-     rhythm is fine, but printed at 100% the signature block and footer used
-     to orphan onto a nearly-empty second sheet. Tighten the print rhythm so
-     the common case fits one A4 page; the break-inside rules in the markup
-     keep the closing blocks together when a long description legitimately
-     needs the second page. */
+     rhythm is fine, but printed at 100% the screen spacing between the
+     tracking box, paragraph, table, description, signatures and footer
+     overflows A4 and orphans the closing note onto a nearly-empty second
+     sheet. Compress the vertical rhythm so the common (short-description)
+     case fits one page; the break-inside rules in the markup still let a long
+     description flow to a second page when the record genuinely needs it. */
   .print-acknowledgment section {
-    margin-top: 14px !important;
+    margin-top: 8px !important;
+  }
+  /* The screen mt-5/6/7 gaps between the section's top-level blocks are the
+     main cause of the overflow; collapse them to a tight print rhythm. */
+  .print-acknowledgment section > * + * {
+    margin-top: 9px !important;
   }
   .print-acknowledgment table th,
   .print-acknowledgment table td {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
   }
+  /* The tracking-number banner and the description box carry more padding
+     than a printed handout needs. */
+  .print-acknowledgment section > div:first-child {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  /* The signature underline gap (screen mt-8) is more than a printed
+     signature needs; tighten it so the closing blocks stay on page one. */
+  .print-acknowledgment .mt-8 {
+    margin-top: 16px !important;
+  }
+  /* Keep the description label with its box, and the closing note from
+     splitting across a page break. */
   .print-acknowledgment .print-keep-next {
     break-after: avoid;
     page-break-after: avoid;
+  }
+  .print-acknowledgment h1 {
+    margin-top: 4px !important;
   }
 }
 

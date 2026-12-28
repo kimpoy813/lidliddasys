@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session-server";
 import { MunicipalSeal } from "@/components/brand/seal";
 import { BrandArtwork } from "@/components/brand/artwork";
-import { buildQuarterlyReport, quarterLabel, type QuarterSelection } from "@/lib/quarterly";
+import { buildQuarterlyReport, type QuarterSelection } from "@/lib/quarterly";
 import type { LogbookDisposition } from "@/lib/logbook";
 import { getBarangays } from "@/lib/repository";
 import { scopeFor, scopeBarangayName } from "@/lib/scope";

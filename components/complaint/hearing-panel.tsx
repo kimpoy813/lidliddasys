@@ -355,7 +355,7 @@ export function HearingPanel({
       ) : (
         <ol className="mt-4 space-y-3">
           {hearings.map((hearing) => (
-            <li key={hearing.id} className="rounded-lg border border-border bg-surface p-3.5">
+            <li key={hearing.id} className="surface-panel p-3.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="tnum text-[14px] font-semibold text-text-primary">
                   {formatHearingDate(hearing.hearingAt)}

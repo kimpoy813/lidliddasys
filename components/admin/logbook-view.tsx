@@ -124,7 +124,7 @@ export function LogbookView({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-border-tint bg-tint-50 p-4">
+      <div className="toolbar-panel p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="flex-1">
             <Label htmlFor="logbook-search"><LocalizedText>Search</LocalizedText></Label>
@@ -191,7 +191,7 @@ export function LogbookView({
           <p className="mt-1 text-[13px] text-text-muted"><LocalizedText>Every submitted complaint appears here once a record exists for it.</LocalizedText></p>
         </div>
       ) : (
-        <div className="max-h-[640px] overflow-auto rounded-lg border border-border bg-surface shadow-xs">
+        <div className="max-h-[640px] overflow-auto surface-panel">
           <table className="data-table min-w-[920px]">
             <thead className="sticky top-0">
               <tr>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/public-sans";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { ServiceWorkerProvider } from "@/components/pwa/service-worker-provider";
 import { ToastProvider } from "@/components/ui/toast";
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#2346A0",
+  themeColor: "#0E1838",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

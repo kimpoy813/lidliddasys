@@ -126,7 +126,7 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
         ]}
       />
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden surface-panel">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>

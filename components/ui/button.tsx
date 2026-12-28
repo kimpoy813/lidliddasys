@@ -34,9 +34,9 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-primary text-white border-primary hover:bg-primary-hover active:bg-primary-active active:shadow-none",
+    "bg-primary text-white border-primary shadow-sm hover:bg-primary-hover active:bg-primary-active active:shadow-none",
   secondary:
-    "bg-surface text-text-primary border-border-strong hover:bg-[var(--gray-50)] active:bg-[var(--gray-100)]",
+    "bg-surface text-text-primary border-border-strong shadow-xs hover:bg-[var(--gray-50)] active:bg-[var(--gray-100)]",
   destructive:
     "bg-brand-red text-white border-brand-red hover:bg-[var(--danger-700)] active:bg-danger-700",
   "outline-danger":
@@ -65,7 +65,7 @@ export function buttonClassName({
 }: ButtonStyleOptions): string {
   const heroSecondary =
     size === "hero" && variant === "secondary"
-      ? "bg-transparent text-accent-700 border-primary hover:bg-surface active:bg-surface"
+      ? "bg-transparent text-text-primary border-border-strong hover:bg-[var(--gray-100)] active:bg-[var(--gray-100)]"
       : variants[variant];
   const sizing = variant === "link" ? "button-size-link" : sizes[size];
   return `${base} ${heroSecondary} ${sizing} ${fullWidth ? "w-full" : ""} ${className}`.trim();

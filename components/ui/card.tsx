@@ -18,7 +18,7 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-lg border border-border bg-surface ${
+      className={`surface-panel ${
         padded ? "p-4" : ""
       } ${className}`}
       {...props}
@@ -93,32 +93,32 @@ export function PageHeader({
   title,
   description,
   eyebrow,
-  icon,
   children,
 }: {
   title: string;
   description?: ReactNode;
   eyebrow?: string;
-  /** Optional original service artwork for pages with a clear task identity. */
+  /** Accepted for call-site compatibility; headers are type-only for consistency. */
   icon?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <header className="border-b border-border-tint pb-5 sm:pb-6">
+    <header className="pb-1">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          {icon && <span className="shrink-0">{icon}</span>}
-          <div className="min-w-0">
-            {eyebrow && <p className="section-mark mb-2"><LocalizedText>{eyebrow}</LocalizedText></p>}
-            <Heading as="h1" variant="workspace" className={eyebrow ? "mt-2" : ""}>
-              <LocalizedText>{title}</LocalizedText>
-            </Heading>
-            {description && (
-              <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
-                {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
-              </p>
-            )}
-          </div>
+        <div className="min-w-0">
+          {eyebrow && (
+            <p className="mb-2 inline-flex rounded-full bg-accent-100 px-2.5 py-0.5 text-[12px] font-semibold text-accent-800">
+              <LocalizedText>{eyebrow}</LocalizedText>
+            </p>
+          )}
+          <Heading as="h1" variant="workspace">
+            <LocalizedText>{title}</LocalizedText>
+          </Heading>
+          {description && (
+            <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-text-secondary sm:text-[15px]">
+              {typeof description === "string" ? <LocalizedText>{description}</LocalizedText> : description}
+            </p>
+          )}
         </div>
         {children && (
           <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>

@@ -150,9 +150,9 @@ export function RecordCard({
 }) {
   return (
     <section
-      className={`overflow-hidden rounded-lg border border-border bg-surface ${className}`}
+      className={`surface-panel overflow-hidden ${className}`}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-[var(--gray-50)] px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5">
         <Heading as="h2" variant="panel-compact">
           <LocalizedText>{title}</LocalizedText>
         </Heading>

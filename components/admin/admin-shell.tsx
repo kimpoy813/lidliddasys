@@ -184,7 +184,7 @@ export function AdminShell({
   const nav = role === "super_admin" ? superAdminNav : barangayNav;
 
   const sidebar = (isCollapsed: boolean) => (
-    <div className="flex h-full flex-col bg-surface text-text-primary">
+    <div className="theme-ink flex h-full flex-col">
       {/* BaraAction product identity */}
       <div className="flex h-16 shrink-0 items-center border-b border-border px-4">
         <Link
@@ -197,15 +197,15 @@ export function AdminShell({
           }
         >
           {isCollapsed ? (
-            <BaraActionMark size={32} />
+            <BaraActionMark size={32} variant="inverse" />
           ) : (
-            <BrandLockup size="sm" showMunicipality />
+            <BrandLockup size="sm" variant="light" showMunicipality />
           )}
         </Link>
       </div>
 
       {!isCollapsed && (
-        <div className="mx-4 mt-3 border-b border-border px-1 pb-3">
+        <div className="mx-3 mt-3 rounded-md bg-[var(--gray-50)] px-3 py-2.5">
           <p className="text-[11.5px] font-medium text-text-muted">
             {t("Workspace")}
           </p>
@@ -234,16 +234,16 @@ export function AdminShell({
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       title={isCollapsed ? t(item.label) : undefined}
-                      className={`touch-target-compact flex items-start gap-2.5 rounded-md border-l-2 px-2 py-2 text-[13px] leading-snug transition-colors duration-100 ${
+                      className={`touch-target-compact flex items-start gap-3 rounded-md px-3 py-2.5 text-[13px] leading-snug transition-colors duration-100 ${
                         active
-                          ? "nav-current border-accent-600"
-                          : "border-transparent font-medium text-text-secondary hover:bg-[var(--gray-50)] hover:text-text-primary"
+                          ? "nav-current"
+                          : "font-medium text-text-secondary hover:bg-[var(--gray-50)] hover:text-text-primary"
                       } ${isCollapsed ? "justify-center" : ""}`}
                     >
                       <item.icon
                         size={16}
                         strokeWidth={active ? 2 : 1.75}
-                        className={`mt-0.5 shrink-0 ${active ? "text-accent-600" : "text-text-muted"}`}
+                        className={`mt-0.5 shrink-0 ${active ? "text-white" : "text-text-muted"}`}
                         aria-hidden="true"
                       />
                       {!isCollapsed && (
@@ -272,7 +272,7 @@ export function AdminShell({
           aria-expanded={!isCollapsed && userMenuOpen}
           className={`touch-target-compact flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-[var(--gray-50)] ${isCollapsed ? "justify-center" : ""}`}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-50 text-[11px] font-semibold text-accent-700">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--gray-100)] text-[11px] font-bold text-text-primary">
             {userName.slice(0, 2).toUpperCase()}
           </span>
           {!isCollapsed && (
@@ -321,10 +321,10 @@ export function AdminShell({
    * with no shape; nothing here is hidden behind a second tap.
    */
   const mobileNav = (
-    <div className="flex h-full flex-col bg-surface text-text-primary">
+    <div className="theme-ink flex h-full flex-col">
       <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-border pl-4 pr-2">
         <div className="min-w-0 flex-1">
-          <BrandLockup size="sm" />
+          <BrandLockup size="sm" variant="light" />
           <p className="mt-0.5 truncate pl-[44px] text-[11.5px] font-medium text-text-muted">
             {workspace}
           </p>
@@ -357,16 +357,16 @@ export function AdminShell({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex min-h-11 items-start gap-3 rounded-md border-l-2 px-2.5 py-2 text-[14px] leading-snug transition-colors ${
+                      className={`flex min-h-11 items-start gap-3 rounded-md px-3 py-2.5 text-[14px] leading-snug transition-colors ${
                         active
-                          ? "nav-current border-accent-600"
-                          : "border-transparent font-medium text-text-secondary hover:bg-[var(--gray-50)]"
+                          ? "nav-current"
+                          : "font-medium text-text-secondary hover:bg-[var(--gray-50)]"
                       }`}
                     >
                       <item.icon
                         size={17}
                         strokeWidth={active ? 2 : 1.75}
-                        className={`mt-0.5 shrink-0 ${active ? "text-accent-600" : "text-text-muted"}`}
+                        className={`mt-0.5 shrink-0 ${active ? "text-white" : "text-text-muted"}`}
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">
@@ -383,7 +383,7 @@ export function AdminShell({
 
       <div className="shrink-0 border-t border-border px-2.5 py-2">
         <div className="flex items-center gap-2.5 px-1.5 py-1.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-50 text-[11px] font-semibold text-accent-700">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--gray-100)] text-[11px] font-bold text-text-primary">
             {userName.slice(0, 2).toUpperCase()}
           </span>
           <span className="min-w-0">
@@ -410,7 +410,7 @@ export function AdminShell({
 
       {/* Desktop sidebar */}
       <aside
-        className="admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-surface text-text-primary transition-[width] duration-150 lg:flex"
+        className="admin-sidebar theme-ink fixed inset-y-0 left-0 z-40 hidden flex-col transition-[width] duration-150 lg:flex"
         style={{ width: collapsed ? 72 : "var(--sidebar-width)" }}
       >
         {sidebar(collapsed)}
@@ -431,16 +431,16 @@ export function AdminShell({
             aria-modal="true"
             id="admin-mobile-nav"
             aria-label={t("Navigation menu")}
-            className="admin-sidebar drawer-in absolute inset-y-0 left-0 w-[min(300px,84vw)] border-r border-border bg-surface text-text-primary shadow-xl outline-none"
+            className="admin-sidebar drawer-in absolute inset-y-0 left-0 theme-ink w-[min(300px,84vw)] shadow-xl outline-none"
           >
             {mobileNav}
           </aside>
         </div>
       )}
 
-      <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[260px]"}`}>
+      <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[264px]"}`}>
           {/* Top bar */}
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border-tint bg-surface px-4 sm:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/90 backdrop-blur-md px-4 sm:px-6">
             <Tooltip label={t("Open navigation menu")} side="bottom-start">
               <button
                 type="button"
@@ -522,7 +522,7 @@ export function AdminShell({
             </div>
           </header>
 
-          <main id="admin-main" className="px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+          <main id="admin-main" className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <RouteFocus targetId="admin-main" />
             {children}
           </main>

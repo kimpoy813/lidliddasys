@@ -33,9 +33,9 @@ export function StatusSummary({
       {totalLabel && totalCount !== undefined && (
         <Link
           href={totalHref ?? "#"}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-[13px] font-medium transition-colors ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${
             !activeKey
-              ? "border-accent-600 bg-accent-50 text-accent-800"
+              ? "border-navy-800 bg-navy-800 text-white"
               : "border-border bg-surface text-text-secondary hover:border-accent-300 hover:text-accent-700"
           }`}
         >
@@ -49,13 +49,13 @@ export function StatusSummary({
           <Link
             key={item.key}
             href={item.href}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-[13px] font-medium transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${
               active
-                ? "border-accent-600 bg-accent-50 text-accent-800"
+                ? "border-navy-800 bg-navy-800 text-white"
                 : "border-border bg-surface text-text-secondary hover:border-accent-300 hover:text-accent-700"
             }`}
           >
-            <span className={`tnum font-semibold ${item.tone ?? "text-text-primary"}`}>{item.count}</span>
+            <span className={`tnum font-bold ${active ? "text-white" : (item.tone ?? "text-text-primary")}`}>{item.count}</span>
             <span><LocalizedText>{item.label}</LocalizedText></span>
           </Link>
         );

@@ -16,7 +16,6 @@ import {
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { IconRow } from "@/components/ui/page";
-import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Input, Label, Select, Textarea, FieldHint, Checkbox } from "@/components/ui/field";
 import { ErrorSummary, type SummaryError } from "@/components/ui/error-summary";
 import { InsetNotice } from "@/components/ui/surface";
@@ -551,9 +550,8 @@ function ComplaintFormState({
       </Link>
 
       <div>
-        <p className="eyebrow">{t(mode === "walk-in" ? "Walk-in intake" : "Resident portal")}</p>
+        <p className="inline-flex rounded-full bg-accent-100 px-2.5 py-0.5 text-[12px] font-semibold text-accent-800">{t(mode === "walk-in" ? "Walk-in intake" : "Resident portal")}</p>
         <div className="mt-2 flex items-center gap-3">
-          <BrandGraphicIcon name="file-complaint" size={32} />
           <Heading as="h1" variant="workspace" className="min-w-0">
             {t(mode === "walk-in" ? "Record a walk-in complaint" : "File a complaint")}
           </Heading>
@@ -573,7 +571,7 @@ function ComplaintFormState({
           three lines in a third of the width. */}
       <nav
         aria-label={t("Filing progress")}
-        className="rounded-lg border border-border bg-surface p-2 sm:p-3"
+        className="surface-panel p-2 sm:p-3"
       >
         <ol className="grid grid-cols-3 gap-1 sm:gap-2">
           {steps.map((s) => {
@@ -638,7 +636,7 @@ function ComplaintFormState({
         ref={formRef}
         onSubmit={(e) => e.preventDefault()}
         noValidate
-        className="rounded-lg border border-border bg-surface p-5 sm:p-6"
+        className="surface-panel p-5 sm:p-6"
       >
         <h2 id="filing-step-heading" tabIndex={-1} className="text-[18px] font-semibold text-text-primary">
           <LocalizedText>{steps[step - 1].title}</LocalizedText>

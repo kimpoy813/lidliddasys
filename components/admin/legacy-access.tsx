@@ -87,7 +87,7 @@ export function LegacyAccess({ complaintId }: { complaintId: string }) {
   }
 
   return (
-    <details className="rounded-lg border border-border bg-surface px-4 py-3.5 sm:px-5">
+    <details className="surface-panel px-4 py-3.5 sm:px-5">
       <summary className="cursor-pointer text-[15px] font-semibold text-text-primary">
         <LocalizedText>Help a complainant access this record</LocalizedText>
       </summary>

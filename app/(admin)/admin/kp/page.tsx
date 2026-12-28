@@ -47,7 +47,7 @@ export default async function KpCasesPage() {
           <p className="mt-2 text-[13px] text-text-secondary"><LocalizedText>Open a covered complaint from its case record to begin.</LocalizedText></p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="overflow-hidden surface-panel">
           <ul className="divide-y divide-border">
             {visibleCases.map((item) => {
               const complaint = complaintById.get(item.complaintId);

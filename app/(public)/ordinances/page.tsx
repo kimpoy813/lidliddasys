@@ -144,7 +144,7 @@ export default async function OrdinancesPage() {
                 body: "From its effectivity date, and only then, can a violation be cited.",
               },
             ].map((step, i) => (
-              <li key={step.title} className="rounded-lg border border-border bg-surface p-4">
+              <li key={step.title} className="surface-panel p-4">
                 <span className="tnum flex h-6 w-6 items-center justify-center rounded-full bg-tint-200 text-[11.5px] font-semibold text-accent-700">
                   {i + 1}
                 </span>
@@ -163,7 +163,7 @@ export default async function OrdinancesPage() {
           before paying anything.
         */}
         <section className="mt-12 grid gap-5 lg:grid-cols-[1.4fr_1fr]" aria-labelledby="ordinance-limits">
-          <div className="rounded-lg border border-border-tint bg-tint-50 p-5 sm:p-6">
+          <div className="toolbar-panel p-5 sm:p-6">
             <h2 id="ordinance-limits" className="text-[19px] font-semibold tracking-[-0.018em] text-text-primary">
               <LocalizedText>If you are told to pay a fine
             </LocalizedText></h2>
@@ -188,7 +188,7 @@ export default async function OrdinancesPage() {
             </LocalizedText></a>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-5">
+          <div className="surface-panel p-5">
             <h2 className="text-[15px] font-semibold text-text-primary"><LocalizedText>Statuses in this directory</LocalizedText></h2>
             <dl className="mt-3.5 space-y-3 text-[13px]">
               {[

@@ -78,7 +78,7 @@ export function ComplaintProgress({
 
   return (
     <section
-      className="overflow-hidden rounded-lg border border-border bg-surface"
+      className="overflow-hidden surface-panel"
       aria-labelledby="complaint-progress-heading"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">

@@ -39,7 +39,7 @@ const columns = [
  */
 export function SiteFooter() {
   return (
-    <footer className="relative mt-auto overflow-hidden bg-primary text-white">
+    <footer className="theme-ink relative mt-auto overflow-hidden text-white">
       <FooterOrnament
         aria-hidden="true"
         className="pointer-events-none absolute -right-6 -top-6 h-[280px] w-[380px] text-white/[0.13]"

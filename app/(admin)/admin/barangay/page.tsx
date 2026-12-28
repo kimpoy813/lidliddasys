@@ -117,7 +117,7 @@ export default async function BarangayOverviewPage() {
            what is still open, and the three places a barangay administrator
            goes next. */
         <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+          <div className="surface-panel p-4 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-[14px] font-semibold text-text-primary">
@@ -153,7 +153,7 @@ export default async function BarangayOverviewPage() {
               </div>
             </dl>
           </div>
-          <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+          <div className="surface-panel p-4 shadow-xs">
             <h2 className="text-[14px] font-semibold text-text-primary">
               <LocalizedText>Quick actions</LocalizedText>
             </h2>
@@ -189,7 +189,7 @@ export default async function BarangayOverviewPage() {
       )}
 
       {/* Priority work area: actionable complaint records */}
-      <section className="overflow-hidden rounded-lg border border-border bg-surface">
+      <section className="overflow-hidden surface-panel">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
             <h2 className="text-[15px] font-semibold text-text-primary">
@@ -291,7 +291,7 @@ export default async function BarangayOverviewPage() {
 
       <div className="grid xl:grid-cols-[1.4fr_1fr] gap-6">
         {/* Recent activity */}
-        <section className="rounded-lg border border-border bg-surface">
+        <section className="surface-panel">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-[15px] font-semibold text-text-primary">
               <LocalizedText>Recent complaint activity
@@ -339,7 +339,7 @@ export default async function BarangayOverviewPage() {
           empty; a hearing is the one stage where the barangay is waiting on
           other people, and its date is the fact the hall is asked about.
         */}
-        <section className="rounded-lg border border-border bg-surface">
+        <section className="surface-panel">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-[15px] font-semibold text-text-primary">
               <LocalizedText>Hearings called

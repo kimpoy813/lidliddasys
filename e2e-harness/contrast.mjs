@@ -17,7 +17,8 @@ const css = readFileSync(`${ROOT}app/globals.css`, "utf8");
 const definitions = new Map();
 for (const line of css.split("\n")) {
   const match = line.match(/^\s*(--[a-z0-9-]+):\s*([^;]+);/i);
-  if (match) definitions.set(match[1], match[2].trim());
+  // First definition wins: later scoped overrides (.theme-ink) are not :root.
+  if (match && !definitions.has(match[1])) definitions.set(match[1], match[2].trim());
 }
 
 function resolveColor(value, trail = new Set()) {
@@ -70,7 +71,7 @@ const pairs = [
   ["muted text on tint-50", "--text-muted", "--tint-50", 4.5],
   ["muted text on tint-100", "--text-muted", "--tint-100", 4.5],
   ["faint text on white surface", "--text-faint", "--surface", 4.5],
-  ["on-tint muted copy", "#59677B", "--tint-50", 4.5],
+  ["on-tint muted copy", "--text-secondary", "--tint-50", 4.5],
   ["on-tint secondary copy", "--gray-700", "--tint-50", 4.5],
 
   // Actions and selected navigation.
@@ -81,13 +82,17 @@ const pairs = [
   ["focus ring on white", "--focus-ring", "--surface", 3.0],
   ["selected navigation text", "--accent-700", "--nav-selected", 4.5],
 
-  // Structural fields: navy remains available for formal content; the footer
-  // carries white text on the institutional blue. Workspace navigation is
-  // neutral and covered by the surface/selected-navigation pairs above.
+  // Structural field: sidebar, public heroes and footers are navy ink.
   ["white on municipal navy", "#FFFFFF", "--navy-800", 4.5],
   ["municipal navy on white", "--navy-800", "--surface", 4.5],
-  ["white at 70 percent on primary field", composite("#FFFFFF", color("--primary"), 0.7), "--primary", 4.5],
-  ["white at 85 percent on primary field", composite("#FFFFFF", color("--primary"), 0.85), "--primary", 4.5],
+  ["white at 70 percent on ink field", composite("#FFFFFF", color("--navy-800"), 0.7), "--navy-800", 4.5],
+  ["white at 85 percent on ink field", composite("#FFFFFF", color("--navy-800"), 0.85), "--navy-800", 4.5],
+
+  // Ink scope (.theme-ink): sidebar, public heroes and footers.
+  ["white on ink field", "#FFFFFF", "--navy-800", 4.5],
+  ["ink secondary text", "#C3CCE3", "--navy-800", 4.5],
+  ["ink muted text", "#9BA7C6", "--navy-800", 4.5],
+  ["white on selected ink navigation", "#FFFFFF", "--accent-600", 4.5],
 
   // Semantic and informational text.
   ["success text on success surface", "--success-700", "--success-50", 4.5],

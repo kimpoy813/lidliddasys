@@ -444,7 +444,7 @@ export function OrdinanceManager({
         <Stat label="Repealed" value={counts.repealed} accent="red" />
       </StatRow>
 
-      <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 shadow-xs sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2 surface-panel p-3 shadow-xs sm:flex-row sm:items-center">
         <div className="relative">
           <Search
             size={14}
@@ -484,14 +484,14 @@ export function OrdinanceManager({
           through it. */}
       <ul className="space-y-2 lg:hidden">
         {ordRows.length === 0 ? (
-          <li className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-[13.5px] text-text-muted">
+          <li className="surface-panel px-4 py-8 text-center text-[13.5px] text-text-muted">
             <LocalizedText>No ordinance matches this search.
           </LocalizedText></li>
         ) : (
           ordRows.map((o) => {
             const first = o.penalties.find((pen) => pen.offense === 1);
             return (
-              <li key={o.id} className="rounded-lg border border-border bg-surface p-3.5 shadow-xs">
+              <li key={o.id} className="surface-panel p-3.5 shadow-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <span className="tnum text-[12.5px] font-medium text-brand-blue">{o.number}</span>
@@ -558,7 +558,7 @@ export function OrdinanceManager({
         )}
       </ul>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs hidden lg:block">
+      <div className="overflow-hidden surface-panel hidden lg:block">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>

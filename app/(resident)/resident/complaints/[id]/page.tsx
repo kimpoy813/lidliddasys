@@ -11,7 +11,6 @@ import {
   FileText,
   Phone,
 } from "lucide-react";
-import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { ButtonLink } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import {
@@ -105,7 +104,6 @@ export default async function ResidentComplaintDetailPage({
             <StatusBadge status={complaint.status} />
           </div>
           <div className="mt-2.5 flex items-center gap-2.5">
-            <BrandGraphicIcon name="case-records" size={25} />
             <Heading as="h1" variant="record">
               {complaint.title}
             </Heading>

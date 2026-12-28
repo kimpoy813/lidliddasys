@@ -91,7 +91,7 @@ export function LuponRosterManager({
   return (
     <div className="space-y-5">
       {error && <InsetNotice tone="danger"><p role="alert" className="text-[13px] text-[var(--danger-700)]">{error}</p></InsetNotice>}
-      <section className="rounded-lg border border-border bg-surface p-4">
+      <section className="surface-panel p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[15px] font-semibold"><LocalizedText>Lupon roster</LocalizedText></h2>
           <Button size="sm" variant="secondary" onClick={() => edit()}><LocalizedText>Add roster entry</LocalizedText></Button>
@@ -113,7 +113,7 @@ export function LuponRosterManager({
         <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" disabled={busy || !name} onClick={() => saveMember()}><LocalizedText>Save roster entry</LocalizedText></Button><Button size="sm" variant="secondary" disabled={busy || !editing || !withdrawalDate || !withdrawalGrounds.trim()} onClick={() => saveMember("withdraw")}><LocalizedText>Record withdrawal</LocalizedText></Button><Button size="sm" variant="ghost" onClick={() => edit()}><LocalizedText>Clear</LocalizedText></Button></div>
       </section>
 
-      <section className="rounded-lg border border-border bg-surface p-4">
+      <section className="surface-panel p-4">
         <h2 className="text-[15px] font-semibold"><LocalizedText>Select Pangkat members</LocalizedText></h2>
         <p className="mt-1 text-[13px] text-text-secondary"><LocalizedText>Choose roster members for a case. Selection does not create an account.</LocalizedText></p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">

@@ -29,7 +29,7 @@ export function PublicPageHero({
   return (
     <section
       aria-labelledby={titleId}
-      className="civic-ledger-hero civic-ledger-hero--secondary border-b border-border-tint bg-tint-50"
+      className="civic-ledger-hero civic-ledger-hero--secondary theme-ink"
     >
       <div className="civic-ledger-hero__inner">
         <div className="civic-ledger-hero__copy">

@@ -9,7 +9,7 @@ function value(row: KpComplianceRow, key: keyof KpComplianceRow): string | numbe
 
 export function KpComplianceTable({ report, rows }: { report: KpComplianceReport; rows: KpComplianceRow[] }) {
   return <div className="space-y-4">
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <div className="overflow-x-auto surface-panel">
       <table className="w-full min-w-[1180px] border-collapse text-[11px]">
         <thead><tr className="bg-brand-navy text-white">{KP_REPORT_COLUMNS.map((column) => <th key={column} scope="col" className="border border-brand-navy px-2 py-2 text-left font-semibold">{column}</th>)}</tr></thead>
         <tbody>{rows.map((row) => <tr key={row.id} className="even:bg-tint-25">
@@ -22,7 +22,7 @@ export function KpComplianceTable({ report, rows }: { report: KpComplianceReport
         </tr>)}</tbody>
       </table>
     </div>
-    <section className="rounded-lg border border-border bg-surface p-4">
+    <section className="surface-panel p-4">
       <h2 className="text-[14px] font-semibold"><LocalizedText>Validation checks</LocalizedText></h2>
       <ul className="mt-2 space-y-2">{report.validations.map((check) => <li key={check.key} className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px]"><span className={check.valid ? "text-[var(--success-700)]" : "text-[var(--danger-700)] font-semibold"}>{check.valid ? "PASS" : "MISMATCH"}</span><span>{check.label}</span><span className="tnum text-text-secondary">actual {check.actual}; expected {check.expected}</span></li>)}</ul>
       {report.issues.length > 0 && <InsetNotice tone="warning" className="mt-3 px-3 py-2"><ul className="space-y-1 text-[12.5px]">{report.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul></InsetNotice>}

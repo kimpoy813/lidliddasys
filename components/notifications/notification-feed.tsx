@@ -194,7 +194,7 @@ export function NotificationFeed({
       )}
 
       {items.length > 0 ? (
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="overflow-hidden surface-panel">
           <ul className="divide-y divide-border">
             {items.map((notification) => (
               <NotificationRow

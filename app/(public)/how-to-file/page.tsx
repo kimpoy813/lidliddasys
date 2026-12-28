@@ -150,13 +150,13 @@ export default async function HowToFilePage() {
 
         {/* Process — one diagram replaces four paragraphs */}
         <section id="after-filing" className="mt-10 scroll-mt-28">
-          <div className="rounded-lg border border-border bg-surface px-5 py-7 sm:px-8">
+          <div className="surface-panel px-5 py-7 sm:px-8">
             <SectionHead
               title="What happens after you file"
               description="Status changes create dated timeline entries. Public tracking shows available status and date entries only."
               action={<ArrowLink href="/track"><LocalizedText>Track a complaint</LocalizedText></ArrowLink>}
             />
-            <div className="mt-6 rounded-lg border border-border-tint bg-surface p-4 sm:p-6">
+            <div className="mt-6 toolbar-panel p-4 sm:p-6">
               <ProcessDiagram />
             </div>
           </div>
@@ -187,7 +187,7 @@ export default async function HowToFilePage() {
         </section>
 
         {/* Office hours — a strip, not a card */}
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-border bg-surface px-5 py-4">
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 surface-panel px-5 py-4">
           <p className="flex items-center gap-2 text-[13px] text-text-secondary">
             <Clock size={15} className="text-text-muted" aria-hidden="true" />
             <span className="font-medium text-text-primary"><LocalizedText>Mon to Fri</LocalizedText></span> <LocalizedText>8:00 AM to 5:00 PM

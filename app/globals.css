@@ -864,6 +864,35 @@ main:focus-visible {
   background: var(--accent-50);
 }
 
+/* A consistent page-heading rhythm across public, resident and staff routes. */
+.page-header {
+  min-width: 0;
+}
+.page-header h1 {
+  text-wrap: balance;
+}
+.page-header > div > div:last-child {
+  min-width: 0;
+}
+.page-header > div > div:last-child > a,
+.page-header > div > div:last-child > button {
+  max-width: 100%;
+}
+
+/* Record tables keep their hierarchy quiet and their values easy to scan. */
+.data-table thead th {
+  padding: 13px 16px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.data-table tbody td {
+  padding: 14px 16px;
+  line-height: 1.45;
+}
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 /* Compact register density: the same table with tighter rows, for reviewers
    who want more records in view. Toggled from the register toolbar via the
    segmented control; the comfortable ramp remains the default. */
@@ -1000,6 +1029,10 @@ button:disabled,
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+}
+.surface-panel:focus-within {
+  border-color: var(--border-strong);
 }
 .surface-work {
   border: 1px solid var(--border);

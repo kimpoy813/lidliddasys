@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Printer, Download } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { LocalizedText } from "@/components/i18n/language-provider";

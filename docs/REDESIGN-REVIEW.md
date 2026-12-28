@@ -322,3 +322,89 @@ hearing panel, the timeline and the shared record section. They are now 14px.
 - New copy is English-only; Tagalog and Iloko drafts — including the new
   resolution, tracking and access strings added in this pass — still need fluent
   local and municipal review.
+
+---
+
+# Consistency and defect pass — 2026-12-28
+
+A focused pass over the shipped system to close the remaining design-gate
+defects and the open print item recorded above. No schema, role, ownership, or
+API behavior was changed; this is presentation and component-token work only.
+
+## Fixes
+
+- **Complaint acknowledgment pagination (the open print blocker).** The earlier
+  print tightening set only the section's own margin; the internal screen
+  `mt-5/6/7` gaps between the tracking box, paragraph, details table,
+  description, signatures and footer still overflowed A4, orphaning the closing
+  note onto a near-empty second sheet. `app/globals.css` now collapses the
+  inter-block rhythm, table/box padding and the signature underline gap under
+  `.print-acknowledgment` so the common short-description case fits one A4
+  page, while the existing `break-inside` rules still let a long description
+  flow to a second page when needed. `DESIGN.md` is updated to match.
+- **Orphan colour in the logbook status badge.** `LogbookStatusBadge` carried a
+  `CERTIFICATION TO FILE ACTION` entry that wrote an undefined `--brand-purple`
+  token with raw hex fallbacks, and referenced `--tint-600/700`, which the token
+  layer does not define. The disposition is now remapped to the existing
+  amber/warning family, and every entry uses a defined token (accent, info,
+  warning, success, danger, gray) grouped by meaning. The palette gate's
+  "no orphan blues" check now passes.
+- **Tracked-capitals labels.** Three label styles (quarterly-report stat labels
+  and two table headers, logbook table header) used `uppercase tracking-wide`
+  — the anti-slop "tracked capitals" tell. The tracking is removed; the labels
+  keep their uppercase table/stat convention. The craft gate is back to 42/42.
+- **Unused imports.** Removed unused `quarterLabel` (two quarterly-report
+  pages) and unused `Link` (logbook view, quarterly-export buttons). `npm run
+  lint` is clean with zero warnings.
+
+## Verification (PGlite-backed production build, fresh database)
+
+| Check | Result |
+|---|---|
+| `npm run lint` | 0 errors, 0 warnings |
+| `npx tsc --noEmit` | Pass |
+| `npm run build` (PGlite stub) | Pass |
+| `node e2e-harness/craft.mjs` | 42/42 |
+| `node e2e-harness/contrast.mjs` | 28/28 |
+| `node e2e-harness/palette.mjs http://localhost:3000` | 7/7 |
+| `node e2e-harness/ux.mjs` | 11/11 |
+| `node e2e-harness/alignment.mjs` | 8/8 |
+| `node e2e-harness/brand-assets.mjs` | 9/9 |
+| `node e2e-harness/structure.mjs http://localhost:3000` | All pages clean |
+| `node e2e-harness/run.mjs http://localhost:3000` | 53/53 |
+| `node e2e-harness/route-smoke.mjs http://localhost:3000` | 40/40 |
+| `node e2e-harness/complaint-flow.mjs` | 47/47 |
+| `node e2e-harness/complaint-intake.mjs` | 31/31 |
+| `node e2e-harness/register-pagination.mjs` | Pass |
+| `node e2e-harness/resident-ownership.mjs` | Pass |
+| `node e2e-harness/kp-flow.mjs` | 58/58 |
+| `node e2e-harness/kp-domain.mjs` | 9/9 |
+| `node e2e-harness/kp-privacy.mjs` | 59/59 |
+| `node e2e-harness/ordinances.mjs` | 27/27 |
+| `node e2e-harness/hearing-format.mjs` | 4/4 |
+| `node e2e-harness/database.mjs` | 58/58 |
+| `node e2e-harness/manila-date.mjs` | 34/34 |
+| `node e2e-harness/user-accounts.mjs` | 19/19 |
+| `node e2e-harness/tooltip-fit.mjs` | Pass |
+| `node e2e-harness/toast.mjs` | 28/28 |
+| `node e2e-harness/boundary.mjs` | Pass |
+| `node e2e-harness/schema-upgrade.mjs` (failure-simulated server) | 7/7 |
+| `node e2e-harness/atomicity.mjs create` / `update` | Pass / Pass |
+
+## Still open / not run here
+
+- **No browser in this environment.** The Chromium-driven suites
+  (`mobile-admin.mjs`, `mobile-pwa.mjs`, `tracking-timeline.mjs`,
+  `legacy-assigned.mjs`, `toast-browser.mjs`) need a `CHROMIUM_PATH` and could
+  not run; their assertions are therefore unverified in this pass. The print
+  fix was reasoned from the A4 layout and the markup's break rules rather than
+  re-rendered to PDF, so a visual re-capture is still the final confirmation.
+- `api-validation.mjs` reports 38/39 on a fresh database; the single failure is
+  a pre-existing date-sensitivity (the suite schedules a hearing at
+  `2026-12-28T09:00+08:00`, which is in the past once the day passes 09:00
+  Manila time). The product correctly refuses past hearings; the test's fixed
+  date, not the behavior, is the cause.
+- Tagalog and Iloko copy still needs fluent local and municipal review before
+  rollout.
+- The acknowledgment pagination fix is applied but, without a browser, has not
+  been re-rendered to a fresh A4 PDF for visual confirmation.

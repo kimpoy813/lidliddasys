@@ -76,6 +76,7 @@ const superAdminNav: NavGroup[] = [
       { href: "/admin/complaints", label: "Complaints", icon: FileText },
       { href: "/admin/hearings", label: "Hearing Calendar", icon: CalendarClock },
       { href: "/admin/kp", label: "KP Cases", icon: Scale },
+      { href: "/admin/logbook", label: "Complaint Logbook", icon: ScrollText },
       { href: "/admin/residents", label: "Resident Records", icon: UserRound },
     ],
   },
@@ -83,6 +84,7 @@ const superAdminNav: NavGroup[] = [
     label: "Reports",
     items: [
       { href: "/admin/reports", label: "Reports", icon: FileBarChart },
+      { href: "/admin/quarterly-reports", label: "Quarterly Reports", icon: BarChart3 },
       { href: "/admin/audit", label: "Audit Trail", icon: ScrollText },
     ],
   },
@@ -115,12 +117,14 @@ const barangayNav: NavGroup[] = [
       { href: "/admin/complaints", label: "Complaint Records", icon: FileText },
       { href: "/admin/hearings", label: "Hearing Calendar", icon: CalendarClock },
       { href: "/admin/kp", label: "KP Cases", icon: Scale },
+      { href: "/admin/logbook", label: "Complaint Logbook", icon: ScrollText },
     ],
   },
   {
     label: "Reports",
     items: [
       { href: "/admin/reports", label: "Barangay Reports", icon: FileBarChart },
+      { href: "/admin/quarterly-reports", label: "Quarterly Reports", icon: BarChart3 },
       { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
     ],
   },

@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { FieldHint, Input, Select } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";
+import { Pagination } from "@/components/ui/pagination";
 import { Label } from "@/components/ui/field";
 import type { Barangay } from "@/lib/types";
 import type { User } from "@/lib/types";
@@ -85,6 +86,8 @@ export function UsersTable({
   // so the table does not claim a save that did not happen.
   const [live, setLive] = useState<boolean | null>(null);
   const inviteRef = useRef<HTMLInputElement>(null);
+  const [page, setPage] = useState(1);
+  const USERS_PAGE_SIZE = 12;
 
   const filtered = useMemo(() => {
     return users.filter((u) => {
@@ -96,6 +99,12 @@ export function UsersTable({
       return matchesQuery && matchesRole;
     });
   }, [users, query, role]);
+
+  // A filter change re-aims the list; a page that no longer exists must not
+  // show an empty frame.
+  const usersPages = Math.max(1, Math.ceil(filtered.length / USERS_PAGE_SIZE));
+  const safePage = Math.min(page, usersPages);
+  const userRows = filtered.slice((safePage - 1) * USERS_PAGE_SIZE, safePage * USERS_PAGE_SIZE);
 
   function openAdd() {
     setForm(emptyForm);
@@ -340,7 +349,86 @@ export function UsersTable({
         ]}
       />
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      {/* Narrow screens: one account per card — an eight-column table at 360px
+          is a sideways crawl with the action column off-screen. */}
+      <ul className="space-y-2 lg:hidden">
+        {filtered.length === 0 ? (
+          <li className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-[13.5px] text-text-muted">
+            <LocalizedText>No users match your search. Clear the filters to see all accounts.
+          </LocalizedText></li>
+        ) : (
+          userRows.map((user) => {
+            const roleStyle = roleLabels[user.role];
+            return (
+              <li key={user.id} className="rounded-lg border border-border bg-surface p-3.5 shadow-xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <UserCircle2 size={22} className="shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
+                    <div className="min-w-0">
+                      <p className="truncate text-[14px] font-semibold text-text-primary">{user.name}</p>
+                      <p className="break-all text-[12.5px] text-text-muted">{user.email}</p>
+                    </div>
+                  </div>
+                  <span
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-[3px] text-[12px] font-medium"
+                    style={{ color: roleStyle.color, backgroundColor: roleStyle.bg }}
+                  >
+                    {user.role === "super_admin" && <ShieldCheck size={12} aria-hidden="true" />}
+                    {user.role === "barangay_admin" && <Building2 size={12} aria-hidden="true" />}
+                    <LocalizedText>{roleStyle.label}</LocalizedText>
+                  </span>
+                </div>
+                <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
+                  <div>
+                    <dt className="text-text-muted"><LocalizedText>Barangay</LocalizedText></dt>
+                    <dd className="text-text-primary">
+                      {user.role === "super_admin" ? (
+                        <LocalizedText>Municipality-wide</LocalizedText>
+                      ) : user.barangayId ? (
+                        barangayLabel(barangays, user.barangayId) ?? <LocalizedText>Unknown barangay</LocalizedText>
+                      ) : (
+                        <LocalizedText>Not set</LocalizedText>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-muted"><LocalizedText>Created</LocalizedText></dt>
+                    <dd className="tnum text-text-primary">{user.createdAt}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-muted"><LocalizedText>Contact</LocalizedText></dt>
+                    <dd className="text-text-primary">{user.contact ?? <LocalizedText>Not set</LocalizedText>}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-muted"><LocalizedText>Status</LocalizedText></dt>
+                    <dd className="inline-flex items-center gap-1.5 text-brand-green">
+                      <span className="h-1.5 w-1.5 rounded-full bg-brand-green" aria-hidden="true" />
+                      <LocalizedText>Active</LocalizedText>
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-2.5 flex justify-end border-t border-border pt-2">
+                  <RowActions>
+                    <RowActionButton
+                      onClick={() => openEdit(user)}
+                      label={t("Edit account")}
+                      icon={Pencil}
+                      tone="primary"
+                    />
+                    <RowActionLink
+                      href={`mailto:${user.email}`}
+                      label={t("Email user")}
+                      icon={Mail}
+                    />
+                  </RowActions>
+                </div>
+              </li>
+            );
+          })
+        )}
+      </ul>
+
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs hidden lg:block">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -363,7 +451,7 @@ export function UsersTable({
                   </LocalizedText></td>
                 </tr>
               ) : (
-                filtered.map((user) => {
+                userRows.map((user) => {
                   const roleStyle = roleLabels[user.role];
                   return (
                     <tr key={user.id}>
@@ -425,18 +513,28 @@ export function UsersTable({
             </tbody>
           </table>
         </div>
-        <div className="px-5 py-3.5 border-t border-border">
-          <p className="text-[13px] text-text-muted">
-            <LocalizedText>Showing </LocalizedText><span className="tnum">{filtered.length}</span> <LocalizedText>of</LocalizedText>{" "}
-            <span className="tnum">{users.length}</span> <LocalizedText>accounts.</LocalizedText>{" "}
-            <LocalizedText>
-              {live === false
-                ? "This deployment has no database configured, so the accounts above were not saved."
-                : "New and edited accounts are saved to the database."}
-            </LocalizedText>
-          </p>
-        </div>
       </div>
+
+      {/* The accounts table is client-filtered, so its pagination is button
+          based; the URL carries no register state worth sharing. */}
+      {filtered.length > 0 && (
+        <Pagination
+          page={safePage}
+          pages={usersPages}
+          onNavigate={setPage}
+          from={(safePage - 1) * USERS_PAGE_SIZE + 1}
+          to={Math.min(safePage * USERS_PAGE_SIZE, filtered.length)}
+          total={filtered.length}
+        />
+      )}
+
+      <p className="text-[13px] text-text-muted">
+        <LocalizedText>
+          {live === false
+            ? "This deployment has no database configured, so the accounts above were not saved."
+            : "New and edited accounts are saved to the database."}
+        </LocalizedText>
+      </p>
 
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add user account">
         <form className="space-y-4" onSubmit={addUser}>

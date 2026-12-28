@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Check, X } from "lucide-react";
+import { Plus, Pencil, Check, X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import type { ComplaintCategory } from "@/lib/config";
@@ -39,6 +39,7 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
   const [draftDescription, setDraftDescription] = useState("");
+  const [query, setQuery] = useState("");
 
   async function send(payload: Record<string, unknown>, success: string) {
     setBusy(true);
@@ -65,6 +66,15 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
   }
 
   const active = categories.filter((c) => c.active).length;
+  // A live filter for the list: the directory is short today, but it grows
+  // every year a municipality keeps filing, and scanning for a name is the
+  // first thing a clerk does before adding a duplicate.
+  const visibleCategories = categories.filter(
+    (c) =>
+      !query.trim() ||
+      c.name.toLowerCase().includes(query.trim().toLowerCase()) ||
+      (c.description ?? "").toLowerCase().includes(query.trim().toLowerCase())
+  );
 
   return (
     <div className="space-y-4">
@@ -77,12 +87,29 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
             values={{ count: active, total: categories.length }}
           />
         </p>
-        {!adding && (
-          <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
-            <Plus size={15} aria-hidden="true" />
-            <LocalizedText>Add category
-          </LocalizedText></Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search
+              size={14}
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-faint"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("Filter by name or description")}
+              aria-label={t("Filter categories")}
+              className={`${FIELD} h-10 w-full pl-8 sm:w-[260px]`}
+            />
+          </div>
+          {!adding && (
+            <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
+              <Plus size={15} aria-hidden="true" />
+              <LocalizedText>Add category
+            </LocalizedText></Button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -156,8 +183,14 @@ export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
         </form>
       )}
 
-      <ul className="divide-y divide-border border border-border bg-surface">
-        {categories.map((category) => (
+      {visibleCategories.length === 0 && categories.length > 0 && (
+        <p className="rounded-lg border border-dashed border-border-strong bg-surface px-4 py-6 text-center text-[13.5px] text-text-muted">
+          <LocalizedText message="No category matches that filter. Clear the search to see all {total}." values={{ total: categories.length }} />
+        </p>
+      )}
+
+      <ul className="divide-y divide-border border border-border bg-surface shadow-xs">
+        {visibleCategories.map((category) => (
           <li key={category.id} className="px-4 py-3">
             {editing === category.id ? (
               <form

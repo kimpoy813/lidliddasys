@@ -11,6 +11,7 @@ import { DeleteBarangayButton } from "@/components/admin/delete-barangay";
 import { ToggleBarangayStatusButton } from "@/components/admin/toggle-barangay-status";
 import { isRetiredBarangayId } from "@/lib/retired-barangays";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
+import { Stat, StatRow } from "@/components/admin/stat";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 export const metadata: Metadata = {
@@ -36,6 +37,13 @@ export default async function BarangaysPage() {
     );
   }
 
+  // Directory figures as one strip: how much of the municipality is wired in,
+  // and how many records the directory points at.
+  const activeCount = barangays.filter((barangay) => barangay.active).length;
+  const unassignedRecords = complaints.filter(
+    (complaint) => !barangays.some((barangay) => barangay.id === complaint.barangayId)
+  ).length;
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -46,7 +54,17 @@ export default async function BarangaysPage() {
         <AddBarangayButton />
       </PageHeader>
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface" aria-labelledby="barangay-directory-heading">
+      <StatRow columns={5}>
+        <Stat label="Barangays" value={barangays.length} detail="In the directory" accent="navy" />
+        <Stat label="Active" value={activeCount} detail="Available for intake" accent="green" />
+        <Stat label="Inactive" value={barangays.length - activeCount} detail="Not open for new filings" accent="red" />
+        <Stat label="Complaint records" value={complaints.length} detail="Across the directory" accent="blue" />
+        {unassignedRecords > 0 && (
+          <Stat label="Unassigned records" value={unassignedRecords} detail="Barangay no longer listed" accent="gold" />
+        )}
+      </StatRow>
+
+      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs" aria-labelledby="barangay-directory-heading">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div>
             <h2 id="barangay-directory-heading" className="text-[15px] font-semibold text-text-primary">

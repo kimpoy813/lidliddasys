@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Pencil, Plus, Ban, Search, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
+import { Stat, StatRow } from "@/components/admin/stat";
+import { Pagination } from "@/components/ui/pagination";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Select, Textarea, FieldHint } from "@/components/ui/field";
@@ -139,6 +141,8 @@ export function OrdinanceManager({
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState("all");
   const [editing, setEditing] = useState<Draft | null>(null);
+  const [page, setPage] = useState(1);
+  const ORD_PAGE_SIZE = 12;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const toast = useToast();
@@ -388,6 +392,12 @@ export function OrdinanceManager({
     }
   }
 
+  // The directory can hold years of enactments; page it rather than render
+  // every row at once. A filter change re-aims the list.
+  const ordPages = Math.max(1, Math.ceil(filtered.length / ORD_PAGE_SIZE));
+  const safeOrdPage = Math.min(page, ordPages);
+  const ordRows = filtered.slice((safeOrdPage - 1) * ORD_PAGE_SIZE, safeOrdPage * ORD_PAGE_SIZE);
+
   const counts = useMemo(
     () => ({
       total: rows.length,
@@ -425,21 +435,16 @@ export function OrdinanceManager({
         </Button>
       </PageHeader>
 
-      <dl className="flex flex-wrap gap-x-8 gap-y-2 border-b border-border-tint pb-3 text-[12.5px]">
-        {[
-          ["On file", counts.total],
-          ["In force", counts.inForce],
-          ["Barangay ordinances", counts.barangay],
-          ["Repealed", counts.repealed],
-        ].map(([label, value]) => (
-          <div key={String(label)} className="flex items-baseline gap-1.5">
-            <dd className="tnum text-[15px] font-semibold text-text-primary">{value}</dd>
-            <dt className="text-text-muted">{label}</dt>
-          </div>
-        ))}
-      </dl>
+      {/* The directory's figures as one divided strip, matching every other
+          register in the system. */}
+      <StatRow columns={5}>
+        <Stat label="On file" value={counts.total} accent="blue" />
+        <Stat label="In force" value={counts.inForce} accent="green" />
+        <Stat label="Barangay ordinances" value={counts.barangay} accent="navy" />
+        <Stat label="Repealed" value={counts.repealed} accent="red" />
+      </StatRow>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 shadow-xs sm:flex-row sm:items-center">
         <div className="relative">
           <Search
             size={14}
@@ -474,7 +479,86 @@ export function OrdinanceManager({
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      {/* Narrow screens: one ordinance per card. The table is six columns
+          wide with long text; at 360px a sideways crawl is the only way
+          through it. */}
+      <ul className="space-y-2 lg:hidden">
+        {ordRows.length === 0 ? (
+          <li className="rounded-lg border border-border bg-surface px-4 py-8 text-center text-[13.5px] text-text-muted">
+            <LocalizedText>No ordinance matches this search.
+          </LocalizedText></li>
+        ) : (
+          ordRows.map((o) => {
+            const first = o.penalties.find((pen) => pen.offense === 1);
+            return (
+              <li key={o.id} className="rounded-lg border border-border bg-surface p-3.5 shadow-xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="tnum text-[12.5px] font-medium text-brand-blue">{o.number}</span>
+                    <p className="mt-0.5 text-[13.5px] font-semibold leading-snug text-text-primary">{o.title}</p>
+                  </div>
+                  <OrdinanceStatusBadge status={o.status} />
+                </div>
+                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
+                  <div>
+                    <dt className="text-text-muted"><LocalizedText>Applies to</LocalizedText></dt>
+                    <dd className="text-text-primary">
+                      {o.enactingBody === "Sangguniang Bayan" ? (
+                        <LocalizedText>All barangays</LocalizedText>
+                      ) : (
+                        barangays.find((b) => b.id === o.barangayId)?.name ?? <LocalizedText>Not set</LocalizedText>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-muted"><LocalizedText>Subject</LocalizedText></dt>
+                    <dd className="text-text-primary">{o.category}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-muted"><LocalizedText>First offense</LocalizedText></dt>
+                    <dd className="text-text-primary">
+                      {first ? (
+                        first.fineCentavos !== null
+                          ? `₱${(first.fineCentavos / 100).toLocaleString("en-PH")}`
+                          : <LocalizedText>No fine</LocalizedText>
+                      ) : (
+                        <LocalizedText>No penalty set</LocalizedText>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-2.5 flex justify-end border-t border-border pt-2">
+                  <RowActionButton
+                    label={`Edit ${o.number}`}
+                    icon={Pencil}
+                    tone="primary"
+                    onClick={() => {
+                      setError("");
+                      setEditing(toDraft(o));
+                    }}
+                  />
+                  {o.status === "Repealed" ? (
+                    <RowActionButton
+                      label={`Restore ${o.number} to In force`}
+                      icon={RotateCcw}
+                      onClick={() => restore(o)}
+                    />
+                  ) : (
+                    <RowActionButton
+                      label={`Repeal ${o.number}`}
+                      icon={Ban}
+                      tone="danger"
+                      onClick={() => repeal(o)}
+                    />
+                  )}
+                </div>
+              </li>
+            );
+          })
+        )}
+      </ul>
+
+      <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-xs hidden lg:block">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -488,7 +572,7 @@ export function OrdinanceManager({
               </tr>
             </thead>
             <tbody>
-              {filtered.map((o) => {
+              {ordRows.map((o) => {
                 const highest = Math.max(
                   ...o.penalties.map((p) => p.fineCentavos ?? 0),
                   0
@@ -575,6 +659,17 @@ export function OrdinanceManager({
           </table>
         </div>
       </div>
+
+      {filtered.length > 0 && (
+        <Pagination
+          page={safeOrdPage}
+          pages={ordPages}
+          onNavigate={setPage}
+          from={(safeOrdPage - 1) * ORD_PAGE_SIZE + 1}
+          to={Math.min(safeOrdPage * ORD_PAGE_SIZE, filtered.length)}
+          total={filtered.length}
+        />
+      )}
 
       <Dialog
         open={Boolean(editing)}

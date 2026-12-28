@@ -11,6 +11,8 @@ import {
   Eye,
   Printer,
   ArrowRight,
+  BarChart3,
+  AlertTriangle,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
@@ -18,10 +20,12 @@ import { Marker } from "@/components/ui/page";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
 import { ButtonLink } from "@/components/ui/button";
 import { Stat, StatRow } from "@/components/admin/stat";
+import { ProgressBar } from "@/components/admin/progress";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getBarangays, getComplaints } from "@/lib/repository";
 import { getSession } from "@/lib/session-server";
 import { scopeFor, scopeComplaints } from "@/lib/scope";
+import { isValidDateOnly, manilaToday } from "@/lib/manila-date";
 import { LocalizedText } from "@/components/i18n/language-provider";
 
 
@@ -63,6 +67,16 @@ export default async function BarangayOverviewPage() {
       c.status
     )
   );
+  // Whole Manila days a record has sat without leaving the open half of the
+  // life cycle — the number that turns "under review" from a state into a
+  // deadline.
+  const today = manilaToday();
+  const DAY_MS = 86_400_000;
+  const daysWaiting = (filed: string): number | null => {
+    if (!isValidDateOnly(filed)) return null;
+    return Math.max(0, Math.floor((Date.parse(today) - Date.parse(filed)) / DAY_MS));
+  };
+  const urgentOpen = local.filter((c) => c.priority === "Urgent" && c.status !== "Resolved").length;
   return (
     <div className="space-y-6">
       <PageHeader
@@ -97,6 +111,82 @@ export default async function BarangayOverviewPage() {
         <Stat label="In Progress" value={inProgress.length} detail="Ongoing action" icon={Loader} accent="gold" />
         <Stat label="Resolved" value={resolved.length} detail="Resolved or closed" icon={CheckCircle2} accent="green" />
       </StatRow>
+
+      {local.length > 0 && (
+        /* The workload band: how much of the barangay's caseload is closed,
+           what is still open, and the three places a barangay administrator
+           goes next. */
+        <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-[14px] font-semibold text-text-primary">
+                  <LocalizedText>Caseload progress</LocalizedText>
+                </h2>
+                <p className="mt-0.5 text-[12.5px] text-text-muted">
+                  <LocalizedText>Every record filed in this barangay, to date.</LocalizedText>
+                </p>
+              </div>
+              <p className="tnum text-[13px] text-text-secondary">
+                <span className="font-semibold text-text-primary">{resolved.length}</span>
+                {" "}<LocalizedText>of</LocalizedText>{" "}
+                <span className="font-semibold text-text-primary">{local.length}</span>{" "}
+                <LocalizedText>resolved</LocalizedText>
+              </p>
+            </div>
+            <ProgressBar value={resolved.length} total={local.length} tone="green" label="Resolution rate" className="mt-3" />
+            <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border-tint pt-3">
+              <div>
+                <dt className="text-[11.5px] font-medium text-text-muted"><LocalizedText>Awaiting first action</LocalizedText></dt>
+                <dd className="tnum mt-0.5 text-[20px] font-semibold leading-none text-text-primary">{attention.length}</dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-medium text-text-muted"><LocalizedText>Hearings to hold</LocalizedText></dt>
+                <dd className="tnum mt-0.5 text-[20px] font-semibold leading-none text-text-primary">{scheduled.length}</dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-1 text-[11.5px] font-medium text-text-muted">
+                  <AlertTriangle size={11} className="text-brand-red" aria-hidden="true" />
+                  <LocalizedText>Urgent open</LocalizedText>
+                </dt>
+                <dd className="tnum mt-0.5 text-[20px] font-semibold leading-none text-brand-red">{urgentOpen}</dd>
+              </div>
+            </dl>
+          </div>
+          <div className="rounded-lg border border-border bg-surface p-4 shadow-xs">
+            <h2 className="text-[14px] font-semibold text-text-primary">
+              <LocalizedText>Quick actions</LocalizedText>
+            </h2>
+            <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-2">
+              {[
+                { href: "/admin/complaints/new", label: "Record walk-in", primary: true },
+                { href: "/admin/complaints", label: "Full register" },
+                { href: "/admin/analytics", label: "Open analytics" },
+              ].map(({ href, label, primary }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className={`flex min-h-[64px] flex-col justify-center gap-1.5 rounded-md border px-3 py-2.5 text-[13px] font-semibold transition-colors ${
+                      primary
+                        ? "border-accent-600 bg-accent-50 text-accent-800 hover:bg-accent-100"
+                        : "border-border bg-surface text-text-secondary hover:border-accent-300 hover:text-accent-700"
+                    }`}
+                  >
+                    {primary ? (
+                      <FilePlus2 size={16} aria-hidden="true" />
+                    ) : href === "/admin/complaints" ? (
+                      <ClipboardCheck size={16} aria-hidden="true" />
+                    ) : (
+                      <BarChart3 size={16} aria-hidden="true" />
+                    )}
+                    <LocalizedText>{label}</LocalizedText>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Priority work area: actionable complaint records */}
       <section className="overflow-hidden rounded-lg border border-border bg-surface">
@@ -135,7 +225,7 @@ export default async function BarangayOverviewPage() {
                   <th><LocalizedText>Complaint Title</LocalizedText></th>
                   <th><LocalizedText>Category</LocalizedText></th>
                   <th><LocalizedText>Date Filed</LocalizedText></th>
-                  <th><LocalizedText>Last Updated</LocalizedText></th>
+                  <th><LocalizedText>Waiting</LocalizedText></th>
                   <th><LocalizedText>Status</LocalizedText></th>
                   <th className="text-right"><LocalizedText>Actions</LocalizedText></th>
                 </tr>
@@ -151,7 +241,27 @@ export default async function BarangayOverviewPage() {
                     <td className="max-w-[280px] truncate">{c.title}</td>
                     <td className="text-text-secondary">{c.category}</td>
                     <td className="tnum text-text-secondary">{c.dateFiled}</td>
-                    <td className="tnum text-text-secondary">{c.updatedAt}</td>
+                    <td>
+                      {(() => {
+                        const days = daysWaiting(c.dateFiled);
+                        if (days === null) return <span className="text-text-muted">—</span>;
+                        const tone =
+                          days > 7
+                            ? "bg-[var(--danger-50)] text-[var(--danger-700)]"
+                            : days > 3
+                              ? "bg-[var(--warning-50)] text-[var(--warning-700)]"
+                              : "bg-[var(--gray-100)] text-text-secondary";
+                        return (
+                          <span className={`tnum inline-flex rounded-sm px-1.5 py-0.5 text-[12px] font-medium ${tone}`}>
+                            {days === 0 ? (
+                              <LocalizedText>Today</LocalizedText>
+                            ) : (
+                              <LocalizedText message="{days}d" values={{ days }} />
+                            )}
+                          </span>
+                        );
+                      })()}
+                    </td>
                     <td>
                       <StatusBadge status={c.status} />
                     </td>

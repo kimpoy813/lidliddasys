@@ -5,6 +5,7 @@ import { Printer, Download, Search, ScrollText } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input, Select, Label } from "@/components/ui/field";
 import { LogbookStatusBadge } from "@/components/admin/logbook-status-badge";
+import { Pagination } from "@/components/ui/pagination";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
 import { csvRow } from "@/lib/csv";
 import type { LogbookDisposition, LogbookEntry } from "@/lib/logbook";
@@ -27,6 +28,8 @@ export function LogbookView({
   const [category, setCategory] = useState(ALL);
   const [status, setStatus] = useState<LogbookDisposition | typeof ALL>(ALL);
   const [sort, setSort] = useState<SortKey>("dateReceived:desc");
+  const [page, setPage] = useState(1);
+  const LOG_PAGE_SIZE = 15;
 
   const categories = useMemo(
     () => Array.from(new Set(entries.map((e) => e.category))).sort(),
@@ -65,6 +68,12 @@ export function LogbookView({
     });
     return list;
   }, [entries, query, category, status, sort]);
+
+  // Page the table: a year of entries is hundreds of rows, and a render of
+  // all of them is slow and unscannable. A filter change re-aims the list.
+  const logPages = Math.max(1, Math.ceil(filtered.length / LOG_PAGE_SIZE));
+  const safeLogPage = Math.min(page, logPages);
+  const logRows = filtered.slice((safeLogPage - 1) * LOG_PAGE_SIZE, safeLogPage * LOG_PAGE_SIZE);
 
   function exportCsv() {
     const rows = [
@@ -182,48 +191,59 @@ export function LogbookView({
           <p className="mt-1 text-[13px] text-text-muted"><LocalizedText>Every submitted complaint appears here once a record exists for it.</LocalizedText></p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-          <table className="w-full min-w-[920px] border-collapse text-[13px]">
-            <thead>
-              <tr className="border-b border-border bg-[var(--gray-50)] text-left text-[12px] uppercase text-text-muted">
-                <th className="px-3 py-2.5 font-semibold">Ref. No.</th>
-                <th className="px-3 py-2.5 font-semibold">Date Received</th>
-                <th className="px-3 py-2.5 font-semibold">Complainant</th>
-                <th className="px-3 py-2.5 font-semibold">Respondent</th>
-                <th className="px-3 py-2.5 font-semibold">Nature</th>
-                <th className="px-3 py-2.5 font-semibold">Hearing</th>
-                <th className="px-3 py-2.5 font-semibold">Proceedings</th>
-                <th className="px-3 py-2.5 font-semibold">Disposition</th>
-                <th className="px-3 py-2.5 font-semibold">Status</th>
-                <th className="px-3 py-2.5 font-semibold">Resolved</th>
-                {isMunicipal && <th className="px-3 py-2.5 font-semibold">Barangay</th>}
+        <div className="max-h-[640px] overflow-auto rounded-lg border border-border bg-surface shadow-xs">
+          <table className="data-table min-w-[920px]">
+            <thead className="sticky top-0">
+              <tr>
+                <th>Ref. No.</th>
+                <th>Date Received</th>
+                <th>Complainant</th>
+                <th>Respondent</th>
+                <th>Nature</th>
+                <th>Hearing</th>
+                <th>Proceedings</th>
+                <th>Disposition</th>
+                <th>Status</th>
+                <th>Resolved</th>
+                {isMunicipal && <th>Barangay</th>}
               </tr>
             </thead>
             <tbody>
-              {filtered.map((e) => (
-                <tr key={e.id} className="border-b border-border-tint align-top hover:bg-[var(--gray-50)]">
-                  <td className="px-3 py-2.5 font-medium text-text-primary whitespace-nowrap">{e.referenceNumber}</td>
-                  <td className="px-3 py-2.5 text-text-secondary whitespace-nowrap">{e.dateReceived}</td>
-                  <td className="px-3 py-2.5 text-text-primary">{e.complainantName}</td>
-                  <td className="px-3 py-2.5 text-text-primary">{e.respondentName}</td>
-                  <td className="px-3 py-2.5">
+              {logRows.map((e) => (
+                <tr key={e.id}>
+                  <td className="tnum whitespace-nowrap font-medium text-text-primary">{e.referenceNumber}</td>
+                  <td className="tnum whitespace-nowrap text-text-secondary">{e.dateReceived}</td>
+                  <td className="text-text-primary">{e.complainantName}</td>
+                  <td className="text-text-primary">{e.respondentName}</td>
+                  <td>
                     <div className="font-medium text-text-primary">{e.natureOfComplaint}</div>
                     <div className="text-[12px] text-text-muted">{e.category}</div>
                   </td>
-                  <td className="px-3 py-2.5 text-text-secondary whitespace-nowrap">
+                  <td className="whitespace-nowrap text-text-secondary">
                     {e.dateOfHearing ?? "—"}
                     {e.hearingCount > 0 && <div className="text-[12px] text-text-muted">{e.hearingCount} session(s)</div>}
                   </td>
-                  <td className="max-w-[260px] px-3 py-2.5 text-text-secondary">{e.proceedings}</td>
-                  <td className="max-w-[240px] px-3 py-2.5 text-text-secondary">{e.dispositionDetail}</td>
-                  <td className="px-3 py-2.5"><LogbookStatusBadge status={e.finalStatus} /></td>
-                  <td className="px-3 py-2.5 text-text-secondary whitespace-nowrap">{e.dateResolved ?? "—"}</td>
-                  {isMunicipal && <td className="px-3 py-2.5 text-text-secondary whitespace-nowrap">{e.barangayName ?? "—"}</td>}
+                  <td className="max-w-[260px] text-text-secondary">{e.proceedings}</td>
+                  <td className="max-w-[240px] text-text-secondary">{e.dispositionDetail}</td>
+                  <td><LogbookStatusBadge status={e.finalStatus} /></td>
+                  <td className="whitespace-nowrap text-text-secondary">{e.dateResolved ?? "—"}</td>
+                  {isMunicipal && <td className="whitespace-nowrap text-text-secondary">{e.barangayName ?? "—"}</td>}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {filtered.length > 0 && (
+        <Pagination
+          page={safeLogPage}
+          pages={logPages}
+          onNavigate={setPage}
+          from={(safeLogPage - 1) * LOG_PAGE_SIZE + 1}
+          to={Math.min(safeLogPage * LOG_PAGE_SIZE, filtered.length)}
+          total={filtered.length}
+        />
       )}
     </div>
   );

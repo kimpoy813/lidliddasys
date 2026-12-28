@@ -4,14 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ChevronDown,
   Download,
   Eye,
   FilePlus2,
   FileText,
   Printer,
+  Rows2,
+  Rows3,
   Search,
-  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,8 +19,11 @@ import { PageHeader } from "@/components/ui/card";
 import { BrandGraphicIcon } from "@/components/brand/artwork";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select } from "@/components/ui/field";
+import { Pagination } from "@/components/ui/pagination";
 import { RefreshRecords } from "@/components/ui/refresh-records";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
+import { SegmentedControl } from "@/components/ui/segmented";
+import { StatusSummary, type StatusSummaryItem } from "@/components/admin/status-summary";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { Barangay, Complaint } from "@/lib/types";
 import { LocalizedText, useTranslation } from "@/components/i18n/language-provider";
@@ -56,9 +59,22 @@ const sorts = [
   ["barangay:asc", "Barangay"],
 ];
 type Filters = { q: string; barangay: string; category: string; status: string; channel: string; sort: string };
+type StatusCounts = { Submitted: number; "Under Review": number; "In Progress": number; Resolved: number; Other: number };
+
+const PAGE_SIZE = 8;
 
 const control = "space-y-1 text-[12.5px] font-medium text-text-secondary";
 
+/**
+ * The complaint register.
+ *
+ * Layout, top to bottom: the page header carries the primary action (recording
+ * a walk-in) and the bulk exports; a status strip turns the register's own
+ * counts into one-click facets; a persistent toolbar holds search and the
+ * remaining filters as a plain GET form; then the register itself, in a table
+ * on wide screens and as record cards on narrow ones, with numbered pagination
+ * under it.
+ */
 export function ComplaintsClientView({
   complaints,
   barangays,
@@ -67,6 +83,7 @@ export function ComplaintsClientView({
   total,
   matched,
   page,
+  statusCounts,
   hasLegacyAssigned,
 }: {
   complaints: Complaint[];
@@ -76,6 +93,7 @@ export function ComplaintsClientView({
   total: number;
   matched: number;
   page: number;
+  statusCounts?: StatusCounts;
   hasLegacyAssigned: boolean;
 }) {
   const t = useTranslation();
@@ -86,7 +104,8 @@ export function ComplaintsClientView({
     setSelectionPage(key);
     setSelected(new Set());
   }
-  const pages = Math.max(1, Math.ceil(matched / 8));
+  const [density, setDensity] = useState<"cozy" | "compact">("cozy");
+  const pages = Math.max(1, Math.ceil(matched / PAGE_SIZE));
 
   function pageUrl(p: number) {
     const query = new URLSearchParams();
@@ -95,6 +114,16 @@ export function ComplaintsClientView({
     });
     query.set("page", String(p));
     return `/admin/complaints?${query}`;
+  }
+
+  /** The register with one filter replaced — for the status facet tiles. */
+  function urlWith(update: Partial<Filters>) {
+    const query = new URLSearchParams();
+    Object.entries({ ...filters, ...update }).forEach(([k, v]) => {
+      if (v && v !== "All") query.set(k, v);
+    });
+    const search = query.toString();
+    return search ? `/admin/complaints?${search}` : "/admin/complaints";
   }
 
   /** The register without one filter, for the chip that removes it. */
@@ -122,6 +151,28 @@ export function ComplaintsClientView({
 
   const barangayName = (id: string) => barangays.find((b) => b.id === id)?.name ?? "";
 
+  // The status strip mirrors the live counts of the filtered register (each
+  // tile counts every record that matches the current search and facets except
+  // the status itself), so clicking a tile is a genuine narrowing, not a
+  // detour through a chart. Legacy labels collapse into one tile only when
+  // they exist in the scoped data.
+  const statusTiles: StatusSummaryItem[] = statusCounts
+    ? [
+        { key: "Submitted", label: "Submitted", count: statusCounts.Submitted, tone: "text-accent-700", href: urlWith({ status: "Submitted" }) },
+        { key: "Under Review", label: "Under review", count: statusCounts["Under Review"], tone: "text-accent-700", href: urlWith({ status: "Under Review" }) },
+        { key: "In Progress", label: "In progress", count: statusCounts["In Progress"], tone: "text-[var(--warning-700)]", href: urlWith({ status: "In Progress" }) },
+        { key: "Resolved", label: "Resolved", count: statusCounts.Resolved, tone: "text-brand-green", href: urlWith({ status: "Resolved" }) },
+        ...(statusCounts.Other > 0 || legacyStatuses.has(filters.status)
+          ? [{ key: "Other", label: "Earlier labels", count: statusCounts.Other, tone: "text-text-secondary", href: urlWith({ status: "Other" }) }]
+          : []),
+      ]
+    : [];
+  const activeStatusTile =
+    filters.status !== "All"
+      ? statusTiles.find((tile) => tile.key === filters.status)?.key ??
+        (legacyStatuses.has(filters.status) ? "Other" : undefined)
+      : undefined;
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -133,13 +184,6 @@ export function ComplaintsClientView({
       >
         <div className="flex flex-wrap gap-2">
           <RefreshRecords />
-          <Link
-            href="/admin/complaints/new"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong bg-surface px-3.5 text-[13px] font-semibold transition-colors hover:bg-tint-50"
-          >
-            <FilePlus2 size={15} aria-hidden="true" />
-            <LocalizedText>Record walk-in</LocalizedText>
-          </Link>
           <a
             href="/api/export/complaints"
             download
@@ -148,72 +192,68 @@ export function ComplaintsClientView({
             <Download size={15} aria-hidden="true" />
             <LocalizedText>Export all CSV</LocalizedText>
           </a>
+          <Link
+            href="/admin/complaints/new"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent-600 px-3.5 text-[13px] font-semibold text-[var(--accent-50)] shadow-xs transition-colors hover:bg-accent-700"
+          >
+            <FilePlus2 size={15} aria-hidden="true" />
+            <LocalizedText>Record walk-in</LocalizedText>
+          </Link>
         </div>
       </PageHeader>
 
-      {/* Search, filter and sort. Kept as a GET form so it works without
-          JavaScript and so a filtered register is a URL a supervisor can send
-          to a colleague; the selects also apply on change, because choosing a
-          status and then reaching for a separate button was the extra step. */}
-      <details open className="group rounded-lg border border-border-tint bg-tint-50">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-4 py-3 text-[14px] font-semibold text-text-primary [&::-webkit-details-marker]:hidden">
-          <SlidersHorizontal size={16} className="text-brand-blue" aria-hidden="true" />
-          <LocalizedText>Search, filter &amp; sort</LocalizedText>
-          {activeFilters > 0 && (
-            <span className="rounded-sm bg-accent-100 px-2 py-0.5 text-[12px] text-accent-700">
-              {activeFilters} <LocalizedText>active</LocalizedText>
-            </span>
-          )}
-          <ChevronDown
-            size={16}
-            className="ml-auto text-text-muted transition-transform group-open:rotate-180"
-            aria-hidden="true"
-          />
-        </summary>
+      {/* Status facets. The register's own counts, clickable: the question a
+          supervisor actually asks ("how many are still with us?") is answered
+          where the list is, without opening a chart or a filter panel. */}
+      {statusTiles.length > 0 && (
+        <StatusSummary
+          totalLabel="All"
+          totalCount={matched}
+          totalHref={urlWith({ status: "All" })}
+          items={statusTiles}
+          activeKey={activeStatusTile}
+        />
+      )}
 
-        <form
-          action="/admin/complaints"
-          method="get"
-          className="border-t border-border-tint p-4"
-          onChange={(event) => {
-            // A select change is a complete answer, so it applies at once. The
-            // text field waits for Enter or the button: re-submitting on every
-            // keystroke would navigate the page out from under the typist.
-            const target = event.target as HTMLElement;
-            if (target.tagName === "SELECT") event.currentTarget.requestSubmit();
-          }}
-        >
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <label className={control}>
-              <LocalizedText>Search</LocalizedText>
-              <div className="relative">
-                <Search
-                  size={15}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-                  aria-hidden="true"
-                />
-                <Input
-                  name="q"
-                  type="search"
-                  defaultValue={filters.q}
-                  placeholder="Title, tracking number, name or person named"
-                  maxLength={200}
-                  className="pl-9"
-                />
-              </div>
-            </label>
-            <label className={control}>
-              <LocalizedText>Category</LocalizedText>
-              <Select name="category" defaultValue={filters.category}>
-                <option value="All" data-localize-option="true">
-                  All categories
-                </option>
-                {categories.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </Select>
-            </label>
-            <label className={control}>
+      {/* Search and remaining filters, as a persistent toolbar rather than a
+          collapsible panel: the controls a reviewer uses on every visit should
+          not cost a click to reveal. Still a GET form, so it works without
+          JavaScript and a filtered register stays a shareable URL; the selects
+          apply on change, because choosing a status and then reaching for a
+          separate button was the extra step. */}
+      <form
+        action="/admin/complaints"
+        method="get"
+        className="rounded-lg border border-border bg-surface shadow-xs"
+        onChange={(event) => {
+          // A select change is a complete answer, so it applies at once. The
+          // text field waits for Enter or the button: re-submitting on every
+          // keystroke would navigate the page out from under the typist.
+          const target = event.target as HTMLElement;
+          if (target.tagName === "SELECT") event.currentTarget.requestSubmit();
+        }}
+      >
+        <div className="flex flex-col gap-3 border-b border-border-tint p-3 lg:flex-row lg:items-end">
+          <label className={`${control} min-w-0 flex-1`}>
+            <LocalizedText>Search</LocalizedText>
+            <div className="relative">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+                aria-hidden="true"
+              />
+              <Input
+                name="q"
+                type="search"
+                defaultValue={filters.q}
+                placeholder="Title, tracking number, name or person named"
+                maxLength={200}
+                className="pl-9"
+              />
+            </div>
+          </label>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:w-auto">
+            <label className={`${control} lg:w-40`}>
               <LocalizedText>Status</LocalizedText>
               <Select name="status" defaultValue={filters.status}>
                 <option value="All" data-localize-option="true">
@@ -228,7 +268,18 @@ export function ComplaintsClientView({
                   ))}
               </Select>
             </label>
-            <label className={control}>
+            <label className={`${control} lg:w-44`}>
+              <LocalizedText>Category</LocalizedText>
+              <Select name="category" defaultValue={filters.category}>
+                <option value="All" data-localize-option="true">
+                  All categories
+                </option>
+                {categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </Select>
+            </label>
+            <label className={`${control} lg:w-36`}>
               <LocalizedText>Channel</LocalizedText>
               <Select name="channel" defaultValue={filters.channel}>
                 <option value="All" data-localize-option="true">
@@ -239,7 +290,7 @@ export function ComplaintsClientView({
               </Select>
             </label>
             {barangays.length > 1 && (
-              <label className={control}>
+              <label className={`${control} lg:w-40`}>
                 <LocalizedText>Barangay</LocalizedText>
                 <Select name="barangay" defaultValue={filters.barangay}>
                   <option value="All" data-localize-option="true">
@@ -253,7 +304,7 @@ export function ComplaintsClientView({
                 </Select>
               </label>
             )}
-            <label className={control}>
+            <label className={`${control} lg:w-44`}>
               <LocalizedText>Sort by</LocalizedText>
               <Select name="sort" defaultValue={filters.sort}>
                 {sorts
@@ -266,57 +317,61 @@ export function ComplaintsClientView({
               </Select>
             </label>
           </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex items-center gap-3 lg:pb-0.5">
             <Button type="submit" size="sm">
               <Search size={14} aria-hidden="true" />
-              <LocalizedText>Apply filters</LocalizedText>
+              <LocalizedText>Apply</LocalizedText>
             </Button>
             {activeFilters > 0 && (
               <Link
                 href="/admin/complaints"
-                className="touch-target-compact inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brand-blue underline underline-offset-4"
+                className="touch-target-compact inline-flex items-center text-[13px] font-medium text-brand-blue underline underline-offset-4"
               >
-                <LocalizedText>Clear filters</LocalizedText>
+                <LocalizedText>Reset</LocalizedText>
               </Link>
             )}
-            <p role="status" className="ml-auto text-[13px] text-text-secondary">
+            {/* Live result count: assistive tech hears how many records the
+                filters matched without reading the register itself. */}
+            <p role="status" className="text-[13px] text-text-secondary">
               <span className="tnum font-semibold text-text-primary">{matched}</span>{" "}
               <LocalizedText>of</LocalizedText> <span className="tnum">{total}</span>{" "}
               <LocalizedText>records</LocalizedText>
             </p>
           </div>
+        </div>
 
-          {activeFilters > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border-tint pt-3">
-              {activeChips.map((chip) => (
-                <Link
-                  key={chip.key}
-                  href={urlWithout(chip.key)}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[11.5px] font-medium text-text-secondary transition-colors hover:border-[var(--danger-200)] hover:text-[var(--danger-700)]"
-                >
-                  {t(chip.label)}
-                  <X size={11} aria-hidden="true" />
-                  <span className="sr-only">
-                    <LocalizedText>remove this filter</LocalizedText>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </form>
-      </details>
+        {activeFilters > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 px-3 py-2">
+            <span className="text-[12px] font-medium text-text-muted">
+              <LocalizedText>Active:</LocalizedText>
+            </span>
+            {activeChips.map((chip) => (
+              <Link
+                key={chip.key}
+                href={urlWithout(chip.key)}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-tint-50 px-2 py-0.5 text-[11.5px] font-medium text-text-secondary transition-colors hover:border-[var(--danger-200)] hover:text-[var(--danger-700)]"
+              >
+                {t(chip.label)}
+                <X size={11} aria-hidden="true" />
+                <span className="sr-only">
+                  <LocalizedText>remove this filter</LocalizedText>
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </form>
 
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface px-3.5 py-2.5">
-          <p className="text-[13.5px] text-text-primary">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-accent-200 bg-accent-50 px-3.5 py-2.5">
+          <p className="text-[13.5px] text-accent-900">
             <span className="tnum font-semibold">{selected.size}</span>{" "}
             <LocalizedText>selected on this page</LocalizedText>
           </p>
           <a
             href={`/api/export/complaints?ids=${encodeURIComponent([...selected].join(","))}`}
             download
-            className="text-[13px] font-semibold text-brand-blue underline underline-offset-4"
+            className="text-[13px] font-semibold text-accent-800 underline underline-offset-4"
           >
             <LocalizedText>Export selected</LocalizedText>
           </a>
@@ -328,17 +383,42 @@ export function ComplaintsClientView({
 
       <section aria-label={t("Complaint records")} className="space-y-3">
         {complaints.length > 0 && (
-          <label className="touch-target-compact inline-flex min-h-10 items-center gap-2 text-[13.5px] text-text-secondary">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-[var(--accent-600)]"
-              checked={allSelected}
-              onChange={() =>
-                setSelected(allSelected ? new Set() : new Set(complaints.map((c) => c.id)))
-              }
-            />
-            <LocalizedText>Select records on this page</LocalizedText>
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="touch-target-compact inline-flex min-h-10 items-center gap-2 text-[13.5px] text-text-secondary">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-[var(--accent-600)]"
+                checked={allSelected}
+                onChange={() =>
+                  setSelected(allSelected ? new Set() : new Set(complaints.map((c) => c.id)))
+                }
+              />
+              <LocalizedText>Select records on this page</LocalizedText>
+            </label>
+            {/* Row density, for the reviewer comparing a long register. A
+                display choice, so it stays on the client and never touches the
+                URL that a filtered register shares. */}
+            <div className="hidden lg:block">
+              <SegmentedControl
+                ariaLabel={t("Row density")}
+                value={density}
+                onChange={setDensity}
+                size="sm"
+                options={[
+                  {
+                    value: "cozy",
+                    label: <LocalizedText>Comfortable</LocalizedText>,
+                    icon: <Rows3 size={14} aria-hidden="true" />,
+                  },
+                  {
+                    value: "compact",
+                    label: <LocalizedText>Compact</LocalizedText>,
+                    icon: <Rows2 size={14} aria-hidden="true" />,
+                  },
+                ]}
+              />
+            </div>
+          </div>
         )}
 
         {complaints.length === 0 ? (
@@ -390,10 +470,14 @@ export function ComplaintsClientView({
           )
         ) : (
           <>
-            {/* Desktop register: a table, because these rows are meant to be
+            {/* Wide screens: a table, because these rows are meant to be
                 compared — same columns, same reading direction, one place for
-                the actions. */}
-            <div className="hidden overflow-hidden rounded-lg border border-border bg-surface lg:block">
+                the actions. The record's identity (tracking number, title,
+                complainant) reads as one block, so the eye starts there. */}
+            <div
+              className="hidden overflow-hidden rounded-lg border border-border bg-surface shadow-xs lg:block"
+              data-density={density}
+            >
               <div className="overflow-x-auto">
                 <table className="data-table">
                   <thead>
@@ -402,9 +486,6 @@ export function ComplaintsClientView({
                         <span className="sr-only">
                           <LocalizedText>Select</LocalizedText>
                         </span>
-                      </th>
-                      <th>
-                        <LocalizedText>Tracking number</LocalizedText>
                       </th>
                       <th>
                         <LocalizedText>Complaint</LocalizedText>
@@ -446,41 +527,28 @@ export function ComplaintsClientView({
                             />
                           </label>
                         </td>
-                        <td className="whitespace-nowrap">
-                          <Link
-                            href={`/admin/complaints/${c.id}`}
-                            className="tnum text-[12.5px] font-semibold text-brand-blue hover:underline"
-                          >
-                            {c.trackingNumber}
-                          </Link>
-                        </td>
                         <td>
                           <Link
                             href={`/admin/complaints/${c.id}`}
-                            className="block max-w-[36ch] truncate text-[13.5px] font-semibold text-text-primary hover:text-brand-blue hover:underline"
+                            className="tnum text-[12px] font-semibold tracking-tight text-accent-700 hover:underline"
+                          >
+                            {c.trackingNumber}
+                          </Link>
+                          <Link
+                            href={`/admin/complaints/${c.id}`}
+                            className="mt-0.5 block max-w-[42ch] truncate text-[13.5px] font-semibold text-text-primary hover:text-brand-blue hover:underline"
                           >
                             {c.title}
                           </Link>
-                          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-text-muted">
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-text-muted">
                             <span className="max-w-[18ch] truncate">
                               {c.isAnonymous ? <LocalizedText>Anonymous</LocalizedText> : c.complainantName}
                             </span>
                             <span aria-hidden="true">·</span>
-                            <span>{c.category}</span>
-                            {c.priority === "Urgent" && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                {/* Icon only in this cell: the row's action
-                                    controls are the only controls a table cell
-                                    should carry, so the word "Urgent" lives in
-                                    the status column beside the chip. */}
-                                <AlertTriangle
-                                  size={11}
-                                  className="text-brand-red"
-                                  aria-hidden="true"
-                                />
-                              </>
-                            )}
+                            <span className="inline-flex items-center gap-1">
+                              <FileText size={11} aria-hidden="true" />
+                              {c.category}
+                            </span>
                           </p>
                         </td>
                         <td className="whitespace-nowrap text-[13px]">{barangayName(c.barangayId)}</td>
@@ -544,79 +612,64 @@ export function ComplaintsClientView({
               </div>
             </div>
 
-            {/* Narrow screens: the same record, laid out as a row card rather
-                than a squeezed table. */}
+            {/* Narrow screens: the same record, laid out as a row card —
+                status and tracking number up top where the eye lands first,
+                then the title, then the who/where/when, then the actions. */}
             <div className="space-y-2.5 lg:hidden">
               {complaints.map((c) => (
-                <article key={c.id} className="rounded-lg border border-border bg-surface p-3.5">
-                  <div className="flex items-start gap-2.5">
-                    <label className="touch-target-square-compact inline-flex shrink-0 items-center justify-center">
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 accent-[var(--accent-600)]"
-                        aria-label={t("Select {trackingNumber}", { trackingNumber: c.trackingNumber })}
-                        checked={selected.has(c.id)}
-                        onChange={() =>
-                          setSelected((prev) => {
-                            const next = new Set(prev);
-                            if (next.has(c.id)) next.delete(c.id);
-                            else next.add(c.id);
-                            return next;
-                          })
-                        }
-                      />
-                    </label>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge status={c.status} />
-                        {c.priority === "Urgent" && (
-                          <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-red">
-                            <AlertTriangle size={11} aria-hidden="true" />
-                            <LocalizedText>Urgent</LocalizedText>
-                          </span>
-                        )}
-                        <span className="text-[11.5px] text-text-muted">
-                          <LocalizedText>{c.channel}</LocalizedText>
-                        </span>
-                      </div>
-                      <h2 className="mt-1.5 text-[14.5px] font-semibold leading-snug">
-                        <Link href={`/admin/complaints/${c.id}`} className="hover:text-brand-blue">
-                          {c.title}
-                        </Link>
-                      </h2>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-text-secondary">
-                        <Link
-                          href={`/admin/complaints/${c.id}`}
-                          className="tnum font-semibold text-brand-blue hover:underline"
-                        >
-                          {c.trackingNumber}
-                        </Link>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {c.isAnonymous ? <LocalizedText>Anonymous</LocalizedText> : c.complainantName}
-                        </span>
-                      </p>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-text-muted">
-                        <span className="inline-flex items-center gap-1">
-                          <FileText size={11} aria-hidden="true" />
-                          {c.category}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{barangayName(c.barangayId)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="tnum">
-                          <LocalizedText>Filed </LocalizedText>
-                          {c.dateFiled}
-                        </span>
-                      </p>
-                      {c.hearingAt && (
-                        <p className="mt-1 text-[12px] text-text-secondary">
-                          <LocalizedText>Hearing </LocalizedText>
-                          <span className="tnum">{c.hearingAt}</span>
-                        </p>
-                      )}
-                    </div>
+                <article
+                  key={c.id}
+                  className={`rounded-lg border border-border bg-surface p-3.5 shadow-xs ${
+                    c.priority === "Urgent" ? "border-l-2 border-l-[var(--danger-500)]" : ""
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/admin/complaints/${c.id}`}
+                      className="tnum text-[12px] font-semibold tracking-tight text-accent-700"
+                    >
+                      {c.trackingNumber}
+                    </Link>
+                    <StatusBadge status={c.status} />
+                    {c.priority === "Urgent" && (
+                      <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-red">
+                        <AlertTriangle size={11} aria-hidden="true" />
+                        <LocalizedText>Urgent</LocalizedText>
+                      </span>
+                    )}
+                    <span className="ml-auto text-[11.5px] text-text-muted">
+                      <LocalizedText>{c.channel}</LocalizedText>
+                    </span>
                   </div>
+                  <h2 className="mt-1.5 text-[14.5px] font-semibold leading-snug">
+                    <Link href={`/admin/complaints/${c.id}`} className="hover:text-brand-blue">
+                      {c.title}
+                    </Link>
+                  </h2>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-text-secondary">
+                    <span>
+                      {c.isAnonymous ? <LocalizedText>Anonymous</LocalizedText> : c.complainantName}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <FileText size={11} aria-hidden="true" />
+                      {c.category}
+                    </span>
+                  </p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-text-muted">
+                    <span>{barangayName(c.barangayId)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tnum">
+                      <LocalizedText>Filed </LocalizedText>
+                      {c.dateFiled}
+                    </span>
+                  </p>
+                  {c.hearingAt && (
+                    <p className="mt-1 text-[12px] text-text-secondary">
+                      <LocalizedText>Hearing </LocalizedText>
+                      <span className="tnum">{c.hearingAt}</span>
+                    </p>
+                  )}
                   <div className="mt-2.5 flex justify-end border-t border-border pt-2">
                     <RowActions>
                       <RowActionLink
@@ -649,49 +702,15 @@ export function ComplaintsClientView({
             </div>
 
             {matched > 0 && (
-              <nav
-                aria-label={t("Complaint pages")}
-                className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3"
-              >
-                <p className="text-[13px] text-text-secondary">
-                  <LocalizedText>Showing </LocalizedText>
-                  <span className="tnum">{(page - 1) * 8 + 1}</span>
-                  <span aria-hidden="true">–</span>
-                  <span className="tnum">{Math.min(page * 8, matched)}</span>{" "}
-                  <LocalizedText>of</LocalizedText> <span className="tnum">{matched}</span>
-                </p>
-                <div className="flex items-center gap-3 text-[13px]">
-                  {page > 1 ? (
-                    <Link
-                      className="touch-target-compact inline-flex min-h-10 items-center font-semibold text-brand-blue hover:underline"
-                      href={pageUrl(page - 1)}
-                    >
-                      <LocalizedText>Previous</LocalizedText>
-                    </Link>
-                  ) : (
-                    <span className="text-text-muted">
-                      <LocalizedText>Previous</LocalizedText>
-                    </span>
-                  )}
-                  <span className="text-text-secondary">
-                    <LocalizedText>Page </LocalizedText>
-                    <span className="tnum">{page}</span> <LocalizedText>of</LocalizedText>{" "}
-                    <span className="tnum">{pages}</span>
-                  </span>
-                  {page < pages ? (
-                    <Link
-                      className="touch-target-compact inline-flex min-h-10 items-center font-semibold text-brand-blue hover:underline"
-                      href={pageUrl(page + 1)}
-                    >
-                      <LocalizedText>Next</LocalizedText>
-                    </Link>
-                  ) : (
-                    <span className="text-text-muted">
-                      <LocalizedText>Next</LocalizedText>
-                    </span>
-                  )}
-                </div>
-              </nav>
+              <Pagination
+                page={page}
+                pages={pages}
+                hrefFor={pageUrl}
+                from={(page - 1) * PAGE_SIZE + 1}
+                to={Math.min(page * PAGE_SIZE, matched)}
+                total={matched}
+                className="border-t border-border pt-3"
+              />
             )}
           </>
         )}

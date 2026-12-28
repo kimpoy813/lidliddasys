@@ -11,6 +11,7 @@ import {
   StatusDonut,
 } from "@/components/charts/monthly-chart";
 import { AnalyticsPeriodSelect } from "@/components/admin/analytics-period";
+import { Stat, StatRow } from "@/components/admin/stat";
 import { CoverageMap } from "@/components/graphics/coverage-map";
 import {
   countByCategory,
@@ -225,6 +226,19 @@ export default async function AnalyticsPage() {
   const categoryText = categorySummary(categoryData);
   const statusText = statusSummary(statusData);
 
+  // Headline figures: the three or four numbers the charts exist to explain.
+  // They sit above the panels so a reader gets the conclusion first, then the
+  // shape behind it.
+  const resolvedCount = complaints.filter((c) => ["Resolved", "Closed"].includes(c.status)).length;
+  const openCount = complaints.filter((c) =>
+    ["Submitted", "Under Review", "In Progress", "Assigned", "Hearing Scheduled", "Reopened"].includes(c.status)
+  ).length;
+  const urgentOpen = complaints.filter((c) => c.priority === "Urgent" && c.status !== "Resolved").length;
+  const resolutionRate = complaints.length > 0 ? Math.round((resolvedCount / complaints.length) * 100) : 0;
+  const busiest = [...frequency]
+    .map((m) => ({ month: m.month, total: m.online + m.walkIn }))
+    .sort((a, b) => b.total - a.total)[0];
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -262,6 +276,15 @@ export default async function AnalyticsPage() {
 
       {complaints.length > 0 && (
       <>
+      <StatRow columns={6}>
+        <Stat label="Total records" value={complaints.length} detail="Current scope" accent="blue" />
+        <Stat label="Still open" value={openCount} detail="Awaiting resolution" accent="gold" />
+        <Stat label="Resolved" value={resolvedCount} detail="Closed or resolved" accent="green" />
+        <Stat label="Resolution rate" value={`${resolutionRate}%`} detail="Share of all records" accent="green" />
+        <Stat label="Urgent open" value={urgentOpen} detail="Priority flag active" accent="red" />
+        <Stat label="Busiest month" value={busiest?.month ?? "—"} detail={busiest ? `${busiest.total} filed` : undefined} accent="navy" />
+      </StatRow>
+
       <div className="grid xl:grid-cols-[1.5fr_1fr] gap-6">
         <ChartPanel
           title="Monthly complaint frequency"

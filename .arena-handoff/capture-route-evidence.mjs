@@ -805,7 +805,7 @@ async function runWorkflows() {
   // Test the staff register filter without changing any fixture data.
   const registerPage = await visit(adminContext, "/admin/complaints");
   await registerPage.page.locator('input[name="q"]').fill(FIXTURES.complaint.title);
-  await registerPage.page.getByRole("button", { name: "Apply", exact: true }).click();
+  await registerPage.page.getByRole("button", { name: /^Apply( filters)?$/ }).click();
   await registerPage.page.waitForURL((url) => url.searchParams.has("q"), { timeout: 20_000 });
   assert((await registerPage.page.locator("body").innerText()).includes(FIXTURES.complaint.title), "complaint register search did not return the fixture");
   await registerPage.page.close();

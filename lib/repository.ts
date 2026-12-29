@@ -281,7 +281,13 @@ export async function getUsers(): Promise<User[]> {
       address: (r.address as string) ?? undefined,
       createdAt: formatDate(r.created_at),
       active: Boolean(r.active),
-      resetRequestedAt: formatTimestamp(r.reset_requested_at) || undefined,
+      // The queue is derived from this field, so a timestamp the formatter
+      // cannot read must not read as "no request". The raw value is a worse
+      // display than a formatted one, but an invisible request is worse than
+      // both: the office would be told nothing while the account holder waits.
+      resetRequestedAt:
+        formatTimestamp(r.reset_requested_at) ||
+        (r.reset_requested_at ? String(r.reset_requested_at) : undefined),
       resetRequestNote: (r.reset_request_note as string) ?? undefined,
     }));
   } catch {

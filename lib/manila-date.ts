@@ -144,8 +144,15 @@ export function addDaysToDateOnly(dateOnly: string, days: number): string {
   return `${y}-${m}-${d}`;
 }
 
+// The zone group accepts a bare two-digit offset as well as `±HH:MM` and
+// `±HHMM`. Postgres prints `timestamptz` as `2026-12-29 08:00:00+00`, and a
+// driver that passes that text through hands the parser a two-digit offset.
+// Refusing it made every stored instant unparseable, which is invisible until
+// something reads a real row: the account-recovery queue on User Management is
+// derived from exactly such a column, and an unparseable value there reads as
+// "no pending requests" while the office has in fact been notified.
 const DATE_TIME =
-  /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/;
+  /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?)?(Z|[+-]\d{2}(?::?\d{2})?)?$/;
 
 /**
  * Parse a hearing/report datetime as Philippine time.
@@ -184,6 +191,15 @@ export function parseManilaDateTime(value: unknown): Date | null {
   } else if (zone === "Z") {
     iso = `${wall}Z`;
   } else {
+    // An offset is a real UTC displacement, so it has to be a real one. A bare
+    // `+00` is Postgres's own spelling of UTC; `+99` is a typo that must not
+    // become a date six days away.
+    const offset = /^[+-](\d{2})(?::?(\d{2}))?$/.exec(zone);
+    if (offset) {
+      const offsetHours = Number(offset[1]);
+      const offsetMinutes = Number(offset[2] ?? 0);
+      if (offsetHours > 14 || offsetMinutes > 59) return null;
+    }
     const normalized = /^[+-]\d{2}$/.test(zone)
       ? `${zone}:00`
       : /^[+-]\d{4}$/.test(zone)

@@ -173,5 +173,39 @@ check(
   manilaDateOnlyOf(null) === "" && manilaDateOnlyOf(undefined) === "" && manilaDateOnlyOf("not a date") === ""
 );
 
+// --- Postgres's own timestamp spelling ---------------------------------------
+// Postgres prints `timestamptz` as `2026-12-29 08:00:00+00` — a two-digit
+// offset, no colon. A driver that passes that text through used to be refused
+// outright, and the account-recovery queue is derived from exactly such a
+// column: an unparseable value there read as "no pending requests" while the
+// office had already been notified.
+check(
+  "a two-digit UTC offset parses to the same instant as Z",
+  parseManilaDateTime("2026-12-29 08:00:00+00")?.getTime() ===
+    parseManilaDateTime("2026-12-29T08:00:00Z")?.getTime()
+);
+const wallClock = (value) => {
+  const parsed = parseManilaDateTime(value);
+  return parsed ? manilaNaiveTimestamp(parsed) : "unparsed";
+};
+check(
+  "a two-digit offset renders in Philippine wall-clock time",
+  wallClock("2026-12-29 08:00:00+00") === "2026-12-29 16:00"
+);
+check(
+  "a bare +08 offset is read as Manila time, not UTC",
+  wallClock("2026-12-29 08:00:00+08") === "2026-12-29 08:00"
+);
+check(
+  "fractional seconds survive a two-digit offset",
+  parseManilaDateTime("2026-12-29 08:00:00.123+00")?.getTime() ===
+    parseManilaDateTime("2026-12-29T08:00:00.123Z")?.getTime()
+);
+check(
+  "an impossible offset is refused rather than rolled into a date",
+  parseManilaDateTime("2026-12-29T08:00:00+99") === null &&
+    parseManilaDateTime("2026-12-29T08:00:00+0860") === null
+);
+
 console.log(`\n${pass}/${pass + fail} manila-date checks passed`);
 process.exit(fail === 0 ? 0 : 1);

@@ -133,6 +133,14 @@ export interface User {
   address?: string;
   createdAt: string;
   active: boolean;
+  /**
+   * When the account holder last asked the Municipal Office for a password
+   * reset, in Manila time. Empty means no request is waiting. The request is
+   * cleared when an administrator issues a reset link or dismisses it.
+   */
+  resetRequestedAt?: string;
+  /** Optional note the account holder left for the office (a call-back number). */
+  resetRequestNote?: string;
 }
 
 export interface TimelineEntry {

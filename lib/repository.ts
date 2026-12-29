@@ -12,7 +12,7 @@ import { barangays as referenceBarangays } from "./data";
 import { ordinances as referenceOrdinances } from "./ordinances";
 import { getSql, isDatabaseAvailable } from "./db";
 import { ensureDatabaseReady } from "./bootstrap";
-import { manilaDateOnlyOf } from "./manila-date";
+import { manilaDateOnlyOf, manilaNaiveTimestamp, parseManilaDateTime } from "./manila-date";
 
 /**
  * Repository layer.
@@ -68,6 +68,16 @@ function formatDate(value: unknown): string {
   // and a date-only string is already the day — never shift either by slicing
   // a UTC ISO string.
   return manilaDateOnlyOf(value);
+}
+
+/**
+ * A timestamp column, shown as the wall clock the office keeps: Manila date
+ * and time, the same shape the audit trail prints.
+ */
+function formatTimestamp(value: unknown): string {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? "" : manilaNaiveTimestamp(value);
+  const parsed = parseManilaDateTime(value);
+  return parsed ? manilaNaiveTimestamp(parsed) : "";
 }
 
 /**
@@ -271,6 +281,8 @@ export async function getUsers(): Promise<User[]> {
       address: (r.address as string) ?? undefined,
       createdAt: formatDate(r.created_at),
       active: Boolean(r.active),
+      resetRequestedAt: formatTimestamp(r.reset_requested_at) || undefined,
+      resetRequestNote: (r.reset_request_note as string) ?? undefined,
     }));
   } catch {
     return [];

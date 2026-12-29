@@ -14,7 +14,10 @@ export const dynamic = "force-dynamic";
  * POST /api/account/password — changes the signed-in account's password.
  *
  * Requires the current password, so a borrowed unlocked browser cannot be used
- * to lock the owner out of their own account.
+ * to lock the owner out of their own account. It is also the second half of
+ * account recovery: the temporary password the Municipal Office set is the
+ * current password here, and changing it clears the flag that keeps the
+ * workspace closed until the holder has chosen their own.
  */
 export async function POST(request: Request) {
   const session = await getSession();
@@ -64,8 +67,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Your current password is incorrect." }, { status: 403 });
     }
 
+    // Clearing `must_change_password` is what opens the account: the sign-in
+    // route and both workspace layouts hold it closed until this runs.
     const hash = await hashPassword(body.password!);
-    await sql`UPDATE users SET password_hash = ${hash} WHERE id = ${session.userId}`;
+    await sql`
+      UPDATE users
+      SET password_hash = ${hash}, must_change_password = FALSE
+      WHERE id = ${session.userId}
+    `;
 
     // Revoke every other session so a stolen cookie stops working, but keep the
     // one that made this change so the person is not thrown out mid-task.

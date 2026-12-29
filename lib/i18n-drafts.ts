@@ -1418,6 +1418,31 @@ const reviewPairs: readonly [english: string, tagalog: string, iloko: string][] 
   ["The previous tracking number no longer works.", "Hindi na gumagana ang dating tracking number.", "Saanen nga agkurkurri ti napalabas a tracking number."],
   ["Reissuing invalidates the previous tracking number but keeps this record’s public-tracking setting unchanged. The original reference remains searchable by staff.", "Pinapawalang-bisa ng muling pag-isyu ang dating tracking number ngunit hindi binabago ang setting ng pampublikong tracking ng rekord na ito. Mahahanap pa rin ng kawani ang orihinal na reference.", "Pabaroen ti panagipaulo ti tracking number ti napalabas ngem saan a baliwan ti pagtakderan ti pampubliko a panangsurot iti daytoy a rekord. Masapul laeng a kabaelan a sapulen dagiti empleyado ti orihinal a reperensia."],
 
+  // Account recovery: the public request form, the office's queue, and the
+  // temporary password the holder replaces at the next sign-in.
+  ["Forgot your password?", "Nakalimutan ang password?", "Napalipatam ti password?"],
+  ["Email address on your account", "Email address sa iyong account", "Email address iti kuenta mo"],
+  ["Message for the office", "Mensahe para sa tanggapan", "Mensahe iti opisina"],
+  ["Ask the office to reset my password", "Hilingin sa tanggapan ang pag-reset ng password", "Pakaasikasamo iti opisina ti panagsubli ti password"],
+  ["Or call the Municipal Office", "O tumawag sa Munisipyo", "Wenno awagen ti Munisipio"],
+  ["Password reset requests ({count})", "Mga hiling sa pag-reset ng password ({count})", "Dagiti pakaasikaso iti panagsubli ti password ({count})"],
+  ["Set temporary password", "Magtakda ng pansamantalang password", "Mangitakder iti pansamantala a password"],
+  ["Setting…", "Itinatakda…", "Itatakder…"],
+  ["Dismiss", "Isara", "Isardeng"],
+  ["Reset requested", "May hiling ng reset", "Adda pakaasikaso iti panagsubli"],
+  ["These account holders asked the Municipal Office for a password reset. Verify the request with them, then set one temporary password and hand it over — they must choose their own at the next sign-in.", "Hiniling ng mga account holder na ito ng pag-reset ng password sa Munisipyo. Patunayan muna ang hiling sa kanila, pagkatapos ay magtakda ng isang pansamantalang password at ipasa ito — kailangan nilang pumili ng sarili nilang password sa susunod na pag-sign in.", "Pakaasikaso dagitoy a tagikua ti account ti panagsubli ti password iti Munisipio. Pasingkeda umuna kadakuada ti pakaasikaso, kalpasan mangitakder iti maysa a pansamantala a password ken itedeg — kasapulanda ti agpili ti bukodda a password iti sumaruno a panagsrek."],
+  ["Temporary password", "Pansamantalang password", "Pansamantala a password"],
+  ["Temporary password for ", "Pansamantalang password para kay ", "Pansamantala a password para kencana ni "],
+  ["(shown once)", "(ipinapakita nang isang beses)", "(ipakpakkita nga maminsan)"],
+  ["Hand this to the account holder. They sign in with it once and must choose a new password before they can use their account.", "Ipasa ito sa may-ari ng account. Gagamitin nila ito nang isang beses para mag-sign in at kailangan nilang pumili ng bagong password bago nila magamit ang account.", "Itedeg iti tagikua ti account. Usaren da iti maminsan a panagsrek ken kasapulanda ti agpili ti baro a password sakbay da nga magun-od ti account."],
+  ["Choose a new password", "Pumili ng bagong password", "Agpili iti baro a password"],
+  ["Set your own password", "Itakda ang sariling password", "Itakder ti bukodmo a password"],
+  ["The Municipal Office set a temporary password for this account. Choose your own to continue.", "Itinakda ng Munisipyo ang pansamantalang password para sa account na ito. Pumili ng sarili mong password para magpatuloy.", "Itinakder ti Munisipio ti pansamantala a password para iti daytoy a account. Agpili iti bukodmo a password tapno agtengteng."],
+  ["The one-time password from the Municipal Office", "Ang one-time password mula sa Munisipyo", "Ti maminsan laeng a password manipud iti Munisipio"],
+  ["The temporary password stops working as soon as you save this one, and any other device that was signed in is signed out.", "Hindi na gagana ang pansamantalang password sa sandaling i-save mo ito, at ang iba pang device na naka-sign in ay magsi-sign out.", "Saanen nga agkurkurri ti pansamantala a password sakbay nga maisulod daytoy, ken dagiti dadduma pay a device a naka-sign in ti maisardeng."],
+  ["Save new password", "I-save ang bagong password", "Isulod ti baro a password"],
+  ["Leave blank to generate one", "I-blank para bumuo", "Baliwang tapno makabaruwen"],
+
 ];
 
 export const DRAFT_MESSAGES: Record<"tl" | "ilo", Record<string, string>> = {

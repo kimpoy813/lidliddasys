@@ -65,7 +65,7 @@ export async function POST(request: Request) {
   try {
     const sql = getSql()!;
     const rows = (await sql`
-      SELECT id, name, email, role, barangay_id, password_hash, active
+      SELECT id, name, email, role, barangay_id, password_hash, active, must_change_password
       FROM users
       WHERE LOWER(email) = ${email}
       LIMIT 1
@@ -77,6 +77,7 @@ export async function POST(request: Request) {
       barangay_id: string | null;
       password_hash: string | null;
       active: boolean;
+      must_change_password: boolean;
     }>;
 
     const account = rows[0];
@@ -99,13 +100,17 @@ export async function POST(request: Request) {
     );
     await touchSignIn(account.id);
 
+    // An account still holding a temporary password the office set is signed
+    // in, but not let in: the holder chooses their own password first. The
+    // workspace layouts repeat this check, so a bookmark cannot skip it.
     return NextResponse.json({
       ok: true,
       role: account.role,
       name: account.name,
       email: account.email,
       barangayId: account.barangay_id,
-      redirectTo: workspaceFor(account.role),
+      mustChangePassword: Boolean(account.must_change_password),
+      redirectTo: account.must_change_password ? "/set-password" : workspaceFor(account.role),
     });
   } catch (error) {
     console.error("Sign-in failed:", error);

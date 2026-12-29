@@ -31,6 +31,13 @@ export interface SessionUser {
   email: string;
   role: SessionRole;
   barangayId?: string;
+  /**
+   * The account is still holding a password the office set for it. The session
+   * is real, but the workspace stays closed until the holder chooses their own:
+   * a temporary password read out over the telephone must not become the
+   * password that keeps working.
+   */
+  mustChangePassword?: boolean;
 }
 
 export function sessionDigest(token: string): string {
@@ -109,7 +116,7 @@ export async function getSession(): Promise<SessionUser | null> {
   try {
     const sql = getSql()!;
     const rows = (await sql`
-      SELECT s.user_id, u.name, u.email, u.role, u.barangay_id, u.active
+      SELECT s.user_id, u.name, u.email, u.role, u.barangay_id, u.active, u.must_change_password
       FROM user_sessions s
       JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ${sessionDigest(token)} AND s.expires_at > NOW()
@@ -121,6 +128,7 @@ export async function getSession(): Promise<SessionUser | null> {
       role: SessionRole;
       barangay_id: string | null;
       active: boolean;
+      must_change_password: boolean;
     }>;
 
     const row = rows[0];
@@ -131,6 +139,7 @@ export async function getSession(): Promise<SessionUser | null> {
       email: row.email,
       role: row.role,
       barangayId: row.barangay_id ?? undefined,
+      mustChangePassword: Boolean(row.must_change_password),
     };
   } catch {
     return null;

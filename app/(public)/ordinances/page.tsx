@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     "The municipal and barangay ordinances of Lidlidda, Ilocos Sur, which barangays each one covers, and the fine, imprisonment, or community service a violation carries.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 /**
  * The public ordinance directory.

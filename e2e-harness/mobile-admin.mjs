@@ -34,19 +34,18 @@ try {
   await close.click();
   await page.goto(base+'/admin/complaints');
   check('shared refresh button has a 44px touch target',await page.getByRole('button',{name:'Refresh'}).evaluate(e=>e.getBoundingClientRect().height>=44));
-  const filterPanel=page.locator('details').filter({hasText:'Search, filter & sort'});
-  const openFilterPanel=async()=>{if(!(await filterPanel.evaluate(el=>el.open))) await filterPanel.locator('summary').click();};
-  await openFilterPanel();
+  // The register filters with a form: Apply submits it, each active filter gets a chip.
   await page.locator('input[name="q"]').fill('no-such-complaint');
-  await page.getByRole('button',{name:'Apply filters'}).click();
+  await page.getByRole('button',{name:'Apply',exact:true}).click();
   await page.waitForURL('**/admin/complaints?*');
-  const activeFilterShown=await page.getByText('1 active').isVisible();
-  const noMatchShown=await page.getByText('No records match these filters').isVisible();
-  check('mobile filters submit and show active state',activeFilterShown&&noMatchShown,`active=${activeFilterShown}, noMatch=${noMatchShown}`);
-  await openFilterPanel();
-  await filterPanel.getByRole('link',{name:'Clear filters'}).click();
-  await page.waitForURL('**/admin/complaints');
-  check('mobile filters clear',!(await page.getByText('1 active').count()));
+  const chips=page.getByRole('link',{name:/remove this filter/});
+  const chipShown=await chips.first().waitFor({timeout:10000}).then(()=>true,()=>false);
+  const emptyShown=await page.getByText(/No records match these filters|No complaint records yet/).isVisible();
+  check('mobile filters submit and show active state',chipShown&&emptyShown,`chip=${chipShown}, empty=${emptyShown}`);
+  await page.getByRole('link',{name:'Reset',exact:true}).click();
+  await page.waitForURL(url=>url.pathname==='/admin/complaints'&&!url.search);
+  await chips.first().waitFor({state:'detached',timeout:10000}).catch(()=>{});
+  check('mobile filters clear',(await chips.count())===0);
   await page.getByRole('button',{name:'Open navigation menu'}).click();
   check('mobile navigation fits the viewport',await page.getByRole('dialog',{name:'Navigation menu'}).evaluate(e=>e.getBoundingClientRect().right<=innerWidth));
 } finally { await browser.close(); }

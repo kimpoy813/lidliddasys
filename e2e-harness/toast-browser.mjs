@@ -16,6 +16,10 @@
 import { chromium } from 'playwright-core';
 import { mkdir } from 'node:fs/promises';
 
+// Hearings must be in the future, so their dates are worked out from today.
+const daysAhead = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const HEARING_DAY = daysAhead(60);
+
 const base = process.argv[2] ?? 'http://localhost:3000';
 if (!process.env.CHROMIUM_PATH) throw new Error('Set CHROMIUM_PATH');
 const evidenceDir = process.env.TOAST_EVIDENCE_DIR;
@@ -161,11 +165,11 @@ try {
   });
   await post(adminApi, `/api/complaints/${other.json.id}`, { action: 'status', status: 'Under Review', remarks: 'seed review' });
   const booked = await post(adminApi, `/api/complaints/${other.json.id}/hearings`, {
-    action: 'schedule', hearingAt: '2027-05-20T10:00', durationMinutes: 30, venue: 'Clash hearing room', purpose: 'Mediation', attendees: '',
+    action: 'schedule', hearingAt: `${HEARING_DAY}T10:00`, durationMinutes: 30, venue: 'Clash hearing room', purpose: 'Mediation', attendees: '',
   });
   check('seed hearing booked', booked.status === 200 && booked.json?.ok === true);
   await pub.getByRole('button', { name: 'Call a hearing' }).click();
-  await pub.locator('#hearing-at').fill('2027-05-20T10:00');
+  await pub.locator('#hearing-at').fill(`${HEARING_DAY}T10:00`);
   await pub.locator('#hearing-where').fill('Toast hearing room');
   await pub.getByRole('button', { name: 'Call hearing' }).click();
   await expectToast(pub, /clashes/i, 'hearing slot clash');

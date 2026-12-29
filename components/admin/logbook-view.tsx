@@ -191,7 +191,7 @@ export function LogbookView({
           <p className="mt-1 text-[13px] text-text-muted"><LocalizedText>Every submitted complaint appears here once a record exists for it.</LocalizedText></p>
         </div>
       ) : (
-        <div className="max-h-[640px] overflow-auto surface-panel">
+        <div className="max-h-[640px] overflow-auto surface-panel" tabIndex={0} role="region" aria-label="Complaint logbook table">
           <table className="data-table min-w-[920px]">
             <thead className="sticky top-0">
               <tr>

@@ -53,7 +53,7 @@ export function SegmentedControl<T extends string>({
               setInternal(opt.value);
               onChange(opt.value);
             }}
-            className={`inline-flex min-h-8 items-center gap-1.5 rounded-[5px] font-medium transition-colors ${pad} ${
+            className={`inline-flex min-h-8 items-center gap-1.5 [@media(any-pointer:coarse)]:min-h-11 rounded-[5px] font-medium transition-colors ${pad} ${
               active
                 ? "bg-surface text-accent-800 shadow-xs"
                 : "text-text-secondary hover:text-text-primary"

@@ -216,7 +216,7 @@ export function AdminShell({
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3" aria-label={t("Administrative navigation")}>
+      <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-3" aria-label={t("Administrative navigation")}>
         {nav.map((group) => (
           <div key={group.label}>
             {!isCollapsed && (
@@ -234,7 +234,7 @@ export function AdminShell({
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMobileOpen(false)}
                       title={isCollapsed ? t(item.label) : undefined}
-                      className={`touch-target-compact flex items-start gap-3 rounded-md px-3 py-2.5 text-[13px] leading-snug transition-colors duration-100 ${
+                      className={`touch-target-compact flex items-start gap-3 rounded-md px-3 py-2 text-[13px] leading-snug transition-colors duration-100 ${
                         active
                           ? "nav-current"
                           : "font-medium text-text-secondary hover:bg-[var(--gray-50)] hover:text-text-primary"
@@ -440,7 +440,7 @@ export function AdminShell({
 
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[72px]" : "lg:pl-[264px]"}`}>
           {/* Top bar */}
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/90 backdrop-blur-md px-4 sm:px-6">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface px-4 sm:px-6">
             <Tooltip label={t("Open navigation menu")} side="bottom-start">
               <button
                 type="button"
@@ -471,8 +471,8 @@ export function AdminShell({
               </p>
             </div>
             <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label={t("Breadcrumb")}>
-              <span className="truncate">{workspace}</span>
-              <ChevronRight size={13} className="shrink-0" aria-hidden="true" />
+              <span className="hidden truncate lg:inline">{workspace}</span>
+              <ChevronRight size={13} className="hidden shrink-0 lg:block" aria-hidden="true" />
               <span className="max-w-[220px] break-words font-medium leading-tight text-text-primary">
                 {t(nav.flatMap((g) => g.items).find((i) => isRouteActive(pathname, i.href))?.label ?? "Workspace")}
               </span>

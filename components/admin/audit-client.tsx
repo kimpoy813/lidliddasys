@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ShieldCheck, Inbox, Copy, Check, Download } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
+import { ShieldCheck, Inbox, Copy, Check } from "lucide-react";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { Pagination } from "@/components/ui/pagination";
 import { RowActions } from "@/components/admin/row-actions";
@@ -77,14 +76,6 @@ export function AuditClientView({ entries }: { entries: AuditEntry[] }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-semibold text-text-primary"><LocalizedText>Audit trail</LocalizedText></p>
-        <ButtonLink href="/api/export/audit" download variant="secondary" size="sm">
-          <Download size={15} aria-hidden="true" />
-          <LocalizedText>Export CSV</LocalizedText>
-        </ButtonLink>
-      </div>
-
       <FilterBar
         noun="entries"
         resultCount={filtered.length}

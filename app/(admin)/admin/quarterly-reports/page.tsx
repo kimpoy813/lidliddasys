@@ -217,7 +217,7 @@ export default async function QuarterlyReportsPage({
         {report.entries.length === 0 ? (
           <p className="px-4 py-6 text-center text-[13px] text-text-muted"><LocalizedText>No complaints match the selected period and filters.</LocalizedText></p>
         ) : (
-          <div className="max-h-[520px] overflow-auto">
+          <div className="max-h-[520px] overflow-auto" tabIndex={0} role="region" aria-label="Complaint records table">
             <table className="data-table min-w-[860px]">
               <thead className="sticky top-0">
                 <tr>

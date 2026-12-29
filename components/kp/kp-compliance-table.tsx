@@ -9,7 +9,7 @@ function value(row: KpComplianceRow, key: keyof KpComplianceRow): string | numbe
 
 export function KpComplianceTable({ report, rows }: { report: KpComplianceReport; rows: KpComplianceRow[] }) {
   return <div className="space-y-4">
-    <div className="overflow-x-auto surface-panel">
+    <div className="overflow-x-auto surface-panel" tabIndex={0} role="region" aria-label="KP compliance figures">
       <table className="w-full min-w-[1180px] border-collapse text-[11px]">
         <thead><tr className="bg-brand-navy text-white">{KP_REPORT_COLUMNS.map((column) => <th key={column} scope="col" className="border border-brand-navy px-2 py-2 text-left font-semibold">{column}</th>)}</tr></thead>
         <tbody>{rows.map((row) => <tr key={row.id} className="even:bg-tint-25">

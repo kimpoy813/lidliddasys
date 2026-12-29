@@ -584,7 +584,7 @@ function ComplaintFormState({
                   type="button"
                   onClick={() => goTo(s.number)}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={`flex w-full items-start gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-tint-50 ${
+                  className={`flex w-full flex-col items-center gap-1.5 rounded-md px-1 py-2 text-center sm:flex-row sm:items-start sm:gap-2 sm:px-2 sm:text-left transition-colors hover:bg-tint-50 ${
                     isCurrent ? "bg-tint-50" : ""
                   }`}
                 >
@@ -600,7 +600,7 @@ function ComplaintFormState({
                   >
                     {isDone ? <Check size={13} strokeWidth={3} /> : s.number}
                   </span>
-                  <span className="min-w-0">
+                  <span className="w-full min-w-0 break-words sm:w-auto">
                     <span
                       className={`block text-[12.5px] font-semibold leading-snug sm:text-[13.5px] ${
                         isCurrent ? "text-brand-navy" : "text-text-primary"

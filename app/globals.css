@@ -1400,3 +1400,14 @@ button:disabled,
   --gray-100: #EEF1F7;
   color: var(--text-primary);
 }
+
+/* Plain <select> elements match the shared Select component, which opts out
+   through appearance-none and draws its own chevron. */
+select:not(.appearance-none) {
+  appearance: none;
+  padding-right: 2.25rem;
+  border-radius: var(--radius-md);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364718B' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+}

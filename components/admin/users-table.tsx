@@ -361,11 +361,11 @@ export function UsersTable({
             const roleStyle = roleLabels[user.role];
             return (
               <li key={user.id} className="surface-panel p-3.5 shadow-xs">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <UserCircle2 size={22} className="shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="truncate text-[14px] font-semibold text-text-primary">{user.name}</p>
+                      <p className="break-words text-[14px] font-semibold text-text-primary">{user.name}</p>
                       <p className="break-all text-[12.5px] text-text-muted">{user.email}</p>
                     </div>
                   </div>

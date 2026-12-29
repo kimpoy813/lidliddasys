@@ -24,7 +24,7 @@ import { LocalizedText, useTranslation } from "@/components/i18n/language-provid
  */
 
 const FIELD =
-  "w-full rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
+  "form-control-size form-control-text w-full rounded-sm border border-border-strong bg-surface px-3 text-[14px] text-text-primary placeholder:text-text-faint focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/25";
 
 export function CategoryManager({ initial }: { initial: ComplaintCategory[] }) {
   const router = useRouter();

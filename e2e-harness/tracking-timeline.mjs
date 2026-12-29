@@ -1,5 +1,9 @@
 /** Start a fresh dev:pg server. CHROMIUM_PATH=/path/to/chromium node e2e-harness/tracking-timeline.mjs [base] */
 import { chromium } from 'playwright-core';
+
+// Hearings must be in the future, so their dates are worked out from today.
+const daysAhead = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const HEARING_DAY = daysAhead(30);
 const base = process.argv[2] ?? 'http://localhost:3000';
 if (!process.env.CHROMIUM_PATH) throw new Error('Set CHROMIUM_PATH');
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--no-zygote']});
@@ -18,7 +22,7 @@ try {
  const id=filing.json.id, number=filing.json.trackingNumber;
  const review=await post(admin,`/api/complaints/${id}`,{action:'status',status:'Under Review',remarks:'Private staff remarks'});
  check('staff can update a complaint within role scope without a verification grant',review.status===200&&review.json?.status==='Under Review');
- const hearing=await post(admin,`/api/complaints/${id}`,{action:'hearing',hearingAt:'2027-01-01T13:00',hearingWhere:'Private hearing room'});
+ const hearing=await post(admin,`/api/complaints/${id}`,{action:'hearing',hearingAt:`${HEARING_DAY}T13:00`,hearingWhere:'Private hearing room'});
  check('staff records the hearing date and venue',hearing.status===200&&hearing.json?.ok&&hearing.json?.status==='Scheduled'&&hearing.json?.persisted===true);
  const result=await post(visitor,'/api/track',{number});
  const json=result.json.complaint;

@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarClock, Users } from "lucide-react";
@@ -42,10 +43,13 @@ export default async function KpCasesPage() {
       </PageHeader>
 
       {visibleCases.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border-strong px-5 py-10 text-center">
-          <p className="text-[14px] font-medium text-text-primary"><LocalizedText>No KP cases in this view</LocalizedText></p>
-          <p className="mt-2 text-[13px] text-text-secondary"><LocalizedText>Open a covered complaint from its case record to begin.</LocalizedText></p>
-        </div>
+        <EmptyState
+          illustration="case-records"
+          title={<LocalizedText>No KP cases in this view</LocalizedText>}
+          action={<ButtonLink href="/admin/complaints" variant="secondary" size="sm"><LocalizedText>Open the complaint register</LocalizedText></ButtonLink>}
+        >
+          <LocalizedText>Open a covered complaint from its case record to begin.</LocalizedText>
+        </EmptyState>
       ) : (
         <div className="overflow-hidden surface-panel">
           <ul className="divide-y divide-border">
@@ -57,8 +61,8 @@ export default async function KpCasesPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="tnum text-[13px] font-semibold text-brand-blue">{item.barangayCaseNo}</span>
-                      <span className="rounded-sm border border-border px-2 py-0.5 text-[12px] text-text-secondary">{item.stage}</span>
-                      <span className="rounded-sm border border-border px-2 py-0.5 text-[12px] text-text-secondary">{item.outcome}</span>
+                      <span className="rounded-full bg-tint-100 px-2.5 py-0.5 text-[12px] font-semibold text-text-secondary">{item.stage}</span>
+                      <span className="rounded-full bg-tint-100 px-2.5 py-0.5 text-[12px] font-semibold text-text-secondary">{item.outcome}</span>
                     </div>
                     <p className="mt-1.5 text-[14px] font-medium text-text-primary">{complaint?.title ?? item.natureFor}</p>
                     <p className="mt-1 text-[12.5px] text-text-secondary"><LocalizedText>Barangay</LocalizedText> {barangay?.name ?? item.barangayId} · <LocalizedText>Filed</LocalizedText> <span className="tnum">{item.filedDate}</span></p>

@@ -1,5 +1,9 @@
 /** Run against a fresh dev:pg server. Creates only test data. */
 import { JSDOM } from 'jsdom';
+
+// Hearings must be in the future, so their dates are worked out from today.
+const daysAhead = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const HEARING_DAY = daysAhead(30);
 const base = process.argv[2] ?? 'http://localhost:3000';
 let failures = 0;
 function check(name, ok, detail='') { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failures++; }
@@ -65,7 +69,7 @@ const email=`paginate-resident-${stamp}@example.com`;
 await call('/api/users',{body:{firstName:'Hearing',lastName:'Resident',email,password}});
 await call('/api/auth/sign-in',{cookies:resident,body:{email,password}});
 const filed=await call('/api/complaints',{cookies:resident,body:{complainantName:'Hearing Resident',contact:'0917',address:'Lidlidda',category:'Other',title:'Hearing count test',description:'A complaint to verify scheduled hearing counts.',incidentDate:'2026-01-01',barangayId:'brgy-bugui',location:'Main street',channel:'Online'}});
-await call(`/api/complaints/${filed.json?.id}`,{cookies:admin,body:{action:'status',status:'Hearing Scheduled',hearingAt:'2026-12-20',hearingWhere:'Barangay hall'}});
+await call(`/api/complaints/${filed.json?.id}`,{cookies:admin,body:{action:'status',status:'Hearing Scheduled',hearingAt:HEARING_DAY,hearingWhere:'Barangay hall'}});
 result=await call('/resident',{cookies:resident});
 const doc=new JSDOM(result.text, { url: base }).window.document;
 const body=doc.body.textContent ?? '';

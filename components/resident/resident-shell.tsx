@@ -83,7 +83,7 @@ export function ResidentShell({ children, unreadNotifications = 0 }: { children:
       <a href="#resident-main" className="skip-link">
         <LocalizedText>Skip to main content
       </LocalizedText></a>
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-md">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface">
         <div className="layout-resident">
           <div className="flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4">
             <Link href="/resident" aria-label={t("BaraAction resident home")} className="min-w-0">

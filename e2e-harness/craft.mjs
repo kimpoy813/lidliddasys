@@ -880,11 +880,23 @@ check(
     !/Used for complaint status notifications/.test(registrationForm)
 );
 const recoveryPage = readFileSync(join(ROOT, "app/(auth)/forgot-password/page.tsx"), "utf8");
+const recoveryForm = readFileSync(join(ROOT, "components/auth/forgot-password-form.tsx"), "utf8");
+const setPasswordPage = readFileSync(join(ROOT, "app/set-password/page.tsx"), "utf8");
 check(
-  "account recovery copy offers office help without a fake reset form",
-  /Password reset is not available online/.test(recoveryPage) &&
-    /href="tel:\+63776330100"/.test(recoveryPage) &&
-    !/type="email"/.test(recoveryPage)
+  "account recovery asks the office for a reset without claiming a password was sent",
+  // The form records a request; it does not pretend an email went out.
+  /ForgotPasswordForm/.test(recoveryPage) &&
+    /fetch\("\/api\/auth\/password-reset-request"/.test(recoveryForm) &&
+    // The server's sentence is rendered as written. Rewriting it here is the
+    // one place "if an account uses that address" could quietly become
+    // "we found your account".
+    /json\.message/.test(recoveryForm) &&
+    !/no such account|account not found|not registered/i.test(recoveryForm) &&
+    /href="tel:\+63776330100"/.test(recoveryForm) &&
+    // A temporary password the office set holds the account closed until the
+    // holder replaces it, and the gate lives on the server.
+    /mustChangePassword/.test(setPasswordPage) &&
+    /redirect\(workspaceFor\(session\.role\)\)/.test(setPasswordPage)
 );
 const deletionCopy = readFileSync(join(ROOT, "components/admin/delete-complaint.tsx"), "utf8");
 const privacyNotice = readFileSync(join(ROOT, "app/(public)/privacy/page.tsx"), "utf8");

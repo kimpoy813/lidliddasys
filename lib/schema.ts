@@ -476,6 +476,14 @@ const migrations = [
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token_hash TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_expires_at TIMESTAMPTZ`,
 
+  // Account recovery. A person who cannot sign in asks the office from the
+  // public /forgot-password form; these two columns are what User Management
+  // lists for the municipal office. They hold no credential: the reset itself
+  // is a single-use link an administrator issues, and the account holder is the
+  // only person who ever chooses the new password.
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_requested_at TIMESTAMPTZ`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_request_note TEXT`,
+
   // Old rows have no trustworthy filing time; leave them null. New rows get one.
   `ALTER TABLE complaints ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ`,
   `ALTER TABLE complaints ALTER COLUMN created_at SET DEFAULT now()`,

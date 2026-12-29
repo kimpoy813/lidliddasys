@@ -1,36 +1,34 @@
-import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LocalizedText } from "@/components/i18n/language-provider";
+import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
-
+/**
+ * Account recovery, asked of the office rather than of an email server.
+ *
+ * BaraAction sends no email, so there is no "we have sent you a link" step to
+ * fake. The form records the request on the account and notifies the Municipal
+ * Office in-system; an administrator then issues a single-use link that the
+ * account holder redeems here to choose a new password. The office telephone
+ * number stays on the page because a person who cannot sign in may not be able
+ * to wait for an in-system notice to be read.
+ */
 export default function ForgotPasswordPage() {
   return (
     <AuthShell
       title="Account recovery"
-      subtitle="BaraAction does not currently send password-reset emails. Contact the Municipal Office for account-recovery assistance."
+      subtitle="BaraAction does not send password-reset emails. The Municipal Office will help you set a new password."
     >
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
-        <LocalizedText>Password reset is not available online
-      </LocalizedText></h2>
+        <LocalizedText>Forgot your password?</LocalizedText>
+      </h2>
       <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
-        <LocalizedText>This page cannot reset your password or send an email. Use the Municipal
-        Office contact details to ask for help with your account.
-      </LocalizedText></p>
-      <a
-        href="tel:+63776330100"
-        className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-brand-blue underline underline-offset-4"
-      >
-        <LocalizedText>Office contact details
-        </LocalizedText><ArrowRight size={15} aria-hidden="true" />
-      </a>
-      <Link
-        href="/sign-in"
-        className="mt-5 touch-target-compact flex items-center gap-1.5 text-[13px] font-medium text-text-secondary hover:text-text-primary"
-      >
-        <ArrowLeft size={15} aria-hidden="true" />
-        <LocalizedText>Back to sign in
-      </LocalizedText></Link>
+        <LocalizedText>Enter the email address on your account and the Municipal Office will be
+        notified. After verifying the request with you, the office sends a single-use link that
+        lets you choose a new password yourself. Nobody at the office sees or sets your password.
+        </LocalizedText>
+      </p>
+
+      <ForgotPasswordForm />
     </AuthShell>
   );
 }

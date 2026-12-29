@@ -10,6 +10,7 @@ import {
   UserCircle2,
   Check,
   Copy,
+  KeyRound,
 } from "lucide-react";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { RowActionLink, RowActions } from "@/components/admin/row-actions";
@@ -82,10 +83,22 @@ export function UsersTable({
   const [error, setError] = useState("");
   const [inviteLink, setInviteLink] = useState("");
   const [copied, setCopied] = useState(false);
+  // The account whose temporary password is being set, and the value once it
+  // is set — a password is shown once, like an invitation link, and never
+  // again after this page is left.
+  const [resetting, setResetting] = useState<User | null>(null);
+  const [tempPassword, setTempPassword] = useState("");
+  const [tempError, setTempError] = useState("");
+  const [tempResult, setTempResult] = useState<{ name: string; password: string } | null>(null);
+  // Which account a reset action is working on, so two clicks cannot set two
+  // passwords and the second one silently invalidates the first.
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [panelError, setPanelError] = useState("");
   // Distinguishes the server having no database from "nothing to show yet",
   // so the table does not claim a save that did not happen.
   const [live, setLive] = useState<boolean | null>(null);
   const inviteRef = useRef<HTMLInputElement>(null);
+  const tempRef = useRef<HTMLInputElement>(null);
   const [page, setPage] = useState(1);
   const USERS_PAGE_SIZE = 12;
 
@@ -105,6 +118,16 @@ export function UsersTable({
   const usersPages = Math.max(1, Math.ceil(filtered.length / USERS_PAGE_SIZE));
   const safePage = Math.min(page, usersPages);
   const userRows = filtered.slice((safePage - 1) * USERS_PAGE_SIZE, safePage * USERS_PAGE_SIZE);
+
+  /**
+   * Accounts waiting on the office for a password reset.
+   *
+   * Derived from the same list the table renders, so it reflects this page's
+   * data rather than a second query that could disagree with it. A request
+   * filed while the page is open appears on the next load; nothing here polls,
+   * and pretending otherwise would be a notice that lies about being live.
+   */
+  const resetRequests = users.filter((u) => Boolean(u.resetRequestedAt));
 
   function openAdd() {
     setForm(emptyForm);
@@ -276,6 +299,118 @@ export function UsersTable({
     }
   }
 
+  /** Opens the dialog that sets a temporary password for one account. */
+  function openReset(user: User) {
+    setResetting(user);
+    setTempPassword("");
+    setTempError("");
+  }
+
+  /**
+   * Set a temporary password the office hands over in person or by telephone.
+   *
+   * The account is flagged so the holder must choose a new password at the
+   * next sign-in, and every session that was already open is revoked. The
+   * value is returned once and never shown again: a password that can be read
+   * back from the screen is a password that outlives the reset.
+   */
+  async function saveTemporaryPassword(event: React.FormEvent) {
+    event.preventDefault();
+    if (!resetting) return;
+    setBusyId(resetting.id);
+    setTempError("");
+    try {
+      const res = await fetch("/api/admin/password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: resetting.id,
+          // Blank means "generate one", so the office does not have to invent
+          // a password that meets the policy by hand.
+          ...(tempPassword ? { password: tempPassword } : {}),
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        temporaryPassword?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.ok || !json.temporaryPassword) {
+        const message = json.error ?? "Could not set the temporary password. Try again.";
+        setTempError(message);
+        toast.error(message);
+        return;
+      }
+      setTempResult({ name: resetting.name, password: json.temporaryPassword });
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === resetting.id ? { ...u, resetRequestedAt: undefined, resetRequestNote: undefined } : u
+        )
+      );
+      setResetting(null);
+      setTempPassword("");
+      toast.success(
+        t("Temporary password set for {name}. Copy it below and hand it to them — they must choose a new one at sign-in.", {
+          name: resetting.name,
+        })
+      );
+    } catch {
+      setTempError("Could not reach the server. Try again.");
+      toast.error("Could not reach the server. Try again.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  /** Copies the temporary password so it can be read out or printed once. */
+  async function copyTempPassword() {
+    if (!tempResult) return;
+    try {
+      await navigator.clipboard.writeText(tempResult.password);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      tempRef.current?.select();
+      toast.error("Could not copy automatically. The password is selected — copy it manually.");
+    }
+  }
+
+  /**
+   * Close a request without setting a password.
+   *
+   * The office checks with the account holder first and sometimes finds the
+   * problem is something else — a mistyped address, an old phone, a deactivated
+   * account. Dismissing records that the request was seen, so it stops being
+   * counted as waiting.
+   */
+  async function dismissRequest(user: User) {
+    setBusyId(user.id);
+    setPanelError("");
+    try {
+      const res = await fetch(`/api/admin/password-reset?userId=${encodeURIComponent(user.id)}`, {
+        method: "DELETE",
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        const message = json.error ?? "Could not dismiss the request. Try again.";
+        setPanelError(message);
+        toast.error(message);
+        return;
+      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === user.id ? { ...u, resetRequestedAt: undefined, resetRequestNote: undefined } : u
+        )
+      );
+      toast.success(t("Request from {name} dismissed.", { name: user.name }));
+    } catch {
+      setPanelError("Could not reach the server. Try again.");
+      toast.error("Could not reach the server. Try again.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -313,6 +448,109 @@ export function UsersTable({
             </Button>
           </div>
         </div>
+      )}
+
+      {/* The temporary password is shown once, here, because the office cannot
+          hand it over without seeing it. Leaving the page forgets it. */}
+      {tempResult && (
+        <div className="surface-panel border-[var(--warning-200)] bg-warning-50 px-4 py-3.5">
+          <p className="text-[13px] font-medium text-text-primary">
+            <LocalizedText>Temporary password for </LocalizedText>{tempResult.name}
+            <LocalizedText> (shown once)</LocalizedText>
+          </p>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <Input
+              ref={tempRef}
+              readOnly
+              value={tempResult.password}
+              onFocus={(e) => e.currentTarget.select()}
+              aria-label="Temporary password"
+              className="font-mono text-[12.5px]"
+            />
+            <Button type="button" variant="secondary" onClick={copyTempPassword} className="shrink-0">
+              {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              <LocalizedText>{copied ? "Copied" : "Copy"}</LocalizedText>
+            </Button>
+          </div>
+          <p className="mt-2 text-[13px] leading-5 text-text-secondary">
+            <LocalizedText>Hand this to the account holder. They sign in with it once and must
+            choose a new password before they can use their account.</LocalizedText>
+          </p>
+        </div>
+      )}
+
+      {/* Account recovery, in the one place the office already works: the
+          account list. A request is a question about a person, so it is shown
+          beside that person's row rather than only as a notification that has
+          to be read and remembered. */}
+      {resetRequests.length > 0 && (
+        <section
+          className="surface-panel border-[var(--warning-200)] bg-warning-50 px-4 py-3.5"
+          aria-labelledby="reset-requests-heading"
+        >
+          <div className="flex items-center gap-2">
+            <KeyRound size={15} className="shrink-0 text-[var(--warning-700)]" aria-hidden="true" />
+            <h2
+              id="reset-requests-heading"
+              className="text-[13px] font-semibold text-text-primary"
+            >
+              {t("Password reset requests ({count})", { count: resetRequests.length })}
+            </h2>
+          </div>
+          <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+            <LocalizedText>These account holders asked the Municipal Office for a password reset.
+            Verify the request with them, then set one temporary password and hand it over — they
+            must choose their own at the next sign-in.
+            </LocalizedText>
+          </p>
+          <ul className="mt-3 divide-y divide-border">
+            {resetRequests.map((user) => (
+              <li
+                key={user.id}
+                className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-[13.5px] font-medium text-text-primary">{user.name}</p>
+                  <p className="truncate text-[12.5px] text-text-secondary">
+                    {user.email}
+                    <LocalizedText> · requested </LocalizedText>
+                    <span className="tnum">{user.resetRequestedAt}</span>
+                  </p>
+                  {user.resetRequestNote && (
+                    <p className="mt-0.5 text-[12.5px] italic leading-5 text-text-muted">
+                      <LocalizedText>“</LocalizedText>{user.resetRequestNote}<LocalizedText>”</LocalizedText>
+                    </p>
+                  )}
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => openReset(user)}
+                    disabled={busyId === user.id}
+                  >
+                    <KeyRound size={14} aria-hidden="true" />
+                    <LocalizedText>
+                      {busyId === user.id ? "Setting…" : "Set temporary password"}
+                    </LocalizedText>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => dismissRequest(user)}
+                    disabled={busyId === user.id}
+                  >
+                    <LocalizedText>Dismiss</LocalizedText>
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {panelError && (
+            <p role="alert" className="mt-2 text-[12.5px] font-medium text-brand-red">
+              <LocalizedText>{panelError}</LocalizedText>
+            </p>
+          )}
+        </section>
       )}
 
       <FilterBar
@@ -367,6 +605,12 @@ export function UsersTable({
                     <div className="min-w-0">
                       <p className="break-words text-[14px] font-semibold text-text-primary">{user.name}</p>
                       <p className="break-all text-[12.5px] text-text-muted">{user.email}</p>
+                      {user.resetRequestedAt && (
+                        <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-warning-50 px-1.5 py-[2px] text-[11.5px] font-medium text-[var(--warning-700)]">
+                          <KeyRound size={11} aria-hidden="true" />
+                          <LocalizedText>Reset requested</LocalizedText>
+                        </span>
+                      )}
                     </div>
                   </div>
                   <span
@@ -409,6 +653,12 @@ export function UsersTable({
                 </dl>
                 <div className="mt-2.5 flex justify-end border-t border-border pt-2">
                   <RowActions>
+                    <RowActionButton
+                      onClick={() => openReset(user)}
+                      label={t("Set temporary password")}
+                      icon={KeyRound}
+                      disabled={busyId === user.id}
+                    />
                     <RowActionButton
                       onClick={() => openEdit(user)}
                       label={t("Edit account")}
@@ -490,9 +740,22 @@ export function UsersTable({
                           <span className="h-1.5 w-1.5 rounded-full bg-brand-green" aria-hidden="true" />
                           <LocalizedText>Active
                         </LocalizedText></span>
+                        {user.resetRequestedAt && (
+                          <span className="mt-1 flex items-center gap-1 rounded-md bg-warning-50 px-1.5 py-[2px] text-[11.5px] font-medium text-[var(--warning-700)]">
+                            <KeyRound size={11} aria-hidden="true" />
+                            <LocalizedText>Reset requested</LocalizedText>
+                          </span>
+                        )}
                       </td>
                       <td className="text-right">
                         <RowActions>
+                          <RowActionButton
+                            onClick={() => openReset(user)}
+                            label={t("Set temporary password")}
+                            icon={KeyRound}
+                            disabled={busyId === user.id}
+                            tipSide="end"
+                          />
                           <RowActionButton
                             onClick={() => openEdit(user)}
                             label={t("Edit account")}
@@ -739,6 +1002,63 @@ export function UsersTable({
             </Button>
           </div>
         </form>
+      </Dialog>
+
+      {/* Account recovery, done the way the office actually works: the office
+          verifies the person and hands over one temporary password, which the
+          holder must replace at the next sign-in. */}
+      <Dialog
+        open={Boolean(resetting)}
+        onClose={() => setResetting(null)}
+        title="Set a temporary password"
+      >
+        {resetting && (
+          <form className="space-y-4" onSubmit={saveTemporaryPassword}>
+            <p className="text-[14px] leading-relaxed text-text-secondary">
+              <LocalizedText>For </LocalizedText>
+              <span className="font-medium text-text-primary">{resetting.name}</span>
+              <LocalizedText> (</LocalizedText>
+              <span className="text-text-primary">{resetting.email}</span>
+              <LocalizedText>). They sign in with this password once and must choose a new one
+              before they can use their account. Any session that is already open is signed
+              out.</LocalizedText>
+            </p>
+            <div>
+              <Label htmlFor="temp-password" optional>
+                <LocalizedText>Temporary password
+              </LocalizedText></Label>
+              <Input
+                id="temp-password"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Leave blank to generate one"
+                value={tempPassword}
+                onChange={(e) => setTempPassword(e.target.value)}
+              />
+              <FieldHint>
+                <LocalizedText>At least 10 characters — leave the field blank and one is generated
+                for you</LocalizedText>
+              </FieldHint>
+            </div>
+            {tempError && (
+              <p className="text-[12.5px] font-medium leading-5 text-brand-red" role="alert">
+                <LocalizedText>{tempError}</LocalizedText>
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setResetting(null)}>
+                <LocalizedText>Cancel
+              </LocalizedText></Button>
+              <Button type="submit" size="sm" disabled={busyId === resetting.id}>
+                <KeyRound size={14} aria-hidden="true" />
+                <LocalizedText>
+                  {busyId === resetting.id ? "Setting…" : "Set temporary password"}
+                </LocalizedText>
+              </Button>
+            </div>
+          </form>
+        )}
       </Dialog>
     </div>
   );

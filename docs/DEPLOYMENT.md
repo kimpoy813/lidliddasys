@@ -109,6 +109,8 @@ Run these in order against the live URL. Each should behave as stated.
 | Sign in as a resident, file online | tracking number returned; the linked complaint opens from My Complaints without re-entering it |
 | Public `/track` with that number, no sign-in | limited status/date and barangay summary; enabled by default for new complaints; no contact, description, evidence, or internal notes |
 | `/admin/hearings` | calendar renders; schedule one from a case |
+| `/forgot-password` with a registered address | the same acknowledgement as an unregistered one; a "Password reset requested" notice appears for the super administrator |
+| Admin → User Management | the account is listed under "Password reset requests"; setting a temporary password returns it once, and the holder is held at `/set-password` until they choose their own |
 
 ## 5. Things this deployment does not do
 
@@ -118,9 +120,13 @@ Stated plainly because a government deployment should know its edges:
   and stored in the database, and only authorised users can download them, but
   nothing inspects their contents.
 - **No email, SMS, or browser push delivery.** Notifications are in-system
-  records addressed to an account and must be checked in BaraAction. Automated password
-  reset is not implemented; `/forgot-password` explains this and offers a
-  direct telephone link for office assistance.
+  records addressed to an account and must be checked in BaraAction. Password
+  recovery is an office workflow rather than an email one: `/forgot-password`
+  records a request and notifies the municipal administrators, who set one
+  temporary password from Admin → User Management. The account stays closed
+  until the holder replaces it at `/set-password`, and every open session is
+  signed out when the temporary password is set. Keep the office telephone line
+  staffed for anyone who cannot sign in at all.
 - **No automated backups.** Configure and test them at the Neon or provider
   level, and verify a restore before go-live.
 - **No scheduled jobs.** Nothing expires or archives complaint records on its own.

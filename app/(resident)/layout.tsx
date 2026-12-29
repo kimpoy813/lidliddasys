@@ -21,6 +21,9 @@ export default async function ResidentLayout({ children }: { children: React.Rea
   const session = await getSession();
 
   if (!session) redirect("/sign-in?next=/resident");
+  // A temporary password the office set holds the workspace closed until the
+  // holder chooses their own; see app/(auth)/set-password/page.tsx.
+  if (session.mustChangePassword) redirect("/set-password");
   if (!roleAllowed(session.role, "resident")) redirect("/admin/municipal");
 
   const unreadNotifications = await getUnreadNotificationCount(session.userId);

@@ -87,9 +87,16 @@ real iOS and Android hardware before rollout.
   notifications without a recipient remain hidden. Selected filing and case
   events create notices for related accounts. Email, SMS, and browser push
   delivery, assignment alerts, and general system advisories are not implemented.
-- Automated password recovery is not implemented. `/forgot-password` says so
-  and offers a direct telephone link to the Municipal Office; it does not
-  collect an email address or claim to send a reset link.
+- Account recovery is an office workflow, not an email one. `/forgot-password`
+  records a reset request on the account and notifies every active municipal
+  administrator in-system; from Admin → User Management an administrator
+  verifies the person and sets one **temporary password** (typed, or generated
+  server-side and shown once). The holder signs in with it and must choose their
+  own at `/set-password` before the account opens; setting it also signs out
+  every device that was already signed in. The form answers identically whether
+  or not the address is registered, and a repeat request for the same account
+  inside 15 minutes adds nothing to the notification feed. The telephone link
+  stays on the page for anyone who cannot use it.
 
 ## Schema artifact and deployment
 
@@ -132,6 +139,7 @@ DATABASE_URL=postgresql://test:test@localhost/test SETUP_TOKEN=harness-token npm
 node e2e-harness/resident-ownership.mjs
 node e2e-harness/complaint-flow.mjs
 node e2e-harness/register-pagination.mjs  # use a fresh test server for role-scope checks
+node e2e-harness/password-reset.mjs        # source checks for the account-recovery flow
 # Optional browser smoke test; supply an installed Chromium executable:
 CHROMIUM_PATH=/path/to/chromium node e2e-harness/mobile-pwa.mjs
 ```

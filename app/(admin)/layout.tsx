@@ -33,6 +33,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // No `next` target: which admin page is right depends on the role, and that
   // is not known until someone signs in.
   if (!session) redirect("/sign-in");
+  // A temporary password the office set holds the workspace closed until the
+  // holder chooses their own; see app/(auth)/set-password/page.tsx.
+  if (session.mustChangePassword) redirect("/set-password");
   if (!roleAllowed(session.role, "admin")) redirect("/resident");
   const unreadNotifications = await getUnreadNotificationCount(session.userId);
 

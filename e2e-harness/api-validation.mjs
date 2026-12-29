@@ -170,5 +170,55 @@ await expect400("lupon: active as a string is refused")(
   call("/api/kp/lupon", { body: { barangayId: "brgy-bugui", name: "Validation Member", active: "yes" } })
 );
 
+// Account recovery is public, so it is the endpoint a stranger can reach
+// without a session. A number where an address belongs must be refused as a
+// client error, not stringified into a lookup that matches nothing and reads
+// as "no such account".
+await expect400("password reset: a numeric email is refused")(
+  call("/api/auth/password-reset-request", { body: { email: 42, note: "hello" }, auth: false })
+);
+await expect400("password reset: a numeric note is refused")(
+  call("/api/auth/password-reset-request", { body: { email: "someone@example.com", note: 7 }, auth: false })
+);
+await expect400("password reset: an over-long note is refused")(
+  call("/api/auth/password-reset-request", { body: { email: "someone@example.com", note: "x".repeat(301) }, auth: false })
+);
+await expect400("password reset: a missing address is refused")(
+  call("/api/auth/password-reset-request", { body: {}, auth: false })
+);
+const resetAck = await call("/api/auth/password-reset-request", {
+  body: { email: "someone@example.com" },
+  auth: false,
+});
+check(
+  "password reset: an unknown address gets the same acknowledgement as a known one",
+  resetAck.status === 200 && resetAck.json?.ok === true && /If an account uses that email address/.test(resetAck.json?.message ?? ""),
+  `HTTP ${resetAck.status} ${resetAck.json?.message ?? ""}`
+);
+
+// The office half: a temporary password the office types must be text and must
+// meet the same policy as one a resident chooses.
+await expect400("password reset: a numeric temporary password is refused")(
+  call("/api/admin/password-reset", { body: { userId: "usr-does-not-exist", password: 12345678901 } })
+);
+await expect400("password reset: a weak temporary password is refused")(
+  call("/api/admin/password-reset", { body: { userId: "usr-does-not-exist", password: "password123" } })
+);
+const unknownTarget = await call("/api/admin/password-reset", { body: { userId: "usr-does-not-exist" } });
+check(
+  "password reset: an unknown account is refused",
+  unknownTarget.status === 404 && unknownTarget.json?.ok !== true,
+  `HTTP ${unknownTarget.status} ${unknownTarget.json?.error ?? ""}`
+);
+const anonymousTemp = await call("/api/admin/password-reset", {
+  body: { userId: "usr-does-not-exist" },
+  auth: false,
+});
+check(
+  "password reset: an anonymous request cannot set a password",
+  anonymousTemp.status === 401 && anonymousTemp.json?.ok !== true,
+  `HTTP ${anonymousTemp.status} ${anonymousTemp.json?.error ?? ""}`
+);
+
 console.log(`\n${pass}/${pass + fail} validation checks passed`);
 process.exit(fail === 0 ? 0 : 1);

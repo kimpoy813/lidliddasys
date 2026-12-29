@@ -23,10 +23,32 @@ export function unauthenticated() {
   );
 }
 
+/**
+ * An account still holding a temporary password the office set.
+ *
+ * The session is real, but the account is not open yet: the holder must choose
+ * their own password at `/set-password` first. Every guarded endpoint goes
+ * through one of the three helpers below, so this is the single place that
+ * keeps a temporary password from being a way into the workspace — a bookmark
+ * or a stale tab cannot call an API around the page that refuses to open.
+ */
+function mustChangePassword(): NextResponse {
+  return NextResponse.json(
+    {
+      ok: false,
+      error: "Choose a new password before continuing.",
+      mustChangePassword: true,
+      redirectTo: "/set-password",
+    },
+    { status: 403 }
+  );
+}
+
 /** Any signed-in account. */
 export async function requireSession(): Promise<Guarded> {
   const session = await getSession();
   if (!session) return { response: unauthenticated() };
+  if (session.mustChangePassword) return { response: mustChangePassword() };
   return { session };
 }
 
@@ -34,6 +56,7 @@ export async function requireSession(): Promise<Guarded> {
 export async function requireStaff(): Promise<Guarded> {
   const session = await getSession();
   if (!session) return { response: unauthenticated() };
+  if (session.mustChangePassword) return { response: mustChangePassword() };
   if (session.role === "resident") {
     return {
       response: forbidden("This area is for municipal staff."),
@@ -46,6 +69,7 @@ export async function requireStaff(): Promise<Guarded> {
 export async function requireSuperAdmin(): Promise<Guarded> {
   const session = await getSession();
   if (!session) return { response: unauthenticated() };
+  if (session.mustChangePassword) return { response: mustChangePassword() };
   if (session.role !== "super_admin") {
     return {
       response: forbidden("Only the municipal office can do this."),

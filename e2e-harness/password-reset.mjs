@@ -142,6 +142,17 @@ check(
     /resetRequestedAt/.test(table)
 );
 
+// A page with nothing pending must still say what the feature is and where to
+// act. The section used to render only when a request existed, so the office
+// had no sign of it until somebody asked for help and had to be found.
+check(
+  "the reset section is always on the page, and says what happens when nothing is waiting",
+  /resetRequests\.length > 0/.test(table) &&
+    /No one is waiting on a password reset/.test(table) &&
+    /key action in the Actions column/.test(table) &&
+    /t\("Password reset requests"\)/.test(table)
+);
+
 // --- 8. The request is stored without a credential --------------------------
 check(
   "the schema carries the request, and nothing that could be a password",

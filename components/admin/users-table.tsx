@@ -482,76 +482,105 @@ export function UsersTable({
       {/* Account recovery, in the one place the office already works: the
           account list. A request is a question about a person, so it is shown
           beside that person's row rather than only as a notification that has
-          to be read and remembered. */}
-      {resetRequests.length > 0 && (
-        <section
-          className="surface-panel border-[var(--warning-200)] bg-warning-50 px-4 py-3.5"
-          aria-labelledby="reset-requests-heading"
-        >
-          <div className="flex items-center gap-2">
-            <KeyRound size={15} className="shrink-0 text-[var(--warning-700)]" aria-hidden="true" />
-            <h2
-              id="reset-requests-heading"
-              className="text-[13px] font-semibold text-text-primary"
-            >
-              {t("Password reset requests ({count})", { count: resetRequests.length })}
-            </h2>
-          </div>
-          <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-            <LocalizedText>These account holders asked the Municipal Office for a password reset.
-            Verify the request with them, then set one temporary password and hand it over — they
-            must choose their own at the next sign-in.
-            </LocalizedText>
-          </p>
-          <ul className="mt-3 divide-y divide-border">
-            {resetRequests.map((user) => (
-              <li
-                key={user.id}
-                className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-[13.5px] font-medium text-text-primary">{user.name}</p>
-                  <p className="truncate text-[12.5px] text-text-secondary">
-                    {user.email}
-                    <LocalizedText> · requested </LocalizedText>
-                    <span className="tnum">{user.resetRequestedAt}</span>
-                  </p>
-                  {user.resetRequestNote && (
-                    <p className="mt-0.5 text-[12.5px] italic leading-5 text-text-muted">
-                      <LocalizedText>“</LocalizedText>{user.resetRequestNote}<LocalizedText>”</LocalizedText>
-                    </p>
-                  )}
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => openReset(user)}
-                    disabled={busyId === user.id}
-                  >
-                    <KeyRound size={14} aria-hidden="true" />
-                    <LocalizedText>
-                      {busyId === user.id ? "Setting…" : "Set temporary password"}
-                    </LocalizedText>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => dismissRequest(user)}
-                    disabled={busyId === user.id}
-                  >
-                    <LocalizedText>Dismiss</LocalizedText>
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          {panelError && (
-            <p role="alert" className="mt-2 text-[12.5px] font-medium text-brand-red">
-              <LocalizedText>{panelError}</LocalizedText>
+          to be read and remembered.
+
+          The section is always on the page, even with nothing pending. When it
+          only appeared alongside a request, the office had no way to know the
+          feature existed until somebody happened to ask for help — and then had
+          to hunt for it. A quiet page should still say what happens here and
+          where to act; the amber tint is reserved for a real, waiting request. */}
+      <section
+        className={`surface-panel px-4 py-3.5 ${
+          resetRequests.length > 0
+            ? "border-[var(--warning-200)] bg-warning-50"
+            : "border-border bg-surface"
+        }`}
+        aria-labelledby="reset-requests-heading"
+      >
+        <div className="flex items-center gap-2">
+          <KeyRound
+            size={15}
+            className={
+              resetRequests.length > 0
+                ? "shrink-0 text-[var(--warning-700)]"
+                : "shrink-0 text-text-muted"
+            }
+            aria-hidden="true"
+          />
+          <h2
+            id="reset-requests-heading"
+            className="text-[13px] font-semibold text-text-primary"
+          >
+            {resetRequests.length > 0
+              ? t("Password reset requests ({count})", { count: resetRequests.length })
+              : t("Password reset requests")}
+          </h2>
+        </div>
+        {resetRequests.length > 0 ? (
+          <>
+            <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+              <LocalizedText>These account holders asked the Municipal Office for a password reset.
+              Verify the request with them, then set one temporary password and hand it over — they
+              must choose their own at the next sign-in.
+              </LocalizedText>
             </p>
-          )}
-        </section>
-      )}
+            <ul className="mt-3 divide-y divide-border">
+                {resetRequests.map((user) => (
+                  <li
+                    key={user.id}
+                    className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-[13.5px] font-medium text-text-primary">{user.name}</p>
+                      <p className="truncate text-[12.5px] text-text-secondary">
+                        {user.email}
+                        <LocalizedText> · requested </LocalizedText>
+                        <span className="tnum">{user.resetRequestedAt}</span>
+                      </p>
+                      {user.resetRequestNote && (
+                        <p className="mt-0.5 text-[12.5px] italic leading-5 text-text-muted">
+                          <LocalizedText>“</LocalizedText>{user.resetRequestNote}<LocalizedText>”</LocalizedText>
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => openReset(user)}
+                          disabled={busyId === user.id}
+                        >
+                          <KeyRound size={14} aria-hidden="true" />
+                          <LocalizedText>
+                            {busyId === user.id ? "Setting…" : "Set temporary password"}
+                          </LocalizedText>
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => dismissRequest(user)}
+                          disabled={busyId === user.id}
+                        >
+                          <LocalizedText>Dismiss</LocalizedText>
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+            </ul>
+          </>
+        ) : (
+          <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
+            <LocalizedText>No one is waiting on a password reset. When a resident uses “Forgot
+            password” on the sign-in page, their request appears here and every municipal
+            administrator is notified. You can also set a temporary password for any account at any
+            time with the key action in the Actions column.</LocalizedText>
+          </p>
+        )}
+        {panelError && (
+          <p role="alert" className="mt-2 text-[12.5px] font-medium text-brand-red">
+            <LocalizedText>{panelError}</LocalizedText>
+          </p>
+        )}
+      </section>
 
       <FilterBar
         noun="accounts"

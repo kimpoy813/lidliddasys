@@ -569,10 +569,10 @@ export function UsersTable({
           </>
         ) : (
           <p className="mt-1 text-[14px] leading-relaxed text-text-secondary">
-            <LocalizedText>No one is waiting on a password reset. When a resident uses “Forgot
-            password” on the sign-in page, their request appears here and every municipal
-            administrator is notified. You can also set a temporary password for any account at any
-            time with the key action in the Actions column.</LocalizedText>
+            <LocalizedText>No pending requests. This is the normal state — nothing is broken. When
+            a resident uses “Forgot password” on the sign-in page, their request appears here and
+            every municipal administrator is notified. You can also set a temporary password for any
+            account at any time with the key action in the Actions column.</LocalizedText>
           </p>
         )}
         {panelError && (

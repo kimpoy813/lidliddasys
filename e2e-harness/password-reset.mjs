@@ -148,7 +148,7 @@ check(
 check(
   "the reset section is always on the page, and says what happens when nothing is waiting",
   /resetRequests\.length > 0/.test(table) &&
-    /No one is waiting on a password reset/.test(table) &&
+    /No pending requests/.test(table) &&
     /key action in the Actions column/.test(table) &&
     /t\("Password reset requests"\)/.test(table)
 );

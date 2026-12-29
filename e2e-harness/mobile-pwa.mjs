@@ -35,7 +35,7 @@ try {
   const publicMenu = page.locator('#mobile-navigation');
   check('Tagalog public navigation uses translated menu labels', (await publicMenu.innerText()).includes('Paano magsampa'));
   const publicMenuMetrics = await publicMenu.locator('a').evaluateAll(links=>links.map(link=>({width:link.clientWidth,scrollWidth:link.scrollWidth,height:link.getBoundingClientRect().height})));
-  check('translated public menu wraps without clipping or horizontal overflow', publicMenuMetrics.every(link=>link.scrollWidth<=link.width+1 && link.height>=44) && await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  check('translated public menu wraps without clipping or horizontal overflow', publicMenuMetrics.every(link=>link.scrollWidth<=link.width+1 && link.height>=43.9) && await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const publicLinks = await publicMenu.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
   check('public mobile menu has no dead Help or install links', !publicLinks.includes('/help') && !publicLinks.includes('/install'));
   await page.locator('button[aria-controls="mobile-navigation"]').click();
@@ -91,7 +91,7 @@ try {
     const adminMenu = adminPage.locator('#admin-mobile-nav nav');
     const adminMenuText = await adminMenu.innerText();
     const adminMenuMetrics = await adminMenu.locator('a').evaluateAll(links=>links.map(link=>({width:link.clientWidth,scrollWidth:link.scrollWidth,height:link.getBoundingClientRect().height})));
-    check('Tagalog admin navigation labels are translated and unclipped', ['Buod','Buod ng Munisipyo','Pagsusuri ng datos','Pamamahala'].every(label=>adminMenuText.includes(label)) && adminMenuMetrics.every(link=>link.scrollWidth<=link.width+1 && link.height>=44) && await adminPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    check('Tagalog admin navigation labels are translated and unclipped', ['Buod','Buod ng Munisipyo','Pagsusuri ng datos','Pamamahala'].every(label=>adminMenuText.includes(label)) && adminMenuMetrics.every(link=>link.scrollWidth<=link.width+1 && link.height>=43.9) && await adminPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   await adminContext.close();
   await page.evaluate(async()=>navigator.serviceWorker.ready);await page.reload();

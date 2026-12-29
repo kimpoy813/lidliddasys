@@ -471,8 +471,8 @@ export function AdminShell({
               </p>
             </div>
             <nav className="hidden min-w-0 items-center gap-1.5 text-[12.5px] text-text-muted md:flex" aria-label={t("Breadcrumb")}>
-              <span className="truncate">{workspace}</span>
-              <ChevronRight size={13} className="shrink-0" aria-hidden="true" />
+              <span className="hidden truncate lg:inline">{workspace}</span>
+              <ChevronRight size={13} className="hidden shrink-0 lg:block" aria-hidden="true" />
               <span className="max-w-[220px] break-words font-medium leading-tight text-text-primary">
                 {t(nav.flatMap((g) => g.items).find((i) => isRouteActive(pathname, i.href))?.label ?? "Workspace")}
               </span>

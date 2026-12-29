@@ -59,7 +59,7 @@ export function Stat({
       <p className="tnum mt-2 font-heading text-[28px] font-extrabold leading-none tracking-[-0.03em] text-text-primary">
         {value}
       </p>
-      {detail && <p className="mt-2 truncate text-[12px] text-text-muted"><LocalizedText>{detail}</LocalizedText></p>}
+      {detail && <p className="mt-2 break-words text-[12px] leading-snug text-text-muted"><LocalizedText>{detail}</LocalizedText></p>}
     </div>
   );
 }

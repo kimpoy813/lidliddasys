@@ -47,7 +47,7 @@ export function OverviewFilters({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <span
         className={`text-text-faint transition-opacity ${pending ? "opacity-100" : "opacity-0"}`}
         aria-hidden="true"
@@ -56,7 +56,7 @@ export function OverviewFilters({
       </span>
       <Select
         aria-label="Date range"
-        className="w-[150px]"
+        className="w-[190px] max-w-full"
         value={range}
         onChange={(e) => apply("range", e.target.value)}
       >
@@ -68,7 +68,7 @@ export function OverviewFilters({
       </Select>
       <Select
         aria-label="Barangay filter"
-        className="h-9 w-[160px] text-[14px]"
+        className="h-9 w-[210px] max-w-full text-[14px]"
         value={barangay}
         onChange={(e) => apply("barangay", e.target.value)}
       >

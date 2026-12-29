@@ -111,7 +111,7 @@ export function BarangayBarChart({
         .sort((a, b) => b.total - a.total)
         .map((row) => (
           <li key={row.barangay} className="flex items-center gap-3">
-            <span className="w-[104px] shrink-0 text-[13px] text-text-secondary truncate">
+            <span className="w-[104px] shrink-0 text-[13px] text-text-secondary break-words leading-tight">
               {row.barangay}
             </span>
             <div className="flex-1 h-2.5 rounded-md bg-tint-100 overflow-hidden">

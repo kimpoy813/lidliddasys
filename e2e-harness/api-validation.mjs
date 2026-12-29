@@ -14,6 +14,10 @@
  *     npm run dev:pg
  *   node e2e-harness/api-validation.mjs
  */
+
+// Hearings must be in the future, so their dates are worked out from today.
+const daysAhead = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const HEARING_DAY = daysAhead(30);
 const BASE = process.argv[2] ?? "http://localhost:3000";
 
 let pass = 0;
@@ -109,7 +113,7 @@ if (controlId) {
   const hearing = (label, patch) =>
     expect400(label)(
       call(`/api/complaints/${controlId}/hearings`, {
-        body: { action: "schedule", hearingAt: "2026-12-28T09:00:00+08:00", venue: "Barangay Hall", purpose: "Mediation", ...patch },
+        body: { action: "schedule", hearingAt: `${HEARING_DAY}T09:00:00+08:00`, venue: "Barangay Hall", purpose: "Mediation", ...patch },
       })
     );
   await hearing("hearing: a string duration is refused, not parsed", { durationMinutes: "60" });
@@ -117,7 +121,7 @@ if (controlId) {
   await hearing("hearing: free-text 'tomorrow morning' is refused", { hearingAt: "tomorrow morning" });
   await hearing("hearing: a numeric hearingAt is refused", { hearingAt: 20261228 });
   const okHearing = await call(`/api/complaints/${controlId}/hearings`, {
-    body: { action: "schedule", hearingAt: "2026-12-28T09:00:00+08:00", durationMinutes: 60, venue: "Barangay Hall", purpose: "Mediation" },
+    body: { action: "schedule", hearingAt: `${HEARING_DAY}T09:00:00+08:00`, durationMinutes: 60, venue: "Barangay Hall", purpose: "Mediation" },
   });
   check("hearing control: a valid schedule still works", okHearing.status === 200 && okHearing.json?.ok === true, `HTTP ${okHearing.status} ${okHearing.json?.error ?? ""}`);
 } else {

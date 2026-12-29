@@ -2,6 +2,10 @@
  * Resident privacy checks for staff-only KP/IDR records and hearings.
  * Run against a fresh dev:pg server with SETUP_TOKEN=harness-token.
  */
+
+// Hearings must be in the future, so their dates are worked out from today.
+const daysAhead = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const HEARING_DAY = daysAhead(30);
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const PASSWORD = "Kp-Privacy-2026!";
 let passed = 0;
@@ -75,11 +79,11 @@ const idr = await api(`/api/complaints/${complaintId}/idr`, { cookies: admin });
 const idrCaseId = idr.json.idrCase.id;
 
 const kpHearing = ok(await api(`/api/complaints/${complaintId}/hearings`, { method: "POST", cookies: admin, body: {
-  action: "schedule", hearingAt: "2027-01-10T09:00:00+08:00", durationMinutes: 60,
+  action: "schedule", hearingAt: `${HEARING_DAY}T09:00:00+08:00`, durationMinutes: 60,
   venue: "Fictional KP Private Venue", purpose: "KP mediation", kpCaseId: kp.kpCaseId, kpStage: "Mediation",
 } }), "staff schedules a KP-linked hearing");
 ok(await api(`/api/complaints/${complaintId}/hearings`, { method: "POST", cookies: admin, body: {
-  action: "schedule", hearingAt: "2027-01-10T10:00:00+08:00", durationMinutes: 60,
+  action: "schedule", hearingAt: `${HEARING_DAY}T10:00:00+08:00`, durationMinutes: 60,
   venue: "Fictional IDR Private Venue", purpose: "IDR hearing", idrCaseId,
 } }), "staff schedules an IDR-linked hearing");
 const staffLinkedNotices = await api("/api/notifications", { cookies: admin });
@@ -99,7 +103,7 @@ const after = ok(await api("/api/track", { method: "POST", body: { number: track
 check("public status/date history excludes KP and IDR events", JSON.stringify(after.complaint.updates ?? []) === JSON.stringify(initialUpdates), JSON.stringify(after.complaint.updates));
 
 const rescheduledKp = ok(await api(`/api/complaints/${complaintId}/hearings`, { method: "POST", cookies: admin, body: {
-  action: "reschedule", hearingId: kpHearing.hearingId, hearingAt: "2027-01-10T12:00:00+08:00", durationMinutes: 60,
+  action: "reschedule", hearingId: kpHearing.hearingId, hearingAt: `${HEARING_DAY}T12:00:00+08:00`, durationMinutes: 60,
   venue: "Fictional KP Rescheduled Venue", purpose: "Private discussion",
 } }), "staff reschedules a KP-linked hearing without repeating its link");
 const rescheduledHearings = await api(`/api/complaints/${complaintId}/hearings`, { cookies: admin });
@@ -108,14 +112,14 @@ const afterReschedule = ok(await api("/api/track", { method: "POST", body: { num
 check("generic wording on a rescheduled private hearing stays private", JSON.stringify(afterReschedule.complaint.updates ?? []) === JSON.stringify(initialUpdates), JSON.stringify(afterReschedule.complaint.updates));
 
 const linkableHearing = ok(await api(`/api/complaints/${complaintId}/hearings`, { method: "POST", cookies: admin, body: {
-  action: "schedule", hearingAt: "2027-01-10T13:00:00+08:00", durationMinutes: 60,
+  action: "schedule", hearingAt: `${HEARING_DAY}T13:00:00+08:00`, durationMinutes: 60,
   venue: "Fictional Linkable Venue", purpose: "Ordinary before case linkage",
 } }), "an ordinary hearing is available before case linkage");
 const beforeLinkage = ok(await api("/api/track", { method: "POST", body: { number: trackingNumber } }), "ordinary hearing is public before linkage");
 check("ordinary hearing appears in public history before linkage", (beforeLinkage.complaint.updates?.length ?? 0) > initialUpdates.length);
 ok(await api(`/api/kp/cases/${kp.kpCaseId}`, { method: "PATCH", cookies: admin, body: {
   staffAttested: true, stage: "Mediation", outcome: "Pending",
-  event: { eventDate: "2027-01-10", title: "Link existing hearing", stage: "Mediation", hearingId: linkableHearing.hearingId },
+  event: { eventDate: HEARING_DAY, title: "Link existing hearing", stage: "Mediation", hearingId: linkableHearing.hearingId },
 } }), "staff links an existing ordinary hearing to a KP case");
 const afterLinkage = ok(await api("/api/track", { method: "POST", body: { number: trackingNumber } }), "public tracking remains available after linkage");
 check("linking an existing hearing retroactively hides it publicly", JSON.stringify(afterLinkage.complaint.updates ?? []) === JSON.stringify(initialUpdates), JSON.stringify(afterLinkage.complaint.updates));
@@ -131,7 +135,7 @@ check("retroactive linkage retains the staff notice", linkedStaffNotices.text.in
 // Once linkage has made the old event private, rescheduling it must inherit
 // that privacy instead of creating a public ordinary replacement.
 const rescheduledLinked = ok(await api(`/api/complaints/${complaintId}/hearings`, { method: "POST", cookies: admin, body: {
-  action: "reschedule", hearingId: linkableHearing.hearingId, hearingAt: "2027-01-10T15:00:00+08:00", durationMinutes: 60,
+  action: "reschedule", hearingId: linkableHearing.hearingId, hearingAt: `${HEARING_DAY}T15:00:00+08:00`, durationMinutes: 60,
   venue: "Fictional KP Rescheduled Linkable Venue", purpose: "Private follow-up",
 } }), "staff reschedules a hearing after retroactive linkage");
 const rescheduledLinkedHearings = await api(`/api/complaints/${complaintId}/hearings`, { cookies: admin });
@@ -144,11 +148,11 @@ const linkedRescheduleNotices = await api("/api/notifications", { cookies: resid
 check("linked reschedule does not recreate a resident private notice", !linkedRescheduleNotices.text.includes("Fictional KP Rescheduled Linkable Venue"));
 
 const idrLinkableHearing = ok(await api(`/api/complaints/${complaintId}/hearings`, { method: "POST", cookies: admin, body: {
-  action: "schedule", hearingAt: "2027-01-10T14:00:00+08:00", durationMinutes: 60,
+  action: "schedule", hearingAt: `${HEARING_DAY}T14:00:00+08:00`, durationMinutes: 60,
   venue: "Fictional IDR Linkable Venue", purpose: "Ordinary before IDR linkage",
 } }), "an ordinary hearing is available before IDR linkage");
 ok(await api(`/api/idr/cases/${idrCaseId}`, { method: "PATCH", cookies: admin, body: {
-  event: { eventDate: "2027-01-10", term: "Sapo (Kararag)", hearingId: idrLinkableHearing.hearingId },
+  event: { eventDate: HEARING_DAY, term: "Sapo (Kararag)", hearingId: idrLinkableHearing.hearingId },
 } }), "staff links an existing ordinary hearing to an IDR case");
 const afterIdrLinkage = ok(await api("/api/track", { method: "POST", body: { number: trackingNumber } }), "public tracking remains available after IDR linkage");
 check("IDR linkage also hides the original hearing publicly", JSON.stringify(afterIdrLinkage.complaint.updates ?? []) === JSON.stringify(initialUpdates), JSON.stringify(afterIdrLinkage.complaint.updates));
@@ -158,18 +162,18 @@ const idrLinkedResidentNotices = await api("/api/notifications", { cookies: resi
 check("IDR linkage hides the earlier resident hearing notice", !idrLinkedResidentNotices.text.includes("Fictional IDR Linkable Venue"));
 
 const ordinaryHearing = ok(await api(`/api/complaints/${complaintId}/hearings`, { method: "POST", cookies: admin, body: {
-  action: "schedule", hearingAt: "2027-01-10T11:00:00+08:00", durationMinutes: 60,
+  action: "schedule", hearingAt: `${HEARING_DAY}T11:00:00+08:00`, durationMinutes: 60,
   venue: "Fictional Public Venue", purpose: "Ordinary complaint hearing",
 } }), "staff schedules an ordinary complaint hearing");
 const ordinaryPage = await api(`/resident/complaints/${complaintId}`, { cookies: resident });
 check("ordinary hearing remains visible to its resident", ordinaryPage.text.includes("Fictional Public Venue"));
-check("resident hearing date uses the Philippine display contract", /January 10, 2027/.test(ordinaryPage.text) && /11:00 AM/.test(ordinaryPage.text));
+check("resident hearing date uses the Philippine display contract", ordinaryPage.text.includes(new Date(`${HEARING_DAY}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })) && /11:00 AM/.test(ordinaryPage.text));
 check("mixed ordinary and private hearings do not expose the private venue", !ordinaryPage.text.includes("Fictional KP Rescheduled Venue") && !ordinaryPage.text.includes("Fictional IDR Private Venue"));
 const ordinaryDashboard = await api("/resident", { cookies: resident });
 check("resident dashboard keeps ordinary updates and hides private updates", ordinaryDashboard.text.includes("Hearing scheduled") && !/KP hearing scheduled|IDR hearing scheduled|KP case opened|IDR case opened/.test(ordinaryDashboard.text));
 const beforeRejectedConversion = ok(await api("/api/track", { method: "POST", body: { number: trackingNumber } }), "ordinary hearing is public before a conversion attempt");
 const rejectedConversion = await api(`/api/complaints/${complaintId}/hearings`, { method: "POST", cookies: admin, body: {
-  action: "reschedule", hearingId: ordinaryHearing.hearingId, hearingAt: "2027-01-10T16:00:00+08:00", durationMinutes: 60,
+  action: "reschedule", hearingId: ordinaryHearing.hearingId, hearingAt: `${HEARING_DAY}T16:00:00+08:00`, durationMinutes: 60,
   venue: "Fictional Must Not Leak Venue", purpose: "Private conversion", kpCaseId: kp.kpCaseId, kpStage: "Mediation",
 } });
 check("ordinary-to-linked reschedule is refused instead of leaving a public old event", rejectedConversion.status === 409, `HTTP ${rejectedConversion.status}: ${rejectedConversion.json?.error ?? ""}`);

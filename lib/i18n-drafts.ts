@@ -1426,6 +1426,8 @@ const reviewPairs: readonly [english: string, tagalog: string, iloko: string][] 
   ["Ask the office to reset my password", "Hilingin sa tanggapan ang pag-reset ng password", "Pakaasikasamo iti opisina ti panagsubli ti password"],
   ["Or call the Municipal Office", "O tumawag sa Munisipyo", "Wenno awagen ti Munisipio"],
   ["Password reset requests ({count})", "Mga hiling sa pag-reset ng password ({count})", "Dagiti pakaasikaso iti panagsubli ti password ({count})"],
+  ["Password reset requests", "Mga hiling sa pag-reset ng password", "Dagiti pakaasikaso iti panagsubli ti password"],
+  ["No one is waiting on a password reset. When a resident uses “Forgot password” on the sign-in page, their request appears here and every municipal administrator is notified. You can also set a temporary password for any account at any time with the key action in the Actions column.", "Walang naghihintay ng pag-reset ng password. Kapag gumamit ang residente ng “Nakalimutang password” sa pahina ng sign-in, lalabas ang kanilang hiling dito at bibigyan ng abiso ang bawat municipal administrator. Maaari ka ring magtakda ng pansamantalang password para sa alinmang account anumang oras gamit ang key action sa hanay ng Actions.", "Awan ti agur-uray iti panagsubli ti password. No usaren ti residente ti “Nalipat a password” iti pahina ti panagsrek, lumakla ti pakaasikasoda ditoy ken maisabbog dagiti amin a municipal administrator. Mabalim met nga itakder ti pansamantala a password para iti alinman a account iti alinman nga oras iti key action iti kolum ti Actions."],
   ["Set temporary password", "Magtakda ng pansamantalang password", "Mangitakder iti pansamantala a password"],
   ["Setting…", "Itinatakda…", "Itatakder…"],
   ["Dismiss", "Isara", "Isardeng"],

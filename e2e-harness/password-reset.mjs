@@ -51,6 +51,8 @@ const setPasswordPage = read("app/set-password/page.tsx");
 const adminLayout = read("app/(admin)/layout.tsx");
 const residentLayout = read("app/(resident)/layout.tsx");
 const form = read("components/auth/forgot-password-form.tsx");
+const repository = read("lib/repository.ts");
+const manilaDate = read("lib/manila-date.ts");
 
 // --- 1. One answer, whatever the address -----------------------------------
 check(
@@ -151,6 +153,19 @@ check(
     /No pending requests/.test(table) &&
     /key action in the Actions column/.test(table) &&
     /t\("Password reset requests"\)/.test(table)
+);
+
+// The queue is built from a timestamptz column, and Postgres prints those as
+// `2026-12-29 08:00:00+00`. A parser that refuses a two-digit offset turns a
+// recorded request into "no pending requests" while the office has already been
+// notified — which is exactly how this shipped broken.
+check(
+  "a stored timestamp the formatter cannot read still surfaces the request",
+  /String\(r\.reset_requested_at\)/.test(repository)
+);
+check(
+  "the date parser accepts Postgres's two-digit offset spelling",
+  manilaDate.includes("[+-]\\d{2}(?::?\\d{2})?")
 );
 
 // --- 8. The request is stored without a credential --------------------------

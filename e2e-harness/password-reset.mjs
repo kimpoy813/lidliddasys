@@ -53,6 +53,7 @@ const residentLayout = read("app/(resident)/layout.tsx");
 const form = read("components/auth/forgot-password-form.tsx");
 const repository = read("lib/repository.ts");
 const manilaDate = read("lib/manila-date.ts");
+const schemaUpgrade = read("lib/schema.ts");
 
 // --- 1. One answer, whatever the address -----------------------------------
 check(
@@ -174,6 +175,29 @@ check(
   /ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_requested_at TIMESTAMPTZ/.test(schema) &&
     /ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_request_note TEXT/.test(schema) &&
     !/reset_password|reset_hash/i.test(schema)
+);
+
+// A database created before office-assisted password recovery must be upgraded
+// automatically, not just reported healthy because the older columns pass. The
+// required-columns list is what tells bootstrap to run the migrations, and the
+// endpoint cannot rely on the User Management page having been opened first.
+check(
+  "bootstrap checks the columns and session table that setting a temporary password writes",
+  /\{ table: "users", column: "must_change_password" \}/.test(schemaUpgrade) &&
+    /\{ table: "users", column: "reset_requested_at" \}/.test(schemaUpgrade) &&
+    /\{ table: "users", column: "reset_request_note" \}/.test(schemaUpgrade) &&
+    /\{ table: "user_sessions", column: "token_hash" \}/.test(schemaUpgrade) &&
+    /\{ table: "user_sessions", column: "user_id" \}/.test(schemaUpgrade),
+  "a required column missing from this list leaves an old deployment passing /api/health while every reset fails"
+);
+check(
+  "the password-reset endpoint upgrades the schema before reading or writing",
+  /ensureDatabaseReady\(\)/.test(adminRoute),
+  "a direct POST must not depend on the admin page having run bootstrap first"
+);
+check(
+  "a failed write leaves the real cause in the server logs",
+  /console\.error\([^\n]*failed:[^\n]*error\)/.test(accounts)
 );
 
 // --- 9. The form says what happened, not what it hopes ----------------------

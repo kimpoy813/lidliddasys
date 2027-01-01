@@ -302,7 +302,11 @@ export async function setTemporaryPassword(
 
     await sql`DELETE FROM user_sessions WHERE user_id = ${userId}`;
     return { ok: true };
-  } catch {
+  } catch (error) {
+    // Keep the office's message plain, but leave the real cause in the server
+    // logs: a missing column or table is a schema upgrade problem, and hiding
+    // the driver's error made it indistinguishable from a transient failure.
+    console.error("Setting a temporary password on an account failed:", error);
     return { ok: false, error: "Could not set the temporary password. Try again." };
   }
 }

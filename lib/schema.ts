@@ -591,7 +591,24 @@ const requiredColumns: Array<{ table: string; column: string }> = [
   { table: "timeline_entries", column: "hearing_id" },
   { table: "timeline_entries", column: "staff_only" },
   { table: "users", column: "password_hash" },
+  { table: "users", column: "must_change_password" },
+  { table: "users", column: "last_sign_in_at" },
   { table: "users", column: "invite_token_hash" },
+  { table: "users", column: "invite_expires_at" },
+  // Office-assisted password recovery reads and writes these on every reset.
+  // Without them in this list, a database created before that feature keeps
+  // passing the health check while every attempt to set a temporary password
+  // fails inside the UPDATE, and bootstrap never runs the migrations that add
+  // them. The session table is required by the same reset, which signs out
+  // every open device.
+  { table: "users", column: "reset_requested_at" },
+  { table: "users", column: "reset_request_note" },
+  { table: "user_sessions", column: "token_hash" },
+  { table: "user_sessions", column: "user_id" },
+  { table: "complaints", column: "assigned_to" },
+  { table: "complaints", column: "resolution_date" },
+  { table: "barangays", column: "active" },
+  { table: "barangays", column: "population" },
   { table: "system_settings", column: "key" },
   { table: "system_settings", column: "value" },
   { table: "system_settings", column: "updated_by" },

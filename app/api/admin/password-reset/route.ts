@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSql, isDatabaseConfigured } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/bootstrap";
 import { getSession, type SessionUser } from "@/lib/session-server";
 import { isAllowed } from "@/lib/config";
 import { clearResetRequest, generateTemporaryPassword, setTemporaryPassword } from "@/lib/accounts";
@@ -113,6 +114,16 @@ export async function POST(request: Request) {
       { status: 503, headers: NO_STORE }
     );
   }
+  // A deployment provisioned before office-assisted password recovery may still
+  // be missing its columns. The bootstrap upgrades the schema in place, so the
+  // first reset request repairs it instead of failing and telling the office to
+  // try again forever.
+  if (!(await ensureDatabaseReady())) {
+    return NextResponse.json(
+      { ok: false, error: "Storage is not ready. Check /api/health." },
+      { status: 503, headers: NO_STORE }
+    );
+  }
 
   try {
     const sql = getSql()!;
@@ -185,6 +196,12 @@ export async function DELETE(request: Request) {
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { ok: false, error: "Storage is not configured." },
+      { status: 503, headers: NO_STORE }
+    );
+  }
+  if (!(await ensureDatabaseReady())) {
+    return NextResponse.json(
+      { ok: false, error: "Storage is not ready. Check /api/health." },
       { status: 503, headers: NO_STORE }
     );
   }

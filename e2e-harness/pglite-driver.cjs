@@ -102,6 +102,51 @@ if (process.env.BARA_PGLITE_LEGACY === "1" && !g.__BARA_PGLITE_LEGACY_DONE) {
   `);
 }
 
+// BARA_PGLITE_LEGACY_RESET=1 mimics a deployment whose schema was current
+// before office-assisted password recovery shipped: the columns health checks
+// used to require are all present, but the two reset-request columns are not.
+// Bootstrap must detect those on its own and apply the migrations, because an
+// administrator cannot run SQL on a hosted database.
+if (process.env.BARA_PGLITE_LEGACY_RESET === "1") {
+  const realQuery = db.query.bind(db);
+  db.query = async (text, values) => {
+    if (!g.__BARA_LEGACY_RESET_APPLIED) {
+      g.__BARA_LEGACY_RESET_APPLIED = true;
+      const { readFileSync } = require("node:fs");
+      const { join } = require("node:path");
+      const current = readFileSync(join(process.cwd(), "db/schema.sql"), "utf8");
+      await db.exec(current);
+      await db.exec(`
+        ALTER TABLE users DROP COLUMN IF EXISTS reset_requested_at;
+        ALTER TABLE users DROP COLUMN IF EXISTS reset_request_note;
+      `);
+      // An already-provisioned deployment has its first administrator, so the
+      // harness never has to call /api/setup (which would apply the migrations
+      // itself and hide the bootstrap gap this fixture exists to reproduce).
+      const { scryptSync, randomBytes } = require("node:crypto");
+      const salt = randomBytes(16);
+      const hash = scryptSync("MunicipalPass987", salt, 64, {
+        N: 16384,
+        r: 8,
+        p: 1,
+        maxmem: 128 * 16384 * 8 * 2,
+      });
+      await db.query(
+        `INSERT INTO users (id, name, email, role, password_hash, active)
+         VALUES ($1, $2, $3, $4, $5, TRUE)`,
+        [
+          "usr-harness-admin",
+          "Municipal Administrator",
+          "admin@lidlida.gov.ph",
+          "super_admin",
+          `scrypt$16384$8$1$${salt.toString("hex")}$${hash.toString("hex")}`,
+        ]
+      );
+    }
+    return realQuery(text, values);
+  };
+}
+
 // PGlite serialises statements; concurrent Next.js requests must not interleave
 // a transaction, so every batch funnels through one queue.
 const queueState = (g.__BARA_PGLITE_QUEUE ??= { tail: Promise.resolve() });

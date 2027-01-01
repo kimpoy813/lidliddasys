@@ -138,6 +138,38 @@ check(
   /nextRole === "super_admin" && nextBarangay/.test(patch)
 );
 
+// --- 2b. A staff account can be given a password at creation ----------------
+// The Add User dialog used to have no password field, and the route discarded
+// any password sent for a staff role — so an administrator created from the
+// office had no credential at all and could never sign in. The office now has
+// both routes: type a password, or leave it blank for an invitation link.
+check(
+  "a password supplied for a staff account is stored, not discarded",
+  /const hash = password \? await hashPassword\(password\) : null/.test(post)
+);
+check(
+  "a staff password supplied by the office must be replaced at first sign-in",
+  /mustChangePassword = role !== "resident" && Boolean\(password\)/.test(post) &&
+    /must_change_password\)/.test(post)
+);
+check(
+  "an invitation is issued only when no password was supplied",
+  /if \(role !== "resident" && !password\)/.test(post)
+);
+check(
+  "a password supplied for a staff account still has to meet the policy",
+  /if \(role === "resident" \|\| password\)/.test(post) &&
+    /passwordProblem\(password\)/.test(post)
+);
+check(
+  "the add dialog offers a password field, required only for a resident",
+  /id="add-password"/.test(table) && /required=\{form\.role === "resident"\}/.test(table)
+);
+check(
+  "the add dialog sends the password only when one was typed",
+  table.includes("...(form.password ? { password: form.password } : {}),")
+);
+
 // --- 3. The client module does not reach the server environment ------------
 check(
   "the account table does not import the database-backed dataset module",

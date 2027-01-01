@@ -179,9 +179,12 @@ export async function POST(request: Request) {
     }
   }
 
-  // A resident picking their own password must meet the policy up front; a
-  // staff account sets its password later through an invitation.
-  if (role === "resident") {
+  // A resident must pick their own password, and it has to meet the policy up
+  // front. A staff account may instead be given one here — the office often has
+  // the person in front of it and no way to send them a link — but a value the
+  // office holds must not become the credential that keeps working, so it is
+  // flagged for a change at first sign-in.
+  if (role === "resident" || password) {
     const problem = passwordProblem(password);
     if (problem) {
       return NextResponse.json({ ok: false, error: problem }, { status: 400 });
@@ -201,10 +204,14 @@ export async function POST(request: Request) {
     }
 
     const id = `usr-${randomUUID()}`;
-    const hash = role === "resident" ? await hashPassword(password) : null;
+    // A supplied password is used for any role. A staff account left without
+    // one gets an invitation instead, so there is exactly one way in — never
+    // both a password the office chose and a link the holder could claim.
+    const hash = password ? await hashPassword(password) : null;
+    const mustChangePassword = role !== "resident" && Boolean(password);
 
     await sql`
-      INSERT INTO users (id, name, email, role, barangay_id, contact, address, password_hash)
+      INSERT INTO users (id, name, email, role, barangay_id, contact, address, password_hash, must_change_password)
       VALUES (
         ${id},
         ${`${firstName} ${lastName}`.trim()},
@@ -213,13 +220,15 @@ export async function POST(request: Request) {
         ${barangayId || null},
         ${body.contact || null},
         ${body.address || null},
-        ${hash}
+        ${hash},
+        ${mustChangePassword}
       )
     `;
 
-    // Staff accounts have no password yet, so hand back a one-time invitation.
+    // A staff account with no password yet is opened by a one-time invitation.
+    // One that was given a password here is already open, so no link is issued.
     let invite: { path: string; expiresAt: string } | null = null;
-    if (role !== "resident") {
+    if (role !== "resident" && !password) {
       const issued = await issueInvite(id);
       if (issued) {
         invite = { path: `/invite/${issued.token}`, expiresAt: issued.expiresAt };
@@ -234,6 +243,9 @@ export async function POST(request: Request) {
       role,
       barangayId: barangayId || null,
       invite,
+      // Tells the dialog which deliverable it is holding: an invitation link,
+      // or a password the office typed and must now hand over.
+      passwordSet: Boolean(password),
     });
   } catch (error) {
     // The unique constraint on email can still fire when two requests race

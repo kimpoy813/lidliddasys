@@ -112,7 +112,7 @@ export function RecordSection({
       aria-labelledby={headingId ? `${headingId}-heading` : undefined}
       tabIndex={tabIndex}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <Heading as="h2" variant="panel" id={headingId ? `${headingId}-heading` : undefined}>
             <LocalizedText>{title}</LocalizedText>
@@ -123,7 +123,7 @@ export function RecordSection({
             </p>
           )}
         </div>
-        {action && <div className="shrink-0">{action}</div>}
+        {action && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">{action}</div>}
       </div>
       <div className="mt-3.5">{children}</div>
     </section>
@@ -152,13 +152,13 @@ export function RecordCard({
     <section
       className={`surface-panel overflow-hidden ${className}`}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5">
+      <div className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <Heading as="h2" variant="panel-compact">
           <LocalizedText>{title}</LocalizedText>
         </Heading>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      <div className="px-4 py-3.5">{children}</div>
+      <div className="px-5 py-4">{children}</div>
     </section>
   );
 }

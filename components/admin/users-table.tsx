@@ -40,6 +40,12 @@ interface UserForm {
   email: string;
   role: User["role"];
   barangayId: string;
+  /**
+   * Required for a resident, optional for staff. A staff account given one
+   * here is opened by that password instead of an invitation link, and the
+   * holder must choose their own at first sign-in.
+   */
+  password: string;
 }
 
 const emptyForm: UserForm = {
@@ -48,6 +54,7 @@ const emptyForm: UserForm = {
   email: "",
   role: "resident",
   barangayId: "",
+  password: "",
 };
 
 /**
@@ -150,6 +157,10 @@ export function UsersTable({
       email: user.email,
       role: user.role,
       barangayId: user.barangayId ?? "",
+      // The edit dialog does not carry a password field: editing an account
+      // must never silently reset one. It is cleared so a value typed in the
+      // add dialog cannot leak into an edit.
+      password: "",
     });
   }
 
@@ -223,6 +234,9 @@ export function UsersTable({
           email: form.email,
           role: form.role,
           barangayId: form.barangayId || undefined,
+          // Omitted rather than sent blank: an empty string would read as "no
+          // password chosen" and quietly fall back to an invitation.
+          ...(form.password ? { password: form.password } : {}),
         }),
       });
       const json = (await res.json()) as {
@@ -231,6 +245,7 @@ export function UsersTable({
         id?: string;
         error?: string;
         invite?: { path: string; expiresAt: string } | null;
+        passwordSet?: boolean;
       };
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Could not add the account.");
@@ -273,8 +288,15 @@ export function UsersTable({
         return;
       }
       if (json.invite) {
+        // A staff account left without a password is opened by the link, so the
+        // link is the deliverable. It is shown once and expires in 72 hours.
         setInviteLink(`${window.location.origin}${json.invite.path}`);
         toast.success(t("{name} added as {role}{assignment}. Copy the invitation link below and hand it to them.", noticeValues));
+      } else if (json.passwordSet) {
+        toast.success(t(
+          "{name} added as {role}{assignment}. They sign in with the password you set, and must choose their own at first sign-in.",
+          noticeValues
+        ));
       } else {
         toast.success(t("{name} added as {role}{assignment}.", noticeValues));
       }
@@ -917,6 +939,26 @@ export function UsersTable({
               </FieldHint>
             </div>
           )}
+          <div>
+            <Label htmlFor="add-password" required={form.role === "resident"}>
+              <LocalizedText>Password</LocalizedText>
+            </Label>
+            <Input
+              id="add-password"
+              type="password"
+              autoComplete="new-password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              required={form.role === "resident"}
+            />
+            <FieldHint>
+              {form.role === "resident" ? (
+                "The resident uses this to sign in. At least 10 characters."
+              ) : (
+                "Optional. Leave blank to send an invitation link instead — the account holder then chooses their own password. If you set one here, they sign in with it once and must choose their own at first sign-in."
+              )}
+            </FieldHint>
+          </div>
           {error && (
             <p className="text-[12.5px] font-medium leading-5 text-brand-red" role="alert">
               <LocalizedText>{error}</LocalizedText>
